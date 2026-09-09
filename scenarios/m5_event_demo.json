@@ -1,0 +1,108 @@
+{
+  "schema": "llm_pda_scenario_v1",
+  "software_version": "0.7.0",
+  "scenario_name": "m5_event_demo",
+  "random_seed": 5001,
+  "ego_reference_speed_mps": 12.0,
+  "vehicle_length_m": 4.2,
+  "ego": {
+    "automated_on_run": true,
+    "target_lane": "center",
+    "start_z_m": 0.0,
+    "target_speed_mps": 12.0,
+    "lane_hold_enabled": true,
+    "speed_deadband_mps": 0.2,
+    "speed_kp_throttle": 0.06,
+    "speed_kp_brake": 0.12,
+    "speed_feedforward": 0.12,
+    "max_throttle": 0.65,
+    "max_brake": 0.6,
+    "lane_kp": 0.12,
+    "heading_kp": 0.75,
+    "max_steer": 0.22,
+    "positive_steer_world_x_sign": 1.0
+  },
+  "traffic": {
+    "CenterFrontVehicle": {
+      "enabled": true,
+      "lane": "center",
+      "relation": "front",
+      "placement_mode": "Gap",
+      "placement_value": 40.0,
+      "speed_mps": 10.0
+    },
+    "LeftFrontVehicle": {
+      "enabled": true,
+      "lane": "left",
+      "relation": "front",
+      "placement_mode": "Gap",
+      "placement_value": 35.0,
+      "speed_mps": 11.0
+    },
+    "LeftRearVehicle": {
+      "enabled": true,
+      "lane": "left",
+      "relation": "rear",
+      "placement_mode": "Gap",
+      "placement_value": 35.0,
+      "speed_mps": 11.0
+    },
+    "RightFrontVehicle": {
+      "enabled": true,
+      "lane": "right",
+      "relation": "front",
+      "placement_mode": "Gap",
+      "placement_value": 42.0,
+      "speed_mps": 11.0
+    },
+    "RightRearVehicle": {
+      "enabled": true,
+      "lane": "right",
+      "relation": "rear",
+      "placement_mode": "Gap",
+      "placement_value": 38.0,
+      "speed_mps": 11.0
+    }
+  },
+  "events": [
+    {
+      "id": "lead_brake",
+      "enabled": true,
+      "trigger": {
+        "type": "time",
+        "value": 6.0
+      },
+      "action": {
+        "type": "traffic_speed_change",
+        "target": "CenterFrontVehicle",
+        "target_speed_mps": 3.0,
+        "rate_mps2": 3.5
+      }
+    },
+    {
+      "id": "tor",
+      "enabled": true,
+      "trigger": {
+        "type": "front_ttc_below",
+        "value": 5.0
+      },
+      "action": {
+        "type": "tor",
+        "release_automation": true
+      }
+    },
+    {
+      "id": "trial_end",
+      "enabled": true,
+      "trigger": {
+        "type": "after_event",
+        "event_id": "tor",
+        "value": 12.0
+      },
+      "action": {
+        "type": "end_trial",
+        "stop_timeline": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+jobs:
+  validate-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate project
+        run: python tools/validate_project.py
+      - name: Validate saved USDA interface
+        run: python tools/validate_usd_paths.py scenes/highway_v4_physics.usda
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Build direct-import extension ZIP
+        run: python tools/build_extension.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: llm-pda-extension
+          path: dist/*.zip
