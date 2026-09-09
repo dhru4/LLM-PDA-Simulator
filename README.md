@@ -49,3 +49,15 @@ new source code. Make changes here, run validation, build a new ZIP, test in Omn
 and only then tag the validated version.
 
 Participant logs are local runtime data and are intentionally excluded from Git.
+
+## Codex multi-agent development workflow
+
+This repository uses a controlled four-role workflow for non-trivial development:
+
+**Researcher -> Orchestrator -> Research/Solution Agent -> Implementation Agent -> Omniverse QA Agent -> Researcher**
+
+QA failures return to the Orchestrator, which routes them to the appropriate specialist. Only QA-approved
+work is presented as a release candidate, and only researcher-accepted work becomes a validated release.
+
+Start with `AGENTS.md` and `docs/CODEX_WORKFLOW.md`. Detailed role contracts live under `docs/agents/`,
+task manifests under `docs/tasks/`, and independent QA rules under `docs/qa/`.

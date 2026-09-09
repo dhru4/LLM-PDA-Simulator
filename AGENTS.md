@@ -1,45 +1,80 @@
-# AGENTS.md - LLM-PDA Simulator Agent Contract
+# AGENTS.md - LLM-PDA Simulator Multi-Agent Contract
 
-This repository is a human-factors research simulator. Treat experimental validity,
-repeatability, data integrity, and safe shutdown as first-class requirements.
+This repository is a human-factors research simulator. Experimental validity,
+repeatability, data integrity, deterministic behavior, and safe shutdown are first-class
+requirements.
 
-## Before changing code
+## Operating model
 
-1. Read `PROJECT_RULES.md`.
-2. Read `docs/ARCHITECTURE.md`, `docs/USD_PATHS.md`, and `docs/EXPERIMENT_SCHEMA.md`.
-3. Read the relevant module and its tests before editing.
-4. Do not change scientific definitions, experimental factors, thresholds, or study
-   logic unless the researcher explicitly requests the change.
+This project uses exactly four development roles:
 
-## Architecture boundaries
+1. **Orchestrator** - the only role that receives normal feature/design requests from the researcher.
+2. **Research / Solution Agent** - investigates the repo, NVIDIA/Omniverse documentation,
+   external technical sources, and proposes an implementation design. It does not edit production code.
+3. **Implementation Agent** - makes approved code/file changes and adds implementation-level tests.
+4. **Omniverse QA Agent** - independently runs validation and Omniverse/runtime tests. It does not
+   repair production code and issues only PASS or FAIL for a QA cycle.
+
+The researcher communicates feature/design updates to the **Orchestrator only**. Specialist agents
+report to the Orchestrator. A specialist must not redefine the user's requirement or bypass the
+Orchestrator.
+
+No feature is presented as ready for researcher testing until the Omniverse QA Agent has issued PASS.
+No validated release is tagged until the researcher manually accepts it in Omniverse.
+
+## Required reading
+
+Before doing work, read the documents relevant to your role:
+
+- `PROJECT_RULES.md` - non-negotiable simulator and scientific rules.
+- `docs/PRODUCT_VISION.md` - product direction and scope.
+- `docs/ARCHITECTURE.md` - current simulator architecture.
+- `docs/USD_PATHS.md` - stable USD/prim interfaces.
+- `docs/EXPERIMENT_SCHEMA.md` - experiment configuration semantics.
+- `docs/DEVELOPMENT_WORKFLOW.md` - multi-agent state machine and handoff rules.
+- `docs/TEST_MATRIX.md` - automated and runtime validation requirements.
+- `docs/RELEASE_PROCESS.md` - release gates.
+- `docs/agents/<role>.md` - role-specific authority and restrictions.
+
+## Architecture invariants
 
 - **Scenario** describes the driving world and event sequence.
 - **Condition** describes the experimental manipulation.
 - **Perception** is read-only and derives state from the USD/physics world.
-- **Traffic** is deterministic and kinematic unless a future design explicitly changes it.
+- **Traffic** is deterministic and kinematic unless the researcher approves a design change.
 - **Ego** is the real PhysX vehicle at `/World/WizardVehicle1/Vehicle`.
 - **WarningDecisionManager** converts a Condition + live state into a `WarningPlan`.
 - **HMI** executes a `WarningPlan`; it must not decide the experimental condition.
-- AI/LLM providers may produce decision outputs only through the provider interface.
+- AI/LLM providers produce decision outputs only through the provider-neutral interface.
 - Logger records what actually happened, not merely what was intended.
 
 ## Non-negotiable runtime rules
 
 - Every subscription/callback created at startup must be released at shutdown.
 - Every reset must be deterministic and clear transient HMI/event/perception state.
-- Code changes must be rerun-safe. Never create duplicate UI, callbacks, traffic
-  controllers, or stale runtime objects after reload/re-enable.
+- Code changes must be rerun-safe. Never create duplicate UI, callbacks, traffic controllers,
+  or stale runtime objects after reload/re-enable.
 - Never silently fall back from a requested personalized/AI condition to a fixed one.
 - Never silently change semantics of existing scenario or condition JSON.
 - Never overwrite existing participant data.
-- Never run legacy Script Editor traffic/perception/scenario controllers together with
-  the extension.
+- Never run legacy Script Editor traffic/perception/scenario controllers together with the extension.
 - Keep participant-facing and experimenter-facing UI minimal. Diagnostics belong in a
   developer-only/collapsed area.
 
-## Required validation before producing a release
+## Task control
 
-Run from repository root:
+Every non-trivial feature, refactor, bug fix, device integration, behavior change, or release candidate
+must have a task manifest created from `docs/tasks/TEMPLATE.md` and stored under
+`docs/tasks/active/` while work is in progress.
+
+The task manifest is the authoritative handoff record. Agents must update their assigned sections,
+not replace prior findings without explanation.
+
+Allowed workflow states are defined in `docs/DEVELOPMENT_WORKFLOW.md`.
+
+## Release-blocking validation
+
+From repository root, the implementation and QA stages must preserve these checks:
 
 ```bash
 python tools/validate_project.py
@@ -48,22 +83,15 @@ python -m unittest discover -s tests -v
 python tools/build_extension.py
 ```
 
-A release ZIP must not be produced/accepted if any required validation fails.
+Passing these checks does **not** constitute Omniverse QA approval. Runtime acceptance requirements
+are defined in `docs/TEST_MATRIX.md` and `docs/qa/QA_PROTOCOL.md`.
 
-## Release rules
-
-- Source of truth is this repository, not an old ZIP.
-- Update `VERSION`, `CHANGELOG.md`, `config/extension.toml`, and runtime version
-  constants together.
-- Build using `tools/build_extension.py`.
-- Generated ZIP must be directly importable by the user's Omniverse/Kit extension
-  importer: `config/extension.toml` must be at the ZIP root.
-- Validated releases are tagged `vX.Y.Z` only after the researcher completes the
-  Omniverse acceptance test.
+A release candidate must not be presented to the researcher if required automated validation fails
+or the Omniverse QA Agent has not issued PASS.
 
 ## Researcher-controlled decisions
 
-Do not invent or change these without explicit approval:
+No agent may invent or change these without explicit researcher approval:
 
 - study design or experimental conditions;
 - dependent-variable definitions;
@@ -71,4 +99,5 @@ Do not invent or change these without explicit approval:
 - HMI intensity levels used in a study;
 - LLM/RAG prompts, knowledge-base scope, or personalization logic;
 - safety-relevant vehicle behavior;
-- participant-facing wording.
+- participant-facing wording;
+- architecture changes that intentionally break a validated baseline invariant.
