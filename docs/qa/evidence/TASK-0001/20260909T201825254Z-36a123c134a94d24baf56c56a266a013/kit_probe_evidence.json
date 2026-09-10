@@ -1,0 +1,158 @@
+{
+  "application_identity": {
+    "app_filename": "llmpda.sim",
+    "app_name": "llmpda.sim",
+    "app_version": "0.1.0",
+    "build_version": "110.2.0+feature.342835.698af100.gl",
+    "kit_version": "110.2.0+feature.342835.698af100.gl",
+    "settings_app_name": "llmpda.sim",
+    "settings_app_version": "0.1.0"
+  },
+  "checks": [
+    {
+      "expected": "non-empty Kit identity",
+      "name": "application_identity",
+      "observed": {
+        "app_filename": "llmpda.sim",
+        "app_name": "llmpda.sim",
+        "app_version": "0.1.0",
+        "build_version": "110.2.0+feature.342835.698af100.gl",
+        "kit_version": "110.2.0+feature.342835.698af100.gl",
+        "settings_app_name": "llmpda.sim",
+        "settings_app_version": "0.1.0"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-09T20:18:48.004416+00:00"
+    },
+    {
+      "expected": true,
+      "name": "scene_open",
+      "observed": [
+        true,
+        ""
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-09T20:18:48.537248+00:00"
+    },
+    {
+      "expected": "D:\\ov\\LLM-PDA-Simulator\\scenes\\highway_v4_physics.usda",
+      "name": "stage_identifier",
+      "observed": {
+        "required_prims": {
+          "/World/DrivingDemo/CenterFrontVehicle": true,
+          "/World/DrivingDemo/LeftFrontVehicle": true,
+          "/World/DrivingDemo/LeftRearVehicle": true,
+          "/World/DrivingDemo/RightFrontVehicle": true,
+          "/World/DrivingDemo/RightRearVehicle": true,
+          "/World/WizardVehicle1/Vehicle": true,
+          "/World/WizardVehicle1/Vehicle/ChassisCollision": true,
+          "/World/WizardVehicle1/Vehicle/DriverCamera": true,
+          "/World/WizardVehicle1/Vehicle/SimulatorCabin": true
+        },
+        "root_layer_identifier": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-09T20:18:48.624703+00:00"
+    },
+    {
+      "expected": [
+        "/World/WizardVehicle1/Vehicle",
+        "/World/WizardVehicle1/Vehicle/DriverCamera",
+        "/World/WizardVehicle1/Vehicle/SimulatorCabin",
+        "/World/WizardVehicle1/Vehicle/ChassisCollision",
+        "/World/DrivingDemo/CenterFrontVehicle",
+        "/World/DrivingDemo/LeftFrontVehicle",
+        "/World/DrivingDemo/LeftRearVehicle",
+        "/World/DrivingDemo/RightFrontVehicle",
+        "/World/DrivingDemo/RightRearVehicle"
+      ],
+      "name": "required_prims",
+      "observed": {
+        "/World/DrivingDemo/CenterFrontVehicle": true,
+        "/World/DrivingDemo/LeftFrontVehicle": true,
+        "/World/DrivingDemo/LeftRearVehicle": true,
+        "/World/DrivingDemo/RightFrontVehicle": true,
+        "/World/DrivingDemo/RightRearVehicle": true,
+        "/World/WizardVehicle1/Vehicle": true,
+        "/World/WizardVehicle1/Vehicle/ChassisCollision": true,
+        "/World/WizardVehicle1/Vehicle/DriverCamera": true,
+        "/World/WizardVehicle1/Vehicle/SimulatorCabin": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-09T20:18:48.624703+00:00"
+    },
+    {
+      "expected": true,
+      "name": "extension_enabled",
+      "observed": {
+        "enabled": true,
+        "enabled_id": "llm_pda.simulator-0.8.0",
+        "expected_path": "D:\\ov\\LLM-PDA-Simulator\\extension\\llm_pda.simulator",
+        "name": "llm_pda.simulator",
+        "resolved_path": "C:\\Users\\Dhru\\AppData\\Local\\ov\\data\\Kit\\llmpda.sim\\0.1\\exts\\3\\llm_pda.simulator-0.8.0",
+        "version": null
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-09T20:18:48.668165+00:00"
+    },
+    {
+      "expected": "D:\\ov\\LLM-PDA-Simulator\\extension\\llm_pda.simulator",
+      "name": "repository_extension_selected",
+      "observed": {
+        "enabled": true,
+        "enabled_id": "llm_pda.simulator-0.8.0",
+        "expected_path": "D:\\ov\\LLM-PDA-Simulator\\extension\\llm_pda.simulator",
+        "name": "llm_pda.simulator",
+        "resolved_path": "C:\\Users\\Dhru\\AppData\\Local\\ov\\data\\Kit\\llmpda.sim\\0.1\\exts\\3\\llm_pda.simulator-0.8.0",
+        "version": null
+      },
+      "status": "FAIL",
+      "timestamp_utc": "2026-09-09T20:18:48.668165+00:00"
+    }
+  ],
+  "exception": {
+    "message": "repository_extension_selected failed: observed={'name': 'llm_pda.simulator', 'enabled': True, 'enabled_id': 'llm_pda.simulator-0.8.0', 'resolved_path': 'C:\\\\Users\\\\Dhru\\\\AppData\\\\Local\\\\ov\\\\data\\\\Kit\\\\llmpda.sim\\\\0.1\\\\exts\\\\3\\\\llm_pda.simulator-0.8.0', 'expected_path': 'D:\\\\ov\\\\LLM-PDA-Simulator\\\\extension\\\\llm_pda.simulator', 'version': None}",
+    "traceback": "Traceback (most recent call last):\n  File \"d:/ov/llm-pda-simulator/tools/qa/kit_runtime_probe.py\", line 237, in _run\n    _record(\n  File \"d:/ov/llm-pda-simulator/tools/qa/kit_runtime_probe.py\", line 131, in _record\n    raise ProbeFailure(f\"{name} failed: observed={observed!r}\")\nProbeFailure: repository_extension_selected failed: observed={'name': 'llm_pda.simulator', 'enabled': True, 'enabled_id': 'llm_pda.simulator-0.8.0', 'resolved_path': 'C:\\\\Users\\\\Dhru\\\\AppData\\\\Local\\\\ov\\\\data\\\\Kit\\\\llmpda.sim\\\\0.1\\\\exts\\\\3\\\\llm_pda.simulator-0.8.0', 'expected_path': 'D:\\\\ov\\\\LLM-PDA-Simulator\\\\extension\\\\llm_pda.simulator', 'version': None}\n",
+    "type": "ProbeFailure"
+  },
+  "extension": {
+    "enabled": true,
+    "enabled_id": "llm_pda.simulator-0.8.0",
+    "expected_path": "D:\\ov\\LLM-PDA-Simulator\\extension\\llm_pda.simulator",
+    "name": "llm_pda.simulator",
+    "resolved_path": "C:\\Users\\Dhru\\AppData\\Local\\ov\\data\\Kit\\llmpda.sim\\0.1\\exts\\3\\llm_pda.simulator-0.8.0",
+    "version": null
+  },
+  "finished_utc": "2026-09-09T20:18:48.672849+00:00",
+  "required_checks": [
+    "application_identity",
+    "scene_open",
+    "stage_identifier",
+    "required_prims",
+    "extension_enabled",
+    "repository_extension_selected",
+    "simulation_play",
+    "simulation_stop",
+    "scene_reopen_reset",
+    "post_reset_state"
+  ],
+  "run_id": "20260909T201825254Z-36a123c134a94d24baf56c56a266a013",
+  "schema": "llm_pda_kit_runtime_probe_v1",
+  "shutdown_requested": true,
+  "stage_before_reset": {
+    "required_prims": {
+      "/World/DrivingDemo/CenterFrontVehicle": true,
+      "/World/DrivingDemo/LeftFrontVehicle": true,
+      "/World/DrivingDemo/LeftRearVehicle": true,
+      "/World/DrivingDemo/RightFrontVehicle": true,
+      "/World/DrivingDemo/RightRearVehicle": true,
+      "/World/WizardVehicle1/Vehicle": true,
+      "/World/WizardVehicle1/Vehicle/ChassisCollision": true,
+      "/World/WizardVehicle1/Vehicle/DriverCamera": true,
+      "/World/WizardVehicle1/Vehicle/SimulatorCabin": true
+    },
+    "root_layer_identifier": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda"
+  },
+  "started_utc": "2026-09-09T20:18:47.883173+00:00",
+  "status": "FAIL"
+}
