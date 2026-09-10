@@ -179,7 +179,7 @@ class PreQaReadinessTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
-        self.record = qa.parse_pre_qa_manifest(ROOT / "docs" / "tasks" / "active" / "TASK-0004-harness-efficiency-v1.md")
+        self.record = qa.parse_pre_qa_manifest(ROOT / "docs" / "tasks" / "completed" / "TASK-0004-harness-efficiency-v1.md")
         for relative in ("tools/qa/qa_harness.py", "docs/qa/class_a_patterns.json",
                          "docs/qa/qa_harness_config.json", "tests/test_qa_harness.py",
                          "docs/tasks/active/TASK-0002-target-modular-platform-architecture.md"):
@@ -284,7 +284,7 @@ class PreQaReadinessTests(unittest.TestCase):
 
     def test_pre_qa_cli_missing_trust_inputs_emits_fail_closed_json(self):
         output = io.StringIO()
-        manifest = ROOT / "docs" / "tasks" / "active" / "TASK-0004-harness-efficiency-v1.md"
+        manifest = ROOT / "docs" / "tasks" / "completed" / "TASK-0004-harness-efficiency-v1.md"
         with redirect_stdout(output):
             code = qa.main(["pre-qa", str(manifest), "--root", str(self.root)])
         result = json.loads(output.getvalue())
@@ -292,6 +292,12 @@ class PreQaReadinessTests(unittest.TestCase):
         self.assertEqual("PRE_QA_NOT_READY", result["result"])
 
 class ScopeFingerprintTests(unittest.TestCase):
+    def test_logger_provenance_test_has_narrow_known_domain(self):
+        config = json.loads((ROOT / "docs" / "qa" / "qa_harness_config.json").read_text(encoding="utf-8"))
+        mapping = config["domain_paths"]
+        self.assertEqual(["logging_provenance"], qa.domains_for_path("tests/test_experiment_logger.py", mapping))
+        self.assertEqual([], qa.domains_for_path("tests/test_genuinely_unmapped.py", mapping))
+
     def test_allowed_and_protected_scope(self):
         mapping = {"governance": ["docs/**"], "simulator_runtime": ["extension/**"]}
         good = qa.check_scope(["docs/a.md"], allowed_paths=["docs/**"], allowed_domains=["governance"], domain_paths=mapping)

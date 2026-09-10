@@ -1,0 +1,86 @@
+{
+  "schema": "llm_pda_pre_qa_anchor_v1",
+  "task_id": "TASK-0006",
+  "task_revision": "V1",
+  "trust_design_revision": "HARNESS-EFFICIENCY-V1",
+  "source_commit": "9451ec2eafcdacabb479e4d95426090889d3d081",
+  "researcher_approval_reference": "TASK-0006-HARNESS-INTEGRITY-REPAIR-2026-09-10",
+  "obligations": [
+    {
+      "requirement_id": "PREQA-001",
+      "description": "Harness self-test module exists",
+      "verification_type": "file_exists",
+      "target": "tests/test_qa_harness.py",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-002",
+      "description": "Logger provenance tests have an exact narrow domain mapping",
+      "verification_type": "value_equals",
+      "target": "docs/qa/qa_harness_config.json#domain_paths",
+      "expected": {
+        "governance": ["AGENTS.md", "PROJECT_RULES.md", "docs/**"],
+        "qa_harness": ["tools/qa/**", "tests/test_qa_harness.py"],
+        "logging_provenance": ["tests/test_experiment_logger.py"],
+        "simulator_runtime": ["extension/**"],
+        "scenes": ["scenes/**"],
+        "scenarios": ["scenarios/**"],
+        "conditions": ["conditions/**"],
+        "participant_data": ["participant_data/**", "data/**"]
+      },
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-003",
+      "description": "Narrow logger provenance domain regression exists",
+      "verification_type": "test_exists",
+      "target": "tests/test_qa_harness.py#test_logger_provenance_test_has_narrow_known_domain",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-004",
+      "description": "Narrow logger provenance domain regression passes",
+      "verification_type": "test_passes",
+      "target": "tests.test_qa_harness.ScopeFingerprintTests.test_logger_provenance_test_has_narrow_known_domain",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-005",
+      "description": "Unknown-domain behavior remains fail closed",
+      "verification_type": "test_passes",
+      "target": "tests.test_qa_harness.CheckpointRepairTests.test_repair_reuse_invalidate_continue_and_uncertain",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-006",
+      "description": "All Harness Efficiency self-tests pass including corrected TASK-0004 resolution",
+      "verification_type": "test_passes",
+      "target": "tests.test_qa_harness",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-007",
+      "description": "Accepted TASK-0004 record remains unchanged",
+      "verification_type": "path_unchanged",
+      "target": "docs/tasks/completed/TASK-0004-harness-efficiency-v1.md",
+      "reference": "9451ec2eafcdacabb479e4d95426090889d3d081",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-008",
+      "description": "No CLASS A pattern is activated",
+      "verification_type": "value_equals",
+      "target": "docs/qa/class_a_patterns.json#patterns",
+      "expected": [],
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-009",
+      "description": "Protected scene remains unchanged",
+      "verification_type": "path_unchanged",
+      "target": "scenes/highway_v4_physics.usda",
+      "reference": "9451ec2eafcdacabb479e4d95426090889d3d081",
+      "required": true
+    }
+  ]
+}
