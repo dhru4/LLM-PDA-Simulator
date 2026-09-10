@@ -1041,3 +1041,806 @@ Manual acceptance steps:
 Notes:
 
 No implementation may begin from this task until the researcher explicitly approves the architecture.
+
+## 14. Design Revision R2 - Human-Autonomy Platform Boundary and MVP
+
+**Research Agent status:** COMPLETE
+**Design revision:** R2 (2026-09-09)
+**Workflow state:** DESIGN_REVIEW
+**Supersession rule:** R2 refines R1; it does not delete R1 or the existing researcher/Orchestrator decision record.
+
+R2 keeps R1's incremental hexagonal modular-monolith direction and adds the missing product, authority,
+laboratory-portability, operating-mode, scene-interface, and MVP boundaries requested by the researcher.
+The product is positioned as:
+
+> **An Omniverse-based Human-Autonomy Research Platform for controlled human-participant studies involving autonomous driving, embodied AI, human-AI teaming, takeover, trust, workload, attention, multimodal HMI, external research devices, and synchronized scientific data.**
+
+It is deliberately not a general-purpose autonomous-driving simulator. Platform MVP v1 has exactly one
+simulation backend: the validated Omniverse/PhysX environment. Pure-domain contracts are kept independent
+of Omniverse through a narrow `WorldPort`, but no other backend is proposed for implementation.
+
+### R2.1 Reference-platform lessons and the platform's distinct choices
+
+The useful comparison is at the level of proven principles, not feature parity or wholesale architecture.
+
+| Reference platform | Mature principle borrowed | Human-autonomy adaptation here | What is not copied |
+|---|---|---|---|
+| CARLA | A public client API mediates world operations; synchronous/fixed-step execution, explicit actor lifecycle, seeded Traffic Manager behavior, and recorder/replay are distinct mechanisms. | `StudyService` becomes the single public application boundary; one runtime commits world commands; actor ownership and traffic-provider identity are explicit; validation/replay name their determinism limits. | CARLA's client/server topology, map/sensor breadth, many-client world mutation, and Traffic Manager are not replicated. |
+| BeamNG.tech / BeamNGpy | GUI, Python automation, headless execution, scenarios, deterministic-mode controls, and DIL/HIL tooling are separate workflows around one simulator. BeamNG explicitly warns that fixed pacing does not remove every nondeterminism source. | Four frozen runtime modes share one service; a `LabProfile` binds human-input/measurement capabilities to a particular lab; real-time Participant Mode is separated from fixed-step Validation Mode. | Soft-body/crash-dynamics breadth, device compatibility claims, mission system, and BeamNG-specific control stack are not targets. |
+| NVIDIA Omniverse / Isaac Sim | GUI, extension, and standalone/headless workflows can use common simulation APIs; extensions have explicit lifecycle; physics, render, and timeline rates/phases differ; fixed-step/manual stepping is useful for scripted validation. | Omniverse remains the sole backend adapter; `PlatformRuntime` owns Kit handles and phase ordering; `StudyService` serves GUI, Python, CLI, and QA clients; timing claims include phase and clock provenance. | Isaac Sim's robotics/sensor catalog, ROS graph architecture, Replicator pipeline, alternate Newton backend, and distributed/cloud product surface are not copied. |
+| SUMO | A narrow step/control interface, explicit client ordering, deterministic seeds, traceability, and save/load limitations make traffic behavior auditable. | `TrafficProvider` is stepped by the platform, owns only its actors, records seed/config/version, and cannot switch silently during a trial. | SUMO is not the MVP traffic engine, Study controller, participant UI, Condition authority, or universal event bus. |
+| Scenic | Abstract scenario descriptions can be sampled into concrete scenes, while simulator-specific interfaces remain adapters; seeds and generated artifacts are first-class. | A future Scenic adapter may generate candidate concrete `ScenarioDefinition` instances. The reviewed, resolved internal scenario snapshot remains scientifically authoritative. | Scenic is not the Study, Condition, assignment, HMI, participant-data, or runtime-authority model. |
+| ASAM OpenSCENARIO XML / OpenDRIVE | Dynamic maneuvers and static road-network descriptions are separate, vendor-neutral interchange artifacts; identical files do not imply identical results across simulators. | Future import/export adapters normalize approved external content into internal scenarios/scene assets and preserve source/version/mapping provenance. | ASAM files do not own human-factors Conditions, participant assignment, AI policy, HMI policy, lab bindings, or data retention. |
+
+Three categories are therefore explicit:
+
+1. **Borrowed mature-platform principles:** one public control surface, explicit stepping/modes, actor lifecycle,
+   seeded providers, scenario/backend adapters, source-version provenance, and separate authoring versus
+   execution workflows.
+2. **Human-autonomy-specific adaptations:** portable capability requirements resolved by a lab profile,
+   participant/experimenter view isolation, takeover request/input/authority/application as separate facts,
+   immutable Condition assignment, multimodal HMI truth, privacy-aware AI context, and synchronized device data.
+3. **Platform-unique decisions:** Scenario/Condition independence, `WarningDecisionManager` as final
+   `WarningPlan` authority, one `ActorOwnershipRegistry`, current deterministic kinematic traffic as the MVP
+   provider, stable v0.8 USD paths behind logical scene roles, and TASK-0001 as the non-bypassable runtime QA gate.
+
+### R2.2 Revised architecture and authority flow
+
+```text
+  Researcher Studio       Python SDK        CLI / QA runner       Future remote API*
+          |                   |                   |                       |
+          +-------------------+-------------------+-----------------------+
+                                      |
+                          PUBLIC CONTROL API / StudyService
+             load | validate | preflight | resolve | arm | run | finalize
+                                      |
+               +----------------------+----------------------+
+               |                                             |
+        pure application/domain                         read-only status /
+  Study | Scenario | Condition | TrialPlan             typed event stream
+  Lab requirements | modes | time | AI requests              |
+               |                                             +--> Researcher Console
+               |                                             +--> Participant View
+               |                                             `--> Observer View
+               v
+        PlatformRuntime (single lifecycle and step coordinator)
+               |
+     +---------+-----------+-------------+----------------+----------------+
+     |                     |             |                |                |
+ WorldPort          Ownership/       DeviceHub +     Decision broker   Recorder
+     |              Ego Authority     TimeMapper          |               |
+     |                     |             |                v               |
+     |                     |             |       WarningDecisionManager   |
+     |                     |             |                |               |
+     |                     |             |           WarningPlan          |
+     |                     |             |                v               |
+     |                     |             +----------> HMI Router ----------+
+     |                     |                                              |
+     v                     v                                              v
+ OmniverseWorldAdapter -> USD / PhysX <- authorized ego, traffic, scenario commands
+     |
+     +--> SceneInterfaceManifest -> protected logical-role/prim-path bindings
+     +--> ActorOwnershipRegistry -> exactly one mutation owner per dynamic actor
+     `--> read-only Perception -> LiveState / recorder / allowed decision context
+
+ * Future remote API is a separately approved adapter to StudyService, not an MVP promise.
+```
+
+Authority is intentionally asymmetric. `StudyService` authorizes lifecycle commands; `PlatformRuntime`
+sequences them; `WorldPort` is the only domain-facing simulation boundary; `OmniverseWorldAdapter` is the
+only MVP implementation and the sole adapter allowed to touch Kit/USD/PhysX; and the ownership registry
+validates every dynamic-world mutation. UI, devices, AI, Perception, Observer, and Recorder never gain world
+mutation by publishing events.
+
+### R2.3 Revised component boundaries
+
+| Component | Owns | Explicitly must not own |
+|---|---|---|
+| `StudyService` / Control API | Authoritative application commands, command preconditions, validation/resolution/preflight orchestration, status/events, run authorization | Widgets, USD/PhysX, vendor SDKs, scientific defaults hidden from the Study |
+| `PlatformRuntime` | One active run, mode freeze, lifecycle, Kit-step transaction, component startup/reverse shutdown, epochs/cancellation | Study editing, UI state, lab secrets, alternate scientific interpretation |
+| `StudyDefinition` | Portable study references, capability requirements, assignment-policy reference, data/AI/HMI requirements | Machine paths, vendor model bindings, secrets, world dynamics |
+| `LabProfile` | Machine/lab-local device, transport, calibration, secret and deployment bindings | Study/Condition mutation, participant assignment, claims of unsupported hardware |
+| `ResolvedTrialPlan` | Immutable exact assignment, definitions, seeds, bindings, scene roles, mode, policies, digests | Runtime observations or post-arm edits |
+| `WorldPort` | Pure-domain operations and read models needed from a simulation backend | Omniverse types in signatures; study/device/recording/AI policy |
+| `OmniverseWorldAdapter` | Stage/timeline/physics integration, main-thread commits, scene verification, Kit handles | Direct UI/provider/device access; a second backend implementation |
+| `SceneInterfaceManifest` | Stable logical role to prim-path/type/API/schema mapping for one scene | Renaming current protected prims or hiding compatibility failures |
+| `ActorOwnershipRegistry` | Registration and exclusive mutation leases scoped to run/epoch | Actor behavior or ownership by read-only systems |
+| `EgoControlAuthority` | Authorized ego source and transition state; one control command per step | Takeover threshold/wording/safety semantics not approved by researcher |
+| `TrafficProvider` | Traffic actors, provider state/seed, authorized traffic commands, reset/snapshot | Ego, Condition, HMI, provider switching during a trial |
+| `ScenarioRuntime` | Physical event sequence and approved scenario actor commands | Condition assignment or HMI personalization |
+| `DeviceHub` | Capability bindings, adapter lifecycle, samples, commands/acks, health/loss enforcement | Vendor assumptions in Study; direct ego/world control |
+| `TimeMapper` | Raw-clock preservation, anchors, mappings, uncertainty and phase-aware trial time | Unsupported accuracy guarantees or rewriting source timestamps |
+| `DecisionBroker` | Deadline/cancellation/provider execution and provenance | Final Condition/WarningPlan/world authority |
+| `WarningDecisionManager` | Scope validation and final `WarningPlan` construction | HMI execution and world mutation |
+| `Recorder` | Non-overwriting raw/event records, provenance, finalization/recovery | Hidden DV definitions or changes to the active trial |
+| UI view models | Render state and submit Control API commands | Persistence, manager construction, direct simulation mutation |
+
+Pure contracts (`StudyDefinition`, `ConditionDefinition`, `ResolvedTrialPlan`, device envelopes, recording
+records, AI request/proposal, time/authority records, and `WorldPort`) import no `omni`, `pxr`, Kit UI, or
+vendor SDK. Adapter packages depend inward on those contracts.
+
+### R2.4 Public Control API / `StudyService`
+
+`StudyService` is the authoritative application facade. R1's `PlatformRuntime` remains the internal
+composition and execution engine; it is not exposed as a widget-owned singleton. The current
+`ScenarioEditor -> ScenarioManager` calls are preserved initially through a compatibility adapter, then the
+GUI becomes a normal client of `StudyService`.
+
+Conceptual versioned operations are:
+
+```text
+load_study(source_ref)              -> StudyHandle + source provenance
+validate(study_handle)              -> ValidationReport
+preflight(study_handle, lab_ref)    -> PreflightReport
+resolve(session_context, choices)   -> ResolvedTrialPlan + digest
+arm(plan_digest)                    -> ArmedRun
+start_session(session_context)      -> SessionHandle
+start_trial(armed_run)              -> CommandReceipt
+pause(reason)                       -> CommandReceipt
+abort(reason)                       -> FinalizationReceipt
+reset(target="trial")               -> CommandReceipt + new epoch
+get_status()                        -> immutable PlatformStatus
+subscribe_events(filter, cursor)    -> ordered read-only event stream
+finalize(outcome)                   -> ImmutableRunManifest
+```
+
+- Commands carry request/correlation IDs and return accepted, rejected, and completed outcomes. Repeated
+  requests use defined idempotency behavior; a client timeout does not imply a command did not execute.
+- Static `validate` changes nothing. `preflight` discovers scene, lab, device, provider, storage, and backend
+  readiness without silently binding the first device. `resolve` selects exact immutable definitions and
+  bindings. `arm` rechecks required health, reserves a non-overwriting run, freezes mode/registries/plan, and
+  starts recording before world or external output.
+- Illegal state transitions fail explicitly. A representative state flow is
+  `EMPTY -> LOADED -> VALIDATED -> PREFLIGHTED -> RESOLVED -> ARMED -> RUNNING <-> PAUSED -> FINALIZING ->
+  FINALIZED`, with explicit `ABORTED`/`FAULTED` exits and reset creating a new trial epoch.
+- `pause` behavior for simulation, devices, AI deadlines, HMI, and trial time is part of the resolved policy;
+  the service cannot invent it. Abort, reset, and shutdown are bounded and fail-safe.
+- Researcher Studio, Python SDK, CLI/validation runner, and any separately approved remote adapter all call
+  this service. A future remote adapter would add authentication and authorization without bypassing service
+  preconditions.
+
+### R2.5 `LabProfile`: portable requirements, local bindings
+
+The portable `StudyDefinition` declares versioned capabilities such as `gaze_2d`, `steering_input`,
+`throttle_input`, `brake_input`, and `tactile_output`, including channel, unit, rate, calibration, and time
+requirements. It does not name Tobii, Pupil Labs, Logitech, Fanatec, a COM port, IP address, ROS domain, or
+secret.
+
+`LabProfile_v1` is machine/laboratory-local:
+
+```text
+capability requirement
+  -> compatible candidates from allowlisted plugins
+  -> explicit lab binding and stable device identity
+  -> calibration artifact + time mapping + loss policy
+  -> frozen ResolvedCapabilityBinding in the TrialPlan
+```
+
+Required behavior:
+
+- **Resolution:** match capability ID/version, direction, units/channels, required rate/latency properties,
+  plugin/platform compatibility, and approved safety class. Ambiguity is shown to the experimenter and blocks
+  resolution until a binding is selected.
+- **Required versus optional:** a missing or unhealthy required capability blocks arm. An optional capability
+  may be absent only if the Study declares an allowed degraded state; absence and consequence are recorded.
+  No substitute or fixed fallback is selected silently.
+- **Machine-local configuration:** endpoints, runtime paths, display layout, USB/serial selectors,
+  network/ROS/LSL settings, storage roots, and sidecar details remain outside the portable Study.
+- **Secrets:** the profile stores secret references only. A lab secret provider resolves them at runtime;
+  values never enter Study bundles, resolved-plan exports, participant records, or support bundles.
+- **Calibration:** immutable artifacts include procedure/version, device identity and firmware, operator,
+  timestamp/expiry, quality result, units/transforms, and hash. Expired, mismatched, or failed required
+  calibration blocks arm.
+- **Identity:** bind serial/device/source identity where available and record actual identity, firmware,
+  adapter, transport, and connection epoch. Never bind the first enumerated device silently.
+- **Preflight/provenance:** discovery is read-only; connection/self-test is bounded; the report records
+  candidates, selected bindings, plugin/runtime versions, calibration, clock health, and failures.
+- **Failure:** loss follows the resolved `abort`, `pause`, `safe_output_then_abort`, or `continue_degraded`
+  policy. Only researcher-approved policies are valid; reconnect revalidates identity, calibration, epoch,
+  and command expiry.
+
+This is an extensible vendor-neutral device/plugin architecture, not a universal-hardware-compatibility claim.
+Every concrete adapter, device/firmware combination, and lab configuration requires validation.
+
+### R2.6 Explicit runtime modes
+
+Mode is selected before resolution and frozen into the `ResolvedTrialPlan` and armed run. It cannot change
+while armed or running. A change requires finalize/abort, return to an unarmed state, re-resolve, and re-arm.
+
+| Mode | Purpose and clients | Timing | Allowed mutation | Recording requirement |
+|---|---|---|---|---|
+| `AUTHORING` | Researcher Studio creates/inspects Studies, scenes, Conditions, and profiles; no participant trial | Interactive wall-paced preview; not a scientific timing claim | Draft/config and authorized scene edits; no active trial/world controller | Audit source edits and validation reports as project artifacts; never participant trial data |
+| `PARTICIPANT` | Rendered real-time human-in-the-loop run with devices, HMI, AI, and participant input | Validated real-time pacing; record actual step/render/device timing and missed deadlines | Only resolved authorities may mutate world/output; definitions and bindings frozen | Full non-overwriting run, raw inputs, authority/HMI/provider/device outcomes, clocks and provenance |
+| `VALIDATION` | Automated QA, deterministic scheduling, parameter sweeps, headless or controlled rendering | Fixed/manual stepping where validated; rendering may be controlled/omitted | Scripted QA authority only; simulated adapters by default; production data roots forbidden | Structured TASK-0001-derived evidence, seeds/config/environment and comparison tolerances |
+| `REPLAY` | Inspect or republish recorded inputs/events/provider responses; compare reruns where valid | Recorded event time, controlled step, or inspection clock, always identified | Original run immutable; replay writes a new replay/derived result; live providers disabled unless explicitly comparing | Source run/digests, replay method, substitutions, mapping revisions, divergence metrics and tolerances |
+
+All modes share `StudyService`, contracts, validation/resolution, lifecycle, `WorldPort`, registries, clock
+model, health/status, and recorder interfaces. They differ by clients, adapters, pacing/rendering, mutation
+permissions, and output namespace.
+
+Validation can require exact pure-domain results and deterministic kinematic traffic. PhysX or cross-machine
+replay uses measured equivalence, tolerances, and environment provenance. R2 makes no unsupported
+bitwise-PhysX promise.
+
+### R2.7 `EgoControlAuthority`
+
+Potential control sources implement a pure `EgoControlSource` contract and emit timestamped, epoch-scoped
+`EgoControlRequest` values; they never write PhysX attributes. Sources may later include autonomous,
+keyboard, wheel/pedals, scripted QA, external ROS/autonomy, and replay controllers.
+
+Conceptual states are `AUTOMATED`, `TRANSITION_TO_MANUAL`, `MANUAL`, `TRANSITION_TO_AUTOMATION`, and
+`EMERGENCY_STOP`. Exact takeover thresholds, debounce, timing, acknowledgment, safe-state behavior,
+participant wording, and emergency-stop policy remain researcher decisions.
+
+For each step, the authority component:
+
+1. accepts requests only from registered healthy sources in the current resolved plan and epoch;
+2. evaluates the approved transition policy and records rejected, stale, or conflicting requests;
+3. selects at most one authorized command;
+4. sends one `AuthorizedEgoCommand` through `WorldPort`; and
+5. records separately: **takeover request issued**, **participant physical input detected**, **authority
+   transfer completed**, and **actual control applied/acknowledged**.
+
+Physical input is evidence, not automatically authority transfer unless the approved policy says so. A
+takeover request is not evidence of participant response. The v0.8 `EgoController` retains its calibrated
+PhysX automation/manual behavior until a separately approved task wraps it; TASK-0002 changes no behavior or
+thresholds.
+
+### R2.8 `ActorOwnershipRegistry`
+
+Every dynamic actor is registered with a stable logical actor ID, resolved backend identity/prim path, actor
+kind, creating/attaching provider, permitted command family, run ID, and trial epoch. Registration describes
+the actor; mutation requires a separate exclusive ownership lease.
+
+- `acquire(actor_id, owner_id, command_scope, epoch)` succeeds only when unowned and compatible with the
+  resolved plan. Duplicate or overlapping ownership fails preflight/arm or faults the offending plugin; it is
+  never last-writer-wins.
+- The registry records acquisition, rejection, release, actor creation/attachment/destruction, and
+  applied-command provenance.
+- Reset invalidates old-epoch leases, performs safe/reset actions, verifies release, and creates fresh leases.
+  Shutdown releases in reverse ownership order. A crashed owner causes commands to be rejected and invokes
+  the resolved loss policy.
+- Actors already present in `highway_v4_physics.usda` are attached rather than respawned; protected paths
+  remain intact. Future spawned actors remain owned by their provider through destruction.
+- Perception may receive read-only snapshots but cannot acquire a mutation lease. Recorder, AI, UI, Observer,
+  and devices are also non-owners; device requests must pass through an explicit authority.
+
+Default MVP ownership is ego -> `EgoControlAuthority`; current five traffic actors ->
+`DeterministicTrafficProvider`; future scenario-created dynamic actors -> their registered scenario actor
+controller.
+
+### R2.9 `TrafficProvider`
+
+The provider port is intentionally narrower than a traffic simulator:
+
+```text
+TrafficProvider.describe() -> ProviderDescriptor
+TrafficProvider.preflight(plan, scene_roles) -> Report
+TrafficProvider.prepare(plan, world_port, ownership_registry) -> registrations
+TrafficProvider.step(StepContext, read_only_world) -> command requests
+TrafficProvider.snapshot() -> immutable provider/actor state
+TrafficProvider.reset(new_epoch) -> reset outcome
+TrafficProvider.stop(deadline) -> release/despawn outcome
+```
+
+`DeterministicTrafficProvider` is the MVP default and wraps the existing v0.8 kinematic placement, ramp,
+speed, and reset algorithms without semantic change. It attaches to the five current traffic prims, acquires
+exclusive leases, records configuration/seed—including `none` when no RNG exists—algorithm/software version
+and actual state, and releases leases on reset/shutdown.
+
+Future `ReactiveTrafficProvider`, `SUMOTrafficProvider`, and `ReplayTrafficProvider` are interface examples,
+not approved implementations. A plan names one provider and exact configuration. Selection may change only
+between unarmed trials through validation/resolution/preflight; an unavailable provider blocks arm. The
+provider cannot be hot-switched or silently replaced during a trial. Failure invokes the explicit trial loss
+policy and is logged.
+
+Any future SUMO adapter must make step ownership, seed, actor mapping, latency, version, and reset/restart
+behavior explicit and must not become Study, Condition, HMI, or participant-data authority.
+
+### R2.10 `SceneInterfaceManifest`
+
+`SceneInterfaceManifest_v1` gives modules stable logical roles while retaining current prim paths as
+protected compatibility contracts. A binding contains role ID/version, required/optional status, prim path,
+expected prim/type/API/schema, units/axis constraints, multiplicity, and optional capability metadata.
+
+The current `highway_v4` compatibility manifest initially maps at least:
+
+| Logical role | Current protected binding |
+|---|---|
+| `ego_vehicle` | `/World/WizardVehicle1/Vehicle` |
+| `driver_camera` / `participant_view` | `/World/WizardVehicle1/Vehicle/DriverCamera` |
+| `ego_cabin` | `/World/WizardVehicle1/Vehicle/SimulatorCabin` |
+| `ego_collision` | `/World/WizardVehicle1/Vehicle/ChassisCollision` |
+| traffic actor roles | The five existing `/World/DrivingDemo/...Vehicle` roots in `docs/USD_PATHS.md` |
+| `road_surface`, traffic spawn roles | Added only when an approved scene task defines validated paths; otherwise explicitly unavailable rather than guessed |
+
+Preflight resolves the root layer and paths, verifies existence, uniqueness, expected APIs/types,
+meters-per-unit/up axis and access, and emits a digested report with scene/root-layer and resolved-asset
+provenance. A missing required role blocks arm; optional absence is explicit. Runtime modules consume resolved
+role handles from `WorldPort`, not arbitrary strings.
+
+The manifest does not conceal breaking changes: current paths continue to be validated by
+`validate_usd_paths.py` and TASK-0001 until a separately approved migration exists. This task does not edit
+the scene.
+
+### R2.11 Researcher, participant, and observer UX boundaries
+
+- **Researcher/Experimenter Console:** may show participant/session entry, study/trial/mode,
+  validation/preflight, device/calibration/AI/traffic/backend/recording health, start/pause/reset/abort/finalize,
+  and collapsed developer diagnostics. It issues Control API commands and receives status/events; it does not
+  construct managers, own files, or alter an armed plan.
+- **Participant View:** contains the simulation and only HMI/information permitted by the active Condition.
+  It never exposes participant ID, condition label, assignment, provider prompt/output, experimenter controls,
+  device health, logs, diagnostics, or hidden annotations.
+- **Observer View:** optional and read-only. It subscribes to an allowlisted, privacy-filtered projection and
+  cannot acquire lifecycle, actor, device, HMI, or assignment authority. Remote observation is not an MVP
+  commitment.
+
+Authorization and redaction occur in application projections, not by trusting widgets to hide fields. All
+views use `StudyService`; only permitted researcher roles may submit lifecycle mutations.
+
+### R2.12 Scenario extensibility and future interoperability
+
+Scenario remains the physical world/event sequence; Condition remains the experimental manipulation.
+External standards and generators cannot cross that boundary.
+
+1. **Simple data-driven Scenario:** current `llm_pda_scenario_v2` semantics evolve only through explicit
+   schemas and migrations. This is the normal MVP path.
+2. **Parameterized Scenario:** a pure generator expands approved ranges, factor grids, and seeds into concrete
+   validated Scenario snapshots. Values, generator version, seed, and output are frozen in each
+   `ResolvedTrialPlan`.
+3. **Generative Scenario:** a future Scenic 3.x adapter may sample constrained or rare-event scenes. It records
+   source digest, Scenic/model/interface versions, seed, generation attempts/rejections, and the concrete
+   normalized scenario. Unreviewed generator code never becomes hidden runtime policy.
+
+Future ASAM adapters are bounded:
+
+- OpenDRIVE maps supported static road-network content into an approved scene asset/interface mapping.
+- OpenSCENARIO XML maps supported dynamic entities, maneuvers, and events into a conversion report and
+  internal Scenario definition.
+- Unsupported or ambiguous constructs fail or require explicit researcher mapping; they are never dropped
+  silently.
+- Original bytes/version and mapping-tool/version remain in provenance.
+
+Once reviewed, resolved, and armed, the **internal concrete `ScenarioDefinition` snapshot** is scientifically
+authoritative for intended behavior, while recorded observations remain authoritative for what actually
+happened. ASAM and Scenic never control Study, Condition assignment, AI personalization, HMI policy,
+participant data, or lab policy.
+
+### R2.13 Revised device architecture
+
+R1's adapter/transport split remains, now anchored by `LabProfile`, `ActorOwnershipRegistry`, modes, and
+`EgoControlAuthority`:
+
+```text
+Study capability requirement
+  -> LabProfile resolver
+  -> DeviceBinding
+       adapter + transport + identity + calibration + loss/time policy
+  -> DeviceHub lifecycle and bounded sample/command queues
+  -> DeviceSample / DeviceCommand / CommandAck
+  -> TimeMapper + Recorder
+  -> allowlisted feature consumers
+
+wheel/pedal sample -> input evidence -> EgoControlSource request
+                   -> EgoControlAuthority -> WorldPort
+
+tactile WarningPlan -> HMI Router -> device command/ack
+                    -> actual-delivery record
+```
+
+Simulated adapters are mandatory before hardware. A steering wheel/pedal integration exposes physical samples
+independently from authority and actual PhysX application. One approved eye-tracking adapter or LSL
+measurement path preserves source timestamps, host receive time, calibration, mapping uncertainty, quality,
+and loss.
+
+Native, blocking, or ABI-sensitive SDKs remain candidates for supervised sidecars. Required loss, optional
+degradation, safe output, reconnect, buffering/drop, and calibration policies are plan data, not adapter
+defaults. No support is claimed for untested vendors.
+
+### R2.14 Revised data, time, AI, and replay architecture
+
+R1's immutable run layout, raw/derived split, clock anchors, async AI proposal boundary, and actual-HMI records
+remain. R2 adds:
+
+- frozen runtime mode;
+- LabProfile ID/digest and redacted binding resolution;
+- scene-manifest, source, and root-layer digests;
+- WorldPort/adapter identity;
+- actor ownership acquisition/release/rejection;
+- distinct takeover-request, physical-input, authority-transition, selected-control, and applied-control events;
+- traffic-provider ID/version/config/seed, actor mapping, reset/switch decisions, and actual state;
+- Control API request/receipt/completion, state transition, client role, and idempotency result;
+- replay source/digest, recorded-versus-live substitutions, time policy, comparison domain/tolerance, and divergence;
+- device requirement, candidate/binding decision, actual identity, calibration, health/loss, and optional-degradation rationale.
+
+AI still returns only a deadline-bounded `DecisionProposal`. `WarningDecisionManager` validates the immutable
+Condition's independently authorized delivery/message scopes and creates `WarningPlan`. Local fixed and
+recorded-response providers are the MVP baseline. Cloud LLM, RAG corpus/prompt/privacy/fallback, and richer
+embodiment require separate researcher decisions. Replay uses recorded provider responses by default; a
+live-provider comparison is a new run, not reproduction of the original.
+
+The existing v0.8 Condition-snapshot defect remains explicit: `ExperimentLogger.start_trial` reassigns its
+`condition` argument to the context's condition-ID string and then stores that string in `condition_snapshot`.
+TASK-0002 does not repair it.
+
+This scientific-provenance defect moves to the **first immediate standalone bugfix task**, before—or at latest
+immediately before—major runtime migration. That fix must preserve old files, add regression tests for a full
+normalized snapshot, and pass TASK-0001 runtime QA. It must not remain deferred or be hidden inside a broad
+architecture rewrite.
+
+### R2.15 Platform MVP v1 boundary
+
+#### Must have for MVP v1
+
+- Omniverse/Kit as the only supported backend through pure `WorldPort` and `OmniverseWorldAdapter`.
+- Unchanged current PhysX ego and deterministic kinematic traffic, wrapped incrementally rather than replaced.
+- Versioned `StudyDefinition`, existing-semantics Scenario and Condition definitions, immutable
+  `ResolvedTrialPlan`, relocation-stable content digest, and separate run identity.
+- `LabProfile`, capability resolver, secret references, calibration/identity, and required/optional loss policy.
+- `SceneInterfaceManifest` for `highway_v4`, retaining all protected paths and validators.
+- Public `StudyService` used by Researcher Studio plus a documented Python surface and thin CLI for
+  validate/preflight/resolve/status and controlled Validation Mode. A network API is not required.
+- `PlatformRuntime` unified lifecycle, explicit modes, registry freeze/epochs, safe reset/shutdown, and
+  GUI-as-client migration with Researcher/Participant isolation.
+- `ActorOwnershipRegistry`, `EgoControlAuthority`, and `TrafficProvider` wrapping current behavior before a
+  real wheel commands ego.
+- Device/transport contracts, simulated adapters/fault injection, then one validated steering-wheel/pedal
+  path and one validated eye-tracking **or** LSL measurement path selected by the researcher/lab.
+- Phase-aware simulation step/time, host monotonic/wall time, source device timestamps, clock mappings, and
+  explicit uncertainty.
+- Existing CSV/event compatibility plus corrected full Condition snapshot, immutable plan/provenance,
+  non-overwrite/finalization, authority/device/HMI/AI actual-outcome records, and replay-compatible envelopes.
+- Existing fixed provider and local/replay compatibility; no cloud dependency required to run a Study.
+- TASK-0001 automated and real-Kit tiered QA extended for services, modes, authority, devices, timing, and data.
+- A usable end-to-end workflow that configures supported studies without changing simulator-core Python.
+
+#### Should have after MVP
+
+- Additional validated device/vendor adapters and transports, plus richer calibration/time-alignment tooling.
+- Richer study builder, researcher-approved assignment plugins, and improved replay/comparison UI.
+- One separately approved cloud LLM/RAG/embodied-AI vertical with privacy, deadlines, recorded replay, and
+  actual output provenance.
+- More scene manifests, scenarios, analysis exporters, and participant/session/data-management tools.
+- Locked lab app/dependencies, clean-machine installer/diagnostics, SBOM/licensing, and upgrade/rollback
+  refinements.
+
+#### Future / optional
+
+- SUMO or reactive traffic, Scenic generation, and ASAM interoperability.
+- ROS 2, CAN, distributed deployment, remote Control API, and cloud orchestration.
+- Public third-party marketplace, untrusted-plugin sandboxing/signing, and broad SDK guarantees.
+- Any second simulation backend. `WorldPort` prevents needless coupling; it is not a commitment to build one.
+
+This boundary keeps the platform useful after every accepted migration and avoids speculative enterprise
+infrastructure before the next study.
+
+### R2.16 End-to-end researcher workflow mapped to owners
+
+| Researcher step | Owning module/service | Frozen/audited output |
+|---|---|---|
+| Open platform | App lifecycle + `PlatformRuntime` | App/Kit/core/plugin provenance and AUTHORING status |
+| Create/select Study | Studio -> `StudyService` -> Study repository | Source-preserved Study draft/version |
+| Select Scenario | Study service/scenario catalog | Scenario reference; no Condition content |
+| Define/select Conditions | Condition repository/editor | Immutable versioned Condition sources |
+| Configure traffic/events | Scenario editor/validator | Physical-world/event config and seed |
+| Configure autonomy | Scenario/control-policy config | Control requirement; no hidden takeover policy |
+| Configure AI/embodiment | Condition + provider/HMI catalogs | Provider scope/context/prompt IDs and modality requirements |
+| Select device capabilities | Study editor | Portable required/optional capabilities |
+| Resolve through LabProfile | Capability resolver / DeviceHub preflight | Candidate report and explicit local bindings |
+| Configure logging/measures | Study data policy + recorder/analysis registries | Raw streams, derived-pipeline refs, privacy/retention refs |
+| Validate | `StudyService.validate` | Schema/cross-reference/migration report |
+| Preflight | Service + scene/lab/backend/storage/provider health | Non-mutating readiness report |
+| Enter participant/session | Session service | Session context under approved identity policy |
+| Resolve/freeze TrialPlan | Resolver | Snapshots, bindings, mode, seeds, and digests |
+| Arm | Service/runtime/recorder/registries | Exclusive run reservation, health check, frozen epoch/registries |
+| Run | `StudyService.start_trial` -> `PlatformRuntime` | Lifecycle, world/device/AI/HMI/data facts |
+| Monitor | Experimenter Console | Read-only status/health; Participant View isolated |
+| Complete/abort | Service + runtime safe stop | Outcome, reason, released authorities/outputs |
+| Finalize synchronized data | Recorder + TimeMapper | Inventory/hashes, raw clocks/mappings, provenance |
+| Export/analyze | Export/analysis adapters | Derived/versioned products; raw remains unchanged |
+
+Most supported studies are assembled from versioned definitions, catalogs, LabProfile bindings, and approved
+plugins. New core Python is needed only for genuinely new platform capabilities, not ordinary Study
+configuration.
+
+### R2.17 Revised migration roadmap
+
+Every row is a separate task, approval, Implementation, independent QA, and researcher-acceptance cycle.
+Approval of R2 authorizes none.
+
+| Stage | Bounded outcome | Useful capability preserved/added | Exit and rollback principle |
+|---|---|---|---|
+| `C0` immediate correctness | Repair only the Condition-snapshot defect. | v0.8 studies keep running with truthful assignment provenance. | Unit plus actual-run log proof, four commands, TASK-0001 PASS; rollback code only, never participant data. |
+| `F1` MVP contract foundation | Pure definitions, mode/authority/world/device contracts, LabProfile and SceneInterfaceManifest schemas, resolver/digests; no runtime wiring. | Portable, auditable Study validation. | Exact domain fixtures and legacy semantics; unused shadow package removable. |
+| `F2` MVP application seam | `StudyService` + `PlatformRuntime` compatibility facade; GUI client; Python/CLI validation; current order retained. | Same simulator operable outside widgets. | A/B state/event/HMI/log equivalence and handle cleanup; facade can route to accepted manager. |
+| `F3` MVP world ownership seam | `WorldPort`, Omniverse adapter, highway manifest, actor registry, deterministic traffic wrapper. | Explicit mutation ownership with current scene/traffic unchanged. | Duplicate-owner/read-only rejection and TASK-0001 parity; seam removable. |
+| `F4` MVP ego/mode/record seam | Wrap current ego in authority model; freeze mode/plan; record the four control/takeover facts and provenance. | Safe path for human control and replay evidence. | Automated/manual/TOR parity, reset/abort/re-enable evidence, legacy exports preserved. |
+| `U1` usable device/time platform | Simulated device/fault adapters and clocks, then separately selected wheel/pedals and eye/LSL path. | Real participant Study can bind lab hardware portably. | Researcher-set calibration/loss/time tolerances and lab QA; optional adapters disable cleanly. |
+| `U2` MVP workflow completion | Study builder workflow, separated views, preflight UX, replay inspection, deployment checks. | Ordinary studies constructed without core edits. | Clean-machine/lab workflow and full Study rehearsal with TASK-0001-derived QA. |
+| `P1+` post-MVP | More devices, replay/builder/analysis, separately approved cloud AI/embodiment. | Incremental research breadth. | Each plugin/provider earns contract, privacy, lab, and runtime acceptance. |
+| `E1+` optional ecosystem | SUMO, Scenic, ASAM, ROS 2, CAN, remote/distributed, marketplace, or another backend only when justified. | Interoperability without weakened authority. | Adapter-specific compatibility/security/equivalence gates and removable integrations. |
+
+The order prioritizes the working v0.8.0 baseline, immediate scientific correctness, reversible shadow
+contracts, observable equivalence, and useful research capability before ecosystem breadth.
+
+### R2.18 Updated technical risks and unknowns
+
+| Risk/unknown | Consequence | Required control or bounded investigation |
+|---|---|---|
+| GUI service extraction alters update order/lifecycle | Timing or behavior regression | Compatibility facade, event/state/log A/B oracle, and real-Kit TASK-0001 before removing direct path |
+| Incorrect Kit/physics callback phase | Control/perception/event skew | Measure installed Kit 110.2 phase ordering under Participant and Validation pacing |
+| PhysX reproducibility overstated | Invalid replay claim | Declare comparison domain/tolerance/environment; exact only where tested |
+| Ownership scope too coarse/fine | Duplicate writers or unusable composition | Spike actor IDs, children, and command scopes; fail closed |
+| Authority policy changes takeover semantics | Scientific/safety change | Keep policy and thresholds researcher-owned; parity wrapper first |
+| Capability matching hides vendor assumptions | Nonportable Study | Versioned units/rates/calibration constraints; ambiguity blocks |
+| Optional-device degradation changes exposure | Experimental confound | Study enumerates allowed degradation and logs it |
+| Scene validation misses API differences | Wrong actor/late failure | Validate prim/type/API/units/up axis/root assets and retain path tests |
+| UI projection leaks assignment or PII | Bias/privacy breach | Allowlisted read models, role authorization, redaction tests |
+| Fixed-step Validation differs from Participant timing | False confidence | Mode-specific QA plus rendered participant-equivalent gate |
+| Replay mixes live and recorded dependencies | Misleading reproducibility | Record every substitution; original immutable; comparison is new run |
+| External mapping drops semantics | Imported scenario changes meaning | Preserve source, conversion report, unsupported-construct failure, researcher review |
+| Native SDK/LSL/ROS conflicts with Kit | Crash, leak, frame stall | Simulators first; sidecar/in-process spike; pinned offline dependencies |
+| Public API freezes too early | Compatibility burden | Keep v1 local and narrow; defer remote stability promise |
+| Infrastructure delays studies | Lost research utility | Enforce MVP list and per-stage usable outcome |
+
+Remaining spikes do not block logical design review: exact Kit phase; `WorldPort` command/snapshot granularity;
+actor-child ownership; capability-version matching; first wheel and eye/LSL choice; SDK isolation;
+loss/calibration/time tolerances; and replay equivalence metrics.
+
+### R2.19 Deliberately not being built
+
+- No CARLA, BeamNG, alternate Omniverse physics, or other backend adapter.
+- No replacement for the PhysX ego, calibrated steering behavior, current scene, or deterministic kinematic
+  traffic in TASK-0002.
+- No SUMO integration, reactive/massive traffic, crash simulator, map catalog, or autonomous-perception
+  sensor catalog.
+- No Scenic runtime, ASAM importer/exporter, ROS 2, CAN, remote API, distributed/cloud orchestration, or
+  multi-machine synchronization in MVP foundation work.
+- No public marketplace, arbitrary untrusted plugin execution, universal hardware support claim, or signing
+  system.
+- No agent-invented study factors, assignment rules, DVs, thresholds, HMI intensity, wording, prompts/RAG,
+  privacy/fallback, loss policy, or safety behavior.
+- No Scenario/Condition merger, AI world mutation, Perception mutation, HMI condition decision, or silent
+  provider/device/traffic fallback.
+- No overwrite or migration of existing participant data and no replacement of TASK-0001 tooling/evidence.
+- No bitwise PhysX, device, network, cross-machine, or live-LLM reproducibility promise.
+- No implementation, QA invocation, release candidate, or phase authorization from TASK-0002.
+
+### R2.20 Recommended next bounded tasks — none authorized
+
+1. **Immediate Condition-snapshot provenance bugfix.** Correct only the logger's parameter-shadowing defect;
+   preserve old data/files/schema compatibility; add full-snapshot regression and real-Kit log proof.
+2. **Pure platform contracts and deterministic resolver.** Define Study/Scenario/Condition wrappers,
+   `ResolvedTrialPlan`, runtime mode, LabProfile/capability and SceneInterfaceManifest schemas, plus pure
+   World/authority/provider records. No runtime/UI wiring.
+3. **Control API compatibility facade.** Introduce local `StudyService`/`PlatformRuntime` around
+   `ScenarioManager`; route Studio through it; add Python and thin validate/preflight/status CLI; prove
+   behavior/lifecycle equivalence.
+4. **Omniverse world and ownership seam.** Implement the sole `OmniverseWorldAdapter`, highway manifest,
+   actor registry, and `DeterministicTrafficProvider` wrapper with duplicate-owner/read-only tests; preserve
+   algorithms and paths.
+5. **Ego authority parity wrapper.** Put current automation/manual/TOR behind `EgoControlAuthority`, initially
+   using current and scripted/simulated sources; log request/input/transfer/application separately. Real
+   wheel/pedals and eye/LSL require later separately approved vertical tasks and lab QA.
+
+These are recommendations for Orchestrator/researcher selection, not authorization to dispatch Implementation
+or QA.
+
+### R2.21 Verification and acceptance implications
+
+Any later implementation must preserve the four release-blocking commands and extend TASK-0001 rather than
+bypass it. R2 additionally requires contract tests for service preconditions/idempotency, portable lab
+resolution, mode freeze, scene roles, exclusive actor ownership, traffic-provider freeze/reset,
+ego-authority transitions, and read-only rejection; fault tests for missing/ambiguous/expired device bindings;
+and recording tests for all new provenance facts and non-overwrite behavior.
+
+Real-Kit QA must separately exercise AUTHORING, PARTICIPANT, VALIDATION, and REPLAY modes. It must retain
+baseline A/B Conditions, stable prims, PhysX ego, kinematic traffic, read-only Perception, TOR/HMI truth,
+deterministic reset, complete/reset/abort finalization, repeated enable/disable, natural exit, and exact
+repository/extension provenance. A test marked `NOT_EXECUTED` cannot support PASS.
+
+### R2.22 Requirements traceability — 15 mandatory additions
+
+- [x] 1. Public Control API / `StudyService`: R2.2-R2.4 and R2.16.
+- [x] 2. `LabProfile`: R2.5, R2.13, R2.15-R2.16.
+- [x] 3. Explicit runtime modes: R2.6, R2.14-R2.17.
+- [x] 4. `EgoControlAuthority`: R2.3, R2.7, R2.14, R2.17.
+- [x] 5. `ActorOwnershipRegistry`: R2.2-R2.3, R2.8.
+- [x] 6. `TrafficProvider`: R2.8-R2.9 and MVP/roadmap.
+- [x] 7. `SceneInterfaceManifest`: R2.3, R2.10 and MVP/roadmap.
+- [x] 8. Researcher/Participant/Observer separation: R2.2, R2.11, R2.15-R2.16.
+- [x] 9. Scenario extensibility plus ASAM/Scenic adapters: R2.1, R2.12.
+- [x] 10. Platform MVP v1 boundary: R2.15.
+- [x] 11. End-to-end researcher workflow: R2.16.
+- [x] 12. Product positioning/scope guard: R2 opening, R2.1, R2.15, R2.19.
+- [x] 13. Condition-snapshot defect: R2.14, roadmap `C0`, recommendation 1.
+- [x] 14. Backend neutrality without overengineering: R2.2-R2.3, R2.15, R2.19.
+- [x] 15. Revised roadmap: R2.17 and R2.20.
+
+### R2.23 Requirements traceability — 20 deliverables
+
+- [x] 1. Reference-platform lessons: R2.1.
+- [x] 2. Revised architecture diagram: R2.2.
+- [x] 3. Revised module/component boundaries: R2.3.
+- [x] 4. Control API design: R2.4.
+- [x] 5. LabProfile design: R2.5.
+- [x] 6. Runtime-mode model: R2.6.
+- [x] 7. EgoControlAuthority design: R2.7.
+- [x] 8. ActorOwnershipRegistry design: R2.8.
+- [x] 9. TrafficProvider design: R2.9.
+- [x] 10. SceneInterfaceManifest design: R2.10.
+- [x] 11. Researcher/Participant/Observer UX: R2.11.
+- [x] 12. Scenario interoperability/generation: R2.12.
+- [x] 13. Revised external-device architecture: R2.5 and R2.13.
+- [x] 14. Revised data/time/AI architecture: R2.6-R2.7 and R2.14.
+- [x] 15. Platform MVP v1: R2.15.
+- [x] 16. Workflow mapped to modules: R2.16.
+- [x] 17. Revised migration roadmap: R2.17.
+- [x] 18. Updated risks/unknowns: R2.18.
+- [x] 19. Explicit non-build list: R2.19.
+- [x] 20. Next 3-5 bounded tasks: R2.20.
+
+### R2.24 Authoritative sources and current/version assumptions
+
+Sources below were reviewed on 2026-09-09. Web `latest` pages are time-varying; future implementation must
+pin versions and verify installed APIs. The repository baseline remains v0.8.0 on Windows 11 with recorded
+Kit `110.2.0+feature.342835.698af100.gl`, Kit Python 3.12.13, and app `llmpda.sim` 0.1.0. The repository
+contains no CARLA, BeamNG, SUMO, Scenic, ASAM adapter, or Isaac Sim runtime dependency; these sources inform
+design only.
+
+**CARLA — official project documentation; release assumption 0.9.16, latest-tagged when reviewed**
+
+- [Introduction / client-server and API architecture](https://carla.readthedocs.io/en/latest/start_introduction/)
+- [Synchrony and time-step](https://carla.readthedocs.io/en/latest/adv_synchrony_timestep/)
+- [Traffic Manager architecture, registry, synchronous and deterministic modes](https://carla.readthedocs.io/en/latest/adv_traffic_manager/)
+- [Official CARLA releases](https://github.com/carla-simulator/carla/releases)
+
+CARLA conditions determinism on synchronous/fixed-step setup and lifecycle discipline. R2 borrows those
+controls, not its topology or a blanket guarantee.
+
+**BeamNG.tech / BeamNGpy — official documentation; BeamNGpy API 1.35.1; pages updated through August 2026**
+
+- [BeamNG.tech overview and scenario/Python tooling](https://documentation.beamng.com/beamng_tech/)
+- [BeamNGpy 1.35.1 reference](https://documentation.beamng.com/api/beamngpy/v1.35.1/beamngpy.html)
+- [Deterministic Mode and limitations](https://documentation.beamng.com/beamng_tech/deterministic_mode/)
+- [Headless Mode](https://documentation.beamng.com/beamng_tech/headless_mode/)
+- [Hardware-in-the-Loop and Driver-in-the-Loop](https://documentation.beamng.com/beamng_tech/hil_and_dil/)
+- [Driver-in-the-Loop](https://documentation.beamng.com/beamng_tech/hil_and_dil/dil/)
+
+BeamNG explicitly says deterministic mode does not make every scenario deterministic and DIL/HIL setups
+require authored configuration. R2 preserves those cautions.
+
+**NVIDIA Omniverse / Isaac Sim — official NVIDIA documentation; public Isaac Sim 6.0.0 uses Kit 110.1.1,
+while the validated custom app reports Kit 110.2.0**
+
+- [Isaac Sim workflows: GUI, extensions, standalone Python](https://docs.isaacsim.omniverse.nvidia.com/latest/introduction/workflows.html)
+- [Physics simulation fundamentals and separate rates](https://docs.isaacsim.omniverse.nvidia.com/latest/physics/simulation_fundamentals.html)
+- [SimulationApp lifecycle/headless control](https://docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.simulation_app/docs/index.html)
+- [Isaac Sim 6.0.0 release notes](https://docs.isaacsim.omniverse.nvidia.com/6.0.0/overview/release_notes.html)
+- [Omniverse Physics simulation control](https://docs.omniverse.nvidia.com/kit/docs/omni_physics/latest/dev_guide/simulation_control/simulation_control.html)
+- [Omniverse Physics limitations](https://docs.omniverse.nvidia.com/kit/docs/omni_physics/latest/dev_guide/guides/current_limitations.html)
+- [OpenUSD threading](https://openusd.org/release/api/_usd__page__multi_threading.html)
+
+Exact callback and simulation APIs must be checked against installed Kit 110.2. Isaac Sim's support for
+another experimental physics backend does not change the product decision: MVP v1 supports only this
+repository's Omniverse/PhysX path.
+
+**SUMO — official Eclipse SUMO documentation; current release 1.27.1 dated 2026-06-25**
+
+- [Downloads/current release](https://sumo.dlr.de/docs/Downloads.php)
+- [TraCI protocol and client-ordered stepping](https://sumo.dlr.de/docs/TraCI/Protocol.html)
+- [TraCI Python interface](https://sumo.dlr.de/docs/TraCI/Interfacing_TraCI_from_Python.html)
+- [Randomness and reproducibility](https://sumo.dlr.de/docs/Simulation/Randomness.html)
+- [Save and load, including RNG/model limitations](https://sumo.dlr.de/docs/Simulation/SaveAndLoad.html)
+
+SUMO informs the future provider contract only; no SUMO adapter is recommended for MVP implementation.
+
+**Scenic — official project documentation; stable release 3.1.1 dated 2026-05-07/08**
+
+- [Scenic 3.x overview](https://docs.scenic-lang.org/en/3.x/)
+- [Using Scenic programmatically](https://docs.scenic-lang.org/en/3.x/api.html)
+- [Interfacing to new simulators](https://docs.scenic-lang.org/en/3.x/new_simulator.html)
+- [Dynamic scenario execution](https://docs.scenic-lang.org/en/latest/reference/dynamic_scenarios.html)
+- [Official releases](https://github.com/BerkeleyLearnVerify/Scenic/releases)
+
+Scenic 3.1.1 is a future optional generator dependency, not an internal scenario replacement or MVP runtime
+dependency.
+
+**ASAM — official standards; OpenSCENARIO XML 1.4.0 and OpenDRIVE 1.9.0, both released 2026-05-19**
+
+- [ASAM OpenSCENARIO XML](https://www.asam.net/standards/detail/openscenario-xml/)
+- [ASAM OpenDRIVE](https://www.asam.net/standards/detail/opendrive/)
+- [OpenDRIVE 1.9.0 online specification](https://publications.pages.asam.net/standards/ASAM_OpenDRIVE/ASAM_OpenDRIVE_Specification/latest/specification/index.html)
+
+ASAM cautions that a standardized scenario does not guarantee identical results across simulators. R2
+therefore treats these standards as versioned interchange inputs with explicit mappings, not scientific or
+runtime authorities.
+
+R1's primary sources for Kit extension/configuration/events/USD context, OpenUSD composition/asset
+resolution, PhysX vehicle APIs, ROS 2, LSL, transport and clock protocols, Python clocks/queues, JSON Schema,
+Parquet, and provenance remain applicable where R2 retains those designs. R2 adds the comparative sources
+above rather than replacing the R1 source record.
+
+### R2.25 Researcher-controlled decisions still required
+
+- Approve, reject, or revise R2 architecture, MVP boundary, and roadmap; select which bounded task, if any,
+  is authorized separately.
+- Approve takeover/authority transitions, thresholds, emergency/safe behavior, and the scientific
+  interpretation of physical input.
+- Select the first wheel/pedal and eye-tracking-or-LSL path, required/optional status, calibration, loss,
+  reconnection, and timing tolerances.
+- Approve assignment/counterbalancing, DVs/measures, participant/session/privacy/retention/export, and
+  Observer disclosure policy.
+- Approve any cloud AI, prompt/RAG/context/privacy/deadline/fallback, and embodied-HMI behavior.
+- Decide public API compatibility period, remote API, supported deployment matrix, plugin
+  trust/signing/distribution, and optional interoperability priorities.
+
+No production code, tests, scenes, configuration, participant data, TASK-0001 tooling/evidence, runtime
+behavior, or release state was changed by R2. Implementation and QA were not invoked. Task status remains
+`DESIGN_REVIEW`.
+
+### R2 research handoff
+
+`RECOMMEND_DESIGN_REVIEW`
+
+`AWAITING_RESEARCHER_ARCHITECTURE_DECISION`
+
+## 15. Orchestrator Design Review - R2
+
+**Decision:** APPROVED FOR RESEARCHER REVIEW
+**Reviewed design revision:** R2 with the mandatory interpretations below
+**Workflow state:** DESIGN_REVIEW
+**Implementation authorization:** NONE
+
+The Orchestrator independently reviewed R2 against the researcher's revision request, preserved R1, the
+v0.8.0 architecture and scientific rules, stable USD interfaces, and TASK-0001's validation requirements.
+R2 satisfies all 15 mandatory additions and all 20 requested deliverables. The comparison borrows bounded
+principles rather than another product's architecture, keeps human-autonomy research as the product center,
+and confines MVP v1 to the existing Omniverse/PhysX backend.
+
+The following interpretations are mandatory if the researcher later approves R2:
+
+1. The Control API operation list is not an execution-order override. A session context and approved
+   assignment inputs must exist before any per-session `resolve` and `arm`; the end-to-end workflow in
+   R2.16 is authoritative for that ordering.
+2. Later task QA is applicability-scoped. The immediate Condition-snapshot bugfix uses the existing
+   TASK-0001 baseline and task-specific log verification; four-mode QA becomes mandatory as each mode is
+   introduced. No applicable runtime check may be marked `NOT_EXECUTED` and still support PASS.
+3. `WorldPort` is a dependency boundary only. MVP v1 implements and supports exactly
+   `OmniverseWorldAdapter`; no alternate-backend scaffold, adapter, compatibility claim, or validation work
+   is implied.
+4. Actor ownership and ego authority are fail-closed authorization boundaries, not permission to change
+   current control algorithms, takeover semantics, thresholds, calibrated steering, or safety behavior.
+5. `SceneInterfaceManifest` initially describes and validates the existing protected paths. It does not
+   rename/reparent prims, weaken `validate_usd_paths.py`, or invent unavailable roles.
+6. The C0/F1-F4/U1-U2/P1+/E1+ roadmap labels are planning identifiers, not task IDs or approvals. Each
+   selected step requires a new task manifest, frozen scope, Implementation handoff, independent QA, and
+   researcher acceptance.
+7. The Condition-snapshot defect is the first recommended corrective task, but this review neither repairs
+   it nor authorizes creation or implementation of that task.
+
+Review evidence:
+
+- R1 prefix compared byte-for-byte with the persisted pre-R2 file content: unchanged.
+- R2 subsections R2.1 through R2.25: present and sequential.
+- Mandatory-addition traceability: 15/15.
+- Deliverable traceability: 20/20.
+- Source record: official/current platform and standards documentation with explicit review/version
+  assumptions; implementation must re-verify installed or time-varying APIs.
+- Scope: only this manifest changed; production, tests, scenes, configuration, participant data, and
+  TASK-0001 infrastructure/evidence were not modified.
+- Structural check: `git diff --check` PASS.
+
+R2 is coherent and suitable for researcher decision. It is not approved for implementation.
+
+## 16. Researcher Handoff - R2
+
+**Route:** AWAITING_RESEARCHER_ARCHITECTURE_DECISION
+**Researcher decision:** PENDING
+**Implementation Agent:** NOT_INVOKED
+**QA Agent:** NOT_INVOKED
+
+The researcher may approve, reject, or request revision of R2 and may separately choose a bounded next task.
+Until explicit authorization is recorded, TASK-0002 remains in `DESIGN_REVIEW` and no implementation or QA
+may begin.
