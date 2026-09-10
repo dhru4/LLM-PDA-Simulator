@@ -1,0 +1,304 @@
+{
+  "schema": "llm_pda_repository_memory_v1",
+  "schema_version": 1,
+  "catalog_id": "repository-memory-v1",
+  "built_against_commit": "200f07993a3619afb5899071eb90c22bac48140a",
+  "tasks": [
+    {
+      "task_id": "task-0001",
+      "title": "Runtime QA Environment",
+      "task_class": "UNSPECIFIED_LEGACY",
+      "authority_status": "USER_ACCEPTED",
+      "accepted_or_approved_commit": "516c9ebd1de0a2f7dd0e8fc65c6c0b218d01c9e4",
+      "domains": ["runtime_qa"],
+      "artifacts": ["docs/tasks/completed/TASK-0001-runtime-qa-environment.md"],
+      "changed_domains": [],
+      "changed_paths": [],
+      "source_refs": [
+        {"path": "docs/tasks/completed/TASK-0001-runtime-qa-environment.md", "commit": "516c9ebd1de0a2f7dd0e8fc65c6c0b218d01c9e4", "blob_oid": "e4420b5f9858e21a1b75f2095a818b33a2223e1c", "sha256": "b0f4c003e3872adcedc198be51fb0262414405d2e3b865d934cd26a329a8f975", "section": "Sections 27-29"}
+      ],
+      "validation_ids": ["val-task-0001-qa4"]
+    },
+    {
+      "task_id": "task-0002-r2",
+      "title": "Target Modular Platform Architecture R2",
+      "task_class": "UNSPECIFIED_LEGACY",
+      "authority_status": "APPROVED_DESIGN",
+      "accepted_or_approved_commit": "200f07993a3619afb5899071eb90c22bac48140a",
+      "domains": ["architecture", "governance"],
+      "artifacts": ["docs/tasks/active/TASK-0002-target-modular-platform-architecture.md"],
+      "changed_domains": [],
+      "changed_paths": [],
+      "source_refs": [
+        {"path": "docs/tasks/active/TASK-0002-target-modular-platform-architecture.md", "commit": "200f07993a3619afb5899071eb90c22bac48140a", "blob_oid": "43738467a3e129b863bbdc16cb6125d32e97d4e5", "sha256": "e0e5a211fd09afd74826d4d440264af1b50e22a9de835050585d200ec908f75c", "section": "R2 sections 14 and 17"}
+      ],
+      "validation_ids": []
+    },
+    {
+      "task_id": "task-0004",
+      "title": "Harness Efficiency v1",
+      "task_class": "CLASS_B",
+      "authority_status": "USER_ACCEPTED",
+      "accepted_or_approved_commit": "9451ec2eafcdacabb479e4d95426090889d3d081",
+      "domains": ["governance", "qa_harness"],
+      "artifacts": ["docs/tasks/completed/TASK-0004-harness-efficiency-v1.md"],
+      "changed_domains": [],
+      "changed_paths": [],
+      "source_refs": [
+        {"path": "docs/tasks/completed/TASK-0004-harness-efficiency-v1.md", "commit": "9451ec2eafcdacabb479e4d95426090889d3d081", "blob_oid": "35def4f608f24d9f2021d75b6f0d9d84023aec51", "sha256": "718bc767b851af16edc3e49becd2e0c48783dc295536040610072d2e39b77a82", "section": "Sections 5 and 11-13; QA cycles 4-5"}
+      ],
+      "validation_ids": ["val-task-0004-qa5"]
+    },
+    {
+      "task_id": "task-0005",
+      "title": "Condition Snapshot Provenance Correctness Fix",
+      "task_class": "CLASS_B",
+      "authority_status": "USER_ACCEPTED",
+      "accepted_or_approved_commit": "047e4bc7cc1f3c61d25d93c995c009286154e813",
+      "domains": ["logging_provenance"],
+      "artifacts": ["docs/tasks/completed/TASK-0005-condition-snapshot-provenance-correctness.md"],
+      "changed_domains": ["logging_provenance"],
+      "changed_paths": ["extension/llm_pda.simulator/llm_pda_simulator/experiment_logger.py", "tests/test_experiment_logger.py"],
+      "source_refs": [
+        {"path": "docs/tasks/completed/TASK-0005-condition-snapshot-provenance-correctness.md", "commit": "047e4bc7cc1f3c61d25d93c995c009286154e813", "blob_oid": "15dfe1bef7d8caaf07c057e5882cdb3e16c00838", "sha256": "387698b6c4d9a2fc0274db0a590dbf55e705f532fd9fad1f3705a3aa984542a9", "section": "Sections 3 and 9-13"}
+      ],
+      "validation_ids": ["val-task-0005-qa2"]
+    },
+    {
+      "task_id": "task-0006",
+      "title": "Harness Integrity Repair",
+      "task_class": "CLASS_B",
+      "authority_status": "USER_ACCEPTED",
+      "accepted_or_approved_commit": "2a92cf8587861857c0d6ec6599e09cd6f18fd96a",
+      "domains": ["governance", "qa_harness"],
+      "artifacts": ["docs/tasks/completed/TASK-0006-harness-integrity-repair.md"],
+      "changed_domains": [],
+      "changed_paths": [],
+      "source_refs": [
+        {"path": "docs/tasks/completed/TASK-0006-harness-integrity-repair.md", "commit": "2a92cf8587861857c0d6ec6599e09cd6f18fd96a", "blob_oid": "bd47741ea823601068c8b5729cc84c0ee00f3c5c", "sha256": "e4f1e1f9679f2b0e7373dc1a92db8a5b70667ef07d959e824a17818e99db6669", "section": "Sections 7, 9, 10, and 13"}
+      ],
+      "validation_ids": ["val-task-0006-qa1"]
+    }
+  ],
+  "experiences": [
+    {
+      "experience_id": "exp-harness-lifecycle-path-and-exact-domain-map",
+      "status": "VERIFIED",
+      "signatures": [{"signature_id": "harness-stale-task-path", "kind": "offline_harness", "code": "STALE_PATH_OR_UNKNOWN_DOMAIN", "tokens": ["docs/tasks/active", "docs/tasks/completed", "unknown_domain"]}],
+      "domains": ["logging_provenance", "qa_harness"],
+      "components": ["qa_harness"],
+      "paths": ["tests/test_experiment_logger.py"],
+      "tests": ["tests/test_experiment_logger.py"],
+      "symptom": "Stale TASK-0004 active-path fixtures and an unmapped logger test blocked harness use.",
+      "root_cause": "Accepted-task relocation was absent from two fixtures and the exact test lacked a domain map.",
+      "verified_solution": "Apply the two exact active-to-completed fixture changes and only logging_provenance:[tests/test_experiment_logger.py], retaining a negative unmapped-path regression.",
+      "source_task_id": "task-0006",
+      "source_commit": "2a92cf8587861857c0d6ec6599e09cd6f18fd96a",
+      "source_refs": [{"path": "docs/tasks/completed/TASK-0006-harness-integrity-repair.md", "commit": "2a92cf8587861857c0d6ec6599e09cd6f18fd96a", "blob_oid": "bd47741ea823601068c8b5729cc84c0ee00f3c5c", "sha256": "e4f1e1f9679f2b0e7373dc1a92db8a5b70667ef07d959e824a17818e99db6669", "section": "Sections 7, 9, 10, and 13"}],
+      "validation_ids": ["val-task-0006-qa1"],
+      "environment": {"os": null, "python": null, "kit_application": null, "kit_version": null},
+      "applicability": {"task_classes": [], "domains": ["logging_provenance", "qa_harness"], "components": ["qa_harness"], "environment_tags": [], "versions": [], "notes": "Applicable only on exact matching harness, domain, or logger-test context."},
+      "promotion": {"authority": "RESEARCHER_ACCEPTED_TASK_WITH_INDEPENDENT_QA_PASS", "task_id": "task-0006", "accepted_commit": "2a92cf8587861857c0d6ec6599e09cd6f18fd96a", "qa_validation_ids": ["val-task-0006-qa1"]}
+    },
+    {
+      "experience_id": "exp-locked-kit-log-acquisition",
+      "status": "VERIFIED",
+      "signatures": [{"signature_id": "kit-log-file-in-use", "kind": "python_exception", "code": "OSError:file_in_use", "tokens": ["OpenText", "being used by another process"]}],
+      "domains": ["runtime_qa"],
+      "components": ["kit_log_acquisition"],
+      "paths": [],
+      "tests": [],
+      "symptom": "TASK-0001 QA cycle 3 could not open the current Kit log although Kit lifecycle checks passed.",
+      "root_cause": "The log acquisition used an incompatible file-sharing and lifecycle assumption.",
+      "verified_solution": "Use writer-compatible read sharing, bounded retry/deadline/copy, and snapshot-stability gates without weakening size, marker, error, or finalization checks.",
+      "source_task_id": "task-0001",
+      "source_commit": "516c9ebd1de0a2f7dd0e8fc65c6c0b218d01c9e4",
+      "source_refs": [{"path": "docs/tasks/completed/TASK-0001-runtime-qa-environment.md", "commit": "516c9ebd1de0a2f7dd0e8fc65c6c0b218d01c9e4", "blob_oid": "e4420b5f9858e21a1b75f2095a818b33a2223e1c", "sha256": "b0f4c003e3872adcedc198be51fb0262414405d2e3b865d934cd26a329a8f975", "section": "Sections 22-27"}],
+      "validation_ids": ["val-task-0001-qa4"],
+      "environment": {"os": "Windows", "python": null, "kit_application": "llmpda.sim 0.1.0", "kit_version": "110.2.0+feature.342835.698af100.gl"},
+      "applicability": {"task_classes": [], "domains": ["runtime_qa"], "components": ["kit_log_acquisition"], "environment_tags": ["Windows"], "versions": ["kit:110.2.0+feature.342835.698af100.gl", "llmpda.sim:0.1.0"], "notes": "Windows, llmpda.sim 0.1.0, and the exact recorded Kit build only."},
+      "promotion": {"authority": "RESEARCHER_ACCEPTED_TASK_WITH_INDEPENDENT_QA_PASS", "task_id": "task-0001", "accepted_commit": "516c9ebd1de0a2f7dd0e8fc65c6c0b218d01c9e4", "qa_validation_ids": ["val-task-0001-qa4"]}
+    },
+    {
+      "experience_id": "exp-pre-qa-colocated-digest-bypass",
+      "status": "VERIFIED",
+      "signatures": [{"signature_id": "pre-qa-colocated-digest-bypass", "kind": "governance_integrity", "code": "FROZEN_OBLIGATION_SELF_ATTESTATION", "tokens": ["PRE_QA_READY", "deleted required obligation", "recomputed digest"]}],
+      "domains": ["governance", "qa_harness"],
+      "components": ["pre_qa_gate"],
+      "paths": [],
+      "tests": [],
+      "symptom": "TASK-0004 QA cycle 4 could delete PREQA-006, recompute the co-located digest, and still receive READY.",
+      "root_cause": "The candidate controlled both the frozen obligations and their integrity value.",
+      "verified_solution": "Use a separately protected anchor, caller-supplied canonical SHA-256, exact approval tuple, and candidate-to-anchor equality.",
+      "source_task_id": "task-0004",
+      "source_commit": "9451ec2eafcdacabb479e4d95426090889d3d081",
+      "source_refs": [{"path": "docs/tasks/completed/TASK-0004-harness-efficiency-v1.md", "commit": "9451ec2eafcdacabb479e4d95426090889d3d081", "blob_oid": "35def4f608f24d9f2021d75b6f0d9d84023aec51", "sha256": "718bc767b851af16edc3e49becd2e0c48783dc295536040610072d2e39b77a82", "section": "QA cycles 4-5 and researcher decision"}],
+      "validation_ids": ["val-task-0004-qa5"],
+      "environment": {"os": null, "python": null, "kit_application": null, "kit_version": null},
+      "applicability": {"task_classes": [], "domains": ["governance", "qa_harness"], "components": ["pre_qa_gate"], "environment_tags": [], "versions": [], "notes": "Applicable to the independently anchored Pre-QA trust boundary."},
+      "promotion": {"authority": "RESEARCHER_ACCEPTED_TASK_WITH_INDEPENDENT_QA_PASS", "task_id": "task-0004", "accepted_commit": "9451ec2eafcdacabb479e4d95426090889d3d081", "qa_validation_ids": ["val-task-0004-qa5"]}
+    },
+    {
+      "experience_id": "exp-repository-extension-shadowing",
+      "status": "VERIFIED",
+      "signatures": [{"signature_id": "repository-extension-shadowing", "kind": "runtime_provenance", "code": "DUPLICATE_EXTENSION_ID_SHADOWED_REPOSITORY_SOURCE", "tokens": ["/app/exts/devPaths", "duplicate ID", "repository_extension_selected"]}],
+      "domains": ["runtime_qa"],
+      "components": ["extension_provenance"],
+      "paths": [],
+      "tests": [],
+      "symptom": "TASK-0001 QA cycle 1 showed that --ext-folder selected the same-ID installed per-user extension, failed repository_extension_selected, and left later runtime checks NOT_EXECUTED.",
+      "root_cause": "The ordinary extension search-folder mechanism did not establish repository-source precedence when a duplicate ID was already registered.",
+      "verified_solution": "Pass a one-element /app/exts/devPaths pointing directly to the repository extension, enable exact ID llm_pda.simulator-0.8.0, and fail closed unless configured dev path, enabled ID, resolved extension path, module path, and loaded module __file__ all canonicalize beneath the expected repository root; do not alter the installed copy.",
+      "source_task_id": "task-0001",
+      "source_commit": "516c9ebd1de0a2f7dd0e8fc65c6c0b218d01c9e4",
+      "source_refs": [
+        {"path": "docs/qa/evidence/TASK-0001/20260909T201825254Z-36a123c134a94d24baf56c56a266a013/kit_probe_evidence.json", "commit": "516c9ebd1de0a2f7dd0e8fc65c6c0b218d01c9e4", "blob_oid": "ad65bfcac02062df86f1e6f5e69d9168e819f01c", "sha256": "a70ac5cb4c4c5dd341b590143cc03c04950bd9ee9b3d81b835a1d28807e8e423", "section": "/checks/repository_extension_selected"},
+        {"path": "docs/qa/evidence/TASK-0001/20260910T020716926Z-c8b0c6f8df884c4f96d0e611923cfe21/kit_probe_evidence.json", "commit": "516c9ebd1de0a2f7dd0e8fc65c6c0b218d01c9e4", "blob_oid": "2fc08800f66197ebc3aebcddd60055ed86cdcabb", "sha256": "57a20473045f6b4029bd839ca31772bbd5de85a9c9b74835691116861157bc78", "section": "/checks/repository_extension_selected"},
+        {"path": "docs/tasks/completed/TASK-0001-runtime-qa-environment.md", "commit": "516c9ebd1de0a2f7dd0e8fc65c6c0b218d01c9e4", "blob_oid": "e4420b5f9858e21a1b75f2095a818b33a2223e1c", "sha256": "b0f4c003e3872adcedc198be51fb0262414405d2e3b865d934cd26a329a8f975", "section": "Sections 10, 14-15, and 27-29"}
+      ],
+      "validation_ids": ["val-task-0001-qa4"],
+      "environment": {"os": "Windows", "python": null, "kit_application": "llmpda.sim 0.1.0", "kit_version": "110.2.0+feature.342835.698af100.gl"},
+      "applicability": {"task_classes": [], "domains": ["runtime_qa"], "components": ["extension_provenance"], "environment_tags": ["Windows"], "versions": ["kit:110.2.0+feature.342835.698af100.gl", "llmpda.sim:0.1.0"], "notes": "Windows, llmpda.sim 0.1.0, and the exact recorded Kit build only."},
+      "promotion": {"authority": "RESEARCHER_ACCEPTED_TASK_WITH_INDEPENDENT_QA_PASS", "task_id": "task-0001", "accepted_commit": "516c9ebd1de0a2f7dd0e8fc65c6c0b218d01c9e4", "qa_validation_ids": ["val-task-0001-qa4"]}
+    }
+  ],
+  "decisions": [
+    {
+      "decision_id": "dec-class-a-separate-exact-approval",
+      "decision_key": "class-a-activation-authority",
+      "status": "ACTIVE",
+      "statement": "Accepting a task never activates or reinstates CLASS A; only an independently verified exact ACTIVE registry entry with researcher approval for that exact pattern and version can do so.",
+      "rationale": "Task acceptance and reusable low-risk pattern authority are separate decisions, and Repository Memory supplies neither authority.",
+      "constraints": ["Memory cannot activate or reinstate CLASS A", "The exact pattern and version require researcher approval"],
+      "domains": ["governance", "qa_harness"],
+      "components": ["class_a_registry"],
+      "paths": ["docs/qa/class_a_patterns.json"],
+      "source_task_id": "task-0004",
+      "source_commit": "9451ec2eafcdacabb479e4d95426090889d3d081",
+      "source_refs": [
+        {"path": "AGENTS.md", "commit": "200f07993a3619afb5899071eb90c22bac48140a", "blob_oid": "98542c7604a1e74d7dae60c48471e3569f54940f", "sha256": "5a27a2b4242a4a54361fb0cb6e0966cab118532ced9409cfa41a832c0d988818", "section": "Task control"},
+        {"path": "docs/tasks/completed/TASK-0004-harness-efficiency-v1.md", "commit": "9451ec2eafcdacabb479e4d95426090889d3d081", "blob_oid": "35def4f608f24d9f2021d75b6f0d9d84023aec51", "sha256": "718bc767b851af16edc3e49becd2e0c48783dc295536040610072d2e39b77a82", "section": "Sections 5 and 11-13"}
+      ],
+      "validation_ids": ["val-task-0004-qa5"],
+      "applicability": {"task_classes": [], "domains": ["governance", "qa_harness"], "components": ["class_a_registry"], "environment_tags": [], "versions": [], "notes": "Applies only as a governance constraint, never as activation authority."},
+      "supersedes": null,
+      "superseded_by": null
+    },
+    {
+      "decision_id": "dec-pre-qa-independent-anchor",
+      "decision_key": "pre-qa-trust-anchor",
+      "status": "ACTIVE",
+      "statement": "Frozen Pre-QA obligations are accepted only against a separately protected approved anchor, externally supplied canonical digest, and exact approval tuple.",
+      "rationale": "A candidate must not self-attest a changed obligation set.",
+      "constraints": ["Candidate-to-anchor equality is mandatory", "Expected canonical digest is caller supplied"],
+      "domains": ["governance", "qa_harness"],
+      "components": ["pre_qa_gate"],
+      "paths": ["docs/qa/pre_qa_anchors/**"],
+      "source_task_id": "task-0004",
+      "source_commit": "9451ec2eafcdacabb479e4d95426090889d3d081",
+      "source_refs": [{"path": "docs/tasks/completed/TASK-0004-harness-efficiency-v1.md", "commit": "9451ec2eafcdacabb479e4d95426090889d3d081", "blob_oid": "35def4f608f24d9f2021d75b6f0d9d84023aec51", "sha256": "718bc767b851af16edc3e49becd2e0c48783dc295536040610072d2e39b77a82", "section": "QA cycles 4-5 and researcher decision"}],
+      "validation_ids": ["val-task-0004-qa5"],
+      "applicability": {"task_classes": [], "domains": ["governance", "qa_harness"], "components": ["pre_qa_gate"], "environment_tags": [], "versions": [], "notes": "Applies to deterministic Pre-QA trust-anchor validation."},
+      "supersedes": null,
+      "superseded_by": null
+    },
+    {
+      "decision_id": "dec-r2-target-and-phase-authority",
+      "decision_key": "target-architecture-roadmap",
+      "status": "ACTIVE",
+      "statement": "TASK-0002 R2 is the approved target architecture with bounded sequential child work C0 -> F1 -> F2 -> F3 -> F4 -> U1 -> U2.",
+      "rationale": "R2 authorizes no big-bang implementation; only C0 was authorized then, while F1 and later phases require separate tasks and approval.",
+      "constraints": ["F1 and later phases require separate approval", "No big-bang implementation is authorized"],
+      "domains": ["architecture", "governance"],
+      "components": ["platform_roadmap"],
+      "paths": ["docs/tasks/active/TASK-0002-target-modular-platform-architecture.md"],
+      "source_task_id": "task-0002-r2",
+      "source_commit": "200f07993a3619afb5899071eb90c22bac48140a",
+      "source_refs": [{"path": "docs/tasks/active/TASK-0002-target-modular-platform-architecture.md", "commit": "200f07993a3619afb5899071eb90c22bac48140a", "blob_oid": "43738467a3e129b863bbdc16cb6125d32e97d4e5", "sha256": "e0e5a211fd09afd74826d4d440264af1b50e22a9de835050585d200ec908f75c", "section": "Sections 14.19-14.20 and 17"}],
+      "validation_ids": [],
+      "applicability": {"task_classes": [], "domains": ["architecture", "governance"], "components": ["platform_roadmap"], "environment_tags": [], "versions": [], "notes": "Approved target and phase boundary only; not implementation authorization."},
+      "supersedes": null,
+      "superseded_by": null
+    },
+    {
+      "decision_id": "dec-scenario-condition-separation",
+      "decision_key": "scenario-condition-separation",
+      "status": "ACTIVE",
+      "statement": "Scenario describes the physical world and event sequence; Condition describes the experimental manipulation, and they remain independent concepts.",
+      "rationale": "This is a core approved scientific and platform constraint, not implementation authorization.",
+      "constraints": ["No Scenario and Condition merger or silent semantic change", "ScenarioRuntime must not own Condition assignment or HMI personalization"],
+      "domains": ["architecture", "scientific_semantics"],
+      "components": ["condition", "scenario_runtime"],
+      "paths": ["docs/tasks/active/TASK-0002-target-modular-platform-architecture.md"],
+      "source_task_id": "task-0002-r2",
+      "source_commit": "200f07993a3619afb5899071eb90c22bac48140a",
+      "source_refs": [{"path": "docs/tasks/active/TASK-0002-target-modular-platform-architecture.md", "commit": "200f07993a3619afb5899071eb90c22bac48140a", "blob_oid": "43738467a3e129b863bbdc16cb6125d32e97d4e5", "sha256": "e0e5a211fd09afd74826d4d440264af1b50e22a9de835050585d200ec908f75c", "section": "Sections 14.1, 14.3, 14.12, 14.19, and 17"}],
+      "validation_ids": [],
+      "applicability": {"task_classes": [], "domains": ["architecture", "scientific_semantics"], "components": ["condition", "scenario_runtime"], "environment_tags": [], "versions": [], "notes": "Applies to Scenario and Condition architecture and scientific semantics."},
+      "supersedes": null,
+      "superseded_by": null
+    }
+  ],
+  "validations": [
+    {
+      "validation_id": "val-task-0001-qa4",
+      "source_task_id": "task-0001",
+      "source_commit": "516c9ebd1de0a2f7dd0e8fc65c6c0b218d01c9e4",
+      "qa_cycle": 4,
+      "verdict": "PASS",
+      "execution": "EXECUTED",
+      "checks": ["acceptance wrapper", "invalid-path wrapper", "smoke wrapper"],
+      "environment": {"os": "Windows", "python": null, "kit_application": "llmpda.sim 0.1.0", "kit_version": "110.2.0+feature.342835.698af100.gl"},
+      "evidence_refs": [
+        {"path": "docs/qa/evidence/TASK-0001/20260910T020716926Z-c8b0c6f8df884c4f96d0e611923cfe21/wrapper_evidence.json", "commit": "516c9ebd1de0a2f7dd0e8fc65c6c0b218d01c9e4", "blob_oid": "c16158ca2512824df04338096c1a6c52b6ce5d10", "sha256": "d92d9258f33f98230610e02143609dcf699d7243d87665100e5d1d9aaad17b8b", "section": "/"},
+        {"path": "docs/qa/evidence/TASK-0001/20260910T020820205Z-3a2d261043ad4e5b89da18d44212829f/wrapper_evidence.json", "commit": "516c9ebd1de0a2f7dd0e8fc65c6c0b218d01c9e4", "blob_oid": "4fd14ded5039ab536ca62ef7b06405661baa66af", "sha256": "772b3aea8a6308f9e5bfecbee1523b6fe6e37ced5aed16c9049d80862823cb48", "section": "/"},
+        {"path": "docs/qa/evidence/TASK-0001/20260910T021030909Z-2e91369b5a6b4268a858de543aff099a/wrapper_evidence.json", "commit": "516c9ebd1de0a2f7dd0e8fc65c6c0b218d01c9e4", "blob_oid": "ccd32608bbfead6ec583694c09d35381bd82d916", "sha256": "bfe035d6e48ee8076d4e351a686f730bd6c26a4b8204da36ecd944579741bc02", "section": "/"},
+        {"path": "docs/tasks/completed/TASK-0001-runtime-qa-environment.md", "commit": "516c9ebd1de0a2f7dd0e8fc65c6c0b218d01c9e4", "blob_oid": "e4420b5f9858e21a1b75f2095a818b33a2223e1c", "sha256": "b0f4c003e3872adcedc198be51fb0262414405d2e3b865d934cd26a329a8f975", "section": "Sections 27-29"}
+      ],
+      "authorizes_reuse": false
+    },
+    {
+      "validation_id": "val-task-0004-qa5",
+      "source_task_id": "task-0004",
+      "source_commit": "9451ec2eafcdacabb479e4d95426090889d3d081",
+      "qa_cycle": 5,
+      "verdict": "PASS",
+      "execution": "EXECUTED",
+      "checks": ["Omniverse NOT_EXECUTED as inapplicable", "independent anchor adversarial checks", "offline project gates"],
+      "environment": {"os": "Windows", "python": null, "kit_application": null, "kit_version": null},
+      "evidence_refs": [{"path": "docs/tasks/completed/TASK-0004-harness-efficiency-v1.md", "commit": "9451ec2eafcdacabb479e4d95426090889d3d081", "blob_oid": "35def4f608f24d9f2021d75b6f0d9d84023aec51", "sha256": "718bc767b851af16edc3e49becd2e0c48783dc295536040610072d2e39b77a82", "section": "QA cycle 5 and researcher decision"}],
+      "authorizes_reuse": false
+    },
+    {
+      "validation_id": "val-task-0005-qa2",
+      "source_task_id": "task-0005",
+      "source_commit": "047e4bc7cc1f3c61d25d93c995c009286154e813",
+      "qa_cycle": 2,
+      "verdict": "PASS",
+      "execution": "MIXED_CURRENT_AND_REUSED",
+      "checks": ["74-test discovery current", "C0 checkpoint references reused", "Omniverse NOT_EXECUTED as inapplicable", "Pre-QA references reused", "build references reused", "project and USD validation references reused", "scope classification current"],
+      "environment": {"os": "Windows", "python": null, "kit_application": null, "kit_version": null},
+      "evidence_refs": [{"path": "docs/tasks/completed/TASK-0005-condition-snapshot-provenance-correctness.md", "commit": "047e4bc7cc1f3c61d25d93c995c009286154e813", "blob_oid": "15dfe1bef7d8caaf07c057e5882cdb3e16c00838", "sha256": "387698b6c4d9a2fc0274db0a590dbf55e705f532fd9fad1f3705a3aa984542a9", "section": "Sections 10 (QA cycle 2), 11, and 13"}],
+      "authorizes_reuse": false
+    },
+    {
+      "validation_id": "val-task-0006-qa1",
+      "source_task_id": "task-0006",
+      "source_commit": "2a92cf8587861857c0d6ec6599e09cd6f18fd96a",
+      "qa_cycle": 1,
+      "verdict": "PASS",
+      "execution": "EXECUTED",
+      "checks": ["Omniverse NOT_EXECUTED as inapplicable", "harness lifecycle paths", "logging provenance domain map", "offline project gates"],
+      "environment": {"os": "Windows", "python": null, "kit_application": null, "kit_version": null},
+      "evidence_refs": [{"path": "docs/tasks/completed/TASK-0006-harness-integrity-repair.md", "commit": "2a92cf8587861857c0d6ec6599e09cd6f18fd96a", "blob_oid": "bd47741ea823601068c8b5729cc84c0ee00f3c5c", "sha256": "e4f1e1f9679f2b0e7373dc1a92db8a5b70667ef07d959e824a17818e99db6669", "section": "Sections 10-13"}],
+      "authorizes_reuse": false
+    }
+  ],
+  "may_classify_task": false,
+  "may_activate_class_a": false,
+  "may_approve_implementation": false,
+  "may_approve_qa": false,
+  "may_authorize_pass_reused": false,
+  "may_mutate_requirements": false,
+  "may_override_repository_authority": false
+}

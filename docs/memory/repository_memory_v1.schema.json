@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://llm-pda.local/schemas/repository_memory_v1.schema.json",
+  "title": "LLM-PDA Repository Memory v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "schema_version", "catalog_id", "built_against_commit", "tasks", "experiences", "decisions", "validations", "may_classify_task", "may_activate_class_a", "may_approve_implementation", "may_approve_qa", "may_authorize_pass_reused", "may_mutate_requirements", "may_override_repository_authority"],
+  "properties": {
+    "schema": {"const": "llm_pda_repository_memory_v1"},
+    "schema_version": {"const": 1},
+    "catalog_id": {"const": "repository-memory-v1"},
+    "built_against_commit": {"$ref": "#/$defs/commit"},
+    "tasks": {"type": "array", "minItems": 5, "maxItems": 5, "items": {"$ref": "#/$defs/task"}},
+    "experiences": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"$ref": "#/$defs/experience"}},
+    "decisions": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"$ref": "#/$defs/decision"}},
+    "validations": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"$ref": "#/$defs/validation"}},
+    "may_classify_task": {"const": false},
+    "may_activate_class_a": {"const": false},
+    "may_approve_implementation": {"const": false},
+    "may_approve_qa": {"const": false},
+    "may_authorize_pass_reused": {"const": false},
+    "may_mutate_requirements": {"const": false},
+    "may_override_repository_authority": {"const": false}
+  },
+  "$defs": {
+    "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "id": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"},
+    "strings": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+    "ref": {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "commit", "blob_oid", "sha256", "section"],
+      "properties": {"path": {"type": "string", "minLength": 1}, "commit": {"$ref": "#/$defs/commit"}, "blob_oid": {"$ref": "#/$defs/commit"}, "sha256": {"$ref": "#/$defs/sha256"}, "section": {"type": "string", "minLength": 1}}
+    },
+    "environment": {
+      "type": "object", "additionalProperties": false,
+      "required": ["os", "python", "kit_application", "kit_version"],
+      "properties": {"os": {"type": ["string", "null"]}, "python": {"type": ["string", "null"]}, "kit_application": {"type": ["string", "null"]}, "kit_version": {"type": ["string", "null"]}}
+    },
+    "applicability": {
+      "type": "object", "additionalProperties": false,
+      "required": ["task_classes", "domains", "components", "environment_tags", "versions", "notes"],
+      "properties": {"task_classes": {"$ref": "#/$defs/strings"}, "domains": {"$ref": "#/$defs/strings"}, "components": {"$ref": "#/$defs/strings"}, "environment_tags": {"$ref": "#/$defs/strings"}, "versions": {"$ref": "#/$defs/strings"}, "notes": {"type": "string", "minLength": 1}}
+    },
+    "signature": {
+      "type": "object", "additionalProperties": false,
+      "required": ["signature_id", "kind", "code", "tokens"],
+      "properties": {"signature_id": {"$ref": "#/$defs/id"}, "kind": {"type": "string", "minLength": 1}, "code": {"type": "string", "minLength": 1}, "tokens": {"$ref": "#/$defs/strings"}}
+    },
+    "task": {
+      "type": "object", "additionalProperties": false,
+      "required": ["task_id", "title", "task_class", "authority_status", "accepted_or_approved_commit", "domains", "artifacts", "changed_domains", "changed_paths", "source_refs", "validation_ids"],
+      "properties": {"task_id": {"$ref": "#/$defs/id"}, "title": {"type": "string", "minLength": 1}, "task_class": {"enum": ["CLASS_A", "CLASS_B", "CLASS_C", "UNSPECIFIED_LEGACY"]}, "authority_status": {"enum": ["USER_ACCEPTED", "APPROVED_DESIGN"]}, "accepted_or_approved_commit": {"$ref": "#/$defs/commit"}, "domains": {"$ref": "#/$defs/strings"}, "artifacts": {"$ref": "#/$defs/strings"}, "changed_domains": {"$ref": "#/$defs/strings"}, "changed_paths": {"$ref": "#/$defs/strings"}, "source_refs": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/ref"}}, "validation_ids": {"$ref": "#/$defs/strings"}}
+    },
+    "experience": {
+      "type": "object", "additionalProperties": false,
+      "required": ["experience_id", "status", "signatures", "domains", "components", "paths", "tests", "symptom", "root_cause", "verified_solution", "source_task_id", "source_commit", "source_refs", "validation_ids", "environment", "applicability", "promotion"],
+      "properties": {"experience_id": {"$ref": "#/$defs/id"}, "status": {"enum": ["PROPOSED", "VERIFIED", "STALE", "REQUIRES_REVALIDATION", "RETIRED"]}, "signatures": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/signature"}}, "domains": {"$ref": "#/$defs/strings"}, "components": {"$ref": "#/$defs/strings"}, "paths": {"$ref": "#/$defs/strings"}, "tests": {"$ref": "#/$defs/strings"}, "symptom": {"type": "string", "minLength": 1}, "root_cause": {"type": "string", "minLength": 1}, "verified_solution": {"type": "string", "minLength": 1}, "source_task_id": {"$ref": "#/$defs/id"}, "source_commit": {"$ref": "#/$defs/commit"}, "source_refs": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/ref"}}, "validation_ids": {"$ref": "#/$defs/strings"}, "environment": {"$ref": "#/$defs/environment"}, "applicability": {"$ref": "#/$defs/applicability"}, "promotion": {"type": "object", "additionalProperties": false, "required": ["authority", "task_id", "accepted_commit", "qa_validation_ids"], "properties": {"authority": {"type": "string", "minLength": 1}, "task_id": {"$ref": "#/$defs/id"}, "accepted_commit": {"$ref": "#/$defs/commit"}, "qa_validation_ids": {"$ref": "#/$defs/strings"}}}}
+    },
+    "decision": {
+      "type": "object", "additionalProperties": false,
+      "required": ["decision_id", "decision_key", "status", "statement", "rationale", "constraints", "domains", "components", "paths", "source_task_id", "source_commit", "source_refs", "validation_ids", "applicability", "supersedes", "superseded_by"],
+      "properties": {"decision_id": {"$ref": "#/$defs/id"}, "decision_key": {"$ref": "#/$defs/id"}, "status": {"enum": ["ACTIVE", "SUPERSEDED", "REQUIRES_REVIEW"]}, "statement": {"type": "string", "minLength": 1}, "rationale": {"type": "string", "minLength": 1}, "constraints": {"$ref": "#/$defs/strings"}, "domains": {"$ref": "#/$defs/strings"}, "components": {"$ref": "#/$defs/strings"}, "paths": {"$ref": "#/$defs/strings"}, "source_task_id": {"$ref": "#/$defs/id"}, "source_commit": {"$ref": "#/$defs/commit"}, "source_refs": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/ref"}}, "validation_ids": {"$ref": "#/$defs/strings"}, "applicability": {"$ref": "#/$defs/applicability"}, "supersedes": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]}, "superseded_by": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]}}
+    },
+    "validation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["validation_id", "source_task_id", "source_commit", "qa_cycle", "verdict", "execution", "checks", "environment", "evidence_refs", "authorizes_reuse"],
+      "properties": {"validation_id": {"$ref": "#/$defs/id"}, "source_task_id": {"$ref": "#/$defs/id"}, "source_commit": {"$ref": "#/$defs/commit"}, "qa_cycle": {"type": "integer", "minimum": 1}, "verdict": {"enum": ["PASS", "FAIL"]}, "execution": {"enum": ["EXECUTED", "NOT_EXECUTED", "PASS_REUSED", "MIXED_CURRENT_AND_REUSED"]}, "checks": {"$ref": "#/$defs/strings"}, "environment": {"$ref": "#/$defs/environment"}, "evidence_refs": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/ref"}}, "authorizes_reuse": {"const": false}}
+    }
+  }
+}

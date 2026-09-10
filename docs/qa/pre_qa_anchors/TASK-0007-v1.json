@@ -1,0 +1,25 @@
+{
+  "schema": "llm_pda_pre_qa_anchor_v1",
+  "task_id": "TASK-0007",
+  "task_revision": "V1-R2",
+  "trust_design_revision": "HARNESS-EFFICIENCY-V1",
+  "source_commit": "200f07993a3619afb5899071eb90c22bac48140a",
+  "researcher_approval_reference": "REPOSITORY-MEMORY-V1-REQUEST-2026-09-10",
+  "obligations": [
+    {"requirement_id":"PREQA-001","description":"Repository Memory catalog exists","verification_type":"file_exists","target":"docs/memory/repository_memory_v1.json","required":true},
+    {"requirement_id":"PREQA-002","description":"Repository Memory schema exists","verification_type":"file_exists","target":"docs/memory/repository_memory_v1.schema.json","required":true},
+    {"requirement_id":"PREQA-003","description":"Read-only memory CLI exists","verification_type":"file_exists","target":"tools/memory/repository_memory.py","required":true},
+    {"requirement_id":"PREQA-004","description":"Repository Memory tests exist","verification_type":"file_exists","target":"tests/test_repository_memory.py","required":true},
+    {"requirement_id":"PREQA-005","description":"Exact catalog schema identifier is V1","verification_type":"value_equals","target":"docs/memory/repository_memory_v1.json#schema","expected":"llm_pda_repository_memory_v1","required":true},
+    {"requirement_id":"PREQA-006","description":"All Repository Memory offline and adversarial tests pass","verification_type":"test_passes","target":"tests.test_repository_memory","required":true},
+    {"requirement_id":"PREQA-007","description":"Authority non-escalation regression passes","verification_type":"test_passes","target":"tests.test_repository_memory.AuthorityBoundaryTests.test_memory_cannot_grant_governance_authority","required":true},
+    {"requirement_id":"PREQA-008","description":"Bounded deterministic packet regression passes","verification_type":"test_passes","target":"tests.test_repository_memory.PacketTests.test_default_and_hard_maximum_bounds_are_enforced","required":true},
+    {"requirement_id":"PREQA-009","description":"No CLASS A pattern is activated","verification_type":"value_equals","target":"docs/qa/class_a_patterns.json#patterns","expected":[],"required":true},
+    {"requirement_id":"PREQA-010","description":"Approved TASK-0002 R2 remains unchanged","verification_type":"path_unchanged","target":"docs/tasks/active/TASK-0002-target-modular-platform-architecture.md","reference":"200f07993a3619afb5899071eb90c22bac48140a","required":true},
+    {"requirement_id":"PREQA-011","description":"Accepted TASK-0001 remains unchanged","verification_type":"path_unchanged","target":"docs/tasks/completed/TASK-0001-runtime-qa-environment.md","reference":"516c9ebd1de0a2f7dd0e8fc65c6c0b218d01c9e4","required":true},
+    {"requirement_id":"PREQA-012","description":"Accepted TASK-0004 remains unchanged","verification_type":"path_unchanged","target":"docs/tasks/completed/TASK-0004-harness-efficiency-v1.md","reference":"9451ec2eafcdacabb479e4d95426090889d3d081","required":true},
+    {"requirement_id":"PREQA-013","description":"Accepted TASK-0006 remains unchanged","verification_type":"path_unchanged","target":"docs/tasks/completed/TASK-0006-harness-integrity-repair.md","reference":"2a92cf8587861857c0d6ec6599e09cd6f18fd96a","required":true},
+    {"requirement_id":"PREQA-014","description":"Accepted TASK-0005 remains unchanged","verification_type":"path_unchanged","target":"docs/tasks/completed/TASK-0005-condition-snapshot-provenance-correctness.md","reference":"047e4bc7cc1f3c61d25d93c995c009286154e813","required":true},
+    {"requirement_id":"PREQA-015","description":"Repository Memory authority and curation README exists","verification_type":"file_exists","target":"docs/memory/README.md","required":true}
+  ]
+}
