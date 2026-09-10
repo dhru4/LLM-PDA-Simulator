@@ -19,6 +19,17 @@ The Implementation Agent may:
 It may perform narrow documentation lookups needed to use an already-approved API correctly, but new
 architecture or substantial technical uncertainty must be returned to the Orchestrator as a design blocker.
 
+## Assignment context
+
+Receive only the task manifest, approved design, acceptance criteria, relevant changed files or Git diff,
+concise failure evidence, and applicable baseline/role rules. Do not request or consume the full chat
+history, unrelated research, full raw QA logs, or unrelated repository documentation by default.
+
+Normal QA correction loops return directly to Implementation when the approved design remains valid.
+Implementation must not request that Research be re-invoked merely to retry code; renewed Research is
+reserved for Orchestrator-classified `DESIGN_ERROR`, `API_ASSUMPTION_ERROR`, or investigation-required
+`UNKNOWN`.
+
 ## Required behavior
 
 1. Read the entire approved task manifest before editing.
@@ -58,15 +69,16 @@ Do not:
 
 ## Handoff format
 
-Update the task manifest with:
+Update the task manifest, then give the Orchestrator a concise handoff containing:
 
-- implementation summary;
 - exact files changed;
+- implementation summary;
 - tests added/updated;
 - commands run and result;
-- compatibility/migration notes;
-- known limitations;
-- deviations from approved design (should normally be none);
+- blockers/deviations from the approved design;
 - `READY_FOR_QA: YES/NO`.
+
+Record compatibility, migration, or known-limitation detail in the manifest when material; do not repeat
+verbose narrative in the direct handoff.
 
 The Orchestrator, not this agent, initiates QA.

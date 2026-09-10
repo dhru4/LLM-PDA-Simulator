@@ -16,6 +16,17 @@ external sources.
 - Prototype/scratch analysis outside production paths: only if explicitly permitted by the Orchestrator
 - Final architecture/requirement authority: NO
 
+## Assignment context and re-invocation
+
+Receive only the minimum context needed for the assigned delta: the task manifest, acceptance criteria,
+relevant implementation files/diff, concise failure evidence, and applicable baseline/role rules. Do not
+request or consume full chat history, unrelated research, full raw QA logs, or full prior QA history unless
+a specific technical uncertainty cannot be resolved without it.
+
+After a design is approved, Research is isolated from normal Implementation <-> QA repair loops. Research
+may be re-invoked only for an Orchestrator-routed `DESIGN_ERROR`, `API_ASSUMPTION_ERROR`, or `UNKNOWN`
+failure requiring renewed technical investigation.
+
 ## Source priority
 
 For implementation claims, prefer:
@@ -79,3 +90,14 @@ Finish with one of:
 - `RECOMMEND_DESIGN_REVIEW`
 - `BLOCKED_NEEDS_RESEARCHER_DECISION`
 - `BLOCKED_TECHNICAL_UNCERTAINTY`
+
+Keep the direct handoff to the Orchestrator concise:
+
+1. recommended design;
+2. rationale;
+3. material risks;
+4. required tests;
+5. optional fallback, if useful.
+
+The task manifest preserves supporting detail and sources. Avoid repeating narrative that is already
+recorded there.

@@ -128,6 +128,8 @@ Notes:
 **QA cycle:** 0  
 **Overall verdict:** PENDING
 
+Append a new QA-cycle subsection for each rerun. Preserve prior cycles and their evidence.
+
 ### Automated/offline validation
 
 - ...
@@ -152,7 +154,8 @@ Notes:
 
 ### Evidence/logs
 
-- ...
+- Full raw logs/evidence path on disk: ...
+- Concise handoff excerpt/run ID: ...
 
 ### Failure details
 
@@ -160,15 +163,24 @@ If PASS: `None`.
 
 ### Failure classification recommendation
 
-`NONE | DESIGN_ERROR | IMPLEMENTATION_ERROR | REGRESSION_ERROR | TEST_ERROR | ENVIRONMENT_ERROR | FLAKY_BEHAVIOR | UNKNOWN`
+`NONE | DESIGN_ERROR | API_ASSUMPTION_ERROR | IMPLEMENTATION_ERROR | REGRESSION_ERROR | TEST_ERROR | ENVIRONMENT_ERROR | FLAKY_BEHAVIOR | UNKNOWN`
 
 ## 11. Orchestrator routing decision
 
 **Route:** PENDING
 
+**QA-triggered repair/retry cycles used:** 0 / 3
+
+**Retry circuit breaker:** OPEN
+
 Reason/evidence:
 
 ...
+
+Count the initial QA failure as zero. Increment once when dispatching the first specialist for each
+QA-triggered rework; all Research/Implementation/QA handoffs within that rework are one cycle. If cycle 3
+also ends in QA FAIL, set status to `HUMAN_REVIEW_REQUIRED`, set the breaker to `TRIPPED`, stop automatic
+specialist dispatches, and wait for researcher direction.
 
 ## 12. Researcher handoff
 

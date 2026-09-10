@@ -4,9 +4,13 @@
 
 Define the independent QA gate between implementation and researcher testing.
 
-## Required QA layers
+## Required QA tiers
 
-### Layer 1 - Offline integrity
+Execute tiers in order. Stop at the first failing tier, issue FAIL, and return concise evidence. Do not
+spend Omniverse/runtime resources after an offline failure, and do not run full regression or edge cases
+after a smoke failure.
+
+### Tier 1 - Offline/static/unit integrity
 
 At minimum run from repository root:
 
@@ -22,19 +26,34 @@ For a release candidate also verify deterministic packaging with:
 python tools/build_extension.py
 ```
 
-### Layer 2 - Baseline regression
+If any required offline command fails, stop. Do not launch Omniverse.
+
+### Tier 2 - Minimal Omniverse smoke
+
+Only after tier 1 passes, execute the smallest runtime suite that proves the test environment and affected
+integration path are operational. As applicable, verify:
+
+- the intended Kit application launches;
+- the required scene loads;
+- the target extension enables from the intended source;
+- basic start/stop/reset control works;
+- stage/runtime state and current-run logs are observable;
+- Python/Kit errors are detectable; and
+- the launched runtime shuts down cleanly.
+
+Any required smoke check that fails or is `NOT_EXECUTED` stops QA before full regression.
+
+### Tier 3 - Full runtime regression and feature acceptance
 
 Verify applicable behaviors in `REGRESSION_BASELINE.md` and `docs/TEST_MATRIX.md`.
-
-### Layer 3 - Feature acceptance
 
 Exercise every acceptance criterion from the task manifest in Omniverse when the criterion is runtime
 behavior. Collect objective evidence where possible (state values, logs, timestamps, collision events,
 positions, warnings, controller state), not only visual impressions.
 
-### Layer 4 - Edge/adversarial testing
+### Tier 4 - Relevant edge/adversarial testing
 
-Select cases based on the task. Examples include:
+Only after all earlier tiers pass, select cases based on the task. Examples include:
 
 - repeated extension enable/disable;
 - repeated trial reset/start;
@@ -53,6 +72,21 @@ Select cases based on the task. Examples include:
 - aborted trial.
 
 These are examples, not a fixed checklist. The Research Agent and QA Agent must derive task-specific cases.
+
+## Log preservation and pruning
+
+Preserve complete raw Omniverse/Kit logs as evidence on disk. Do not paste or pass full logs to the
+Orchestrator or other specialists by default. QA handoffs contain only:
+
+- failing test/scenario;
+- exact failed assertion;
+- relevant traceback/error snippet;
+- affected module, prim, USD path, or extension;
+- timestamp/run ID;
+- small surrounding context required for diagnosis.
+
+Inspect or transmit a full log only when an agent or the Orchestrator explicitly identifies why it is
+needed.
 
 ## Evidence standard
 
@@ -83,3 +117,6 @@ unavailable, the QA Agent must not issue PASS.
 ## Rework rule
 
 Any production-code change after QA begins invalidates that cycle's PASS. Run a new QA cycle.
+
+QA does not initiate rework. The Orchestrator classifies the failure, counts any QA-triggered repair/retry
+cycle under `docs/DEVELOPMENT_WORKFLOW.md`, and decides whether another specialist may be invoked.

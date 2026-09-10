@@ -16,6 +16,22 @@ Examples:
 
 Default route: **Research / Solution Agent**.
 
+## API_ASSUMPTION_ERROR
+
+Use when an approved claim about an external or version-specific API, SDK, command-line option, extension
+resolver, USD/PhysX behavior, or device interface is disproved or insufficient even though the
+implementation followed the approved design.
+
+Examples:
+
+- an API signature or lifecycle differs in the installed version;
+- a command-line setting does not provide the documented or assumed precedence/isolation;
+- an extension resolver selects a different package than the approved design assumed;
+- a vendor SDK's runtime behavior contradicts the recorded design assumption.
+
+Default route: **Research / Solution Agent**. Route directly to Research rather than spending an
+Implementation attempt on a disproved API assumption.
+
 ## IMPLEMENTATION_ERROR
 
 Use when the approved design is sound but code/configuration does not implement it correctly.
@@ -78,8 +94,22 @@ Every failure should include:
 
 - classification recommendation;
 - failed test/scenario;
-- expected vs observed behavior;
+- exact failed assertion and expected vs observed behavior;
 - reproduction steps;
-- evidence/log path;
+- timestamp/run ID;
+- relevant traceback/error snippet and small surrounding context;
+- affected module, prim, USD path, extension, API, or device;
+- full evidence/log path on disk;
 - suspected component only if supported;
 - whether the failure blocks all further QA or other tests were still completed.
+
+Do not pass full raw Omniverse/Kit logs between agents by default. Preserve them on disk and inspect them
+only when explicitly required for diagnosis.
+
+## Retry accounting
+
+Classification determines the route; it does not bypass the circuit breaker. After the initial QA
+failure, the first specialist dispatch for each routed rework increments the task's QA-triggered
+repair/retry counter exactly once. A full downstream chain is one cycle. After the third repair cycle also
+fails QA, the Orchestrator sets `HUMAN_REVIEW_REQUIRED`, stops automatic specialist dispatches, and waits
+for researcher direction. See `docs/DEVELOPMENT_WORKFLOW.md`.
