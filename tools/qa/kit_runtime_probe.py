@@ -7,6 +7,7 @@ temporary command-line settings and validates the resulting Kit log.
 from __future__ import annotations
 
 import asyncio
+import importlib
 import json
 import os
 import traceback
@@ -16,6 +17,7 @@ from typing import Any
 from urllib.parse import unquote, urlparse
 
 import carb
+import carb.eventdispatcher
 import carb.settings
 import omni.kit.app
 import omni.timeline
@@ -23,7 +25,9 @@ import omni.usd
 
 
 SCHEMA = "llm_pda_kit_runtime_probe_v1"
+LIFECYCLE_SCHEMA = "llm_pda_kit_runtime_lifecycle_v1"
 EXTENSION_NAME = "llm_pda.simulator"
+EXTENSION_ID = "llm_pda.simulator-0.8.0"
 RUN_MARKER = "LLM_PDA_QA RUN_START"
 END_MARKER = "LLM_PDA_QA RUN_END"
 EXPECTED_ERROR_MARKER = "LLM_PDA_QA_EXPECTED_ERROR"
@@ -51,6 +55,10 @@ REQUIRED_CHECKS = (
     "post_reset_state",
 )
 
+_LIFECYCLE_OBSERVERS: list[Any] = []
+_LIFECYCLE_STATE: dict[str, Any] | None = None
+_LIFECYCLE_PATH: Path | None = None
+
 
 class ProbeFailure(RuntimeError):
     """A required runtime observation did not pass."""
@@ -76,6 +84,28 @@ def _local_path(value: str) -> Path:
         elif os.name == "nt" and value.startswith("/"):
             value = value[1:]
     return Path(value).resolve()
+
+
+def _canonical_path(value: str | os.PathLike[str]) -> str:
+    """Return a comparison-safe canonical path, resolving junctions where possible."""
+    return os.path.normcase(os.path.realpath(os.path.abspath(os.fspath(_local_path(str(value))))))
+
+
+def _is_at_or_beneath(value: str | os.PathLike[str], root: str | os.PathLike[str]) -> bool:
+    """Fail closed when two canonical paths cannot be compared or are on different drives."""
+    try:
+        canonical_value = _canonical_path(value)
+        canonical_root = _canonical_path(root)
+        return os.path.commonpath((canonical_value, canonical_root)) == canonical_root
+    except (OSError, TypeError, ValueError):
+        return False
+
+
+def _configured_dev_paths(settings: Any) -> list[str]:
+    value = settings.get("/app/exts/devPaths")
+    if not isinstance(value, (list, tuple)):
+        return []
+    return [str(item) for item in value]
 
 
 def _async_result_succeeded(result: Any) -> bool:
@@ -109,6 +139,81 @@ def _write_evidence(path: Path, evidence: dict[str, Any]) -> None:
     temporary = path.with_suffix(path.suffix + ".tmp")
     temporary.write_text(json.dumps(evidence, indent=2, sort_keys=True), encoding="utf-8")
     os.replace(temporary, path)
+
+
+def _checkpoint_lifecycle() -> None:
+    if _LIFECYCLE_PATH is not None and _LIFECYCLE_STATE is not None:
+        _LIFECYCLE_STATE["updated_utc"] = _utc_now()
+        _write_evidence(_LIFECYCLE_PATH, _LIFECYCLE_STATE)
+
+
+def _register_lifecycle_observers(run_id: str, lifecycle_path: Path) -> None:
+    global _LIFECYCLE_PATH, _LIFECYCLE_STATE
+    _LIFECYCLE_PATH = lifecycle_path
+    _LIFECYCLE_STATE = {
+        "schema": LIFECYCLE_SCHEMA,
+        "run_id": run_id,
+        "registered_utc": _utc_now(),
+        "updated_utc": None,
+        "post_quit": {"observed": False, "timestamp_utc": None},
+        "pre_shutdown": {"observed": False, "timestamp_utc": None},
+        "timeline_stop": {"attempted": False, "succeeded": False, "error": None},
+        "stage_close": {
+            "attempted": False,
+            "completed": False,
+            "succeeded": False,
+            "result": None,
+            "error": None,
+        },
+        "probe_finalized": False,
+        "run_end_emitted": False,
+        "observer_ownership_released": False,
+        "observer_count_before_release": None,
+        "observer_count_after_release": None,
+    }
+    _checkpoint_lifecycle()
+
+    dispatcher = carb.eventdispatcher.get_eventdispatcher()
+
+    def on_post_quit(event: Any) -> None:
+        if _LIFECYCLE_STATE is None:
+            return
+        _LIFECYCLE_STATE["post_quit"] = {
+            "observed": True,
+            "timestamp_utc": _utc_now(),
+            "event": _jsonable(event),
+        }
+        _checkpoint_lifecycle()
+        carb.log_info(f"LLM_PDA_QA LIFECYCLE_POST_QUIT run_id={run_id}")
+
+    def on_pre_shutdown(event: Any) -> None:
+        if _LIFECYCLE_STATE is None:
+            return
+        observer_count_before_release = len(_LIFECYCLE_OBSERVERS)
+        _LIFECYCLE_OBSERVERS.clear()
+        _LIFECYCLE_STATE["pre_shutdown"] = {
+            "observed": True,
+            "timestamp_utc": _utc_now(),
+            "event": _jsonable(event),
+        }
+        _LIFECYCLE_STATE["observer_count_before_release"] = observer_count_before_release
+        _LIFECYCLE_STATE["observer_count_after_release"] = len(_LIFECYCLE_OBSERVERS)
+        _LIFECYCLE_STATE["observer_ownership_released"] = not _LIFECYCLE_OBSERVERS
+        _checkpoint_lifecycle()
+        carb.log_info(f"LLM_PDA_QA LIFECYCLE_PRE_SHUTDOWN run_id={run_id}")
+
+    _LIFECYCLE_OBSERVERS.extend(
+        (
+            dispatcher.observe_event(
+                event_name=omni.kit.app.GLOBAL_EVENT_POST_QUIT,
+                on_event=on_post_quit,
+            ),
+            dispatcher.observe_event(
+                event_name=omni.kit.app.GLOBAL_EVENT_PRE_SHUTDOWN,
+                on_event=on_pre_shutdown,
+            ),
+        )
+    )
 
 
 def _record(
@@ -159,7 +264,9 @@ async def _run() -> None:
     app = omni.kit.app.get_app()
     run_id = settings.get_as_string("/llmPdaQa/runId") or "missing-run-id"
     evidence_path_text = settings.get_as_string("/llmPdaQa/evidencePath")
+    lifecycle_path_text = settings.get_as_string("/llmPdaQa/lifecyclePath")
     evidence_path = Path(evidence_path_text) if evidence_path_text else None
+    lifecycle_path = Path(lifecycle_path_text) if lifecycle_path_text else None
     evidence: dict[str, Any] = {
         "schema": SCHEMA,
         "run_id": run_id,
@@ -170,13 +277,17 @@ async def _run() -> None:
         "checks": [],
         "exception": None,
         "shutdown_requested": False,
+        "cleanup": None,
     }
     exit_code = 1
 
-    carb.log_info(f"{RUN_MARKER} run_id={run_id}")
     try:
         if evidence_path is None:
             raise ProbeFailure("Missing /llmPdaQa/evidencePath")
+        if lifecycle_path is None:
+            raise ProbeFailure("Missing /llmPdaQa/lifecyclePath")
+        _register_lifecycle_observers(run_id, lifecycle_path)
+        carb.log_info(f"{RUN_MARKER} run_id={run_id}")
         scene_path = _local_path(_setting(settings, "/llmPdaQa/scenePath"))
         expected_extension_root = _local_path(_setting(settings, "/llmPdaQa/extensionRoot"))
 
@@ -217,28 +328,57 @@ async def _run() -> None:
         evidence["stage_before_reset"] = observation
 
         extension_manager = app.get_extension_manager()
-        extension_manager.set_extension_enabled_immediate(EXTENSION_NAME, True)
         await _updates(app, 5)
-        enabled = bool(extension_manager.is_extension_enabled(EXTENSION_NAME))
+        configured_dev_paths = _configured_dev_paths(settings)
+        enabled = bool(extension_manager.is_extension_enabled(EXTENSION_ID))
         enabled_id = extension_manager.get_enabled_extension_id(EXTENSION_NAME)
         extension_dict = extension_manager.get_extension_dict(enabled_id) if enabled_id else None
         resolved_path_text = extension_manager.get_extension_path(enabled_id) if enabled_id else None
-        resolved_path = _local_path(resolved_path_text) if resolved_path_text else None
+        module_path_text = extension_manager.get_extension_path_by_module("llm_pda_simulator")
+        simulator_module = importlib.import_module("llm_pda_simulator")
+        module_file_text = getattr(simulator_module, "__file__", None)
+        resolved_path = _canonical_path(resolved_path_text) if resolved_path_text else None
+        module_path = _canonical_path(module_path_text) if module_path_text else None
+        module_file = _canonical_path(module_file_text) if module_file_text else None
+        expected_root = _canonical_path(expected_extension_root)
+        canonical_dev_paths = [_canonical_path(item) for item in configured_dev_paths]
         extension_observation = {
             "name": EXTENSION_NAME,
+            "requested_id": EXTENSION_ID,
             "enabled": enabled,
             "enabled_id": enabled_id,
             "resolved_path": str(resolved_path) if resolved_path else None,
-            "expected_path": str(expected_extension_root),
+            "module_path": str(module_path) if module_path else None,
+            "module_file": str(module_file) if module_file else None,
+            "configured_dev_paths": configured_dev_paths,
+            "canonical_dev_paths": canonical_dev_paths,
+            "expected_path": expected_root,
             "version": _extension_version(extension_dict),
         }
         evidence["extension"] = extension_observation
-        _record(evidence, "extension_enabled", enabled and bool(enabled_id), True, extension_observation)
+        _record(
+            evidence,
+            "extension_enabled",
+            enabled and enabled_id == EXTENSION_ID,
+            EXTENSION_ID,
+            extension_observation,
+        )
+        provenance_ok = (
+            len(canonical_dev_paths) == 1
+            and canonical_dev_paths[0] == expected_root
+            and enabled_id == EXTENSION_ID
+            and resolved_path is not None
+            and _is_at_or_beneath(resolved_path, expected_root)
+            and module_path is not None
+            and _is_at_or_beneath(module_path, expected_root)
+            and module_file is not None
+            and _is_at_or_beneath(module_file, expected_root)
+        )
         _record(
             evidence,
             "repository_extension_selected",
-            resolved_path == expected_extension_root,
-            str(expected_extension_root),
+            provenance_ok,
+            "one exact devPath and every enabled/path/module signal beneath the repository root",
             extension_observation,
         )
 
@@ -312,6 +452,60 @@ async def _run() -> None:
         }
         carb.log_error(f"LLM_PDA_QA PROBE_FAILURE run_id={run_id}: {traceback.format_exc()}")
     finally:
+        cleanup = {
+            "timeline_stop": {"attempted": True, "succeeded": False, "error": None},
+            "stage_close": {
+                "attempted": False,
+                "completed": False,
+                "succeeded": False,
+                "result": None,
+                "error": None,
+            },
+        }
+        try:
+            cleanup_timeline = omni.timeline.get_timeline_interface()
+            cleanup_timeline.stop()
+            await _updates(app, 2)
+            cleanup["timeline_stop"]["succeeded"] = not bool(cleanup_timeline.is_playing())
+            if not cleanup["timeline_stop"]["succeeded"]:
+                raise ProbeFailure("Timeline was still playing during probe cleanup")
+        except Exception as exc:
+            cleanup["timeline_stop"]["error"] = f"{type(exc).__name__}: {exc}"
+
+        try:
+            cleanup_context = omni.usd.get_context()
+            if cleanup_context.get_stage() is not None:
+                cleanup["stage_close"]["attempted"] = True
+                close_result = await cleanup_context.close_stage_async()
+                cleanup["stage_close"]["completed"] = True
+                cleanup["stage_close"]["result"] = _jsonable(close_result)
+                cleanup["stage_close"]["succeeded"] = cleanup_context.get_stage() is None
+                if not cleanup["stage_close"]["succeeded"]:
+                    raise ProbeFailure("USD stage remained open after close_stage_async")
+        except Exception as exc:
+            cleanup["stage_close"]["error"] = f"{type(exc).__name__}: {exc}"
+
+        evidence["cleanup"] = cleanup
+        cleanup_ok = (
+            cleanup["timeline_stop"]["succeeded"]
+            and cleanup["stage_close"]["attempted"]
+            and cleanup["stage_close"]["completed"]
+            and cleanup["stage_close"]["succeeded"]
+        )
+        if not cleanup_ok:
+            evidence["status"] = "FAIL"
+            exit_code = 1
+            if evidence["exception"] is None:
+                evidence["exception"] = {
+                    "type": "ProbeCleanupFailure",
+                    "message": "Timeline stop or awaited stage close did not complete successfully",
+                    "traceback": None,
+                }
+
+        if _LIFECYCLE_STATE is not None:
+            _LIFECYCLE_STATE["timeline_stop"] = cleanup["timeline_stop"]
+            _LIFECYCLE_STATE["stage_close"] = cleanup["stage_close"]
+            _checkpoint_lifecycle()
         evidence["finished_utc"] = _utc_now()
         evidence["shutdown_requested"] = True
         if evidence_path is not None:
@@ -323,10 +517,11 @@ async def _run() -> None:
                 )
                 exit_code = 1
         carb.log_info(f"{END_MARKER} run_id={run_id} status={evidence['status']}")
-        try:
-            await _updates(app, 2)
-        finally:
-            app.post_quit(exit_code)
+        if _LIFECYCLE_STATE is not None:
+            _LIFECYCLE_STATE["probe_finalized"] = True
+            _LIFECYCLE_STATE["run_end_emitted"] = True
+            _checkpoint_lifecycle()
+        app.post_uncancellable_quit(exit_code)
 
 
 asyncio.ensure_future(_run())
