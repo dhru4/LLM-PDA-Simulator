@@ -5,6 +5,7 @@ VEHICLE_LENGTH_M = 4.2
 
 TRAFFIC_PATHS = {
     "CenterFrontVehicle": "/World/DrivingDemo/CenterFrontVehicle",
+    "CenterRearVehicle": "/World/DrivingDemo/CenterRearVehicle",
     "LeftFrontVehicle": "/World/DrivingDemo/LeftFrontVehicle",
     "LeftRearVehicle": "/World/DrivingDemo/LeftRearVehicle",
     "RightFrontVehicle": "/World/DrivingDemo/RightFrontVehicle",
@@ -74,6 +75,10 @@ DEFAULTS = {
             "enabled": True, "lane": "center", "relation": "front",
             "placement_mode": "Gap", "placement_value": 19.8, "speed_mps": 8.0,
         },
+        "CenterRearVehicle": {
+            "enabled": True, "lane": "center", "relation": "rear",
+            "placement_mode": "Gap", "placement_value": 19.8, "speed_mps": 8.0,
+        },
         "LeftFrontVehicle": {
             "enabled": True, "lane": "left", "relation": "front",
             "placement_mode": "Gap", "placement_value": 29.8, "speed_mps": 10.0,
@@ -128,6 +133,10 @@ def normalize_scenario(raw):
     for name in TRAFFIC_PATHS:
         cfg = traffic_raw.get(name)
         if not isinstance(cfg, dict):
+            # The in-code baseline explicitly enables newly introduced actors,
+            # but pre-feature scenario JSON must retain its former traffic set.
+            if name == "CenterRearVehicle":
+                scenario["traffic"][name]["enabled"] = False
             continue
         for key in ("enabled", "lane", "relation", "placement_mode", "placement_value", "speed_mps"):
             if key in cfg:

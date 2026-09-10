@@ -23,6 +23,50 @@ class ScenarioModelTests(unittest.TestCase):
     def test_lane_centers_are_stable(self):
         self.assertEqual(m.LANE_X_M, {"left": -3.5, "center": 0.0, "right": 3.5})
 
+    def test_traffic_registry_and_new_default_are_explicit(self):
+        prior_names = {
+            "CenterFrontVehicle", "LeftFrontVehicle", "LeftRearVehicle",
+            "RightFrontVehicle", "RightRearVehicle",
+        }
+        self.assertEqual(set(m.TRAFFIC_PATHS), prior_names | {"CenterRearVehicle"})
+        self.assertEqual(len(m.TRAFFIC_PATHS), 6)
+        self.assertEqual(
+            m.TRAFFIC_PATHS["CenterRearVehicle"],
+            "/World/DrivingDemo/CenterRearVehicle",
+        )
+        self.assertEqual(
+            m.DEFAULTS["traffic"]["CenterRearVehicle"],
+            {
+                "enabled": True,
+                "lane": "center",
+                "relation": "rear",
+                "placement_mode": "Gap",
+                "placement_value": 19.8,
+                "speed_mps": 8.0,
+            },
+        )
+        self.assertEqual(-(19.8 + m.VEHICLE_LENGTH_M), -24.0)
+
+    def test_legacy_traffic_omission_disables_only_new_actor(self):
+        raw = {
+            "traffic": {
+                name: dict(cfg)
+                for name, cfg in m.DEFAULTS["traffic"].items()
+                if name != "CenterRearVehicle"
+            },
+            "events": m.DEFAULT_EVENTS,
+        }
+        normalized = m.normalize_scenario(raw)
+        self.assertFalse(normalized["traffic"]["CenterRearVehicle"]["enabled"])
+        for name in raw["traffic"]:
+            self.assertEqual(normalized["traffic"][name], m.DEFAULTS["traffic"][name])
+        self.assertEqual(normalized["events"], m.DEFAULT_EVENTS)
+
+    def test_explicit_new_baseline_keeps_new_actor_enabled(self):
+        normalized = m.normalize_scenario(m.DEFAULTS)
+        self.assertTrue(normalized["traffic"]["CenterRearVehicle"]["enabled"])
+        self.assertEqual(normalized["events"], m.DEFAULT_EVENTS)
+
 
 if __name__ == "__main__":
     unittest.main()

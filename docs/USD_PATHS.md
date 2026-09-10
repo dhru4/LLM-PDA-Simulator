@@ -13,6 +13,7 @@ a breaking change unless the runtime and tests are updated deliberately.
 ## Traffic roots
 
 - `/World/DrivingDemo/CenterFrontVehicle`
+- `/World/DrivingDemo/CenterRearVehicle`
 - `/World/DrivingDemo/LeftFrontVehicle`
 - `/World/DrivingDemo/LeftRearVehicle`
 - `/World/DrivingDemo/RightFrontVehicle`

@@ -19404,6 +19404,223 @@ def Xform "World"
             }
         }
 
+        def Xform "CenterRearVehicle" (
+            prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsCollisionAPI"]
+        )
+        {
+            bool physics:collisionEnabled = 1
+            bool physics:kinematicEnabled = 1
+            bool physics:rigidBodyEnabled = 1
+            double3 xformOp:translate = (0, 0, -2400)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+
+            def Cube "CollisionEnvelope" (
+                prepend apiSchemas = ["PhysicsCollisionAPI"]
+            )
+            {
+                bool physics:collisionEnabled = 1
+                double size = 1
+                token visibility = "invisible"
+                float3 xformOp:scale = (180, 120, 420)
+                double3 xformOp:translate = (0, 60, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Xform "Visual"
+            {
+                def Cube "Body" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </World/DrivingDemo/Materials/TrafficSilver>
+                    double size = 1
+                    float3 xformOp:scale = (178, 56, 408)
+                    double3 xformOp:translate = (0, 58, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                }
+
+                def Cube "CabinGlass" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </World/DrivingDemo/Materials/WindowGlass>
+                    double size = 1
+                    float3 xformOp:scale = (146, 48, 218)
+                    double3 xformOp:translate = (0, 101, -18)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                }
+
+                def Cube "Roof" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </World/DrivingDemo/Materials/TrafficSilver>
+                    double size = 1
+                    float3 xformOp:scale = (136, 9, 205)
+                    double3 xformOp:translate = (0, 128, -18)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                }
+
+                def Cube "Hood" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </World/DrivingDemo/Materials/TrafficSilver>
+                    double size = 1
+                    float3 xformOp:scale = (168, 22, 135)
+                    double3 xformOp:translate = (0, 78, 122)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                }
+
+                def Cube "Trunk" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </World/DrivingDemo/Materials/TrafficSilver>
+                    double size = 1
+                    float3 xformOp:scale = (168, 20, 90)
+                    double3 xformOp:translate = (0, 74, -155)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                }
+
+                def Cube "RearBumper" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </World/DrivingDemo/Materials/BumperDark>
+                    double size = 1
+                    float3 xformOp:scale = (166, 15, 12)
+                    double3 xformOp:translate = (0, 42, -211)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                }
+
+                def Cube "FrontBumper" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </World/DrivingDemo/Materials/BumperDark>
+                    double size = 1
+                    float3 xformOp:scale = (166, 15, 12)
+                    double3 xformOp:translate = (0, 42, 211)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                }
+
+                def Cube "TailLight_Left" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </World/DrivingDemo/Materials/TailLight>
+                    double size = 1
+                    float3 xformOp:scale = (42, 22, 8)
+                    double3 xformOp:translate = (-58, 69, -207)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                }
+
+                def Cube "HeadLight_Left" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </World/DrivingDemo/Materials/HeadLight>
+                    double size = 1
+                    float3 xformOp:scale = (42, 20, 8)
+                    double3 xformOp:translate = (-58, 70, 207)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                }
+
+                def Cube "TailLight_Right" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </World/DrivingDemo/Materials/TailLight>
+                    double size = 1
+                    float3 xformOp:scale = (42, 22, 8)
+                    double3 xformOp:translate = (58, 69, -207)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                }
+
+                def Cube "HeadLight_Right" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </World/DrivingDemo/Materials/HeadLight>
+                    double size = 1
+                    float3 xformOp:scale = (42, 20, 8)
+                    double3 xformOp:translate = (58, 70, 207)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                }
+
+                def Cube "RearWindow" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </World/DrivingDemo/Materials/WindowGlass>
+                    double size = 1
+                    float3 xformOp:scale = (138, 35, 6)
+                    double3 xformOp:translate = (0, 104, -129)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                }
+
+                def Cube "FrontWindow" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </World/DrivingDemo/Materials/WindowGlass>
+                    double size = 1
+                    float3 xformOp:scale = (138, 35, 6)
+                    double3 xformOp:translate = (0, 104, 93)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                }
+
+                def Cylinder "Wheel_LeftRear" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    uniform token axis = "X"
+                    double height = 24
+                    rel material:binding = </World/DrivingDemo/Materials/TireRubber>
+                    double radius = 33
+                    double3 xformOp:translate = (-94, 33, -132)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                }
+
+                def Cylinder "Wheel_LeftFront" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    uniform token axis = "X"
+                    double height = 24
+                    rel material:binding = </World/DrivingDemo/Materials/TireRubber>
+                    double radius = 33
+                    double3 xformOp:translate = (-94, 33, 132)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                }
+
+                def Cylinder "Wheel_RightRear" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    uniform token axis = "X"
+                    double height = 24
+                    rel material:binding = </World/DrivingDemo/Materials/TireRubber>
+                    double radius = 33
+                    double3 xformOp:translate = (94, 33, -132)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                }
+
+                def Cylinder "Wheel_RightFront" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    uniform token axis = "X"
+                    double height = 24
+                    rel material:binding = </World/DrivingDemo/Materials/TireRubber>
+                    double radius = 33
+                    double3 xformOp:translate = (94, 33, 132)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                }
+            }
+        }
+
         def Xform "LeftFrontVehicle" (
             prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsCollisionAPI"]
         )
@@ -20498,4 +20715,3 @@ over "OmniverseKit_Top" (
     double3 xformOp:translate = (0, 50000, 0)
     uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
 }
-

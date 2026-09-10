@@ -1,0 +1,1303 @@
+{
+  "automation": {
+    "first_run": true,
+    "passed": true,
+    "restart": true
+  },
+  "cleanup": {
+    "errors": [],
+    "passed": true
+  },
+  "duplicate_check": {
+    "expected_paths": [
+      "/World/DrivingDemo/CenterFrontVehicle",
+      "/World/DrivingDemo/CenterRearVehicle",
+      "/World/DrivingDemo/LeftFrontVehicle",
+      "/World/DrivingDemo/LeftRearVehicle",
+      "/World/DrivingDemo/RightFrontVehicle",
+      "/World/DrivingDemo/RightRearVehicle"
+    ],
+    "initial_manager_count": 6,
+    "observed_paths": [
+      "/World/DrivingDemo/CenterFrontVehicle",
+      "/World/DrivingDemo/CenterRearVehicle",
+      "/World/DrivingDemo/LeftFrontVehicle",
+      "/World/DrivingDemo/LeftRearVehicle",
+      "/World/DrivingDemo/RightFrontVehicle",
+      "/World/DrivingDemo/RightRearVehicle"
+    ],
+    "passed": true,
+    "reconnect_manager_count": 6
+  },
+  "exception": null,
+  "finished_utc": "2026-09-10T07:03:51.774192+00:00",
+  "missing_paths": [],
+  "movement": {
+    "/World/DrivingDemo/CenterFrontVehicle": {
+      "delta_time_s": 0.5075280000000001,
+      "expected_displacement_m": [
+        0.0,
+        0.0,
+        4.060224000000001
+      ],
+      "observed_displacement_m": [
+        0.0,
+        0.0,
+        4.060223999999998
+      ],
+      "passed": true,
+      "speed_mps": 8.0,
+      "tolerance_m": 0.05
+    },
+    "/World/DrivingDemo/CenterRearVehicle": {
+      "delta_time_s": 0.5075280000000001,
+      "expected_displacement_m": [
+        0.0,
+        0.0,
+        4.060224000000001
+      ],
+      "observed_displacement_m": [
+        0.0,
+        0.0,
+        4.060224000000002
+      ],
+      "passed": true,
+      "speed_mps": 8.0,
+      "tolerance_m": 0.05
+    },
+    "/World/DrivingDemo/LeftFrontVehicle": {
+      "delta_time_s": 0.5075280000000001,
+      "expected_displacement_m": [
+        0.0,
+        0.0,
+        5.075280000000001
+      ],
+      "observed_displacement_m": [
+        0.0,
+        0.0,
+        5.075279999999999
+      ],
+      "passed": true,
+      "speed_mps": 10.0,
+      "tolerance_m": 0.05
+    },
+    "/World/DrivingDemo/LeftRearVehicle": {
+      "delta_time_s": 0.5075280000000001,
+      "expected_displacement_m": [
+        0.0,
+        0.0,
+        5.075280000000001
+      ],
+      "observed_displacement_m": [
+        0.0,
+        0.0,
+        5.075280000000003
+      ],
+      "passed": true,
+      "speed_mps": 10.0,
+      "tolerance_m": 0.05
+    },
+    "/World/DrivingDemo/RightFrontVehicle": {
+      "delta_time_s": 0.5075280000000001,
+      "expected_displacement_m": [
+        0.0,
+        0.0,
+        5.075280000000001
+      ],
+      "observed_displacement_m": [
+        0.0,
+        0.0,
+        5.075279999999999
+      ],
+      "passed": true,
+      "speed_mps": 10.0,
+      "tolerance_m": 0.05
+    },
+    "/World/DrivingDemo/RightRearVehicle": {
+      "delta_time_s": 0.5075280000000001,
+      "expected_displacement_m": [
+        0.0,
+        0.0,
+        5.075280000000001
+      ],
+      "observed_displacement_m": [
+        0.0,
+        0.0,
+        5.075279999999999
+      ],
+      "passed": true,
+      "speed_mps": 10.0,
+      "tolerance_m": 0.05
+    }
+  },
+  "overlaps": [],
+  "passed": true,
+  "phases": [
+    {
+      "name": "prepare_default",
+      "resolved": {
+        "CenterFrontVehicle": {
+          "bumper_gap_m": 19.8,
+          "center_z_m": 24.0,
+          "predicted_ttc_s": 4.95
+        },
+        "CenterRearVehicle": {
+          "bumper_gap_m": 19.8,
+          "center_z_m": -24.0,
+          "predicted_ttc_s": null
+        },
+        "LeftFrontVehicle": {
+          "bumper_gap_m": 29.8,
+          "center_z_m": 34.0,
+          "predicted_ttc_s": 14.9
+        },
+        "LeftRearVehicle": {
+          "bumper_gap_m": 29.8,
+          "center_z_m": -34.0,
+          "predicted_ttc_s": null
+        },
+        "RightFrontVehicle": {
+          "bumper_gap_m": 33.8,
+          "center_z_m": 38.0,
+          "predicted_ttc_s": 16.9
+        },
+        "RightRearVehicle": {
+          "bumper_gap_m": 35.8,
+          "center_z_m": -40.0,
+          "predicted_ttc_s": null
+        }
+      },
+      "snapshot": {
+        "/World/DrivingDemo/CenterFrontVehicle": {
+          "collision_enabled": true,
+          "collision_envelope_enabled": true,
+          "collision_envelope_valid": true,
+          "kinematic_enabled": true,
+          "rigid_body": true,
+          "rigid_body_enabled": true,
+          "type_name": "Xform",
+          "world_aabb_m": {
+            "max": [
+              1.06,
+              1.325,
+              26.17
+            ],
+            "min": [
+              -1.06,
+              0.0,
+              21.83
+            ]
+          },
+          "world_position_m": [
+            0.0,
+            0.0,
+            24.0
+          ]
+        },
+        "/World/DrivingDemo/CenterRearVehicle": {
+          "collision_enabled": true,
+          "collision_envelope_enabled": true,
+          "collision_envelope_valid": true,
+          "kinematic_enabled": true,
+          "rigid_body": true,
+          "rigid_body_enabled": true,
+          "type_name": "Xform",
+          "world_aabb_m": {
+            "max": [
+              1.06,
+              1.325,
+              -21.83
+            ],
+            "min": [
+              -1.06,
+              0.0,
+              -26.17
+            ]
+          },
+          "world_position_m": [
+            0.0,
+            0.0,
+            -24.0
+          ]
+        },
+        "/World/DrivingDemo/LeftFrontVehicle": {
+          "collision_enabled": true,
+          "collision_envelope_enabled": true,
+          "collision_envelope_valid": true,
+          "kinematic_enabled": true,
+          "rigid_body": true,
+          "rigid_body_enabled": true,
+          "type_name": "Xform",
+          "world_aabb_m": {
+            "max": [
+              -2.44,
+              1.325,
+              36.17
+            ],
+            "min": [
+              -4.56,
+              0.0,
+              31.83
+            ]
+          },
+          "world_position_m": [
+            -3.5,
+            0.0,
+            34.0
+          ]
+        },
+        "/World/DrivingDemo/LeftRearVehicle": {
+          "collision_enabled": true,
+          "collision_envelope_enabled": true,
+          "collision_envelope_valid": true,
+          "kinematic_enabled": true,
+          "rigid_body": true,
+          "rigid_body_enabled": true,
+          "type_name": "Xform",
+          "world_aabb_m": {
+            "max": [
+              -2.44,
+              1.325,
+              -31.83
+            ],
+            "min": [
+              -4.56,
+              0.0,
+              -36.17
+            ]
+          },
+          "world_position_m": [
+            -3.5,
+            0.0,
+            -34.0
+          ]
+        },
+        "/World/DrivingDemo/RightFrontVehicle": {
+          "collision_enabled": true,
+          "collision_envelope_enabled": true,
+          "collision_envelope_valid": true,
+          "kinematic_enabled": true,
+          "rigid_body": true,
+          "rigid_body_enabled": true,
+          "type_name": "Xform",
+          "world_aabb_m": {
+            "max": [
+              4.56,
+              1.325,
+              40.17
+            ],
+            "min": [
+              2.44,
+              0.0,
+              35.83
+            ]
+          },
+          "world_position_m": [
+            3.5,
+            0.0,
+            38.0
+          ]
+        },
+        "/World/DrivingDemo/RightRearVehicle": {
+          "collision_enabled": true,
+          "collision_envelope_enabled": true,
+          "collision_envelope_valid": true,
+          "kinematic_enabled": true,
+          "rigid_body": true,
+          "rigid_body_enabled": true,
+          "type_name": "Xform",
+          "world_aabb_m": {
+            "max": [
+              4.56,
+              1.325,
+              -37.83
+            ],
+            "min": [
+              2.44,
+              0.0,
+              -42.17
+            ]
+          },
+          "world_position_m": [
+            3.5,
+            0.0,
+            -40.0
+          ]
+        },
+        "/World/WizardVehicle1/Vehicle": {
+          "collision_enabled": false,
+          "collision_envelope_enabled": false,
+          "collision_envelope_valid": false,
+          "kinematic_enabled": false,
+          "rigid_body": true,
+          "rigid_body_enabled": true,
+          "type_name": "Xform",
+          "world_aabb_m": {
+            "max": [
+              1.0355518392614416,
+              2.125,
+              2.1
+            ],
+            "min": [
+              -1.0355518392614416,
+              -0.3675,
+              -2.1
+            ]
+          },
+          "world_position_m": [
+            0.0,
+            0.6,
+            0.0
+          ]
+        }
+      },
+      "status": "PASS",
+      "warnings": []
+    },
+    {
+      "automation_active": true,
+      "ego_control": {
+        "accelerator": 0.6499999761581421,
+        "brake": 0.0,
+        "brake0": 0.0,
+        "brake1": 0.0,
+        "handbrake": 0.0,
+        "steer": 0.0,
+        "steer_left": 0.0,
+        "steer_right": 0.0
+      },
+      "manager_delta_time_s": 0.5075280000000001,
+      "name": "first_movement",
+      "snapshot": {
+        "/World/DrivingDemo/CenterFrontVehicle": {
+          "collision_enabled": true,
+          "collision_envelope_enabled": true,
+          "collision_envelope_valid": true,
+          "kinematic_enabled": true,
+          "rigid_body": true,
+          "rigid_body_enabled": true,
+          "type_name": "Xform",
+          "world_aabb_m": {
+            "max": [
+              1.06,
+              1.325,
+              30.230224
+            ],
+            "min": [
+              -1.06,
+              0.0,
+              25.890224
+            ]
+          },
+          "world_position_m": [
+            0.0,
+            0.0,
+            28.060223999999998
+          ]
+        },
+        "/World/DrivingDemo/CenterRearVehicle": {
+          "collision_enabled": true,
+          "collision_envelope_enabled": true,
+          "collision_envelope_valid": true,
+          "kinematic_enabled": true,
+          "rigid_body": true,
+          "rigid_body_enabled": true,
+          "type_name": "Xform",
+          "world_aabb_m": {
+            "max": [
+              1.06,
+              1.325,
+              -17.769776
+            ],
+            "min": [
+              -1.06,
+              0.0,
+              -22.109776
+            ]
+          },
+          "world_position_m": [
+            0.0,
+            0.0,
+            -19.939776
+          ]
+        },
+        "/World/DrivingDemo/LeftFrontVehicle": {
+          "collision_enabled": true,
+          "collision_envelope_enabled": true,
+          "collision_envelope_valid": true,
+          "kinematic_enabled": true,
+          "rigid_body": true,
+          "rigid_body_enabled": true,
+          "type_name": "Xform",
+          "world_aabb_m": {
+            "max": [
+              -2.44,
+              1.325,
+              41.24528
+            ],
+            "min": [
+              -4.56,
+              0.0,
+              36.905280000000005
+            ]
+          },
+          "world_position_m": [
+            -3.5,
+            0.0,
+            39.07528
+          ]
+        },
+        "/World/DrivingDemo/LeftRearVehicle": {
+          "collision_enabled": true,
+          "collision_envelope_enabled": true,
+          "collision_envelope_valid": true,
+          "kinematic_enabled": true,
+          "rigid_body": true,
+          "rigid_body_enabled": true,
+          "type_name": "Xform",
+          "world_aabb_m": {
+            "max": [
+              -2.44,
+              1.325,
+              -26.75472
+            ],
+            "min": [
+              -4.56,
+              0.0,
+              -31.09472
+            ]
+          },
+          "world_position_m": [
+            -3.5,
+            0.0,
+            -28.924719999999997
+          ]
+        },
+        "/World/DrivingDemo/RightFrontVehicle": {
+          "collision_enabled": true,
+          "collision_envelope_enabled": true,
+          "collision_envelope_valid": true,
+          "kinematic_enabled": true,
+          "rigid_body": true,
+          "rigid_body_enabled": true,
+          "type_name": "Xform",
+          "world_aabb_m": {
+            "max": [
+              4.56,
+              1.325,
+              45.24528
+            ],
+            "min": [
+              2.44,
+              0.0,
+              40.905280000000005
+            ]
+          },
+          "world_position_m": [
+            3.5,
+            0.0,
+            43.07528
+          ]
+        },
+        "/World/DrivingDemo/RightRearVehicle": {
+          "collision_enabled": true,
+          "collision_envelope_enabled": true,
+          "collision_envelope_valid": true,
+          "kinematic_enabled": true,
+          "rigid_body": true,
+          "rigid_body_enabled": true,
+          "type_name": "Xform",
+          "world_aabb_m": {
+            "max": [
+              4.56,
+              1.325,
+              -32.75472
+            ],
+            "min": [
+              2.44,
+              0.0,
+              -37.094719999999995
+            ]
+          },
+          "world_position_m": [
+            3.5,
+            0.0,
+            -34.92472
+          ]
+        },
+        "/World/WizardVehicle1/Vehicle": {
+          "collision_enabled": false,
+          "collision_envelope_enabled": false,
+          "collision_envelope_valid": false,
+          "kinematic_enabled": false,
+          "rigid_body": true,
+          "rigid_body_enabled": true,
+          "type_name": "Xform",
+          "world_aabb_m": {
+            "max": [
+              1.0355518392614416,
+              2.125,
+              2.1
+            ],
+            "min": [
+              -1.0355518392614416,
+              -0.3675,
+              -2.1
+            ]
+          },
+          "world_position_m": [
+            0.0,
+            0.6,
+            0.0
+          ]
+        }
+      },
+      "status": "PASS"
+    },
+    {
+      "manager_time_s": 0.0,
+      "name": "reset",
+      "snapshot": {
+        "/World/DrivingDemo/CenterFrontVehicle": {
+          "collision_enabled": true,
+          "collision_envelope_enabled": true,
+          "collision_envelope_valid": true,
+          "kinematic_enabled": true,
+          "rigid_body": true,
+          "rigid_body_enabled": true,
+          "type_name": "Xform",
+          "world_aabb_m": {
+            "max": [
+              1.06,
+              1.325,
+              26.17
+            ],
+            "min": [
+              -1.06,
+              0.0,
+              21.83
+            ]
+          },
+          "world_position_m": [
+            0.0,
+            0.0,
+            24.0
+          ]
+        },
+        "/World/DrivingDemo/CenterRearVehicle": {
+          "collision_enabled": true,
+          "collision_envelope_enabled": true,
+          "collision_envelope_valid": true,
+          "kinematic_enabled": true,
+          "rigid_body": true,
+          "rigid_body_enabled": true,
+          "type_name": "Xform",
+          "world_aabb_m": {
+            "max": [
+              1.06,
+              1.325,
+              -21.83
+            ],
+            "min": [
+              -1.06,
+              0.0,
+              -26.17
+            ]
+          },
+          "world_position_m": [
+            0.0,
+            0.0,
+            -24.0
+          ]
+        },
+        "/World/DrivingDemo/LeftFrontVehicle": {
+          "collision_enabled": true,
+          "collision_envelope_enabled": true,
+          "collision_envelope_valid": true,
+          "kinematic_enabled": true,
+          "rigid_body": true,
+          "rigid_body_enabled": true,
+          "type_name": "Xform",
+          "world_aabb_m": {
+            "max": [
+              -2.44,
+              1.325,
+              36.17
+            ],
+            "min": [
+              -4.56,
+              0.0,
+              31.83
+            ]
+          },
+          "world_position_m": [
+            -3.5,
+            0.0,
+            34.0
+          ]
+        },
+        "/World/DrivingDemo/LeftRearVehicle": {
+          "collision_enabled": true,
+          "collision_envelope_enabled": true,
+          "collision_envelope_valid": true,
+          "kinematic_enabled": true,
+          "rigid_body": true,
+          "rigid_body_enabled": true,
+          "type_name": "Xform",
+          "world_aabb_m": {
+            "max": [
+              -2.44,
+              1.325,
+              -31.83
+            ],
+            "min": [
+              -4.56,
+              0.0,
+              -36.17
+            ]
+          },
+          "world_position_m": [
+            -3.5,
+            0.0,
+            -34.0
+          ]
+        },
+        "/World/DrivingDemo/RightFrontVehicle": {
+          "collision_enabled": true,
+          "collision_envelope_enabled": true,
+          "collision_envelope_valid": true,
+          "kinematic_enabled": true,
+          "rigid_body": true,
+          "rigid_body_enabled": true,
+          "type_name": "Xform",
+          "world_aabb_m": {
+            "max": [
+              4.56,
+              1.325,
+              40.17
+            ],
+            "min": [
+              2.44,
+              0.0,
+              35.83
+            ]
+          },
+          "world_position_m": [
+            3.5,
+            0.0,
+            38.0
+          ]
+        },
+        "/World/DrivingDemo/RightRearVehicle": {
+          "collision_enabled": true,
+          "collision_envelope_enabled": true,
+          "collision_envelope_valid": true,
+          "kinematic_enabled": true,
+          "rigid_body": true,
+          "rigid_body_enabled": true,
+          "type_name": "Xform",
+          "world_aabb_m": {
+            "max": [
+              4.56,
+              1.325,
+              -37.83
+            ],
+            "min": [
+              2.44,
+              0.0,
+              -42.17
+            ]
+          },
+          "world_position_m": [
+            3.5,
+            0.0,
+            -40.0
+          ]
+        },
+        "/World/WizardVehicle1/Vehicle": {
+          "collision_enabled": false,
+          "collision_envelope_enabled": false,
+          "collision_envelope_valid": false,
+          "kinematic_enabled": false,
+          "rigid_body": true,
+          "rigid_body_enabled": true,
+          "type_name": "Xform",
+          "world_aabb_m": {
+            "max": [
+              1.0355518392614416,
+              2.125,
+              2.1
+            ],
+            "min": [
+              -1.0355518392614416,
+              -0.3675,
+              -2.1
+            ]
+          },
+          "world_position_m": [
+            0.0,
+            0.6,
+            0.0
+          ]
+        }
+      },
+      "status": "PASS",
+      "timeline_playing": false
+    },
+    {
+      "automation_active": true,
+      "ego_control": {
+        "accelerator": 0.6499999761581421,
+        "brake": 0.0,
+        "brake0": 0.0,
+        "brake1": 0.0,
+        "handbrake": 0.0,
+        "steer": 0.0,
+        "steer_left": 0.0,
+        "steer_right": 0.0
+      },
+      "manager_delta_time_s": 0.519616,
+      "name": "restart_movement",
+      "snapshot": {
+        "/World/DrivingDemo/CenterFrontVehicle": {
+          "collision_enabled": true,
+          "collision_envelope_enabled": true,
+          "collision_envelope_valid": true,
+          "kinematic_enabled": true,
+          "rigid_body": true,
+          "rigid_body_enabled": true,
+          "type_name": "Xform",
+          "world_aabb_m": {
+            "max": [
+              1.06,
+              1.325,
+              30.326928
+            ],
+            "min": [
+              -1.06,
+              0.0,
+              25.986928
+            ]
+          },
+          "world_position_m": [
+            0.0,
+            0.0,
+            28.156927999999997
+          ]
+        },
+        "/World/DrivingDemo/CenterRearVehicle": {
+          "collision_enabled": true,
+          "collision_envelope_enabled": true,
+          "collision_envelope_valid": true,
+          "kinematic_enabled": true,
+          "rigid_body": true,
+          "rigid_body_enabled": true,
+          "type_name": "Xform",
+          "world_aabb_m": {
+            "max": [
+              1.06,
+              1.325,
+              -17.673072
+            ],
+            "min": [
+              -1.06,
+              0.0,
+              -22.013072
+            ]
+          },
+          "world_position_m": [
+            0.0,
+            0.0,
+            -19.843072
+          ]
+        },
+        "/World/DrivingDemo/LeftFrontVehicle": {
+          "collision_enabled": true,
+          "collision_envelope_enabled": true,
+          "collision_envelope_valid": true,
+          "kinematic_enabled": true,
+          "rigid_body": true,
+          "rigid_body_enabled": true,
+          "type_name": "Xform",
+          "world_aabb_m": {
+            "max": [
+              -2.44,
+              1.325,
+              41.36616
+            ],
+            "min": [
+              -4.56,
+              0.0,
+              37.02616
+            ]
+          },
+          "world_position_m": [
+            -3.5,
+            0.0,
+            39.19616
+          ]
+        },
+        "/World/DrivingDemo/LeftRearVehicle": {
+          "collision_enabled": true,
+          "collision_envelope_enabled": true,
+          "collision_envelope_valid": true,
+          "kinematic_enabled": true,
+          "rigid_body": true,
+          "rigid_body_enabled": true,
+          "type_name": "Xform",
+          "world_aabb_m": {
+            "max": [
+              -2.44,
+              1.325,
+              -26.63384
+            ],
+            "min": [
+              -4.56,
+              0.0,
+              -30.97384
+            ]
+          },
+          "world_position_m": [
+            -3.5,
+            0.0,
+            -28.80384
+          ]
+        },
+        "/World/DrivingDemo/RightFrontVehicle": {
+          "collision_enabled": true,
+          "collision_envelope_enabled": true,
+          "collision_envelope_valid": true,
+          "kinematic_enabled": true,
+          "rigid_body": true,
+          "rigid_body_enabled": true,
+          "type_name": "Xform",
+          "world_aabb_m": {
+            "max": [
+              4.56,
+              1.325,
+              45.36616
+            ],
+            "min": [
+              2.44,
+              0.0,
+              41.02616
+            ]
+          },
+          "world_position_m": [
+            3.5,
+            0.0,
+            43.19616
+          ]
+        },
+        "/World/DrivingDemo/RightRearVehicle": {
+          "collision_enabled": true,
+          "collision_envelope_enabled": true,
+          "collision_envelope_valid": true,
+          "kinematic_enabled": true,
+          "rigid_body": true,
+          "rigid_body_enabled": true,
+          "type_name": "Xform",
+          "world_aabb_m": {
+            "max": [
+              4.56,
+              1.325,
+              -32.63384
+            ],
+            "min": [
+              2.44,
+              0.0,
+              -36.97384
+            ]
+          },
+          "world_position_m": [
+            3.5,
+            0.0,
+            -34.80384
+          ]
+        },
+        "/World/WizardVehicle1/Vehicle": {
+          "collision_enabled": false,
+          "collision_envelope_enabled": false,
+          "collision_envelope_valid": false,
+          "kinematic_enabled": false,
+          "rigid_body": true,
+          "rigid_body_enabled": true,
+          "type_name": "Xform",
+          "world_aabb_m": {
+            "max": [
+              1.0355518392614416,
+              2.125,
+              2.1
+            ],
+            "min": [
+              -1.0355518392614416,
+              -0.3675,
+              -2.1
+            ]
+          },
+          "world_position_m": [
+            0.0,
+            0.6,
+            0.0
+          ]
+        }
+      },
+      "status": "PASS"
+    },
+    {
+      "direct_traffic_root_paths": [
+        "/World/DrivingDemo/CenterFrontVehicle",
+        "/World/DrivingDemo/CenterRearVehicle",
+        "/World/DrivingDemo/LeftFrontVehicle",
+        "/World/DrivingDemo/LeftRearVehicle",
+        "/World/DrivingDemo/RightFrontVehicle",
+        "/World/DrivingDemo/RightRearVehicle"
+      ],
+      "manager_count": 6,
+      "name": "reconnect_duplicate_count",
+      "status": "PASS"
+    }
+  ],
+  "representation": {
+    "/World/DrivingDemo/CenterFrontVehicle": {
+      "observed": {
+        "collision_enabled": true,
+        "collision_envelope_enabled": true,
+        "collision_envelope_valid": true,
+        "kinematic_enabled": true,
+        "rigid_body": true,
+        "rigid_body_enabled": true,
+        "type_name": "Xform",
+        "world_aabb_m": {
+          "max": [
+            1.06,
+            1.325,
+            26.17
+          ],
+          "min": [
+            -1.06,
+            0.0,
+            21.83
+          ]
+        },
+        "world_position_m": [
+          0.0,
+          0.0,
+          24.0
+        ]
+      },
+      "passed": true
+    },
+    "/World/DrivingDemo/CenterRearVehicle": {
+      "observed": {
+        "collision_enabled": true,
+        "collision_envelope_enabled": true,
+        "collision_envelope_valid": true,
+        "kinematic_enabled": true,
+        "rigid_body": true,
+        "rigid_body_enabled": true,
+        "type_name": "Xform",
+        "world_aabb_m": {
+          "max": [
+            1.06,
+            1.325,
+            -21.83
+          ],
+          "min": [
+            -1.06,
+            0.0,
+            -26.17
+          ]
+        },
+        "world_position_m": [
+          0.0,
+          0.0,
+          -24.0
+        ]
+      },
+      "passed": true
+    },
+    "/World/DrivingDemo/LeftFrontVehicle": {
+      "observed": {
+        "collision_enabled": true,
+        "collision_envelope_enabled": true,
+        "collision_envelope_valid": true,
+        "kinematic_enabled": true,
+        "rigid_body": true,
+        "rigid_body_enabled": true,
+        "type_name": "Xform",
+        "world_aabb_m": {
+          "max": [
+            -2.44,
+            1.325,
+            36.17
+          ],
+          "min": [
+            -4.56,
+            0.0,
+            31.83
+          ]
+        },
+        "world_position_m": [
+          -3.5,
+          0.0,
+          34.0
+        ]
+      },
+      "passed": true
+    },
+    "/World/DrivingDemo/LeftRearVehicle": {
+      "observed": {
+        "collision_enabled": true,
+        "collision_envelope_enabled": true,
+        "collision_envelope_valid": true,
+        "kinematic_enabled": true,
+        "rigid_body": true,
+        "rigid_body_enabled": true,
+        "type_name": "Xform",
+        "world_aabb_m": {
+          "max": [
+            -2.44,
+            1.325,
+            -31.83
+          ],
+          "min": [
+            -4.56,
+            0.0,
+            -36.17
+          ]
+        },
+        "world_position_m": [
+          -3.5,
+          0.0,
+          -34.0
+        ]
+      },
+      "passed": true
+    },
+    "/World/DrivingDemo/RightFrontVehicle": {
+      "observed": {
+        "collision_enabled": true,
+        "collision_envelope_enabled": true,
+        "collision_envelope_valid": true,
+        "kinematic_enabled": true,
+        "rigid_body": true,
+        "rigid_body_enabled": true,
+        "type_name": "Xform",
+        "world_aabb_m": {
+          "max": [
+            4.56,
+            1.325,
+            40.17
+          ],
+          "min": [
+            2.44,
+            0.0,
+            35.83
+          ]
+        },
+        "world_position_m": [
+          3.5,
+          0.0,
+          38.0
+        ]
+      },
+      "passed": true
+    },
+    "/World/DrivingDemo/RightRearVehicle": {
+      "observed": {
+        "collision_enabled": true,
+        "collision_envelope_enabled": true,
+        "collision_envelope_valid": true,
+        "kinematic_enabled": true,
+        "rigid_body": true,
+        "rigid_body_enabled": true,
+        "type_name": "Xform",
+        "world_aabb_m": {
+          "max": [
+            4.56,
+            1.325,
+            -37.83
+          ],
+          "min": [
+            2.44,
+            0.0,
+            -42.17
+          ]
+        },
+        "world_position_m": [
+          3.5,
+          0.0,
+          -40.0
+        ]
+      },
+      "passed": true
+    }
+  },
+  "reset": {
+    "/World/DrivingDemo/CenterFrontVehicle": {
+      "passed": true,
+      "reset_error_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tolerance_m": 0.01
+    },
+    "/World/DrivingDemo/CenterRearVehicle": {
+      "passed": true,
+      "reset_error_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tolerance_m": 0.01
+    },
+    "/World/DrivingDemo/LeftFrontVehicle": {
+      "passed": true,
+      "reset_error_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tolerance_m": 0.01
+    },
+    "/World/DrivingDemo/LeftRearVehicle": {
+      "passed": true,
+      "reset_error_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tolerance_m": 0.01
+    },
+    "/World/DrivingDemo/RightFrontVehicle": {
+      "passed": true,
+      "reset_error_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tolerance_m": 0.01
+    },
+    "/World/DrivingDemo/RightRearVehicle": {
+      "passed": true,
+      "reset_error_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tolerance_m": 0.01
+    }
+  },
+  "restart_delta_time_s": 0.519616,
+  "restart_movement": {
+    "/World/DrivingDemo/CenterFrontVehicle": {
+      "delta_time_s": 0.519616,
+      "expected_displacement_m": [
+        0.0,
+        0.0,
+        4.156928
+      ],
+      "observed_displacement_m": [
+        0.0,
+        0.0,
+        4.156927999999997
+      ],
+      "passed": true,
+      "speed_mps": 8.0,
+      "tolerance_m": 0.05
+    },
+    "/World/DrivingDemo/CenterRearVehicle": {
+      "delta_time_s": 0.519616,
+      "expected_displacement_m": [
+        0.0,
+        0.0,
+        4.156928
+      ],
+      "observed_displacement_m": [
+        0.0,
+        0.0,
+        4.156928000000001
+      ],
+      "passed": true,
+      "speed_mps": 8.0,
+      "tolerance_m": 0.05
+    },
+    "/World/DrivingDemo/LeftFrontVehicle": {
+      "delta_time_s": 0.519616,
+      "expected_displacement_m": [
+        0.0,
+        0.0,
+        5.19616
+      ],
+      "observed_displacement_m": [
+        0.0,
+        0.0,
+        5.196159999999999
+      ],
+      "passed": true,
+      "speed_mps": 10.0,
+      "tolerance_m": 0.05
+    },
+    "/World/DrivingDemo/LeftRearVehicle": {
+      "delta_time_s": 0.519616,
+      "expected_displacement_m": [
+        0.0,
+        0.0,
+        5.19616
+      ],
+      "observed_displacement_m": [
+        0.0,
+        0.0,
+        5.196159999999999
+      ],
+      "passed": true,
+      "speed_mps": 10.0,
+      "tolerance_m": 0.05
+    },
+    "/World/DrivingDemo/RightFrontVehicle": {
+      "delta_time_s": 0.519616,
+      "expected_displacement_m": [
+        0.0,
+        0.0,
+        5.19616
+      ],
+      "observed_displacement_m": [
+        0.0,
+        0.0,
+        5.196159999999999
+      ],
+      "passed": true,
+      "speed_mps": 10.0,
+      "tolerance_m": 0.05
+    },
+    "/World/DrivingDemo/RightRearVehicle": {
+      "delta_time_s": 0.519616,
+      "expected_displacement_m": [
+        0.0,
+        0.0,
+        5.19616
+      ],
+      "observed_displacement_m": [
+        0.0,
+        0.0,
+        5.196159999999999
+      ],
+      "passed": true,
+      "speed_mps": 10.0,
+      "tolerance_m": 0.05
+    }
+  },
+  "run_id": "20260910T070344366Z-6562ebc6f05e4188b522d1c174900557",
+  "schema": "llm_pda_task_0003_traffic_evidence_v2",
+  "started_utc": "2026-09-10T07:03:50.617312+00:00",
+  "status": "PASS",
+  "traffic_count": {
+    "baseline": 5,
+    "delta": 1,
+    "expected": 6,
+    "observed": 6,
+    "passed": true
+  }
+}

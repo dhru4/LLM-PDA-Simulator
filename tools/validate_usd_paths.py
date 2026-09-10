@@ -17,6 +17,7 @@ REQUIRED_PATHS = [
     "/World/WizardVehicle1/Vehicle/SimulatorCabin",
     "/World/WizardVehicle1/Vehicle/ChassisCollision",
     "/World/DrivingDemo/CenterFrontVehicle",
+    "/World/DrivingDemo/CenterRearVehicle",
     "/World/DrivingDemo/LeftFrontVehicle",
     "/World/DrivingDemo/LeftRearVehicle",
     "/World/DrivingDemo/RightFrontVehicle",
@@ -26,7 +27,7 @@ REQUIRED_PATHS = [
 # Expected leaf declarations for ASCII fallback.
 REQUIRED_DECLARATIONS = {
     "WizardVehicle1", "Vehicle", "DriverCamera", "SimulatorCabin", "ChassisCollision",
-    "DrivingDemo", "CenterFrontVehicle", "LeftFrontVehicle", "LeftRearVehicle",
+    "DrivingDemo", "CenterFrontVehicle", "CenterRearVehicle", "LeftFrontVehicle", "LeftRearVehicle",
     "RightFrontVehicle", "RightRearVehicle",
 }
 

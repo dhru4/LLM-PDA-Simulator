@@ -34,7 +34,7 @@ from pxr import (
 #   The working PhysX ego is preserved at:
 #       /World/WizardVehicle1/Vehicle
 #
-#   The five traffic prim paths remain unchanged so
+#   The stable traffic prim paths remain unchanged so
 #   traffic_simulation_v3.py and perception_v3.py can still use them.
 # =========================================================
 
@@ -1058,6 +1058,7 @@ def make_traffic_car(root_path, x_cm, z_cm, body_material):
 
 traffic_specs = (
     ("CenterFrontVehicle", 0, 2400, MAT_TRAFFIC_RED),
+    ("CenterRearVehicle", 0, -2400, MAT_TRAFFIC_SILVER),
     ("LeftFrontVehicle", -350, 3400, MAT_TRAFFIC_SILVER),
     ("LeftRearVehicle", -350, -3400, MAT_TRAFFIC_DARK),
     ("RightFrontVehicle", 350, 3800, MAT_TRAFFIC_GOLD),
@@ -1140,4 +1141,3 @@ print("TIP")
 print("  Hide the Omniverse viewport grid for participant-facing screenshots.")
 print("")
 print("======================================")
-
