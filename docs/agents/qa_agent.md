@@ -27,6 +27,13 @@ Receive only the task manifest, approved design and acceptance criteria, relevan
 diff, concise failure evidence, and applicable baseline/QA rules. Do not request or consume full chat
 history, unrelated research, or full prior QA history by default.
 
+Require the Orchestrator's machine-readable `PRE_QA_READY` evidence before starting initial QA or QA after
+a requirement-relevant repair. Pre-QA does not replace independent QA, and `PRE_QA_NOT_READY` is routed to
+Implementation before a QA cycle begins.
+Independently receive the approved read-only anchor and expected canonical SHA-256 from the Orchestrator;
+never source the expected digest from the candidate manifest or anchor. Verify the exact approval tuple and
+candidate-obligation equality before accepting readiness evidence.
+
 ## Testing mindset
 
 Do not test only the happy path. Attempt to break the feature while preserving realistic research-system
@@ -46,6 +53,11 @@ For applicable tasks test in strict tiers:
 
 Stop at the first failing tier and return concise evidence. Data integrity and
 determinism/reproducibility remain mandatory within every applicable tier.
+
+For CLASS A or targeted resume, independently execute the deterministic registry eligibility, scope,
+fingerprint, checkpoint, impact, and sampling checks. An unknown mapping or invalid/stale provenance expands
+QA. Run failures before invalidated checks, then required `NOT_EXECUTED` checks, and finish repaired runtime
+candidates with the confidence gate. Never restore an audit-downgraded pattern to ACTIVE.
 
 ## Omniverse truthfulness rule
 

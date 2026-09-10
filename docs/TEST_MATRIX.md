@@ -14,6 +14,30 @@
 | USD interface | Required prim names/paths present in saved USDA |
 | Packaging | ZIP root contains `config/extension.toml` and Python module |
 
+## Incremental QA evidence
+
+Task-aware QA decisions use `tools/qa/qa_harness.py`, `docs/qa/qa_harness_config.json`, and the exact
+versioned registry in `docs/qa/class_a_patterns.json`. QA must independently verify eligibility, actual Git
+scope, fingerprints, dependencies, required checks, checkpoint provenance, and deterministic audit
+selection. Unknown impact or invalid/stale evidence broadens testing; it never becomes PASS.
+
+The config keeps CLASS A mandatory expanded-audit triggers distinct from general full-regression triggers.
+Full applicable regression is required for release candidates, scene structural or physics changes,
+architecture-boundary changes, Kit/Omniverse-version changes, dependency-map or accepted-baseline changes,
+major schema changes, multiple interacting subsystems, unexpectedly broad repairs, indeterminate impact,
+CLASS A audit uncertainty, and researcher requests. Unknown trigger/impact facts also require full
+regression.
+
+Before initial QA and after obligation-relevant repairs, the frozen deterministic Pre-QA gate must emit
+`PRE_QA_READY`. It reports failed required IDs and evidence on `PRE_QA_NOT_READY`; that result returns to
+Implementation before QA and does not consume a QA repair cycle. Frozen obligations must match the verified
+read-only approval anchor whose expected canonical digest QA receives independently from the Orchestrator;
+Pre-QA never replaces independent QA.
+
+Checkpoint states are `PASS_CURRENT`, `PASS_REUSED`, `FAIL`, `INVALIDATED`, `SKIPPED`, and `NOT_EXECUTED`.
+`PASS_REUSED` requires machine-generated source task/cycle/commit, current candidate, fingerprint and
+dependency facts, and reason. Required `NOT_EXECUTED` checks remain blocking.
+
 ## Omniverse QA gate
 
 Automated/offline tests do not replace runtime acceptance. For each release candidate, the Omniverse QA

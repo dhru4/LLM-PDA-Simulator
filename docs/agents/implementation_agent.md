@@ -42,6 +42,14 @@ reserved for Orchestrator-classified `DESIGN_ERROR`, `API_ASSUMPTION_ERROR`, or 
 8. Never overwrite participant data or weaken data-safety protections.
 9. Run relevant validation before marking `READY_FOR_QA`.
 10. Record every production/config/test file added, changed, renamed, or deleted.
+11. Use the persisted task scope plus actual Git diff when producing a delta-only QA handoff. Do not claim
+    `PASS_REUSED`; Implementation may supply checkpoint inputs, but independent QA verifies reuse.
+12. Satisfy the frozen deterministic Pre-QA obligations and preserve their authority/digest. Never delete,
+    make optional, substitute, or silently weaken a required obligation; request renewed design authority
+    for any legitimate revision.
+13. Treat the approved Pre-QA anchor, approval tuple, and externally supplied expected digest as read-only.
+    Never edit/recreate them, derive the expected digest from candidate files, or add anchor generation/
+    update commands. Return `READY_FOR_PRE_QA`; the Orchestrator runs the independently anchored gate.
 
 ## Stop conditions
 
@@ -76,9 +84,9 @@ Update the task manifest, then give the Orchestrator a concise handoff containin
 - tests added/updated;
 - commands run and result;
 - blockers/deviations from the approved design;
-- `READY_FOR_QA: YES/NO`.
+- `READY_FOR_PRE_QA: YES/NO`.
 
 Record compatibility, migration, or known-limitation detail in the manifest when material; do not repeat
 verbose narrative in the direct handoff.
 
-The Orchestrator, not this agent, initiates QA.
+The Orchestrator, not this agent, runs the anchored Pre-QA gate and initiates QA only after it passes.

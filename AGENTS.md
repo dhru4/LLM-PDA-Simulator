@@ -72,6 +72,17 @@ not replace prior findings without explanation.
 
 Allowed workflow states are defined in `docs/DEVELOPMENT_WORKFLOW.md`.
 
+Every task also records a `CLASS_A`, `CLASS_B`, or `CLASS_C` classification, its rationale, affected and
+protected domains, expected file scope, and any exact CLASS A pattern/version. CLASS A is available only
+through an independently verified exact `ACTIVE` entry in `docs/qa/class_a_patterns.json`; uncertainty
+falls back to CLASS B. Approval of one task never approves a future task or a CLASS A pattern.
+
+Before initial QA, and again after a repair changes an obligation-relevant artifact, the Orchestrator must
+run the task's frozen deterministic Pre-QA Readiness Gate. Only `PRE_QA_READY` permits QA delegation;
+`PRE_QA_NOT_READY` returns to Implementation without consuming a QA repair cycle.
+The gate requires the approved read-only anchor and the expected canonical SHA-256 supplied from the
+Orchestrator/researcher handoff; it must never trust or default that digest from candidate-controlled files.
+
 ## Release-blocking validation
 
 From repository root, the implementation and QA stages must preserve these checks:

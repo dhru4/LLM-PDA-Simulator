@@ -44,6 +44,17 @@ necessary, they must be recorded in the task manifest and still go through indep
     only for `DESIGN_ERROR`, `API_ASSUMPTION_ERROR`, or investigation-required `UNKNOWN`.
 13. Apply new governance rules to future work without restarting or invalidating persisted task stages or
     prior QA evidence unless a new rule directly makes a result invalid.
+14. For CLASS A, independently verify the exact ACTIVE registry match, researcher approval, declared and
+    actual Git scope, baseline/dependencies, required QA, checkpoint provenance, and deterministic audit.
+    Any uncertainty routes to CLASS B; cost or confidence alone never establishes eligibility.
+15. Treat every researcher approval as task-bounded unless it explicitly approves an exact CLASS A
+    pattern/version. Never infer approval of a future task.
+16. Freeze a compact deterministic Pre-QA obligation set and its authority/digest before Implementation.
+    Run it before initial QA and after requirement-relevant repairs; delegate QA only on `PRE_QA_READY`.
+    Route `PRE_QA_NOT_READY` to Implementation without consuming a QA repair cycle.
+17. Own the approved read-only Pre-QA anchor and preserve its expected canonical SHA-256 outside candidate
+    control. Supply that digest explicitly to Implementation Pre-QA and QA; never copy/default it from the
+    current candidate manifest or anchor.
 
 ## Failure routing
 

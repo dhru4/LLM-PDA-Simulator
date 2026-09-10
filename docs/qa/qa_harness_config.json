@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "audit_percent": 20,
+  "baseline_fingerprint_paths": [
+    "VERSION",
+    "extension/llm_pda.simulator/config/extension.toml",
+    "scenes/highway_v4_physics.usda",
+    "docs/qa/class_a_patterns.json",
+    "docs/qa/qa_harness_config.json"
+  ],
+  "compatibility_metadata_required": ["python_version", "kit_application", "kit_version"],
+  "protected_domains": ["simulator_runtime", "scenes", "participant_data"],
+  "domain_paths": {
+    "governance": ["AGENTS.md", "PROJECT_RULES.md", "docs/**"],
+    "qa_harness": ["tools/qa/**", "tests/test_qa_harness.py"],
+    "simulator_runtime": ["extension/**"],
+    "scenes": ["scenes/**"],
+    "scenarios": ["scenarios/**"],
+    "conditions": ["conditions/**"],
+    "participant_data": ["participant_data/**", "data/**"]
+  },
+  "check_impacts": {
+    "qa_harness_self_tests": {
+      "domains": ["qa_harness", "governance"],
+      "dependencies": ["python_stdlib"]
+    },
+    "project_validation": {
+      "domains": ["simulator_runtime", "scenarios", "conditions"],
+      "dependencies": ["python_stdlib"]
+    },
+    "usd_path_validation": {
+      "domains": ["scenes"],
+      "dependencies": ["usda_static"]
+    },
+    "final_confidence_gate": {
+      "domains": ["simulator_runtime", "scenes", "scenarios", "conditions"],
+      "dependencies": ["omniverse_kit"]
+    }
+  },
+  "class_a_mandatory_audit_triggers": [
+    "first_post_activation_use",
+    "pattern_change",
+    "dependency_change",
+    "qa_requirement_change",
+    "baseline_change",
+    "kit_assumption_change",
+    "prior_unexpected_failure",
+    "scope_drift",
+    "researcher_request"
+  ],
+  "full_regression_triggers": [
+    "release_candidate",
+    "scene_structural_change",
+    "physics_change",
+    "architecture_boundary_change",
+    "kit_omniverse_version_change",
+    "dependency_map_change",
+    "accepted_baseline_change",
+    "major_schema_change",
+    "multiple_interacting_subsystems",
+    "repair_scope_unexpectedly_broad",
+    "impact_uncertain",
+    "class_a_audit_uncertainty",
+    "researcher_request"
+  ]
+}

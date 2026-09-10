@@ -13,7 +13,16 @@ Preserve the request faithfully. Do not reinterpret scientific intent.
 
 Why this change is needed for the simulator/research workflow.
 
-## 3. Scope
+## 3. Classification and scope
+
+**task_class:** `CLASS_A | CLASS_B | CLASS_C`
+**classification_rationale:** ...
+**allow_list_pattern_id:** `N/A` or exact ID
+**allow_list_pattern_version:** `N/A` or exact version
+**affected_domains:** ...
+**protected_domains:** ...
+**expected_file_scope:** ...
+**known_pattern_reused:** `None` or exact ID/version
 
 ### In scope
 
@@ -39,6 +48,28 @@ Use objective, observable criteria whenever possible.
 
 - [ ] AC-1 ...
 - [ ] AC-2 ...
+
+### Frozen Pre-QA obligations
+
+Before Implementation, the approved design must freeze a compact deterministic obligation set. Record its
+schema, authority, SHA-256 digest, and machine-readable JSON here. All v1 obligations are explicit required
+checks; do not use general requirement language or model interpretation.
+
+**pre_qa_schema:** `llm_pda_pre_qa_v1`
+**pre_qa_obligations_frozen:** `NO | YES`
+**pre_qa_freeze_authority:** ...
+**pre_qa_task_revision:** `...`
+**pre_qa_source_commit:** `...`
+**pre_qa_researcher_approval_reference:** `...`
+**pre_qa_obligation_digest:** `PENDING`
+
+Approved read-only anchor path: `...`
+Expected canonical anchor SHA-256: supplied independently by the Orchestrator/researcher handoff, never
+defaulted from this candidate manifest or from the anchor. Do not provide an anchor generation/update CLI.
+
+```json
+{"schema": "llm_pda_pre_qa_v1", "task_id": "TASK-XXXX", "obligations": []}
+```
 
 ## 7. Research / Solution Design
 
@@ -113,6 +144,9 @@ Notes:
 ### Commands executed
 
 - ...
+
+Record concise commands/results here; keep raw logs and machine-generated reuse/checkpoint evidence in the
+task's QA evidence location.
 
 ### Deviations / blockers
 

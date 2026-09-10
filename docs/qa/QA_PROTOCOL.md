@@ -6,6 +6,14 @@ Define the independent QA gate between implementation and researcher testing.
 
 ## Required QA tiers
 
+QA begins only after the Orchestrator supplies machine-readable `PRE_QA_READY` evidence from the task's
+frozen obligation set. The gate runs before initial QA and after relevant repairs; `PRE_QA_NOT_READY`
+returns to Implementation and is not a QA failure/retry cycle. QA remains independent and must not treat
+Pre-QA readiness as correctness evidence or a replacement for applicable tiers.
+QA receives the approved anchor plus expected canonical SHA-256 independently from the Orchestrator. Never
+default the expected digest from the candidate manifest/anchor. Verify the canonical hash, exact approval
+tuple, and candidate-obligation equality, then evaluate only verified anchor obligations.
+
 Execute tiers in order. Stop at the first failing tier, issue FAIL, and return concise evidence. Do not
 spend Omniverse/runtime resources after an offline failure, and do not run full regression or edge cases
 after a smoke failure.
@@ -42,6 +50,25 @@ integration path are operational. As applicable, verify:
 - the launched runtime shuts down cleanly.
 
 Any required smoke check that fails or is `NOT_EXECUTED` stops QA before full regression.
+
+### Targeted resume and reuse
+
+QA independently reruns the harness eligibility and deterministic audit decisions; it does not accept an
+Orchestrator assertion as evidence. For an eligible targeted resume, run exact failures first, invalidated
+related checks second, required `NOT_EXECUTED` checks third, and the final confidence gate last when a
+runtime candidate was repaired. Preserve valid unrelated PASS checkpoints. Unknown mappings, scope drift,
+stale fingerprints, incomplete provenance, and required high-risk triggers expand to full applicable QA.
+
+Record nonexecuted decisions only as `SKIPPED`, `PASS_REUSED`, or `NOT_EXECUTED`, never as newly executed
+PASS. A failed expanded audit must produce FAIL evidence and downgrade the unsafe pattern; QA cannot repair
+or reactivate the pattern.
+
+CLASS A mandatory expanded-audit triggers are not the repository's general full-regression triggers. Run
+full applicable regression for a release candidate; scene structural or physics change;
+architecture-boundary change; Kit/Omniverse-version change; dependency-map or accepted-baseline change;
+major schema change; multiple interacting subsystems; unexpectedly broad repair; indeterminate impact;
+CLASS A audit uncertainty; or researcher request. An unknown trigger or indeterminate mapping broadens to
+full regression.
 
 ### Tier 3 - Full runtime regression and feature acceptance
 

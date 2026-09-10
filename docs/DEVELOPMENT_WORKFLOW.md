@@ -52,19 +52,54 @@ Use exactly one of these states in the task manifest:
 3. `DESIGN_REVIEW`
 4. `READY_FOR_IMPLEMENTATION`
 5. `IMPLEMENTING`
-6. `READY_FOR_QA`
-7. `QA_RUNNING`
-8. `QA_FAILED`
-9. `QA_PASSED`
-10. `READY_FOR_USER`
-11. `USER_REJECTED`
-12. `USER_ACCEPTED`
-13. `HUMAN_REVIEW_REQUIRED`
-14. `BLOCKED`
-15. `CANCELLED`
+6. `READY_FOR_PRE_QA`
+7. `READY_FOR_QA`
+8. `QA_RUNNING`
+9. `QA_FAILED`
+10. `QA_PASSED`
+11. `READY_FOR_USER`
+12. `USER_REJECTED`
+13. `USER_ACCEPTED`
+14. `HUMAN_REVIEW_REQUIRED`
+15. `BLOCKED`
+16. `CANCELLED`
 
 Completed/accepted tasks move to `docs/tasks/completed/`. Cancelled or intentionally rejected work may
 move to `docs/tasks/rejected/` with the reason preserved.
+
+## Task classification and reuse gate
+
+Every non-trivial task records its class, rationale, affected/protected domains, expected file scope, and
+optional exact pattern ID/version.
+
+- `CLASS_A`: an exact repeat of a researcher-approved `ACTIVE` registry pattern. Both Orchestrator and QA
+  independently run the deterministic eligibility, Git-scope, baseline/dependency, required-QA, and audit
+  checks. Any missing fact, stale state, drift, or uncertainty makes it ineligible and routes it to CLASS B.
+- `CLASS_B`: the standard workflow below. Research is required when technical uncertainty exists; it may
+  be skipped only by an objective CLASS A match or an explicit, task-bounded researcher exception.
+- `CLASS_C`: the full workflow with deeper design and QA review appropriate to novel/high-risk work.
+
+Only the researcher may approve an exact registry pattern/version into `ACTIVE`, or reactivate a
+`SUSPENDED`/`REQUIRES_REVALIDATION` entry after correction and independent QA. Approval of a task is scoped
+to that task and does not approve future tasks or registry entries. Material pattern revisions require a
+new exact version and renewed approval.
+
+Before reusing QA, persist Git history/diff evidence, actual versus declared scope, baseline fingerprints,
+dependencies, and a valid checkpoint. Targeted QA is the union of declared and actual impact. Every
+`SKIPPED` or `PASS_REUSED` result is auditable; invalid or uncertain provenance broadens QA. Repair resume
+runs failures first, then invalidated related checks, then required `NOT_EXECUTED` checks, and finally a
+confidence gate for repaired runtime candidates. Valid unrelated PASS results need not rerun.
+
+For CLASS A, expanded audit is mandatory for first post-activation use; pattern, dependency, QA, baseline,
+or Kit-assumption change; prior unexpected failure; scope drift; or researcher request. Deterministic
+SHA-256 sampling additionally audits approximately 20 percent of otherwise eligible uses. Audit failures
+downgrade the entry to `SUSPENDED` or `REQUIRES_REVALIDATION`; agents cannot reactivate it.
+
+Independently of CLASS A auditing, full applicable regression is mandatory for a release candidate; scene
+structural or physics change; architecture-boundary change; Kit/Omniverse-version change; dependency-map or
+accepted-baseline change; major schema change; multiple interacting subsystems; unexpectedly broad repair;
+indeterminate impact; CLASS A audit uncertainty; or researcher request. Unrecognized trigger/impact facts
+fail closed to full regression.
 
 ## Standard flow
 
@@ -131,7 +166,29 @@ It:
 If the approved design cannot be implemented as specified, the agent must stop the affected part and
 return a `DESIGN_BLOCKER` to the Orchestrator rather than inventing a new architecture.
 
-State: `READY_FOR_IMPLEMENTATION` -> `IMPLEMENTING` -> `READY_FOR_QA`.
+State: `READY_FOR_IMPLEMENTATION` -> `IMPLEMENTING` -> `READY_FOR_PRE_QA`.
+
+### 4a. Deterministic Pre-QA readiness - Orchestrator
+
+Before initial QA delegation, the Orchestrator runs the task's compact machine-readable obligation set,
+which must be frozen by the approved design before Implementation and bound to an Orchestrator/researcher-
+owned anchor. The Orchestrator and QA supply the expected canonical anchor SHA-256 independently; the gate
+must not read or default it from the candidate manifest or anchor. It verifies the anchor hash and exact
+task/revision/source-commit/approval-reference tuple, requires candidate obligations to equal the verified
+anchor, and evaluates only the verified anchor obligations. V1 supports only `file_exists`,
+`config_key_exists`, `schema_valid`, `test_exists`, `test_passes`,
+`path_unchanged`, and `value_equals`; no model interprets general requirement language. A failed required
+obligation emits `PRE_QA_NOT_READY` with requirement IDs/evidence and returns to
+Implementation without consuming a QA-triggered repair cycle. Only `PRE_QA_READY` permits QA delegation.
+
+State on gate PASS: `READY_FOR_PRE_QA` -> `READY_FOR_QA`. State on gate failure remains
+`READY_FOR_PRE_QA` and returns to Implementation without starting QA.
+
+Run the gate again after any repair affecting obligation-relevant artifacts. Pre-QA determines readiness
+and checkpoint reuse/invalidation eligibility; it never replaces independent QA. Implementation may not
+edit/recreate the approved anchor, generate/update anchors through the CLI, or delete, make optional, or
+otherwise weaken a frozen required obligation. Legitimate changes require normal design authority plus a
+new researcher-approved tuple, anchor, and externally preserved digest.
 
 ### 5. Independent QA - Omniverse QA Agent
 
@@ -187,6 +244,8 @@ count.
 
 The task manifest must record the counter, each counted dispatch, the downstream QA result, and whether the
 circuit breaker is `OPEN` or `TRIPPED`.
+
+Checkpoint reuse does not reset or reduce this three-cycle counter.
 
 ### 7. Researcher handoff
 

@@ -1,0 +1,97 @@
+{
+  "schema": "llm_pda_pre_qa_anchor_v1",
+  "task_id": "TASK-0004",
+  "task_revision": "V1.1",
+  "trust_design_revision": "V1.2",
+  "source_commit": "5f3c51710be00b42dc6c35e4bdecfadc1bbaca5c",
+  "researcher_approval_reference": "TASK-0004-PRE-QA-V1.1-HUMAN-EXCEPTION-2026-09-10",
+  "obligations": [
+    {
+      "requirement_id": "PREQA-001",
+      "description": "Deterministic harness exists",
+      "verification_type": "file_exists",
+      "target": "tools/qa/qa_harness.py",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-002",
+      "description": "CLASS A registry exists and is schema-valid",
+      "verification_type": "schema_valid",
+      "target": "docs/qa/class_a_patterns.json",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-003",
+      "description": "Bounded harness configuration exists",
+      "verification_type": "file_exists",
+      "target": "docs/qa/qa_harness_config.json",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-004",
+      "description": "CLASS A mandatory expanded-audit triggers are explicit",
+      "verification_type": "config_key_exists",
+      "target": "docs/qa/qa_harness_config.json#class_a_mandatory_audit_triggers",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-005",
+      "description": "General full-regression triggers are explicit",
+      "verification_type": "config_key_exists",
+      "target": "docs/qa/qa_harness_config.json#full_regression_triggers",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-006",
+      "description": "General full-regression triggers equal the approved set and do not substitute the CLASS A audit set",
+      "verification_type": "value_equals",
+      "target": "docs/qa/qa_harness_config.json#full_regression_triggers",
+      "expected": [
+        "release_candidate",
+        "scene_structural_change",
+        "physics_change",
+        "architecture_boundary_change",
+        "kit_omniverse_version_change",
+        "dependency_map_change",
+        "accepted_baseline_change",
+        "major_schema_change",
+        "multiple_interacting_subsystems",
+        "repair_scope_unexpectedly_broad",
+        "impact_uncertain",
+        "class_a_audit_uncertainty",
+        "researcher_request"
+      ],
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-007",
+      "description": "Pre-QA omission regression exists",
+      "verification_type": "test_exists",
+      "target": "tests/test_qa_harness.py#test_pre_qa_gate_catches_missing_general_full_regression_triggers",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-008",
+      "description": "Pre-QA omission regression passes",
+      "verification_type": "test_passes",
+      "target": "tests.test_qa_harness.PreQaReadinessTests.test_pre_qa_gate_catches_missing_general_full_regression_triggers",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-009",
+      "description": "TASK-0002 remains untouched",
+      "verification_type": "path_unchanged",
+      "target": "docs/tasks/active/TASK-0002-target-modular-platform-architecture.md",
+      "reference": "5f3c517",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-010",
+      "description": "Registry contains no ACTIVE pattern",
+      "verification_type": "value_equals",
+      "target": "docs/qa/class_a_patterns.json#patterns",
+      "expected": [],
+      "required": true
+    }
+  ]
+}
