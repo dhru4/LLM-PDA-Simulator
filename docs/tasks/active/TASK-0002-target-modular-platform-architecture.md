@@ -4,6 +4,9 @@
 **Created:** 2026-09-09
 **Owner:** Orchestrator
 **Baseline version:** v0.8.0
+**Researcher architecture decision:** APPROVED
+**Approved design revision:** R2
+**Roadmap role:** Active parent architecture record; not implemented or complete
 
 ## 1. Researcher request
 
@@ -1844,3 +1847,22 @@ R2 is coherent and suitable for researcher decision. It is not approved for impl
 The researcher may approve, reject, or request revision of R2 and may separately choose a bounded next task.
 Until explicit authorization is recorded, TASK-0002 remains in `DESIGN_REVIEW` and no implementation or QA
 may begin.
+
+## 17. Researcher Architecture Decision - R2
+
+**Decision:** APPROVED
+**Approved design revision:** R2
+**Decision date:** 2026-09-10
+**Parent-roadmap status:** ACTIVE; not implemented or complete
+
+The researcher approves R2 as the target architecture and phased migration roadmap for the LLM-PDA /
+Human-Autonomy Research Platform. R1 and R2 remain preserved as the authoritative design history.
+
+Approval is architectural direction, not authorization for a big-bang implementation. Migration must use
+separate bounded, reversible child tasks in the approved order `C0 -> F1 -> F2 -> F3 -> F4 -> U1 -> U2`,
+preserve a usable independently QA-valid simulator after every phase, and apply Harness Efficiency v1 to
+each child task. Post-MVP integrations remain deferred unless separately approved.
+
+The researcher authorizes C0 only: a bounded Condition Snapshot Provenance Correctness Fix. F1 and later
+phases are not authorized. When C0 reaches independent QA PASS, route to
+`AWAITING_RESEARCHER_C0_REVIEW` and stop.
