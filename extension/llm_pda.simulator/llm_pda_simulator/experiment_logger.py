@@ -236,14 +236,14 @@ class ExperimentLogger:
 
         participant = str(context.get("participant_id", "")).strip()
         session = str(context.get("session_id", "")).strip()
-        condition = str(context.get("condition_id", "")).strip()
+        condition_id = str(context.get("condition_id", "")).strip()
         trial_number = int(context.get("trial_number", 1))
 
         if not participant:
             raise ValueError("Participant ID is required before starting a trial.")
         if not session:
             raise ValueError("Session ID is required before starting a trial.")
-        if not condition:
+        if not condition_id:
             raise ValueError("Condition ID is required before starting a trial.")
         if trial_number < 1:
             raise ValueError("Trial number must be 1 or greater.")
@@ -251,7 +251,7 @@ class ExperimentLogger:
         self.context = {
             "participant_id": participant,
             "session_id": session,
-            "condition_id": condition,
+            "condition_id": condition_id,
             "trial_number": trial_number,
         }
         self._thresholds = dict(DEFAULT_INPUT_THRESHOLDS)
@@ -289,7 +289,7 @@ class ExperimentLogger:
             "software_version": SOFTWARE_VERSION,
             "participant_id": participant,
             "session_id": session,
-            "condition_id": condition,
+            "condition_id": condition_id,
             "trial_number": trial_number,
             "run_index": run_index,
             "scenario_name": scenario_name,

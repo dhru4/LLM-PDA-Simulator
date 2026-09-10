@@ -1,0 +1,76 @@
+{
+  "schema": "llm_pda_pre_qa_anchor_v1",
+  "task_id": "TASK-0005",
+  "task_revision": "C0-V1",
+  "trust_design_revision": "HARNESS-EFFICIENCY-V1",
+  "source_commit": "9451ec2eafcdacabb479e4d95426090889d3d081",
+  "researcher_approval_reference": "TASK-0002-R2-C0-AUTHORIZATION-2026-09-10",
+  "obligations": [
+    {
+      "requirement_id": "PREQA-001",
+      "description": "ExperimentLogger implementation remains present",
+      "verification_type": "file_exists",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/experiment_logger.py",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-002",
+      "description": "Focused ExperimentLogger regression test module exists",
+      "verification_type": "file_exists",
+      "target": "tests/test_experiment_logger.py",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-003",
+      "description": "Complete Condition snapshot and separate ID regression exists",
+      "verification_type": "test_exists",
+      "target": "tests/test_experiment_logger.py#test_start_trial_preserves_complete_condition_snapshot_and_separate_id",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-004",
+      "description": "Complete Condition snapshot and separate ID regression passes",
+      "verification_type": "test_passes",
+      "target": "tests.test_experiment_logger.ExperimentLoggerTests.test_start_trial_preserves_complete_condition_snapshot_and_separate_id",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-005",
+      "description": "Non-overwrite logging regression exists",
+      "verification_type": "test_exists",
+      "target": "tests/test_experiment_logger.py#test_start_trial_keeps_existing_non_overwrite_run_suffix_behavior",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-006",
+      "description": "Non-overwrite logging regression passes",
+      "verification_type": "test_passes",
+      "target": "tests.test_experiment_logger.ExperimentLoggerTests.test_start_trial_keeps_existing_non_overwrite_run_suffix_behavior",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-007",
+      "description": "Protected scene remains unchanged from the accepted baseline",
+      "verification_type": "path_unchanged",
+      "target": "scenes/highway_v4_physics.usda",
+      "reference": "9451ec2eafcdacabb479e4d95426090889d3d081",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-008",
+      "description": "Protected HMI remains unchanged from the accepted baseline",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/hmi.py",
+      "reference": "9451ec2eafcdacabb479e4d95426090889d3d081",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-009",
+      "description": "Protected ScenarioManager remains unchanged from the accepted baseline",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/scenario_manager.py",
+      "reference": "9451ec2eafcdacabb479e4d95426090889d3d081",
+      "required": true
+    }
+  ]
+}
