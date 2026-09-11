@@ -1,0 +1,22 @@
+{
+  "schema": "llm_pda_pre_qa_anchor_v1",
+  "task_id": "TASK-0009",
+  "task_revision": "V1",
+  "trust_design_revision": "HARNESS-MEMORY-INTEGRITY-REPAIR-V1",
+  "source_commit": "66c30d0692e681ebe15121d3133efb15bb5832c1",
+  "researcher_approval_reference": "HARNESS-MEMORY-INTEGRITY-REPAIR-2026-09-10",
+  "obligations": [
+    {"requirement_id":"PREQA-001","description":"Repository Memory exposes deterministic task-manifest resolution","verification_type":"test_passes","target":"tests.test_repository_memory.TaskManifestResolverTests.test_resolves_active_and_completed_without_state_path","required":true},
+    {"requirement_id":"PREQA-002","description":"Duplicate and missing task identities fail closed","verification_type":"test_passes","target":"tests.test_repository_memory.TaskManifestResolverTests.test_duplicate_and_missing_task_ids_fail_closed","required":true},
+    {"requirement_id":"PREQA-003","description":"Packet context no longer hard-codes TASK-0007 task-state path","verification_type":"test_passes","target":"tests.test_repository_memory.TaskManifestResolverTests.test_packet_context_uses_identity_resolution","required":true},
+    {"requirement_id":"PREQA-004","description":"All Repository Memory tests pass","verification_type":"test_passes","target":"tests.test_repository_memory","required":true},
+    {"requirement_id":"PREQA-005","description":"Discovery-compatible Pre-QA target executes intended tests","verification_type":"test_passes","target":"tests.test_qa_harness.PreQaDiscoveryTargetTests.test_discovery_target_executes_intended_tests","required":true},
+    {"requirement_id":"PREQA-006","description":"Missing mistyped and zero-test discovery targets fail closed","verification_type":"test_passes","target":"tests.test_qa_harness.PreQaDiscoveryTargetTests.test_invalid_discovery_targets_fail_closed","required":true},
+    {"requirement_id":"PREQA-007","description":"All Harness Efficiency tests pass","verification_type":"test_passes","target":"tests.test_qa_harness","required":true},
+    {"requirement_id":"PREQA-008","description":"TASK-0008 F1 candidate hashes remain exactly preserved","verification_type":"test_passes","target":"tests.test_qa_harness.PreQaDiscoveryTargetTests.test_task_0008_candidate_hashes_are_preserved","required":true},
+    {"requirement_id":"PREQA-009","description":"No CLASS A pattern is activated","verification_type":"value_equals","target":"docs/qa/class_a_patterns.json#patterns","expected":[],"required":true},
+    {"requirement_id":"PREQA-010","description":"Approved TASK-0002 parent authority remains unchanged","verification_type":"path_unchanged","target":"docs/tasks/active/TASK-0002-target-modular-platform-architecture.md","reference":"200f07993a3619afb5899071eb90c22bac48140a","required":true},
+    {"requirement_id":"PREQA-011","description":"Simulator runtime lifecycle remains unchanged","verification_type":"path_unchanged","target":"extension/llm_pda.simulator/llm_pda_simulator/scenario_manager.py","reference":"66c30d0692e681ebe15121d3133efb15bb5832c1","required":true},
+    {"requirement_id":"PREQA-012","description":"USD scene remains unchanged","verification_type":"path_unchanged","target":"scenes/highway_v4_physics.usda","reference":"66c30d0692e681ebe15121d3133efb15bb5832c1","required":true}
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "schema": "llm_pda_qa_evidence_v1",
+  "task_id": "TASK-0009",
+  "qa_cycle": 1,
+  "timestamp": "2026-09-10T19:53:23.6065105-07:00",
+  "verdict": "PASS",
+  "source_commit": "66c30d0692e681ebe15121d3133efb15bb5832c1",
+  "branch": "main",
+  "classification": "CLASS_B",
+  "pre_qa": {
+    "result": "PRE_QA_READY",
+    "expected_canonical_sha256": "c5691fe54f171fc715fcde7ad9fe22844270a4d0e61783be32fb58cd61941803",
+    "observed_canonical_sha256": "c5691fe54f171fc715fcde7ad9fe22844270a4d0e61783be32fb58cd61941803",
+    "candidate_obligation_sha256": "cf65f90e16a3ae8ec5af0bbb1b3f8aa282c06b8f7a041e125f37cf89560768d2",
+    "passed_requirements": 12
+  },
+  "scope": {
+    "result": "PASS",
+    "implementation_files": [
+      "docs/memory/README.md",
+      "tests/test_qa_harness.py",
+      "tests/test_repository_memory.py",
+      "tools/memory/repository_memory.py",
+      "tools/qa/qa_harness.py"
+    ],
+    "implementation_sha256": {
+      "docs/memory/README.md": "2cf42c7e839091318a472bce1ef95a8db76f60a630ba0bcb9f6b01e1dca4a28c",
+      "tests/test_qa_harness.py": "3b18095070685b950e7b551df9faf2490b39d7fe519551fb7f104ccfc0de6014",
+      "tests/test_repository_memory.py": "9a0505bbef2ef31f98aed7e29c2b361ed2eeeb9284bf3d0435d3daafc67b8c68",
+      "tools/memory/repository_memory.py": "2f08b8d181610b07903b2ab13aa99c66a98ecd9dc914fc78df49aff28450d8df",
+      "tools/qa/qa_harness.py": "268e0701d33bf55c7a23492c9b57066839661a0af6262d97bf94f5b93b99500e"
+    },
+    "git_diff_check": "PASS",
+    "runtime_and_scene_diff": "NONE"
+  },
+  "protected_f1": {
+    "result": "PASS",
+    "platform_contracts_sha256": "1630cdeed5283049e82b5ffa3ceaea96344d116b9f868c8198f50adb93600438",
+    "test_platform_contracts_sha256": "c567053854cb3cbf8317ef8f3e63350e533a9529e58a88cb8a50b770ea5cc422",
+    "task_0008_retry_counter": "0/3",
+    "later_phases": "NOT_STARTED"
+  },
+  "checks": [
+    {"name": "frozen_pre_qa_gate_independent_replay", "result": "PASS", "observed": "PREQA-001 through PREQA-012 passed"},
+    {"name": "repository_memory_focused", "result": "PASS", "observed": "30 tests"},
+    {"name": "qa_harness_focused", "result": "PASS", "observed": "43 tests"},
+    {"name": "full_unit_discovery", "result": "PASS", "observed": "121 tests"},
+    {"name": "project_validation", "result": "PASS", "observed": "v0.8.0; 17 modules; 8 scenarios; 5 conditions"},
+    {"name": "usd_path_validation", "result": "PASS", "observed": "USDA text fallback; required declarations found"},
+    {"name": "deterministic_build", "result": "PASS", "observed": "dist/llm_pda.simulator-0.8.0.zip"},
+    {"name": "repository_memory_authority", "result": "PASS", "observed": "VALID; all seven authority flags false"},
+    {"name": "task_identity_adversarial", "result": "PASS", "observed": "active, completed, move, duplicate, missing, malformed, non-fuzzy, and packet cases"},
+    {"name": "discovery_target_adversarial", "result": "PASS", "observed": "exact selection, dotted compatibility, missing, mistyped, nested, zero-test, failing, and protected-hash cases"},
+    {"name": "omniverse_runtime", "result": "SKIPPED", "observed": "not applicable to offline-only repair; runtime and scene paths unchanged"}
+  ],
+  "authority_assessment": "Repository Memory remains read-only and advisory; no classification, approval, requirement mutation, PASS-reuse, or CLASS A activation authority was added.",
+  "limitations": [],
+  "recommended_route": "TASK-0009 closure and separate commit, then TASK-0008 renewed Pre-QA"
+}

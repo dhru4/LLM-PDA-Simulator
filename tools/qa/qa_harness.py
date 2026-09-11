@@ -326,6 +326,48 @@ def validate_pre_qa_record(record: Mapping[str, Any]) -> list[str]:
     return errors
 
 
+def _run_pre_qa_test_target(root: Path, target: str) -> tuple[bool, str]:
+    if not isinstance(target, str) or not target:
+        return False, "test target must be a nonempty string"
+    discovery_prefix = "discover:"
+    discovery = target.startswith(discovery_prefix)
+    if discovery:
+        match = re.fullmatch(r"discover:tests/([A-Za-z_][A-Za-z0-9_]*\.py)", target)
+        if match is None:
+            return False, "discovery target must be exactly discover:tests/<exact_file>.py"
+        basename = match.group(1)
+        repo = Path(root).resolve()
+        tests_directory = (repo / "tests").resolve()
+        try:
+            tests_directory.relative_to(repo)
+        except ValueError:
+            return False, "tests directory escapes repository root"
+        test_file = tests_directory / basename
+        if not test_file.is_file():
+            return False, f"discovery test file is missing: tests/{basename}"
+        if test_file.resolve().parent != tests_directory:
+            return False, f"discovery test file is not directly under tests: tests/{basename}"
+        command = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", basename, "-v"]
+    else:
+        command = [sys.executable, "-m", "unittest", target, "-v"]
+    completed = subprocess.run(command, cwd=Path(root).resolve(), capture_output=True, text=True,
+                               timeout=120, check=False)
+    if not discovery:
+        tail = (completed.stderr or completed.stdout).strip().splitlines()[-1:] or ["no output"]
+        return completed.returncode == 0, tail[0]
+
+    output = "\n".join(part for part in (completed.stdout, completed.stderr) if part)
+    counts = re.findall(r"^Ran ([0-9]+) tests? in ", output, flags=re.MULTILINE)
+    if len(counts) != 1:
+        return False, "unittest discovery did not report exactly one parsed test count"
+    count = int(counts[0])
+    if count == 0:
+        return False, "unittest discovery ran zero tests"
+    if completed.returncode != 0:
+        return False, f"unittest discovery failed with exit code {completed.returncode} after {count} tests"
+    return True, f"unittest discovery passed: Ran {count} tests"
+
+
 def _pre_qa_trust_failure(record: Mapping[str, Any], errors: Sequence[str],
                           anchor_digest: str | None = None) -> dict[str, Any]:
     return {"result": "PRE_QA_NOT_READY", "failed_required_ids": ["PRE_QA_TRUST_ANCHOR"],
@@ -376,12 +418,6 @@ def run_pre_qa_gate(root: Path, record: Mapping[str, Any], *, approved_anchor: P
     verified_record = dict(record)
     verified_record["obligations"] = anchor["obligations"]
 
-    def default_test_runner(target: str) -> tuple[bool, str]:
-        completed = subprocess.run([sys.executable, "-m", "unittest", target, "-v"], cwd=root,
-                                   capture_output=True, text=True, timeout=120, check=False)
-        tail = (completed.stderr or completed.stdout).strip().splitlines()[-1:] or ["no output"]
-        return completed.returncode == 0, tail[0]
-
     def default_path_checker(target: str, reference: str) -> tuple[bool, str]:
         path, selector = _split_target(target)
         if selector:
@@ -392,7 +428,7 @@ def run_pre_qa_gate(root: Path, record: Mapping[str, Any], *, approved_anchor: P
         passed = diff.returncode == 0 and status.returncode == 0 and not status.stdout.strip()
         return passed, "unchanged" if passed else "path differs from reference or working tree"
 
-    runner = test_runner or default_test_runner
+    runner = test_runner or (lambda target: _run_pre_qa_test_target(root, target))
     path_checker = path_unchanged_checker or default_path_checker
     evidence = []
     for obligation in verified_record["obligations"]:

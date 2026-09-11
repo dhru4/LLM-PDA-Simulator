@@ -20,6 +20,7 @@ __all__ = [
     "rank_records",
     "lookup_failure_signature",
     "make_role_packet",
+    "resolve_task_manifest",
 ]
 
 SCHEMA = "llm_pda_repository_memory_v1"
@@ -27,6 +28,12 @@ PACKET_SCHEMA = "llm_pda_repository_memory_packet_v1"
 ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 HEX40_RE = re.compile(r"^[0-9a-f]{40}$")
 HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
+TASK_ID_RE = re.compile(r"^TASK-[0-9]{4}$")
+TASK_MANIFEST_RE = re.compile(r"^(TASK-[0-9]{4})(?:-.+)?\.md$")
+TASK_LIFECYCLE_DIRS = (
+    PurePosixPath("docs/tasks/active"),
+    PurePosixPath("docs/tasks/completed"),
+)
 AUTHORITY_FLAGS = {
     "may_classify_task": False,
     "may_activate_class_a": False,
@@ -359,6 +366,34 @@ def _head(root: Path) -> str:
     return result.stdout.strip()
 
 
+def resolve_task_manifest(root: Path, task_id: str) -> Path:
+    """Resolve one exact task identity across the permitted lifecycle directories."""
+    if not isinstance(task_id, str) or not TASK_ID_RE.fullmatch(task_id):
+        _fail("task_id must be an exact uppercase TASK-NNNN identity")
+    repo = Path(root).resolve()
+    matches: list[Path] = []
+    for relative_directory in TASK_LIFECYCLE_DIRS:
+        directory = repo / Path(*relative_directory.parts)
+        if not directory.is_dir():
+            continue
+        for candidate in sorted(directory.iterdir(), key=lambda path: path.name):
+            filename = TASK_MANIFEST_RE.fullmatch(candidate.name)
+            if filename is None or filename.group(1) != task_id or not candidate.is_file():
+                continue
+            resolved = candidate.resolve()
+            try:
+                resolved.relative_to(repo)
+            except ValueError:
+                _fail(f"task manifest for {task_id} escapes repository root")
+            matches.append(resolved)
+    if not matches:
+        _fail(f"task manifest for {task_id} is missing")
+    if len(matches) != 1:
+        relative_matches = [path.relative_to(repo).as_posix() for path in matches]
+        _fail(f"task manifest for {task_id} is duplicated: {relative_matches}")
+    return matches[0]
+
+
 def load_and_validate(catalog_path: Path, root: Path) -> dict[str, Any]:
     """Load and strictly validate a catalog without changing repository state."""
     path, repo = Path(catalog_path), Path(root).resolve()
@@ -609,20 +644,20 @@ def lookup_failure_signature(catalog: Mapping[str, Any], signature: Mapping[str,
 
 def _current_task(context: Mapping[str, Any], root: Path) -> dict[str, Any]:
     value = context.get("current_task")
-    if not isinstance(value, Mapping) or set(value) != {"task_id", "manifest_path", "manifest_sha256"}:
-        _fail("context.current_task must contain exactly task_id, manifest_path, and manifest_sha256")
+    if not isinstance(value, Mapping) or set(value) != {"task_id", "manifest_sha256"}:
+        _fail("context.current_task must contain exactly task_id and manifest_sha256")
     _string(value["task_id"], "current_task.task_id")
-    _repo_path(value["manifest_path"], "current_task.manifest_path")
     if not HEX64_RE.fullmatch(value["manifest_sha256"]):
         _fail("current_task.manifest_sha256 must be 64 lowercase hex")
-    path = Path(root).resolve() / Path(*PurePosixPath(value["manifest_path"]).parts)
+    repo = Path(root).resolve()
+    path = resolve_task_manifest(repo, value["task_id"])
     try:
         actual = hashlib.sha256(path.read_bytes()).hexdigest()
     except OSError as exc:
         _fail(f"current task authority cannot be read: {exc}")
     if actual != value["manifest_sha256"]:
         _fail("current task manifest SHA-256 mismatch")
-    return {"task_id": value["task_id"], "manifest_path": value["manifest_path"],
+    return {"task_id": value["task_id"], "manifest_path": path.relative_to(repo).as_posix(),
             "manifest_sha256": value["manifest_sha256"],
             "requirement_refs": sorted(set(context.get("requirement_refs", [])))}
 

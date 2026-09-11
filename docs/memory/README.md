@@ -6,6 +6,8 @@ The catalog contains exactly five task pointers, four independently verified exp
 
 Persisted experience lifecycle values are `PROPOSED`, `VERIFIED`, `STALE`, `REQUIRES_REVALIDATION`, and `RETIRED`. Only `VERIFIED` records with accepted-task and independent-QA promotion evidence can be trusted results. Persisted decision values are `ACTIVE`, `SUPERSEDED`, and `REQUIRES_REVIEW`; only a unique, authority-valid, applicable `ACTIVE` decision can be returned. Catalog changes, including promotion or revalidation, require a separately approved task and human review. No writer or promotion command exists.
 
+A verified experience is advisory evidence, not an executable rule. When a lesson must remain true across repository lifecycle changes, a deterministic executable invariant, such as exact task-ID resolution across both active and completed manifests, enforces it and fails closed. This distinction does not grant Repository Memory authority, automatic promotion, or permission to change requirements.
+
 Commands, run from the repository root:
 
 ```text

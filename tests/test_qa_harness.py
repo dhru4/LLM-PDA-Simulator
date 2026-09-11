@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import io
 import json
@@ -290,6 +291,119 @@ class PreQaReadinessTests(unittest.TestCase):
         result = json.loads(output.getvalue())
         self.assertEqual(1, code)
         self.assertEqual("PRE_QA_NOT_READY", result["result"])
+
+
+class PreQaDiscoveryTargetTests(unittest.TestCase):
+    PLATFORM_CONTRACTS_SHA256 = "1630cdeed5283049e82b5ffa3ceaea96344d116b9f868c8198f50adb93600438"
+    PLATFORM_CONTRACT_TESTS_SHA256 = "c567053854cb3cbf8317ef8f3e63350e533a9529e58a88cb8a50b770ea5cc422"
+
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        (self.root / "tests").mkdir()
+
+    def _write_test(self, name, source):
+        path = self.root / "tests" / name
+        path.write_text(source, encoding="utf-8")
+        return path
+
+    def _run_gate_for_target(self, target):
+        obligation = {
+            "requirement_id": "TEST-DISCOVERY",
+            "description": "exercise exact test target",
+            "verification_type": "test_passes",
+            "target": target,
+            "required": True,
+        }
+        record = {
+            "schema": qa.PRE_QA_SCHEMA,
+            "task_id": "TASK-TEST",
+            "frozen": True,
+            "freeze_authority": "Orchestrator test authority",
+            "task_revision": "V1",
+            "source_commit": "0" * 40,
+            "researcher_approval_reference": "TEST-APPROVAL",
+            "obligations": [obligation],
+        }
+        record["declared_digest"] = qa.pre_qa_obligation_digest(record)
+        anchor = {
+            "schema": qa.PRE_QA_ANCHOR_SCHEMA,
+            "task_id": record["task_id"],
+            "task_revision": record["task_revision"],
+            "trust_design_revision": "TEST-DESIGN-V1",
+            "source_commit": record["source_commit"],
+            "researcher_approval_reference": record["researcher_approval_reference"],
+            "obligations": record["obligations"],
+        }
+        anchor_path = self.root / "anchor.json"
+        anchor_path.write_text(json.dumps(anchor), encoding="utf-8")
+        return qa.run_pre_qa_gate(
+            self.root,
+            record,
+            approved_anchor=anchor_path,
+            expected_anchor_digest=qa.sha256_json(anchor),
+        )
+
+    def test_discovery_target_executes_intended_tests(self):
+        self._write_test(
+            "test_intended.py",
+            "import unittest\n\nclass Intended(unittest.TestCase):\n"
+            "    def test_passes(self):\n        self.assertTrue(True)\n",
+        )
+        self._write_test(
+            "test_not_intended.py",
+            "import unittest\n\nclass NotIntended(unittest.TestCase):\n"
+            "    def test_fails(self):\n        self.fail('must not run')\n",
+        )
+        result = self._run_gate_for_target("discover:tests/test_intended.py")
+        self.assertEqual("PRE_QA_READY", result["result"])
+        self.assertIn("Ran 1 tests", result["evidence"][0]["detail"])
+
+    def test_invalid_discovery_targets_fail_closed(self):
+        self._write_test("test_zero.py", "# deliberately contains no tests\n")
+        self._write_test(
+            "test_failing.py",
+            "import unittest\n\nclass Failing(unittest.TestCase):\n"
+            "    def test_fails(self):\n        self.fail('expected failure')\n",
+        )
+        targets = (
+            "discover:tests/test_missing.py",
+            "discover:test_zero.py",
+            "discover:tests/nested/test_zero.py",
+            "discover:tests/test_zero.py",
+            "discover:tests/test_failing.py",
+        )
+        for target in targets:
+            with self.subTest(target=target):
+                result = self._run_gate_for_target(target)
+                self.assertEqual("PRE_QA_NOT_READY", result["result"])
+                self.assertEqual(["TEST-DISCOVERY"], result["failed_required_ids"])
+
+    def test_dotted_targets_remain_compatible(self):
+        (self.root / "tests" / "__init__.py").write_text("", encoding="utf-8")
+        self._write_test(
+            "test_dotted.py",
+            "import unittest\n\nclass Dotted(unittest.TestCase):\n"
+            "    def test_passes(self):\n        self.assertEqual(2, 1 + 1)\n",
+        )
+        passed, detail = qa._run_pre_qa_test_target(
+            self.root, "tests.test_dotted.Dotted.test_passes"
+        )
+        self.assertTrue(passed, detail)
+
+    def test_task_0008_candidate_hashes_are_preserved(self):
+        implementation = ROOT / "extension" / "llm_pda.simulator" / "llm_pda_simulator" / "platform_contracts.py"
+        tests = ROOT / "tests" / "test_platform_contracts.py"
+        self.assertEqual(
+            self.PLATFORM_CONTRACTS_SHA256,
+            hashlib.sha256(implementation.read_bytes()).hexdigest(),
+        )
+        self.assertEqual(
+            self.PLATFORM_CONTRACT_TESTS_SHA256,
+            hashlib.sha256(tests.read_bytes()).hexdigest(),
+        )
+
 
 class ScopeFingerprintTests(unittest.TestCase):
     def test_logger_provenance_test_has_narrow_known_domain(self):

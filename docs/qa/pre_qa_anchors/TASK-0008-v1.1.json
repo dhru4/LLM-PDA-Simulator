@@ -1,0 +1,28 @@
+{
+  "schema": "llm_pda_pre_qa_anchor_v1",
+  "task_id": "TASK-0008",
+  "task_revision": "F1-R1.1",
+  "trust_design_revision": "TASK-0002-R2-F1",
+  "source_commit": "66c30d0692e681ebe15121d3133efb15bb5832c1",
+  "researcher_approval_reference": "F1-PRE-QA-RENEWAL-2026-09-10",
+  "obligations": [
+    {"requirement_id":"PREQA-001","description":"Pure F1 platform contracts module exists","verification_type":"file_exists","target":"extension/llm_pda.simulator/llm_pda_simulator/platform_contracts.py","required":true},
+    {"requirement_id":"PREQA-002","description":"Focused F1 platform contract tests exist","verification_type":"file_exists","target":"tests/test_platform_contracts.py","required":true},
+    {"requirement_id":"PREQA-003","description":"All focused F1 contract and resolver tests pass","verification_type":"test_passes","target":"tests.test_platform_contracts","required":true},
+    {"requirement_id":"PREQA-004","description":"F1 code has no forbidden Omniverse runtime, UI, device, network, or cloud imports","verification_type":"test_passes","target":"tests.test_platform_contracts.PurityBoundaryTests.test_module_has_no_forbidden_runtime_imports","required":true},
+    {"requirement_id":"PREQA-005","description":"Resolution is deterministic and digest-stable across input key order","verification_type":"test_passes","target":"tests.test_platform_contracts.DeterministicResolutionTests.test_resolution_and_digests_are_key_order_invariant","required":true},
+    {"requirement_id":"PREQA-006","description":"ResolvedTrialPlan is immutable and contains complete separated snapshots","verification_type":"test_passes","target":"tests.test_platform_contracts.ResolvedTrialPlanTests.test_plan_is_immutable_and_snapshots_are_complete","required":true},
+    {"requirement_id":"PREQA-007","description":"Scenario remains physical world/events and Condition remains manipulation","verification_type":"test_passes","target":"tests.test_platform_contracts.SeparationInvariantTests.test_scenario_and_condition_snapshots_remain_separate","required":true},
+    {"requirement_id":"PREQA-008","description":"Missing or ambiguous capability bindings fail closed","verification_type":"test_passes","target":"tests.test_platform_contracts.ValidationTests.test_required_capability_resolution_fails_closed","required":true},
+    {"requirement_id":"PREQA-009","description":"F2 through F4 runtime boundary types do not leak into F1","verification_type":"test_passes","target":"tests.test_platform_contracts.PurityBoundaryTests.test_later_phase_runtime_types_are_absent","required":true},
+    {"requirement_id":"PREQA-010","description":"Existing Scenario normalization regressions pass","verification_type":"test_passes","target":"discover:tests/test_scenario_model.py","required":true},
+    {"requirement_id":"PREQA-011","description":"Existing Condition validation regressions pass","verification_type":"test_passes","target":"discover:tests/test_condition_model.py","required":true},
+    {"requirement_id":"PREQA-012","description":"Approved TASK-0002 R2 parent authority remains unchanged","verification_type":"path_unchanged","target":"docs/tasks/active/TASK-0002-target-modular-platform-architecture.md","reference":"200f07993a3619afb5899071eb90c22bac48140a","required":true},
+    {"requirement_id":"PREQA-013","description":"Existing USD scene remains unchanged","verification_type":"path_unchanged","target":"scenes/highway_v4_physics.usda","reference":"66c30d0692e681ebe15121d3133efb15bb5832c1","required":true},
+    {"requirement_id":"PREQA-014","description":"Existing runtime lifecycle manager remains unchanged","verification_type":"path_unchanged","target":"extension/llm_pda.simulator/llm_pda_simulator/scenario_manager.py","reference":"66c30d0692e681ebe15121d3133efb15bb5832c1","required":true},
+    {"requirement_id":"PREQA-015","description":"Existing ego controller remains unchanged","verification_type":"path_unchanged","target":"extension/llm_pda.simulator/llm_pda_simulator/ego_controller.py","reference":"66c30d0692e681ebe15121d3133efb15bb5832c1","required":true},
+    {"requirement_id":"PREQA-016","description":"Existing HMI remains unchanged","verification_type":"path_unchanged","target":"extension/llm_pda.simulator/llm_pda_simulator/hmi.py","reference":"66c30d0692e681ebe15121d3133efb15bb5832c1","required":true},
+    {"requirement_id":"PREQA-017","description":"Accepted C0 logging implementation remains unchanged","verification_type":"path_unchanged","target":"extension/llm_pda.simulator/llm_pda_simulator/experiment_logger.py","reference":"047e4bc7cc1f3c61d25d93c995c009286154e813","required":true},
+    {"requirement_id":"PREQA-018","description":"No CLASS A pattern is activated","verification_type":"value_equals","target":"docs/qa/class_a_patterns.json#patterns","expected":[],"required":true}
+  ]
+}

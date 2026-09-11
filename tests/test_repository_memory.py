@@ -292,7 +292,7 @@ class AuthorityBoundaryTests(unittest.TestCase):
         self.assertEqual({False}, {catalog[key] for key in flags})
         self.assertEqual({
             "load_and_validate", "verify_authority", "rank_records",
-            "lookup_failure_signature", "make_role_packet",
+            "lookup_failure_signature", "make_role_packet", "resolve_task_manifest",
         }, set(memory.__all__))
         self.assertFalse(any(word in memory.__all__ for word in ("write", "promote", "approve", "reuse", "apply")))
         malicious = {"domains": ["governance"], "may_approve_qa": True}
@@ -309,13 +309,63 @@ class AuthorityBoundaryTests(unittest.TestCase):
                     memory._validate_catalog(changed)
 
 
+class TaskManifestResolverTests(unittest.TestCase):
+    def _write_manifest(self, root, lifecycle, name):
+        path = root / "docs" / "tasks" / lifecycle / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(f"# {name}\n", encoding="utf-8")
+        return path
+
+    def test_resolves_active_and_completed_without_state_path(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            active = self._write_manifest(root, "active", "TASK-0101-active.md")
+            completed = self._write_manifest(root, "completed", "TASK-0102-completed.md")
+            self.assertEqual(active.resolve(), memory.resolve_task_manifest(root, "TASK-0101"))
+            self.assertEqual(completed.resolve(), memory.resolve_task_manifest(root, "TASK-0102"))
+
+            moved = root / "docs" / "tasks" / "completed" / active.name
+            active.replace(moved)
+            self.assertEqual(moved.resolve(), memory.resolve_task_manifest(root, "TASK-0101"))
+
+    def test_duplicate_and_missing_task_ids_fail_closed(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self._write_manifest(root, "active", "TASK-0101-first.md")
+            self._write_manifest(root, "completed", "TASK-0101-second.md")
+            self._write_manifest(root, "active", "TASK-0102-neighbor.md")
+            with self.assertRaises(memory.MemoryValidationError):
+                memory.resolve_task_manifest(root, "TASK-0101")
+            with self.assertRaises(memory.MemoryValidationError):
+                memory.resolve_task_manifest(root, "TASK-010")
+            with self.assertRaises(memory.MemoryValidationError):
+                memory.resolve_task_manifest(root, "task-0102")
+            with self.assertRaises(memory.MemoryValidationError):
+                memory.resolve_task_manifest(root, "TASK-0103")
+
+    def test_packet_context_uses_identity_resolution(self):
+        task_id = "TASK-0009"
+        manifest = memory.resolve_task_manifest(ROOT, task_id)
+        context = {
+            "current_task": {
+                "task_id": task_id,
+                "manifest_sha256": hashlib.sha256(manifest.read_bytes()).hexdigest(),
+            },
+            "requirement_refs": ["AC-3", "AC-1"],
+            "domains": ["governance"],
+        }
+        packet = memory.make_role_packet(valid_catalog(), "IMPLEMENTATION", context, ROOT)
+        self.assertEqual(task_id, packet["current_task"]["task_id"])
+        self.assertEqual(manifest.relative_to(ROOT).as_posix(), packet["current_task"]["manifest_path"])
+
+
 class PacketTests(unittest.TestCase):
     def _context(self):
-        manifest = ROOT / "docs" / "tasks" / "active" / "TASK-0007-repository-memory-v1.md"
+        task_id = "TASK-0009"
+        manifest = memory.resolve_task_manifest(ROOT, task_id)
         return {
             "current_task": {
-                "task_id": "TASK-0007",
-                "manifest_path": "docs/tasks/active/TASK-0007-repository-memory-v1.md",
+                "task_id": task_id,
                 "manifest_sha256": hashlib.sha256(manifest.read_bytes()).hexdigest(),
             },
             "requirement_refs": ["AC-11", "AC-7", "AC-7"],
