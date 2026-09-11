@@ -1,0 +1,51 @@
+{
+  "schema": "llm_pda_qa_evidence_v1",
+  "task_id": "TASK-0008",
+  "phase": "F1",
+  "qa_cycle": 1,
+  "timestamp": "2026-09-10T20:01:59.1434565-07:00",
+  "verdict": "PASS",
+  "branch": "main",
+  "qa_base_commit": "7eebc10",
+  "source_commit": "66c30d0692e681ebe15121d3133efb15bb5832c1",
+  "classification": "CLASS_B",
+  "pre_qa": {
+    "result": "PRE_QA_READY",
+    "expected_canonical_sha256": "a00b77ca8ac0a9819061525bd4b038223a42e463170907253b4968a80dbccaf7",
+    "observed_canonical_sha256": "a00b77ca8ac0a9819061525bd4b038223a42e463170907253b4968a80dbccaf7",
+    "candidate_obligation_sha256": "fd826114699f8b996fcefd9c97afb817418d7d9a6cfe6fd873e0bdec8fcd7d8b",
+    "passed_requirements": 18
+  },
+  "candidate": {
+    "platform_contracts_sha256": "1630cdeed5283049e82b5ffa3ceaea96344d116b9f868c8198f50adb93600438",
+    "test_platform_contracts_sha256": "c567053854cb3cbf8317ef8f3e63350e533a9529e58a88cb8a50b770ea5cc422",
+    "actual_f1_implementation_scope": [
+      "extension/llm_pda.simulator/llm_pda_simulator/platform_contracts.py",
+      "tests/test_platform_contracts.py"
+    ],
+    "runtime_or_scene_changes": "NONE",
+    "later_phase_leakage": "NONE",
+    "git_diff_check": "PASS"
+  },
+  "checks": [
+    {"name": "frozen_pre_qa_gate_independent_replay", "result": "PASS", "observed": "PREQA-001 through PREQA-018 passed"},
+    {"name": "platform_contracts_focused", "result": "PASS", "observed": "13 tests"},
+    {"name": "scenario_discovery", "result": "PASS", "observed": "6 tests"},
+    {"name": "condition_discovery", "result": "PASS", "observed": "4 tests"},
+    {"name": "harness_memory_integrity", "result": "PASS", "observed": "73 tests"},
+    {"name": "full_unit_discovery", "result": "PASS", "observed": "121 tests"},
+    {"name": "project_validation", "result": "PASS", "observed": "v0.8.0; 17 modules; 8 scenarios; 5 conditions"},
+    {"name": "usd_path_validation", "result": "PASS", "observed": "USDA text fallback; required declarations found"},
+    {"name": "deterministic_build", "result": "PASS", "observed": "dist/llm_pda.simulator-0.8.0.zip"},
+    {"name": "purity_and_forbidden_imports", "result": "PASS", "observed": "stdlib plus existing pure Scenario/Condition normalizers only; no runtime, UI, device, network, or cloud import"},
+    {"name": "determinism_and_digest_stability", "result": "PASS", "observed": "key-order invariant canonical JSON/digests; repeated resolution digest 15a8774b922af76a7209786e55521b29bde3713d0783130517ebbf33ba1f2f80"},
+    {"name": "immutability_and_snapshot_separation", "result": "PASS", "observed": "frozen dataclasses, recursively immutable public snapshots, detached mutable exports, Scenario/Condition domain rejection"},
+    {"name": "fail_closed_resolution", "result": "PASS", "observed": "missing, duplicate, ambiguous, unknown, malformed key, invalid path, invalid selection, role, and seed cases rejected"},
+    {"name": "additional_adversarial_contract_cases", "result": "PASS", "observed": "6/6 duplicate-ID/binding/role, non-string-key, negative-seed, and oversized-seed cases rejected"},
+    {"name": "omniverse_runtime", "result": "NOT_EXECUTED", "observed": "not applicable: F1 is an unused pure shadow boundary and all runtime/scene entry points are unchanged"}
+  ],
+  "acceptance_assessment": "AC-1 through AC-10 passed. AC-11 is the Orchestrator's post-QA closure/checkpoint/commit action and is not a precondition for this QA verdict.",
+  "limitations": [],
+  "failure_classification": "NOT_APPLICABLE",
+  "recommended_route": "F1 Orchestrator closure, compact checkpoint, separate commit, then F2"
+}
