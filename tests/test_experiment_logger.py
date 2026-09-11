@@ -97,6 +97,59 @@ class ExperimentLoggerTests(unittest.TestCase):
         self.assertEqual(first_csv_contents, first_csv.read_bytes())
         self.assertEqual(first_events_contents, first_result["events_path"].read_bytes())
 
+    def test_control_authority_provenance_is_distinct_and_persisted(self):
+        logger = m.ExperimentLogger()
+        original_fields = tuple(logger.fieldnames)
+        logger.start_trial(
+            self._context(),
+            self._scenario(),
+            self._condition(),
+            "omniverse://test/highway.usd",
+            runtime_mode="VALIDATION",
+        )
+        facts = (
+            "takeover_request_issued",
+            "physical_input_detected",
+            "authority_transition",
+            "control_applied",
+        )
+        for sequence, fact in enumerate(facts, 1):
+            logger.record_control_authority_provenance({
+                "schema": "llm_pda_ego_control_provenance_v1",
+                "sequence": sequence,
+                "fact": fact,
+                "runtime_mode": "VALIDATION",
+                "source_id": "automation" if sequence != 2 else "keyboard-manual",
+                "epoch": 3,
+                "time_s": sequence / 10.0,
+                "details": {"test": True},
+            })
+        result = logger.finalize("COMPLETE", "test", 1.0)
+        payload = json.loads(result["events_path"].read_text(encoding="utf-8"))
+        records = [item for item in payload["events"] if item["event_type"] in facts]
+        self.assertEqual([item["event_type"] for item in records], list(facts))
+        self.assertEqual(payload["runtime_mode"], "VALIDATION")
+        self.assertTrue(
+            all(item["details"]["runtime_mode"] == "VALIDATION" for item in records)
+        )
+        self.assertTrue(all(item["details"]["epoch"] == 3 for item in records))
+        self.assertTrue(all("source_id" in item["details"] for item in records))
+        self.assertTrue(all("time_s" in item["details"] for item in records))
+        self.assertEqual(tuple(logger.fieldnames), original_fields)
+        self.assertEqual(
+            logger.fieldnames[21:29],
+            [
+                "control_accelerator",
+                "control_brake0",
+                "control_brake",
+                "control_brake1",
+                "control_handbrake",
+                "control_steer",
+                "control_steer_left",
+                "control_steer_right",
+            ],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

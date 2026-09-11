@@ -7,6 +7,7 @@ import omni.timeline
 import omni.usd
 
 from .actor_ownership import ActorOwnershipRegistry
+from .ego_control_authority import EgoControlAuthority
 from .ego_controller import EGO_PATH, EgoController
 from .event_scheduler import EventScheduler
 from .experiment_logger import ExperimentLogger
@@ -24,6 +25,7 @@ from .scenario_model import (
 )
 from .trial_state import TrialState, TrialStateMachine
 from .traffic_provider import DeterministicTrafficProvider
+from .runtime_mode import RuntimeMode
 
 
 def cleanup_legacy_controllers():
@@ -110,10 +112,10 @@ class ScenarioManager:
         self.meters_per_unit = float(self.scene_verification.meters_per_unit)
 
         self.actor_ownership.register(
-            "ego", "ego", EGO_PATH, "legacy-ego-controller", ("ego_control",)
+            "ego", "ego", EGO_PATH, EgoControlAuthority.OWNER_ID, ("ego_control",)
         )
         self._ego_ownership_lease = self.actor_ownership.acquire(
-            "ego", "legacy-ego-controller", "ego_control"
+            "ego", EgoControlAuthority.OWNER_ID, "ego_control"
         )
         self.traffic_provider = DeterministicTrafficProvider(
             self.world_adapter, self.actor_ownership, TRAFFIC_PATHS, self.meters_per_unit
@@ -122,6 +124,15 @@ class ScenarioManager:
         self.traffic = self.traffic_provider.traffic
 
         self.ego_controller = EgoController(stage, self.meters_per_unit)
+        self.ego_authority = EgoControlAuthority(
+            self.ego_controller,
+            RuntimeMode.PARTICIPANT,
+            epoch=self.actor_ownership.epoch,
+            actor_registry=self.actor_ownership,
+            actor_authorization=self._ego_ownership_lease,
+        )
+        self.runtime_mode = RuntimeMode.PARTICIPANT
+        self._provenance_log_index = 0
         self.perception = PerceptionManager(
             stage,
             self.meters_per_unit,
@@ -158,8 +169,8 @@ class ScenarioManager:
                     self.simulation_time,
                     0.0,
                     self.perception.snapshot(),
-                    self.ego_controller.control_snapshot(),
-                    self.ego_controller.automation_active,
+                    self.ego_authority.control_snapshot(),
+                    self.ego_authority.automation_active,
                     self.trial_state,
                     self.event_scheduler,
                 )
@@ -171,7 +182,9 @@ class ScenarioManager:
         except Exception as exc:
             print(f"[LLM-PDA M8] Logger shutdown warning: {exc}")
         try:
-            self.ego_controller.release_to_manual()
+            self.ego_authority.release_to_manual(
+                time_s=self.simulation_time, reason="extension_shutdown"
+            )
         except Exception:
             pass
         try:
@@ -192,14 +205,13 @@ class ScenarioManager:
         except Exception:
             pass
         try:
-            self.ego_controller.shutdown()
+            self.ego_authority.shutdown(time_s=self.simulation_time)
         except Exception:
             pass
         try:
-            self.actor_ownership.release(self._ego_ownership_lease)
+            self.actor_ownership.release_all_reverse()
         except Exception:
             pass
-        self.actor_ownership.release_all_reverse()
         self._subscription = None
         print("[LLM-PDA M8] Scenario Manager shut down.")
 
@@ -411,7 +423,7 @@ class ScenarioManager:
         self.is_applied = True
         self.simulation_time = 0.0
         self._pending_manual_after_tor = False
-        self.ego_controller.reset(self.active_scenario["ego"])
+        self.ego_authority.reset(self.active_scenario["ego"], time_s=0.0)
         self.perception.reset_history(clear_latest=True)
         self.event_scheduler.reset(self.active_scenario.get("events", []))
         self.trial_state.reset(ready=True, time_s=0.0, reason="trial_prepared")
@@ -423,7 +435,18 @@ class ScenarioManager:
     def validate_condition(self, raw_condition):
         return self.condition_manager.validate(raw_condition)
 
-    def prepare_trial(self, raw_scenario, raw_condition=None):
+    def prepare_trial(
+        self, raw_scenario, raw_condition=None, *, runtime_mode=RuntimeMode.PARTICIPANT
+    ):
+        mode = RuntimeMode.parse(runtime_mode)
+        if (
+            (self.timeline.is_playing() or self.logger.active)
+            and mode != self.runtime_mode
+        ):
+            raise RuntimeError("Runtime mode cannot change while a trial is active.")
+        self.ego_authority.clear_source_authority()
+        self.ego_authority.configure_runtime_mode(mode)
+        self.runtime_mode = mode
         condition = raw_condition if raw_condition is not None else self.condition_manager.active_condition
         c_errors, c_warnings, normalized_condition = self.validate_condition(condition)
         if c_errors:
@@ -451,9 +474,11 @@ class ScenarioManager:
 
     def _reset_world_ownership(self):
         self.actor_ownership.reset_epoch()
+        self.ego_authority.advance_epoch(self.actor_ownership.epoch)
         self._ego_ownership_lease = self.actor_ownership.acquire(
-            "ego", "legacy-ego-controller", "ego_control"
+            "ego", EgoControlAuthority.OWNER_ID, "ego_control"
         )
+        self.ego_authority.bind_actor_authorization(self._ego_ownership_lease)
         self.traffic_provider.reacquire_current_epoch()
 
     def reset_all(self, log_reason="trial_reset_during_logging"):
@@ -463,8 +488,8 @@ class ScenarioManager:
                     self.simulation_time,
                     0.0,
                     self.perception.snapshot(),
-                    self.ego_controller.control_snapshot(),
-                    self.ego_controller.automation_active,
+                    self.ego_authority.control_snapshot(),
+                    self.ego_authority.automation_active,
                     self.trial_state,
                     self.event_scheduler,
                 )
@@ -486,7 +511,7 @@ class ScenarioManager:
 
         self._reset_world_ownership()
         self.reset_traffic()
-        self.ego_controller.reset(self.active_scenario["ego"])
+        self.ego_authority.reset(self.active_scenario["ego"], time_s=0.0)
         self.perception.reset_history(clear_latest=True)
         self.event_scheduler.reset(self.active_scenario.get("events", []))
         self.trial_state.reset(ready=True, time_s=0.0, reason="trial_reset")
@@ -540,9 +565,13 @@ class ScenarioManager:
         self.reset_all()
         automated = bool(self.active_scenario["ego"].get("automated_on_run", True))
         if automated:
-            self.ego_controller.start_automation(self.active_scenario["ego"])
+            self.ego_authority.start_automation(
+                self.active_scenario["ego"], time_s=0.0
+            )
         else:
-            self.ego_controller.release_to_manual()
+            self.ego_authority.release_to_manual(
+                time_s=0.0, reason="manual_start"
+            )
         self.trial_state.start(0.0, automated=automated)
         self.timeline.play()
         self._sync_live_state(None)
@@ -555,13 +584,17 @@ class ScenarioManager:
             condition=self.condition_manager.active_condition,
             stage_url=stage_url,
             trial_state_snapshot=self.trial_state.snapshot(),
+            runtime_mode=self.runtime_mode,
         )
+        self._flush_ego_provenance()
 
     def mark_hazard(self, time_s, reason="hazard_triggered"):
         self.trial_state.hazard(time_s, reason)
 
     def trigger_tor(self, time_s, release_automation=True, reason="tor_triggered"):
         self.trial_state.tor(time_s, reason)
+        self.ego_authority.request_takeover(time_s=float(time_s), reason=reason)
+        self._flush_ego_provenance()
 
         plan = self.condition_manager.build_warning_plan(
             live_state=self.live_state.snapshot(),
@@ -576,11 +609,17 @@ class ScenarioManager:
                 print(f"[LLM-PDA M8] Warning-plan logging warning: {exc}")
 
         if release_automation:
-            self.ego_controller.release_to_manual()
+            self.ego_authority.release_to_manual(
+                time_s=float(time_s), reason="tor_release"
+            )
             self._pending_manual_after_tor = True
+        self._flush_ego_provenance()
 
     def manual_handoff(self, reason="manual_handoff"):
-        self.ego_controller.release_to_manual()
+        self.ego_authority.release_to_manual(
+            time_s=self.simulation_time, reason=reason
+        )
+        self._flush_ego_provenance()
         self.trial_state.manual(self.simulation_time, reason)
         self._pending_manual_after_tor = False
 
@@ -589,7 +628,8 @@ class ScenarioManager:
 
     def complete_trial(self, time_s=None, stop_timeline=True, reason="trial_complete"):
         when = self.simulation_time if time_s is None else float(time_s)
-        self.ego_controller.release_to_manual()
+        self.ego_authority.release_to_manual(time_s=when, reason=reason)
+        self._flush_ego_provenance()
         self.hmi.clear_active_outputs()
         self.trial_state.complete(when, reason)
         self._pending_manual_after_tor = False
@@ -599,7 +639,10 @@ class ScenarioManager:
         self._sync_live_state(self.perception.snapshot())
 
     def abort_trial(self):
-        self.ego_controller.release_to_manual()
+        self.ego_authority.release_to_manual(
+            time_s=self.simulation_time, reason="researcher_abort"
+        )
+        self._flush_ego_provenance()
         self.hmi.clear_active_outputs()
         if self.timeline.is_playing():
             self.timeline.stop()
@@ -612,8 +655,8 @@ class ScenarioManager:
                     self.simulation_time,
                     0.0,
                     self.perception.snapshot(),
-                    self.ego_controller.control_snapshot(),
-                    self.ego_controller.automation_active,
+                    self.ego_authority.control_snapshot(),
+                    self.ego_authority.automation_active,
                     self.trial_state,
                     self.event_scheduler,
                 )
@@ -642,7 +685,10 @@ class ScenarioManager:
             "state": self.trial_state.state,
             "time_s": float(self.simulation_time),
             "scenario_name": self.active_scenario["scenario_name"] if self.active_scenario else None,
-            "automation_active": bool(self.ego_controller.automation_active),
+            "automation_active": bool(self.ego_authority.automation_active),
+            "runtime_mode": self.runtime_mode.value,
+            "ego_authority_source": self.ego_authority.active_source_id,
+            "ego_authority_epoch": self.ego_authority.epoch,
             "ego_speed_mps": ego.get("speed_mps") if ego else None,
             "ego_lane": ego.get("lane") if ego else None,
             "front_gap_m": hazard.get("gap_m") if hazard else None,
@@ -669,7 +715,7 @@ class ScenarioManager:
                 scenario_name=scenario_name,
                 simulation_time_s=self.simulation_time,
                 running=self.timeline.is_playing(),
-                automation_active=self.ego_controller.automation_active,
+                automation_active=self.ego_authority.automation_active,
                 trial_state=self.trial_state.state,
                 last_event=self.trial_state.last_event,
                 events_fired=fired,
@@ -679,7 +725,7 @@ class ScenarioManager:
                 scenario_name=scenario_name,
                 simulation_time_s=self.simulation_time,
                 running=self.timeline.is_playing(),
-                automation_active=self.ego_controller.automation_active,
+                automation_active=self.ego_authority.automation_active,
                 trial_state=self.trial_state.state,
                 last_event=self.trial_state.last_event,
                 events_fired=fired,
@@ -703,7 +749,7 @@ class ScenarioManager:
 
         self.simulation_time += dt
         self.hmi.update(self.simulation_time)
-        self.ego_controller.update(dt)
+        self.ego_authority.update(dt, time_s=self.simulation_time)
 
         self.traffic_provider.step(self.simulation_time)
 
@@ -716,15 +762,22 @@ class ScenarioManager:
         self._sync_live_state(perception_state)
 
         if self.logger.active:
-            self.logger.update(
+            physical_input = self.logger.update(
                 self.simulation_time,
                 dt,
                 perception_state,
-                self.ego_controller.control_snapshot(),
-                self.ego_controller.automation_active,
+                self.ego_authority.control_snapshot(),
+                self.ego_authority.automation_active,
                 self.trial_state,
                 self.event_scheduler,
             )
+            if physical_input is not None:
+                self.ego_authority.record_physical_input(
+                    EgoControlAuthority.MANUAL_SOURCE_ID,
+                    time_s=self.simulation_time,
+                    **physical_input,
+                )
+            self._flush_ego_provenance()
 
         if self._pending_log_finalize is not None and self.logger.active:
             final_state, reason, when = self._pending_log_finalize
@@ -734,3 +787,10 @@ class ScenarioManager:
                 simulation_time_s=when,
             )
             self._pending_log_finalize = None
+
+    def _flush_ego_provenance(self):
+        records = self.ego_authority.provenance_records()
+        while self._provenance_log_index < len(records):
+            record = records[self._provenance_log_index]
+            self._provenance_log_index += 1
+            self.logger.record_control_authority_provenance(record)

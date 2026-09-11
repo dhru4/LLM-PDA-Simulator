@@ -68,7 +68,14 @@ class StudyControlCliTests(unittest.TestCase):
     def test_resolve_success_is_canonical_and_deterministic(self):
         with tempfile.TemporaryDirectory() as raw:
             paths = _sources(Path(raw))
-            command_extra = ("--seed", "1001", "--plan-id", "trial.alpha.001")
+            command_extra = (
+                "--seed",
+                "1001",
+                "--plan-id",
+                "trial.alpha.001",
+                "--runtime-mode",
+                "VALIDATION",
+            )
             first = _command("resolve", paths, *command_extra)
             second = _command("resolve", paths, *command_extra)
         self.assertEqual(first.returncode, 0, first.stderr)
@@ -79,6 +86,8 @@ class StudyControlCliTests(unittest.TestCase):
         payload = json.loads(first.stdout)
         self.assertTrue(payload["ok"])
         self.assertEqual(payload["status"]["state"], "resolved")
+        self.assertEqual(payload["status"]["runtime_mode"], "VALIDATION")
+        self.assertEqual(payload["plan"]["runtime_mode"], "VALIDATION")
         self.assertEqual(payload["plan_digest"], payload["plan_digest"].lower())
 
     def test_preflight_failure_is_machine_readable(self):

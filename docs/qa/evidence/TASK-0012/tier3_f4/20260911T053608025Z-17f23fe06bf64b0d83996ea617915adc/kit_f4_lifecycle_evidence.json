@@ -1,0 +1,67 @@
+{
+  "checks": [
+    {
+      "expected": {
+        "id": "llm_pda.simulator-0.8.0",
+        "root": "D:\\ov\\LLM-PDA-Simulator\\extension\\llm_pda.simulator"
+      },
+      "name": "repository_extension_provenance",
+      "observed": {
+        "id": "llm_pda.simulator-0.8.0",
+        "module": "d:/ov/llm-pda-simulator/extension/llm_pda.simulator/llm_pda_simulator/ego_control_authority.py",
+        "root": "D:\\ov\\LLM-PDA-Simulator\\extension\\llm_pda.simulator"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-11T05:36:13.740916+00:00"
+    },
+    {
+      "expected": true,
+      "name": "saved_highway_scene_open",
+      "observed": [
+        true,
+        ""
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-11T05:36:14.461386+00:00"
+    },
+    {
+      "expected": "one ScenarioManager, one EgoControlAuthority, one compatibility actuator, one current ego actor lease",
+      "name": "single_manager_authority_and_actor_lease",
+      "observed": {
+        "actuator": "EgoController",
+        "authority": "EgoControlAuthority",
+        "leases": [
+          "MutationAuthorization(lease_id='a8359c4c-052d-5227-83ff-56c52e8b748e', actor_id='ego', owner_id='ego-control-authority', scope='ego_control', run_id='scenario-manager', epoch=0)",
+          "MutationAuthorization(lease_id='69b32285-77a8-5b18-a32a-2cfae131cb1c', actor_id='CenterFrontVehicle', owner_id='deterministic-traffic', scope='world', run_id='scenario-manager', epoch=0)",
+          "MutationAuthorization(lease_id='aa6930c3-c41b-598b-934d-000060ef3c94', actor_id='CenterRearVehicle', owner_id='deterministic-traffic', scope='world', run_id='scenario-manager', epoch=0)",
+          "MutationAuthorization(lease_id='38c2131d-281e-5d88-b3ff-44b55ec395f6', actor_id='LeftFrontVehicle', owner_id='deterministic-traffic', scope='world', run_id='scenario-manager', epoch=0)",
+          "MutationAuthorization(lease_id='88cb7a1d-8354-50c2-9b86-3628f30929a5', actor_id='LeftRearVehicle', owner_id='deterministic-traffic', scope='world', run_id='scenario-manager', epoch=0)",
+          "MutationAuthorization(lease_id='56283315-2393-51b4-badf-8d75d4f7e8fb', actor_id='RightFrontVehicle', owner_id='deterministic-traffic', scope='world', run_id='scenario-manager', epoch=0)",
+          "MutationAuthorization(lease_id='3c9b9940-da0d-5635-8e0e-a1d6f6b44bbc', actor_id='RightRearVehicle', owner_id='deterministic-traffic', scope='world', run_id='scenario-manager', epoch=0)"
+        ],
+        "manager": "ScenarioManager",
+        "registrations": [
+          "ActorRegistration(actor_id='ego', actor_kind='ego', backend_path='/World/WizardVehicle1/Vehicle', owner_id='ego-control-authority', scopes=('ego_control',), run_id='scenario-manager', epoch=0)",
+          "ActorRegistration(actor_id='CenterFrontVehicle', actor_kind='traffic', backend_path='/World/DrivingDemo/CenterFrontVehicle', owner_id='deterministic-traffic', scopes=('world',), run_id='scenario-manager', epoch=0)",
+          "ActorRegistration(actor_id='CenterRearVehicle', actor_kind='traffic', backend_path='/World/DrivingDemo/CenterRearVehicle', owner_id='deterministic-traffic', scopes=('world',), run_id='scenario-manager', epoch=0)",
+          "ActorRegistration(actor_id='LeftFrontVehicle', actor_kind='traffic', backend_path='/World/DrivingDemo/LeftFrontVehicle', owner_id='deterministic-traffic', scopes=('world',), run_id='scenario-manager', epoch=0)",
+          "ActorRegistration(actor_id='LeftRearVehicle', actor_kind='traffic', backend_path='/World/DrivingDemo/LeftRearVehicle', owner_id='deterministic-traffic', scopes=('world',), run_id='scenario-manager', epoch=0)",
+          "ActorRegistration(actor_id='RightFrontVehicle', actor_kind='traffic', backend_path='/World/DrivingDemo/RightFrontVehicle', owner_id='deterministic-traffic', scopes=('world',), run_id='scenario-manager', epoch=0)",
+          "ActorRegistration(actor_id='RightRearVehicle', actor_kind='traffic', backend_path='/World/DrivingDemo/RightRearVehicle', owner_id='deterministic-traffic', scopes=('world',), run_id='scenario-manager', epoch=0)"
+        ]
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-11T05:36:14.499858+00:00"
+    }
+  ],
+  "exception": {
+    "message": "Runtime mode cannot change while a trial is active.",
+    "traceback": "Traceback (most recent call last):\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0012/kit_f4_lifecycle_probe.py\", line 211, in _run\n    service.arm(plan.content_digest)\n  File \"d:/ov/llm-pda-simulator/extension/llm_pda.simulator/llm_pda_simulator/study_service.py\", line 172, in arm\n    self._runtime.arm(\n  File \"d:/ov/llm-pda-simulator/extension/llm_pda.simulator/llm_pda_simulator/platform_runtime.py\", line 251, in arm\n    result = self._manager.prepare_trial(\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"d:/ov/llm-pda-simulator/extension/llm_pda.simulator/llm_pda_simulator/scenario_manager.py\", line 446, in prepare_trial\n    raise RuntimeError(\"Runtime mode cannot change while a trial is active.\")\nRuntimeError: Runtime mode cannot change while a trial is active.\n",
+    "type": "RuntimeError"
+  },
+  "finished_utc": "2026-09-11T05:36:14.956177+00:00",
+  "run_id": "20260911T053608025Z-17f23fe06bf64b0d83996ea617915adc",
+  "schema": "llm_pda_f4_kit_lifecycle_probe_v1",
+  "started_utc": "2026-09-11T05:36:13.555915+00:00",
+  "status": "FAIL"
+}

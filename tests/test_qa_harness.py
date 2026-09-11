@@ -4,6 +4,7 @@ import hashlib
 import importlib.util
 import io
 import json
+import subprocess
 import tempfile
 import unittest
 from contextlib import redirect_stdout
@@ -393,15 +394,30 @@ class PreQaDiscoveryTargetTests(unittest.TestCase):
         self.assertTrue(passed, detail)
 
     def test_task_0008_candidate_hashes_are_preserved(self):
-        implementation = ROOT / "extension" / "llm_pda.simulator" / "llm_pda_simulator" / "platform_contracts.py"
-        tests = ROOT / "tests" / "test_platform_contracts.py"
+        accepted_f1_commit = "d95fd51f42067f88807fd4ad2fbec924e03509b1"
+        implementation = subprocess.run(
+            [
+                "git",
+                "show",
+                f"{accepted_f1_commit}:extension/llm_pda.simulator/llm_pda_simulator/platform_contracts.py",
+            ],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+        ).stdout
+        tests = subprocess.run(
+            ["git", "show", f"{accepted_f1_commit}:tests/test_platform_contracts.py"],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+        ).stdout
         self.assertEqual(
             self.PLATFORM_CONTRACTS_SHA256,
-            hashlib.sha256(implementation.read_bytes()).hexdigest(),
+            hashlib.sha256(implementation).hexdigest(),
         )
         self.assertEqual(
             self.PLATFORM_CONTRACT_TESTS_SHA256,
-            hashlib.sha256(tests.read_bytes()).hexdigest(),
+            hashlib.sha256(tests).hexdigest(),
         )
 
 

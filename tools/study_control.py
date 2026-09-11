@@ -49,6 +49,11 @@ def _parser() -> argparse.ArgumentParser:
         if name == "resolve":
             command.add_argument("--seed", required=True, type=int)
             command.add_argument("--plan-id", required=True)
+            command.add_argument(
+                "--runtime-mode",
+                required=True,
+                choices=("AUTHORING", "PARTICIPANT", "VALIDATION", "REPLAY"),
+            )
     commands.add_parser("status")
     return parser
 
@@ -89,6 +94,7 @@ def main(argv: Any = None) -> int:
                 if not preflight.ok:
                     raise ValueError("; ".join(preflight.errors))
             if args.command == "resolve":
+                service.select_runtime_mode(args.runtime_mode)
                 plan = service.resolve(seed=args.seed, plan_id=args.plan_id)
                 result["plan"] = plan.to_dict()
                 result["plan_digest"] = plan.content_digest

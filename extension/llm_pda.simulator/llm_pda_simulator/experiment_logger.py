@@ -226,7 +226,15 @@ class ExperimentLogger:
         existing.setdefault("trials", [])
         self._write_json_atomic(self.session_metadata_path, existing)
 
-    def start_trial(self, context, scenario, condition, stage_url, trial_state_snapshot=None):
+    def start_trial(
+        self,
+        context,
+        scenario,
+        condition,
+        stage_url,
+        trial_state_snapshot=None,
+        runtime_mode=None,
+    ):
         if self.active:
             self.finalize(
                 final_state="ABORTED",
@@ -299,6 +307,10 @@ class ExperimentLogger:
             "condition_snapshot": condition,
             "input_detection_thresholds": dict(self._thresholds),
         }
+        if runtime_mode is not None:
+            self._trial_metadata["runtime_mode"] = getattr(
+                runtime_mode, "value", str(runtime_mode)
+            )
 
         if trial_state_snapshot:
             history = trial_state_snapshot.get("history", [])
@@ -334,6 +346,28 @@ class ExperimentLogger:
                 "hmi_execution": hmi_record or {},
             },
         )
+
+    def record_control_authority_provenance(self, record):
+        """Persist one immutable authority fact without changing legacy CSV fields."""
+        if not self.active:
+            return None
+        payload = record.to_dict() if hasattr(record, "to_dict") else dict(record)
+        required = {"fact", "runtime_mode", "source_id", "epoch", "time_s"}
+        missing = sorted(required.difference(payload))
+        if missing:
+            raise ValueError(
+                "Control-authority provenance is missing: " + ", ".join(missing)
+            )
+        fact = str(payload["fact"])
+        allowed = {
+            "takeover_request_issued",
+            "physical_input_detected",
+            "authority_transition",
+            "control_applied",
+        }
+        if fact not in allowed:
+            raise ValueError(f"Unknown control-authority fact: {fact!r}.")
+        return self._record_event(fact, payload["time_s"], payload)
 
     def _capture_new_events(self, trial_state_machine, event_scheduler):
         state_history = getattr(trial_state_machine, "history", [])
@@ -404,7 +438,12 @@ class ExperimentLogger:
                         ),
                     },
                 )
-                break
+                return {
+                    "channel": channel,
+                    "value": value,
+                    "threshold": threshold,
+                }
+        return None
 
     def _detect_lane_transition(self, simulation_time_s, perception):
         lane = _nested_get(perception, "ego", "lane")
@@ -437,7 +476,9 @@ class ExperimentLogger:
         perception = perception or {}
         controls = controls or {}
         self._capture_new_events(trial_state_machine, event_scheduler)
-        self._detect_first_input(simulation_time_s, controls, automation_active)
+        physical_input = self._detect_first_input(
+            simulation_time_s, controls, automation_active
+        )
         self._detect_lane_transition(simulation_time_s, perception)
 
         ego = perception.get("ego") or {}
@@ -525,6 +566,7 @@ class ExperimentLogger:
         if float(simulation_time_s) - self._last_flush_sim_time >= 1.0:
             self._file.flush()
             self._last_flush_sim_time = float(simulation_time_s)
+        return physical_input
 
     def finalize(self, final_state, reason, simulation_time_s):
         if not self.active:

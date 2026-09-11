@@ -1,0 +1,40 @@
+{
+  "schema": "llm_pda_qa_cycle_v1",
+  "task_id": "TASK-0012",
+  "qa_cycle": 1,
+  "verdict": "FAIL",
+  "first_failing_tier": "Tier 3 - Full runtime regression and feature acceptance",
+  "failure_classification_recommendation": "IMPLEMENTATION_ERROR",
+  "pre_qa": {
+    "result": "PRE_QA_READY",
+    "expected_canonical_sha256": "95a71c4e8bff90cb2fc7a1168060c8b818ebea67e26e283e3dda913f0aa5efa4",
+    "observed_canonical_sha256": "95a71c4e8bff90cb2fc7a1168060c8b818ebea67e26e283e3dda913f0aa5efa4",
+    "obligation_digest": "4cc046004b023c9b6ebe00fa96886e5755a7aa69f99949dc508a7e70b1f430c2",
+    "approval_tuple": {"researcher_approval_reference":"F1-F4-PROGRAM-AUTHORIZATION-2026-09-10","source_commit":"9f66be61d9e4de717089d8ed69fd8db77d9be4b3","task_id":"TASK-0012","task_revision":"F4-R1","trust_design_revision":"TASK-0002-R2-F4"},
+    "observed": "PREQA-001 through PREQA-031 independently replayed and passed"
+  },
+  "tier_1": {"status":"PASS","checks":[
+    {"command":"python tools/validate_project.py","exit_code":0,"observed":"v0.8.0; 25 Python modules; 8 scenarios; 5 conditions"},
+    {"command":"python tools/validate_usd_paths.py scenes/highway_v4_physics.usda","exit_code":0,"observed":"required interface declarations found using USDA text fallback"},
+    {"command":"python -m unittest discover -s tests -v","exit_code":0,"observed":"165 tests passed"},
+    {"command":"python tools/build_extension.py twice","exit_code":0,"observed":"byte-identical ZIP SHA-256 D01EAAB59B7C7977AAC822EC75355B8B018157DF05FB74F15D07E0A00DA6716C; 41 entries"},
+    {"command":"git diff --check and exact tracked/untracked scope/protected audit","exit_code":0,"observed":"F4 expected scope only; TASK-0002 R2, highway USDA, USD paths, EgoController, HMI, WarningDecision, Perception and traffic provider unchanged"}
+  ]},
+  "tier_2": {"status":"PASS","run_id":"20260911T052831620Z-2f5039620b574a30889b46e720ba373c","kit_build":"110.2.0+feature.342835.698af100.gl","application":"D:/ov/kit-app-template/_build/windows-x86_64/release/apps/llmpda.sim.kit","scene":"D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda","extension_root":"D:/ov/LLM-PDA-Simulator/extension/llm_pda.simulator","process_exit_code":0,"termination":"NATURAL","unexpected_error_count":0,"taskgroup_signature":false,"evidence_directory":"docs/qa/evidence/TASK-0012/tier2_smoke/20260911T052831620Z-2f5039620b574a30889b46e720ba373c"},
+  "tier_3": {
+    "status": "FAIL",
+    "test": "canonical PARTICIPANT manual-start scenario preserves automated_on_run=false",
+    "run_id": "20260911T053933473Z-494f0398e330439bb582bbc05ddeabd5",
+    "configuration": {"runtime_mode":"PARTICIPANT","scenario":"current explicit six-actor baseline with ego.automated_on_run=false","condition":"no_warning_control","path":"StudyService load -> explicit mode select -> validate -> preflight -> resolve -> arm -> start","scene":"D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda"},
+    "expected": {"plan_snapshot_automated_on_run":false,"manager_active_automated_on_run":false,"active_source":"keyboard-manual","automation_active":false,"all_controls":0.0},
+    "observed": {"repository_provenance":true,"runtime_mode":"PARTICIPANT","plan_snapshot_automated_on_run":false,"plan_snapshot_type":"mappingproxy","normalize_plan_snapshot_automated_on_run":true,"manager_active_automated_on_run":true,"active_source":"automation","automation_active":true,"accelerator":0.6499999761581421},
+    "suspected_component": "ResolvedTrialPlan-to-ScenarioManager compatibility boundary: the frozen mappingproxy scenario snapshot is passed to normalize_scenario, whose non-dict fallback returns defaults and loses automated_on_run=false",
+    "process_exit_code": 1,
+    "termination": "NATURAL_TEST_FAILURE",
+    "taskgroup_signature": false,
+    "evidence_directory": "docs/qa/evidence/TASK-0012/tier3_manual_repro/20260911T053933473Z-494f0398e330439bb582bbc05ddeabd5"
+  },
+  "tier_3_broad_probe": {"run_id":"20260911T053723795Z-229351d150da4618932b4150a6bfc6e4","status":"PARTIAL_WITH_QA_ORACLE_ERROR","candidate_observation":"All four modes reached RUNNING; PARTICIPANT also incorrectly used automation source with accelerator 0.6499999761581421 despite the requested manual scenario.","preceding_qa_setup_runs":["20260911T053405048Z-040485df7ab34fabbda2e0dbacace54f","20260911T053453395Z-9f93cb4e2e7c4ae296d2eef39fe23e56","20260911T053608025Z-17f23fe06bf64b0d83996ea617915adc"]},
+  "tier_4": {"status":"NOT_EXECUTED","reason":"Required stop at first genuine failing tier"},
+  "recommended_route": "Return to Implementation to preserve Mapping snapshots across the canonical arm/prepare boundary, then rerun Pre-QA and a fresh full QA cycle. Do not start U1/U2, commit, or push."
+}

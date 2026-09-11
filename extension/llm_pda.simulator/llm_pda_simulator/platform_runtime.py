@@ -5,6 +5,8 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Any, Callable, ClassVar, Optional
 
+from .runtime_mode import RuntimeMode
+
 
 class RuntimeState(str, Enum):
     EMPTY = "empty"
@@ -77,11 +79,12 @@ class RuntimeStatus:
     epoch: int
     event_sequence: int
     plan_digest: Optional[str]
+    runtime_mode: Optional[RuntimeMode]
     manager_attached: bool
     closed: bool
 
-    SCHEMA: ClassVar[str] = "llm_pda_runtime_status_v1"
-    VERSION: ClassVar[int] = 1
+    SCHEMA: ClassVar[str] = "llm_pda_runtime_status_v2"
+    VERSION: ClassVar[int] = 2
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -90,6 +93,7 @@ class RuntimeStatus:
             "epoch": self.epoch,
             "event_sequence": self.event_sequence,
             "plan_digest": self.plan_digest,
+            "runtime_mode": self.runtime_mode.value if self.runtime_mode else None,
             "manager_attached": self.manager_attached,
             "closed": self.closed,
         }
@@ -115,6 +119,7 @@ class PlatformRuntime:
         self._epoch = 0
         self._events: list[RuntimeEvent] = []
         self._plan_digest: Optional[str] = None
+        self._runtime_mode: Optional[RuntimeMode] = None
         self._closed = False
         self._manager = None
         if stage is not None:
@@ -175,7 +180,26 @@ class PlatformRuntime:
             "load", (RuntimeState.EMPTY, RuntimeState.FINALIZED, RuntimeState.ABORTED)
         )
         self._plan_digest = None
+        self._runtime_mode = None
         return self._accept("load", RuntimeState.LOADED)
+
+    def select_runtime_mode(self, runtime_mode: RuntimeMode | str) -> RuntimeMode:
+        self._require_open()
+        if self._state in (
+            RuntimeState.RESOLVED,
+            RuntimeState.ARMED,
+            RuntimeState.RUNNING,
+            RuntimeState.FAULTED,
+        ):
+            raise CommandRejectedError(
+                f"runtime mode is frozen while the runtime is {self._state.value}."
+            )
+        try:
+            mode = RuntimeMode.parse(runtime_mode)
+        except ValueError as exc:
+            raise CommandRejectedError(str(exc)) from exc
+        self._runtime_mode = mode
+        return mode
 
     def validate(self) -> CommandReceipt:
         self._require_state("validate", (RuntimeState.LOADED,))
@@ -185,36 +209,57 @@ class PlatformRuntime:
         self._require_state("preflight", (RuntimeState.VALIDATED,))
         return self._accept("preflight", RuntimeState.PREFLIGHTED)
 
-    def resolve(self, plan_digest: str) -> CommandReceipt:
+    def resolve(self, plan_digest: str, runtime_mode: RuntimeMode | str) -> CommandReceipt:
         self._require_state("resolve", (RuntimeState.PREFLIGHTED,))
+        try:
+            mode = RuntimeMode.parse(runtime_mode)
+        except ValueError as exc:
+            raise CommandRejectedError(str(exc)) from exc
+        if self._runtime_mode is None:
+            raise CommandRejectedError("Select an explicit runtime mode before resolution.")
+        if mode != self._runtime_mode:
+            raise CommandRejectedError("Resolved plan mode does not match the selected runtime mode.")
         self._plan_digest = str(plan_digest)
         return self._accept(
-            "resolve", RuntimeState.RESOLVED, details=(("plan_digest", self._plan_digest),)
+            "resolve",
+            RuntimeState.RESOLVED,
+            details=(("plan_digest", self._plan_digest), ("runtime_mode", mode.value)),
         )
 
     def arm(
         self,
         plan_digest: str,
         *,
+        runtime_mode: RuntimeMode | str,
         raw_scenario: Any = None,
         raw_condition: Any = None,
     ) -> CommandReceipt:
         self._require_state("arm", (RuntimeState.RESOLVED,))
         if plan_digest != self._plan_digest:
             raise CommandRejectedError("arm requires the exact resolved plan digest.")
+        try:
+            mode = RuntimeMode.parse(runtime_mode)
+        except ValueError as exc:
+            raise CommandRejectedError(str(exc)) from exc
+        if mode != self._runtime_mode:
+            raise CommandRejectedError("arm requires the exact resolved runtime mode.")
         if (raw_scenario is None) != (raw_condition is None):
             raise CommandRejectedError(
                 "arm requires both scenario and condition snapshots together."
             )
         if self._manager is not None and raw_scenario is not None:
-            result = self._manager.prepare_trial(raw_scenario, raw_condition)
+            result = self._manager.prepare_trial(
+                raw_scenario, raw_condition, runtime_mode=mode
+            )
             if not result[0]:
                 raise CommandRejectedError(
                     "The compatibility manager rejected the resolved trial plan: "
                     + "; ".join(str(value) for value in result[1])
                 )
         return self._accept(
-            "arm", RuntimeState.ARMED, details=(("plan_digest", str(plan_digest)),)
+            "arm",
+            RuntimeState.ARMED,
+            details=(("plan_digest", str(plan_digest)), ("runtime_mode", mode.value)),
         )
 
     def start(self, experiment_context: Optional[dict[str, Any]] = None) -> CommandReceipt:
@@ -264,9 +309,19 @@ class PlatformRuntime:
         self._require_manager().complete_trial(**kwargs)
         return self._accept("finalize", RuntimeState.FINALIZED)
 
-    def compatibility_prepare(self, raw_scenario: Any, raw_condition: Any = None) -> Any:
+    def compatibility_prepare(
+        self,
+        raw_scenario: Any,
+        raw_condition: Any = None,
+        *,
+        runtime_mode: RuntimeMode | str = RuntimeMode.PARTICIPANT,
+    ) -> Any:
         manager = self._require_manager()
-        result = manager.prepare_trial(raw_scenario, raw_condition)
+        mode = RuntimeMode.parse(runtime_mode)
+        if self._state == RuntimeState.RUNNING and mode != self._runtime_mode:
+            raise CommandRejectedError("runtime mode cannot change while a trial is running.")
+        self._runtime_mode = mode
+        result = manager.prepare_trial(raw_scenario, raw_condition, runtime_mode=mode)
         if result[0]:
             self._plan_digest = None
             self._accept("compatibility_prepare", RuntimeState.ARMED)
@@ -326,6 +381,7 @@ class PlatformRuntime:
             epoch=self._epoch,
             event_sequence=len(self._events),
             plan_digest=self._plan_digest,
+            runtime_mode=self._runtime_mode,
             manager_attached=self._manager is not None,
             closed=self._closed,
         )
@@ -348,6 +404,7 @@ __all__ = [
     "CommandRejectedError",
     "PlatformRuntime",
     "RuntimeEvent",
+    "RuntimeMode",
     "RuntimeState",
     "RuntimeStatus",
     "UnsupportedCommandError",

@@ -51,8 +51,8 @@ class FakeManager:
         self.is_applied = False
         self.active_scenario = None
 
-    def prepare_trial(self, scenario, condition=None):
-        self.trace.append(("prepare", scenario, condition))
+    def prepare_trial(self, scenario, condition=None, *, runtime_mode=None):
+        self.trace.append(("prepare", scenario, condition, runtime_mode))
         self.is_applied = True
         self.active_scenario = scenario
         return True, [], ["warning"], {"resolved": True}
@@ -94,11 +94,15 @@ class StudyServiceContractTests(unittest.TestCase):
         values = definitions()
         service = m.StudyService()
         service.load(*values)
+        service.select_runtime_mode(contracts.RuntimeMode.PARTICIPANT)
         validation = service.validate()
         preflight = service.preflight()
         plan = service.resolve(seed=1001, plan_id="trial.alpha.001")
         expected = contracts.resolve_trial_plan(
-            *values, seed=1001, plan_id="trial.alpha.001"
+            *values,
+            seed=1001,
+            plan_id="trial.alpha.001",
+            runtime_mode=contracts.RuntimeMode.PARTICIPANT,
         )
         armed = service.arm(plan.content_digest)
 
@@ -115,6 +119,7 @@ class StudyServiceContractTests(unittest.TestCase):
     def test_wrong_digest_and_post_arm_changes_fail_closed(self):
         service = m.StudyService()
         service.load(*definitions())
+        service.select_runtime_mode(contracts.RuntimeMode.PARTICIPANT)
         service.validate()
         service.preflight()
         plan = service.resolve(seed=7, plan_id="trial.alpha.007")
@@ -131,6 +136,7 @@ class StudyServiceContractTests(unittest.TestCase):
             object(), manager_factory=lambda stage: manager
         )
         service.load(*definitions())
+        service.select_runtime_mode(contracts.RuntimeMode.PARTICIPANT)
         service.validate()
         service.preflight()
         plan = service.resolve(seed=9, plan_id="trial.alpha.009")
@@ -141,6 +147,57 @@ class StudyServiceContractTests(unittest.TestCase):
             ["prepare", "start"],
         )
         self.assertEqual(service.status().state, runtime_module.RuntimeState.RUNNING)
+
+    def test_canonical_arm_thaws_exact_plain_json_for_legacy_manager(self):
+        values = list(definitions())
+        values[1] = contracts.ScenarioDefinition(
+            "scenario.alpha",
+            {
+                "schema": "llm_pda_scenario_v2",
+                "scenario_name": "scenario.alpha",
+                "ego": {"automated_on_run": False},
+                "events": [{"id": "marker", "enabled": False}],
+            },
+        )
+        values[2] = contracts.ConditionDefinition(
+            "condition.alpha",
+            {
+                "schema": "llm_pda_condition_v1",
+                "condition_id": "condition.alpha",
+                "factors": {"nested": {"preserve": "exact"}},
+                "decision": {"provider_id": "fixed"},
+                "warning": {
+                    "enabled": True,
+                    "modalities": {
+                        "visual_text": {"enabled": True, "duration_s": 7.25}
+                    },
+                },
+            },
+        )
+        manager = FakeManager(object())
+        service = m.StudyService.for_stage(
+            object(), manager_factory=lambda stage: manager
+        )
+        service.load(*values)
+        service.select_runtime_mode(contracts.RuntimeMode.PARTICIPANT)
+        self.assertTrue(service.validate().ok)
+        self.assertTrue(service.preflight().ok)
+        plan = service.resolve(seed=17, plan_id="trial.alpha.manual")
+        service.arm(plan.content_digest)
+
+        _, scenario, condition, mode = manager.trace[0]
+        self.assertIs(type(scenario), dict)
+        self.assertIs(type(scenario["ego"]), dict)
+        self.assertIs(type(scenario["events"]), list)
+        self.assertIs(type(condition), dict)
+        self.assertIs(type(condition["factors"]["nested"]), dict)
+        self.assertFalse(scenario["ego"]["automated_on_run"])
+        self.assertEqual(condition["factors"]["nested"]["preserve"], "exact")
+        self.assertEqual(
+            condition["warning"]["modalities"]["visual_text"]["duration_s"],
+            7.25,
+        )
+        self.assertEqual(mode, contracts.RuntimeMode.PARTICIPANT)
 
 
 class CompatibilityFacadeTests(unittest.TestCase):
@@ -165,7 +222,12 @@ class CompatibilityFacadeTests(unittest.TestCase):
         self.assertEqual(
             manager.trace,
             [
-                ("prepare", scenario, condition),
+                (
+                    "prepare",
+                    scenario,
+                    condition,
+                    contracts.RuntimeMode.PARTICIPANT,
+                ),
                 ("start", context),
                 ("reset",),
                 ("abort",),
@@ -224,12 +286,11 @@ class PurityBoundaryTests(unittest.TestCase):
                     roots.add(node.module.split(".", 1)[0])
             self.assertTrue(roots.isdisjoint(forbidden), (name, roots & forbidden))
 
-    def test_f3_f4_types_are_absent(self):
+    def test_later_phase_types_are_absent(self):
         forbidden_types = {
             "ActorOwnershipRegistry",
             "EgoControlAuthority",
             "OmniverseWorldAdapter",
-            "RuntimeMode",
             "TrafficProvider",
             "WorldPort",
         }

@@ -16,6 +16,7 @@ from .scenario_model import (
     safe_filename,
 )
 from .study_service import StudyService
+from .runtime_mode import RuntimeMode
 from .condition_model import (
     DEFAULT_CONDITION,
     normalize_condition,
@@ -758,7 +759,9 @@ class ScenarioEditor:
             scenario = self._read_ui()
             condition = self._load_condition_for_trial()
             context["condition_id"] = condition["condition_id"]
-            ok, errors, warnings, _ = manager.prepare_trial(scenario, condition)
+            ok, errors, warnings, _ = manager.prepare_trial(
+                scenario, condition, runtime_mode=RuntimeMode.PARTICIPANT
+            )
             if not ok:
                 self._set_status(self._format_validation(errors, warnings))
                 return
@@ -778,7 +781,9 @@ class ScenarioEditor:
             if not manager.is_applied or manager.active_scenario is None:
                 scenario = self._read_ui()
                 condition = self._load_condition_for_trial()
-                ok, errors, warnings, _ = manager.prepare_trial(scenario, condition)
+                ok, errors, warnings, _ = manager.prepare_trial(
+                    scenario, condition, runtime_mode=RuntimeMode.PARTICIPANT
+                )
                 if not ok:
                     self._set_status(self._format_validation(errors, warnings))
                     return

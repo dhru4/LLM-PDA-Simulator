@@ -16,6 +16,7 @@ from types import MappingProxyType
 from typing import Any, ClassVar, Iterable, Mapping
 
 from .condition_model import normalize_condition, validate_condition
+from .runtime_mode import RuntimeMode
 from .scenario_model import normalize_scenario
 
 
@@ -24,7 +25,7 @@ SCENARIO_SCHEMA = "llm_pda_scenario_v2"
 CONDITION_SCHEMA = "llm_pda_condition_v1"
 LAB_PROFILE_SCHEMA = "llm_pda_lab_profile_v1"
 SCENE_INTERFACE_MANIFEST_SCHEMA = "llm_pda_scene_interface_manifest_v1"
-RESOLVED_TRIAL_PLAN_SCHEMA = "llm_pda_resolved_trial_plan_v1"
+RESOLVED_TRIAL_PLAN_SCHEMA = "llm_pda_resolved_trial_plan_v2"
 
 _ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}\Z")
 _USD_PRIM_PATH_RE = re.compile(
@@ -530,6 +531,7 @@ class ResolvedTrialPlan(_CanonicalContract):
 
     plan_id: str
     seed: int
+    runtime_mode: RuntimeMode
     study_snapshot: Mapping[str, Any] = field(repr=False)
     scenario_snapshot: Mapping[str, Any] = field(repr=False)
     condition_snapshot: Mapping[str, Any] = field(repr=False)
@@ -540,7 +542,7 @@ class ResolvedTrialPlan(_CanonicalContract):
     _snapshot: Mapping[str, Any] = field(init=False, repr=False, compare=True)
 
     SCHEMA: ClassVar[str] = RESOLVED_TRIAL_PLAN_SCHEMA
-    VERSION: ClassVar[int] = 1
+    VERSION: ClassVar[int] = 2
     _PROVENANCE_KEYS: ClassVar[tuple[str, ...]] = (
         "condition",
         "lab_profile",
@@ -552,6 +554,10 @@ class ResolvedTrialPlan(_CanonicalContract):
     def __post_init__(self) -> None:
         plan_id = _validate_id(self.plan_id, "plan_id")
         seed = _validate_seed(self.seed)
+        try:
+            runtime_mode = RuntimeMode.parse(self.runtime_mode)
+        except ValueError as exc:
+            raise ContractValidationError(str(exc)) from exc
         study = _freeze_json(self.study_snapshot, "$.study")
         scenario = _freeze_json(self.scenario_snapshot, "$.scenario")
         condition = _freeze_json(self.condition_snapshot, "$.condition")
@@ -611,6 +617,7 @@ class ResolvedTrialPlan(_CanonicalContract):
                 "schema": self.SCHEMA,
                 "plan_id": plan_id,
                 "seed": seed,
+                "runtime_mode": runtime_mode.value,
                 "study": study,
                 "scenario": scenario,
                 "condition": condition,
@@ -622,6 +629,7 @@ class ResolvedTrialPlan(_CanonicalContract):
         )
         object.__setattr__(self, "plan_id", plan_id)
         object.__setattr__(self, "seed", seed)
+        object.__setattr__(self, "runtime_mode", runtime_mode)
         object.__setattr__(self, "study_snapshot", study)
         object.__setattr__(self, "scenario_snapshot", scenario)
         object.__setattr__(self, "condition_snapshot", condition)
@@ -645,6 +653,7 @@ def resolve_trial_plan(
     *,
     seed: int,
     plan_id: str,
+    runtime_mode: RuntimeMode | str,
 ) -> ResolvedTrialPlan:
     """Validate exact selections and return one immutable resolved plan."""
     expected_types = (
@@ -661,6 +670,10 @@ def resolve_trial_plan(
             )
     _validate_id(plan_id, "plan_id")
     _validate_seed(seed)
+    try:
+        mode = RuntimeMode.parse(runtime_mode)
+    except ValueError as exc:
+        raise ContractValidationError(str(exc)) from exc
     if scenario.scenario_id not in study.scenario_ids:
         raise ContractValidationError(
             f"Scenario {scenario.scenario_id!r} is not referenced by study "
@@ -686,6 +699,7 @@ def resolve_trial_plan(
     return ResolvedTrialPlan(
         plan_id=plan_id,
         seed=seed,
+        runtime_mode=mode,
         study_snapshot=study.snapshot,
         scenario_snapshot=scenario.snapshot,
         condition_snapshot=condition.snapshot,
@@ -707,6 +721,7 @@ __all__ = [
     "ContractValidationError",
     "LabProfile",
     "ResolvedTrialPlan",
+    "RuntimeMode",
     "ScenarioDefinition",
     "SceneInterfaceManifest",
     "StudyDefinition",

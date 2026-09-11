@@ -88,7 +88,10 @@ def make_contracts(order_reversed=False, required_capabilities=("gaze_2d",)):
 
 def resolve(order_reversed=False):
     return m.resolve_trial_plan(
-        *make_contracts(order_reversed), seed=1001, plan_id="trial.alpha.001"
+        *make_contracts(order_reversed),
+        seed=1001,
+        plan_id="trial.alpha.001",
+        runtime_mode=m.RuntimeMode.PARTICIPANT,
     )
 
 
@@ -103,7 +106,7 @@ class ContractDefinitionTests(unittest.TestCase):
                 "llm_pda_scene_interface_manifest_v1",
                 1,
             ),
-            m.ResolvedTrialPlan: ("llm_pda_resolved_trial_plan_v1", 1),
+            m.ResolvedTrialPlan: ("llm_pda_resolved_trial_plan_v2", 2),
         }
         for contract_type, (schema, version) in expected.items():
             self.assertEqual(contract_type.SCHEMA, schema)
@@ -135,10 +138,16 @@ class DeterministicResolutionTests(unittest.TestCase):
         normal_inputs = make_contracts(False)
         reversed_inputs = make_contracts(True)
         normal_plan = m.resolve_trial_plan(
-            *normal_inputs, seed=1001, plan_id="trial.alpha.001"
+            *normal_inputs,
+            seed=1001,
+            plan_id="trial.alpha.001",
+            runtime_mode=m.RuntimeMode.PARTICIPANT,
         )
         reversed_plan = m.resolve_trial_plan(
-            *reversed_inputs, seed=1001, plan_id="trial.alpha.001"
+            *reversed_inputs,
+            seed=1001,
+            plan_id="trial.alpha.001",
+            runtime_mode=m.RuntimeMode.PARTICIPANT,
         )
 
         self.assertEqual(normal_plan.canonical_json(), reversed_plan.canonical_json())
@@ -162,6 +171,7 @@ class DeterministicResolutionTests(unittest.TestCase):
             manifest,
             seed=1001,
             plan_id="trial.alpha.001",
+            runtime_mode=m.RuntimeMode.PARTICIPANT,
         )
         changed_plan = m.resolve_trial_plan(
             study,
@@ -171,6 +181,7 @@ class DeterministicResolutionTests(unittest.TestCase):
             manifest,
             seed=1001,
             plan_id="trial.alpha.001",
+            runtime_mode=m.RuntimeMode.PARTICIPANT,
         )
         self.assertNotEqual(scenario.content_digest, changed.content_digest)
         self.assertNotEqual(original_plan.content_digest, changed_plan.content_digest)
@@ -193,6 +204,7 @@ class ResolvedTrialPlanTests(unittest.TestCase):
                 "schema",
                 "plan_id",
                 "seed",
+                "runtime_mode",
                 "study",
                 "scenario",
                 "condition",
@@ -230,6 +242,7 @@ class ResolvedTrialPlanTests(unittest.TestCase):
             m.ResolvedTrialPlan(
                 plan_id=plan.plan_id,
                 seed=plan.seed,
+                runtime_mode=plan.runtime_mode,
                 study_snapshot=plan.study_snapshot,
                 scenario_snapshot=plan.scenario_snapshot,
                 condition_snapshot=plan.condition_snapshot,
@@ -277,6 +290,7 @@ class ValidationTests(unittest.TestCase):
                 manifest,
                 seed=1,
                 plan_id="trial.missing",
+                runtime_mode=m.RuntimeMode.PARTICIPANT,
             )
 
         ambiguous = m.LabProfile(
@@ -291,6 +305,7 @@ class ValidationTests(unittest.TestCase):
                 manifest,
                 seed=1,
                 plan_id="trial.ambiguous",
+                runtime_mode=m.RuntimeMode.PARTICIPANT,
             )
 
         unknown_study, _, _, lab, _ = make_contracts(
@@ -305,6 +320,7 @@ class ValidationTests(unittest.TestCase):
                 manifest,
                 seed=1,
                 plan_id="trial.unknown",
+                runtime_mode=m.RuntimeMode.PARTICIPANT,
             )
 
         with self.assertRaisesRegex(m.ContractValidationError, "Duplicate capability"):
@@ -327,6 +343,7 @@ class ValidationTests(unittest.TestCase):
                 manifest,
                 seed=1,
                 plan_id="trial.bad_selection",
+                runtime_mode=m.RuntimeMode.PARTICIPANT,
             )
 
         missing_role_manifest = m.SceneInterfaceManifest(
@@ -342,6 +359,7 @@ class ValidationTests(unittest.TestCase):
                 missing_role_manifest,
                 seed=1,
                 plan_id="trial.missing_role",
+                runtime_mode=m.RuntimeMode.PARTICIPANT,
             )
 
         with self.assertRaises(m.ContractValidationError):
@@ -353,6 +371,7 @@ class ValidationTests(unittest.TestCase):
                 manifest,
                 seed=True,
                 plan_id="trial.bad_seed",
+                runtime_mode=m.RuntimeMode.PARTICIPANT,
             )
 
 
@@ -387,6 +406,7 @@ class PurityBoundaryTests(unittest.TestCase):
                 "json",
                 "math",
                 "re",
+                "runtime_mode",
                 "scenario_model",
                 "types",
                 "typing",
@@ -400,7 +420,6 @@ class PurityBoundaryTests(unittest.TestCase):
             "EgoControlAuthority",
             "OmniverseWorldAdapter",
             "PlatformRuntime",
-            "RuntimeMode",
             "StudyService",
             "TrafficProvider",
             "WorldPort",

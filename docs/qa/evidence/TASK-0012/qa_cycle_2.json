@@ -1,0 +1,94 @@
+{
+  "schema": "llm_pda_qa_cycle_v1",
+  "task_id": "TASK-0012",
+  "qa_cycle": 2,
+  "repair_cycle": 1,
+  "verdict": "PASS",
+  "pre_qa": {
+    "result": "PRE_QA_READY",
+    "evidence": "docs/qa/evidence/TASK-0012/pre_qa_readiness_repair_cycle_1.json",
+    "expected_canonical_sha256": "95a71c4e8bff90cb2fc7a1168060c8b818ebea67e26e283e3dda913f0aa5efa4",
+    "observed_canonical_sha256": "95a71c4e8bff90cb2fc7a1168060c8b818ebea67e26e283e3dda913f0aa5efa4",
+    "obligation_digest": "4cc046004b023c9b6ebe00fa96886e5755a7aa69f99949dc508a7e70b1f430c2",
+    "approval_tuple": {
+      "researcher_approval_reference": "F1-F4-PROGRAM-AUTHORIZATION-2026-09-10",
+      "source_commit": "9f66be61d9e4de717089d8ed69fd8db77d9be4b3",
+      "task_id": "TASK-0012",
+      "task_revision": "F4-R1",
+      "trust_design_revision": "TASK-0002-R2-F4"
+    },
+    "observed": "PREQA-001 through PREQA-031 independently replayed and passed"
+  },
+  "tier_1": {
+    "status": "PASS",
+    "evidence_directory": "docs/qa/evidence/TASK-0012/cycle_2_tier1",
+    "checks": [
+      {"command": "python tools/validate_project.py", "exit_code": 0, "observed": "v0.8.0; 25 Python modules; 8 scenarios; 5 conditions"},
+      {"command": "python tools/validate_usd_paths.py scenes/highway_v4_physics.usda", "exit_code": 0, "observed": "required interface declarations found using USDA text fallback"},
+      {"command": "python -m unittest discover -s tests -v", "exit_code": 0, "observed": "166 tests passed"},
+      {"command": "python tools/build_extension.py twice", "exit_code": 0, "observed": "byte-identical ZIP SHA-256 8C2571B3DB9188E04DB29EDDCA91BCEB9934835C547E50D6EF4BFE109775FD25; 41 entries"},
+      {"command": "git diff --check and exact scope/protected audit", "exit_code": 0, "observed": "authorized F4 plus narrow StudyService repair and QA-only evidence; protected scene, USD paths, EgoController, HMI, WarningDecision, Perception and TrafficProvider unchanged"}
+    ]
+  },
+  "tier_2": {
+    "status": "PASS",
+    "run_id": "20260911T055433466Z-e0aaafc2ad14488982967da0e06ba7fe",
+    "kit_build": "110.2.0+feature.342835.698af100.gl",
+    "application": "D:/ov/kit-app-template/_build/windows-x86_64/release/apps/llmpda.sim.kit",
+    "scene": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+    "extension_root": "D:/ov/LLM-PDA-Simulator/extension/llm_pda.simulator",
+    "process_exit_code": 0,
+    "termination": "NATURAL",
+    "unexpected_error_count": 0,
+    "taskgroup_signature_count": 0,
+    "evidence_directory": "docs/qa/evidence/TASK-0012/cycle_2_tier2_smoke/20260911T055433466Z-e0aaafc2ad14488982967da0e06ba7fe"
+  },
+  "tier_3": {
+    "status": "PASS",
+    "manual_repair_retest": {
+      "run_id": "20260911T055626584Z-0d4a174674fc4cf0aa1c7a59beaf70b4",
+      "observed": "PARTICIPANT retained automated_on_run=false through arm; keyboard-manual active; automation false; every control value 0.0",
+      "process_exit_code": 0,
+      "termination": "NATURAL",
+      "unexpected_error_count": 0,
+      "taskgroup_signature_count": 0,
+      "evidence_directory": "docs/qa/evidence/TASK-0012/cycle_2_tier3_manual_repair/20260911T055626584Z-0d4a174674fc4cf0aa1c7a59beaf70b4"
+    },
+    "f4_runtime_acceptance": {
+      "run_id": "20260911T055859815Z-b836f09f3d424132a9f97a5533265e4c",
+      "observed": "AUTHORING, PARTICIPANT, VALIDATION and REPLAY explicitly selected and frozen; illegal changes rejected while resolved/armed/running; one ego-control-authority owner/lease and EgoController actuator; automation accelerator 0.6499999761581421 versus expected 0.65; manual controls zero; TOR no-release and one-frame release-to-MANUAL_DRIVING; physical input evidence did not implicitly transfer authority; reset and restart each advanced epoch once and rejected stale source/actor authorization; four provenance facts persisted with mode/source/epoch/time; legacy CSV, Condition snapshot and non-overwrite preserved; finalize and abort passed",
+      "perception_non_owner": "Observed mutation registrations and leases contained only ego-control-authority and deterministic-traffic; Perception had no mutation registration or lease",
+      "process_exit_code": 0,
+      "termination": "NATURAL",
+      "unexpected_error_count": 0,
+      "taskgroup_signature_count": 0,
+      "evidence_directory": "docs/qa/evidence/TASK-0012/cycle_2_tier3_f4/20260911T055859815Z-b836f09f3d424132a9f97a5533265e4c"
+    },
+    "traffic_world_regression": {
+      "run_id": "20260911T060049069Z-e69c51df5b824217bb98de6e5ef1a00c",
+      "observed": "all six exact traffic roots present with valid kinematic/collision representation and no overlaps; 0.501961 s movement matched configured 8/10 m/s values; all reset errors 0.0 m; restart movement matched over 0.522906 s; reconnect retained exactly six managers and no duplicates; ego automation active both runs",
+      "process_exit_code": 0,
+      "termination": "NATURAL",
+      "unexpected_error_count": 0,
+      "taskgroup_signature_count": 0,
+      "evidence_directory": "docs/qa/evidence/TASK-0012/cycle_2_tier3_traffic/20260911T060049069Z-e69c51df5b824217bb98de6e5ef1a00c"
+    }
+  },
+  "tier_4": {
+    "status": "PASS",
+    "run_id": "20260911T055859815Z-b836f09f3d424132a9f97a5533265e4c",
+    "observed": "unregistered and conflicting sources failed closed; zero-dt update was unchanged; immutable old-epoch request and old actor lease were rejected after reset; repeated reset/start and abort/finalize were clean; idempotent shutdown released every actor lease and subscription; stage reopen created a distinct manager; extension disable/re-enable left no stale service, authority or duplicate callback; no unexpected error/assertion",
+    "process_exit_code": 0,
+    "termination": "NATURAL",
+    "unexpected_error_count": 0,
+    "taskgroup_signature_count": 0
+  },
+  "kit_runs": {
+    "total": 4,
+    "natural_zero_exit_count": 4,
+    "unexpected_error_count": 0,
+    "taskgroup_signature_count": 0
+  },
+  "limitations": [],
+  "recommended_route": "QA_PASSED; Orchestrator may close/checkpoint/commit F4 separately and stop for researcher architecture-migration review. Do not push or start U1/U2."
+}

@@ -28,7 +28,7 @@ class ScenarioManagerWiringTests(unittest.TestCase):
         update = source[source.index("    def _on_update"):]
         order = [
             "self.hmi.update(self.simulation_time)",
-            "self.ego_controller.update(dt)",
+            "self.ego_authority.update(dt, time_s=self.simulation_time)",
             "self.traffic_provider.step(self.simulation_time)",
             "self.perception.update(dt, self.simulation_time)",
             "self.event_scheduler.update(",
@@ -63,7 +63,6 @@ class LaterPhaseBoundaryTests(unittest.TestCase):
         combined = "\n".join((MODULE_DIR / name).read_text(encoding="utf-8") for name in files)
         for forbidden in (
             "Carla", "CARLA", "BeamNG", "Sumo", "SUMO",
-            "EgoControlAuthority", "AUTHORING", "PARTICIPANT", "VALIDATION", "REPLAY",
         ):
             self.assertNotIn(forbidden, combined)
         adapter_importers = []

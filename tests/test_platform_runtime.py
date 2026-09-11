@@ -23,7 +23,7 @@ class FakeManager:
     def shutdown(self):
         self.shutdown_count += 1
 
-    def prepare_trial(self, scenario, condition=None):
+    def prepare_trial(self, scenario, condition=None, *, runtime_mode=None):
         self.trace.append(("prepare_trial", scenario, condition))
         self.is_applied = True
         self.active_scenario = scenario
@@ -76,7 +76,7 @@ class PlatformRuntimeLifecycleTests(unittest.TestCase):
 
         runtime.load()
         with self.assertRaises(m.CommandRejectedError):
-            runtime.arm("0" * 64)
+            runtime.arm("0" * 64, runtime_mode=m.RuntimeMode.PARTICIPANT)
         self.assertEqual(runtime.status().state, m.RuntimeState.LOADED)
         self.assertEqual(len(runtime.events()), 1)
 
@@ -106,13 +106,14 @@ class PlatformRuntimeLifecycleTests(unittest.TestCase):
         runtime.load()
         runtime.validate()
         runtime.preflight()
-        runtime.resolve("a" * 64)
+        runtime.select_runtime_mode(m.RuntimeMode.PARTICIPANT)
+        runtime.resolve("a" * 64, m.RuntimeMode.PARTICIPANT)
         with self.assertRaises(m.CommandRejectedError):
-            runtime.arm("b" * 64)
+            runtime.arm("b" * 64, runtime_mode=m.RuntimeMode.PARTICIPANT)
         self.assertEqual(runtime.status().state, m.RuntimeState.RESOLVED)
-        runtime.arm("a" * 64)
+        runtime.arm("a" * 64, runtime_mode=m.RuntimeMode.PARTICIPANT)
         with self.assertRaises(m.CommandRejectedError):
-            runtime.resolve("c" * 64)
+            runtime.resolve("c" * 64, m.RuntimeMode.PARTICIPANT)
         self.assertEqual(runtime.status().plan_digest, "a" * 64)
 
 

@@ -1,0 +1,67 @@
+{
+  "schema": "llm_pda_program_checkpoint_v1",
+  "parent_task_id": "TASK-0002",
+  "parent_design_revision": "R2",
+  "phase": "F4",
+  "phase_task_id": "TASK-0012",
+  "phase_status": "QA_PASSED",
+  "task_class": "CLASS_B",
+  "qa_cycle": 2,
+  "repair_cycles_used": 1,
+  "qa_verdict": "PASS",
+  "pre_qa_result": "PRE_QA_READY",
+  "anchor_sha256": "95a71c4e8bff90cb2fc7a1168060c8b818ebea67e26e283e3dda913f0aa5efa4",
+  "obligation_digest": "4cc046004b023c9b6ebe00fa96886e5755a7aa69f99949dc508a7e70b1f430c2",
+  "affected_domains": [
+    "runtime_mode",
+    "ego_control_authority",
+    "resolved_trial_plan",
+    "study_service_lifecycle",
+    "platform_runtime_lifecycle",
+    "scenario_manager_ego_integration",
+    "control_provenance_logging"
+  ],
+  "affected_files": [
+    "extension/llm_pda.simulator/llm_pda_simulator/runtime_mode.py",
+    "extension/llm_pda.simulator/llm_pda_simulator/ego_control_authority.py",
+    "extension/llm_pda.simulator/llm_pda_simulator/platform_contracts.py",
+    "extension/llm_pda.simulator/llm_pda_simulator/platform_runtime.py",
+    "extension/llm_pda.simulator/llm_pda_simulator/study_service.py",
+    "extension/llm_pda.simulator/llm_pda_simulator/scenario_manager.py",
+    "extension/llm_pda.simulator/llm_pda_simulator/scenario_editor.py",
+    "extension/llm_pda.simulator/llm_pda_simulator/experiment_logger.py",
+    "tools/study_control.py"
+  ],
+  "reused_evidence": [
+    "TASK-0008 F1 accepted contract hashes and PASS evidence",
+    "TASK-0010 accepted F2 lifecycle evidence",
+    "TASK-0011 accepted F3 world/traffic/ownership evidence"
+  ],
+  "omniverse_qa": {
+    "performed": true,
+    "kit_build": "110.2.0+feature.342835.698af100.gl",
+    "run_ids": [
+      "20260911T055433466Z-e0aaafc2ad14488982967da0e06ba7fe",
+      "20260911T055626584Z-0d4a174674fc4cf0aa1c7a59beaf70b4",
+      "20260911T055859815Z-b836f09f3d424132a9f97a5533265e4c",
+      "20260911T060049069Z-e69c51df5b824217bb98de6e5ef1a00c"
+    ],
+    "natural_zero_exit_count": 4,
+    "unexpected_error_count": 0,
+    "taskgroup_signature_count": 0,
+    "result": "PASS",
+    "termination": "NATURAL"
+  },
+  "repository_memory_used": [
+    "task-0001",
+    "task-0002-r2",
+    "task-0004"
+  ],
+  "repository_memory_exclusions": "All decisions and experiences returned REQUIRES_REVALIDATION and were excluded as authority or reusable evidence.",
+  "qa_evidence": "docs/qa/evidence/TASK-0012/qa_cycle_2.json",
+  "phase_commit_binding": "This checkpoint is contained in the separate F4 phase commit; resolve with git log -- docs/program_checkpoints/TASK-0002-F4.json",
+  "known_runtime_observation": "The F3 one-off Carbonite TaskGroup teardown incident remains classified NON_REPRODUCIBLE_RUNTIME_TEARDOWN_INCIDENT; it did not recur in any F4 QA cycle-2 run.",
+  "researcher_final_review": "AWAITING_RESEARCHER_ARCHITECTURE_MIGRATION_REVIEW",
+  "next_authorized_phase": "NONE",
+  "push_authorized": false
+}

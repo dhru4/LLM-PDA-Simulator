@@ -14,6 +14,7 @@ from .platform_contracts import (
     resolve_trial_plan,
 )
 from .platform_runtime import PlatformRuntime, RuntimeEvent, RuntimeStatus
+from .runtime_mode import RuntimeMode
 
 
 @dataclass(frozen=True)
@@ -149,20 +150,31 @@ class StudyService:
         return report
 
     def resolve(self, *, seed: int, plan_id: str) -> ResolvedTrialPlan:
+        mode = self._runtime.status().runtime_mode
+        if mode is None:
+            raise RuntimeError("Select an explicit runtime mode before resolution.")
         plan = resolve_trial_plan(
-            *self._require_definitions(), seed=seed, plan_id=plan_id
+            *self._require_definitions(),
+            seed=seed,
+            plan_id=plan_id,
+            runtime_mode=mode,
         )
-        self._runtime.resolve(plan.content_digest)
+        self._runtime.resolve(plan.content_digest, plan.runtime_mode)
         self._resolved_plan = plan
         return plan
+
+    def select_runtime_mode(self, runtime_mode: RuntimeMode | str) -> RuntimeMode:
+        return self._runtime.select_runtime_mode(runtime_mode)
 
     def arm(self, plan_digest: str) -> ResolvedTrialPlan:
         if self._resolved_plan is None:
             raise RuntimeError("Resolve a trial plan before arming.")
+        legacy_snapshots = self._resolved_plan.to_dict()
         self._runtime.arm(
             plan_digest,
-            raw_scenario=self._resolved_plan.scenario_snapshot,
-            raw_condition=self._resolved_plan.condition_snapshot,
+            runtime_mode=self._resolved_plan.runtime_mode,
+            raw_scenario=legacy_snapshots["scenario"],
+            raw_condition=legacy_snapshots["condition"],
         )
         self._armed_plan = self._resolved_plan
         return self._armed_plan
@@ -194,8 +206,16 @@ class StudyService:
         return self._runtime.events()
 
     # Explicit current-GUI compatibility surface. No unrestricted attribute proxy.
-    def prepare_trial(self, raw_scenario: Any, raw_condition: Any = None) -> Any:
-        return self._runtime.compatibility_prepare(raw_scenario, raw_condition)
+    def prepare_trial(
+        self,
+        raw_scenario: Any,
+        raw_condition: Any = None,
+        *,
+        runtime_mode: RuntimeMode | str = RuntimeMode.PARTICIPANT,
+    ) -> Any:
+        return self._runtime.compatibility_prepare(
+            raw_scenario, raw_condition, runtime_mode=runtime_mode
+        )
 
     def run(self, experiment_context: Optional[dict[str, Any]] = None) -> Any:
         return self._runtime.compatibility_start(experiment_context)
@@ -236,4 +256,4 @@ class StudyService:
         self._runtime.shutdown()
 
 
-__all__ = ["PreflightReport", "StudyService", "ValidationReport"]
+__all__ = ["PreflightReport", "RuntimeMode", "StudyService", "ValidationReport"]
