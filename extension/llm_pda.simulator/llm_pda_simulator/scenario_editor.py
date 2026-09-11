@@ -15,7 +15,7 @@ from .scenario_model import (
     normalize_scenario,
     safe_filename,
 )
-from .scenario_manager import ScenarioManager
+from .study_service import StudyService
 from .condition_model import (
     DEFAULT_CONDITION,
     normalize_condition,
@@ -140,7 +140,7 @@ class ScenarioEditor:
         if self.manager is not None:
             self.manager.shutdown()
 
-        self.manager = ScenarioManager(stage)
+        self.manager = StudyService.for_stage(stage)
         self.manager_stage = stage
         return self.manager
 
@@ -906,7 +906,7 @@ class ScenarioEditor:
                 status = self.manager.trial_status()
                 if status["state"] in ("AUTOMATED_DRIVING", "HAZARD", "TOR", "MANUAL_DRIVING"):
                     self.manager.abort_trial()
-                self.manager.is_applied = False
+                self.manager.invalidate_prepared_trial()
             self._write_ui(scenario)
             self._set_status(f"Scenario loaded: {self.scenario_name_model.get_value_as_string()}")
         except FileNotFoundError:

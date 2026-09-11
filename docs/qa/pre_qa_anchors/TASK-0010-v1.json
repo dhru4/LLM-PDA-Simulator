@@ -1,0 +1,33 @@
+{
+  "schema": "llm_pda_pre_qa_anchor_v1",
+  "task_id": "TASK-0010",
+  "task_revision": "F2-R1",
+  "trust_design_revision": "TASK-0002-R2-F2",
+  "source_commit": "d95fd51f42067f88807fd4ad2fbec924e03509b1",
+  "researcher_approval_reference": "F1-F4-PROGRAM-AUTHORIZATION-2026-09-10",
+  "obligations": [
+    {"requirement_id":"PREQA-001","description":"PlatformRuntime compatibility boundary exists","verification_type":"file_exists","target":"extension/llm_pda.simulator/llm_pda_simulator/platform_runtime.py","required":true},
+    {"requirement_id":"PREQA-002","description":"StudyService public control facade exists","verification_type":"file_exists","target":"extension/llm_pda.simulator/llm_pda_simulator/study_service.py","required":true},
+    {"requirement_id":"PREQA-003","description":"Thin offline Study control CLI exists","verification_type":"file_exists","target":"tools/study_control.py","required":true},
+    {"requirement_id":"PREQA-004","description":"All PlatformRuntime lifecycle tests pass","verification_type":"test_passes","target":"tests.test_platform_runtime","required":true},
+    {"requirement_id":"PREQA-005","description":"All StudyService control and compatibility tests pass","verification_type":"test_passes","target":"tests.test_study_service","required":true},
+    {"requirement_id":"PREQA-006","description":"All offline control CLI tests pass","verification_type":"test_passes","target":"tests.test_study_control","required":true},
+    {"requirement_id":"PREQA-007","description":"Runtime solely owns one manager and shutdown releases it exactly once","verification_type":"test_passes","target":"tests.test_platform_runtime.PlatformRuntimeLifecycleTests.test_runtime_owns_one_manager_and_shutdown_is_idempotent","required":true},
+    {"requirement_id":"PREQA-008","description":"Lifecycle transitions fail closed and unsupported pause is explicit","verification_type":"test_passes","target":"tests.test_platform_runtime.PlatformRuntimeLifecycleTests.test_illegal_transitions_and_unsupported_pause_fail_closed","required":true},
+    {"requirement_id":"PREQA-009","description":"Reset creates a new epoch and ordered immutable status events","verification_type":"test_passes","target":"tests.test_platform_runtime.PlatformRuntimeLifecycleTests.test_reset_advances_epoch_and_events_are_ordered_immutable","required":true},
+    {"requirement_id":"PREQA-010","description":"Study load validate preflight resolve and arm preserve exact deterministic F1 plan","verification_type":"test_passes","target":"tests.test_study_service.StudyServiceContractTests.test_load_validate_preflight_resolve_and_arm_exact_plan","required":true},
+    {"requirement_id":"PREQA-011","description":"Compatibility facade preserves current prepare start reset abort and status call order","verification_type":"test_passes","target":"tests.test_study_service.CompatibilityFacadeTests.test_current_trial_lifecycle_delegates_in_original_order","required":true},
+    {"requirement_id":"PREQA-012","description":"ScenarioEditor routes manager creation through StudyService","verification_type":"test_passes","target":"tests.test_study_service.GuiRoutingTests.test_scenario_editor_constructs_study_service_not_scenario_manager","required":true},
+    {"requirement_id":"PREQA-013","description":"Service runtime and CLI boundaries have no direct forbidden Kit UI device network or cloud imports","verification_type":"test_passes","target":"tests.test_study_service.PurityBoundaryTests.test_f2_boundaries_do_not_import_forbidden_clients","required":true},
+    {"requirement_id":"PREQA-014","description":"F1 contracts and deterministic resolution remain passing","verification_type":"test_passes","target":"tests.test_platform_contracts","required":true},
+    {"requirement_id":"PREQA-015","description":"Existing Scenario and Condition normalization regressions remain passing","verification_type":"test_passes","target":"discover:tests/test_scenario_model.py","required":true},
+    {"requirement_id":"PREQA-016","description":"Approved TASK-0002 R2 parent authority remains unchanged","verification_type":"path_unchanged","target":"docs/tasks/active/TASK-0002-target-modular-platform-architecture.md","reference":"200f07993a3619afb5899071eb90c22bac48140a","required":true},
+    {"requirement_id":"PREQA-017","description":"Existing ScenarioManager implementation remains unchanged behind facade","verification_type":"path_unchanged","target":"extension/llm_pda.simulator/llm_pda_simulator/scenario_manager.py","reference":"d95fd51f42067f88807fd4ad2fbec924e03509b1","required":true},
+    {"requirement_id":"PREQA-018","description":"Existing scene ego HMI and accepted C0 logger remain unchanged","verification_type":"path_unchanged","target":"scenes/highway_v4_physics.usda","reference":"d95fd51f42067f88807fd4ad2fbec924e03509b1","required":true},
+    {"requirement_id":"PREQA-019","description":"Existing ego controller remains unchanged","verification_type":"path_unchanged","target":"extension/llm_pda.simulator/llm_pda_simulator/ego_controller.py","reference":"d95fd51f42067f88807fd4ad2fbec924e03509b1","required":true},
+    {"requirement_id":"PREQA-020","description":"Existing HMI remains unchanged","verification_type":"path_unchanged","target":"extension/llm_pda.simulator/llm_pda_simulator/hmi.py","reference":"d95fd51f42067f88807fd4ad2fbec924e03509b1","required":true},
+    {"requirement_id":"PREQA-021","description":"Accepted C0 experiment logger remains unchanged","verification_type":"path_unchanged","target":"extension/llm_pda.simulator/llm_pda_simulator/experiment_logger.py","reference":"d95fd51f42067f88807fd4ad2fbec924e03509b1","required":true},
+    {"requirement_id":"PREQA-022","description":"No F3 or F4 world ownership traffic ego authority or runtime mode implementation leaks into F2","verification_type":"test_passes","target":"tests.test_study_service.PurityBoundaryTests.test_f3_f4_types_are_absent","required":true},
+    {"requirement_id":"PREQA-023","description":"No CLASS A pattern is activated","verification_type":"value_equals","target":"docs/qa/class_a_patterns.json#patterns","expected":[],"required":true}
+  ]
+}

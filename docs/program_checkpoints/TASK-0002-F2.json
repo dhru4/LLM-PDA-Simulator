@@ -1,0 +1,37 @@
+{
+  "schema": "llm_pda_program_checkpoint_v1",
+  "parent_task_id": "TASK-0002",
+  "parent_design_revision": "R2",
+  "phase": "F2",
+  "phase_task_id": "TASK-0010",
+  "phase_status": "QA_PASSED",
+  "task_class": "CLASS_B",
+  "qa_cycle": 1,
+  "repair_cycles_used": 0,
+  "qa_verdict": "PASS",
+  "pre_qa_result": "PRE_QA_READY",
+  "anchor_sha256": "7fe53802051b07d676abbf92fb48a75f82ac3e60d358cd78fbe98723f403a6ff",
+  "affected_domains": ["platform_runtime", "scenario_editor_routing", "study_control_cli", "study_service"],
+  "affected_files": [
+    "extension/llm_pda.simulator/llm_pda_simulator/platform_runtime.py",
+    "extension/llm_pda.simulator/llm_pda_simulator/scenario_editor.py",
+    "extension/llm_pda.simulator/llm_pda_simulator/study_service.py",
+    "tools/study_control.py"
+  ],
+  "reused_evidence": ["TASK-0008 F1 contract hashes and PASS evidence", "TASK-0009 accepted Harness/Memory integrity"],
+  "omniverse_qa": {
+    "performed": true,
+    "base_smoke_run_id": "20260911T033053010Z-2e7133eb17894a72adef04f16a172c23",
+    "f2_lifecycle_run_id": "20260911T033504308Z-1bcf99a00f434ff0928e83b9e60e9db9",
+    "result": "PASS",
+    "unexpected_errors": 0,
+    "termination": "NATURAL"
+  },
+  "repository_memory_used": ["task-0002-r2", "task-0004", "task-0006"],
+  "repository_memory_exclusions": "All decisions and experiences were REQUIRES_REVALIDATION and not used as authority.",
+  "qa_evidence": "docs/qa/evidence/TASK-0010/qa_cycle_1.json",
+  "phase_commit_binding": "This checkpoint is contained in the separate F2 phase commit; resolve with git log -- docs/program_checkpoints/TASK-0002-F2.json",
+  "researcher_final_review": "DEFERRED_UNTIL_F4",
+  "next_authorized_phase": "F3",
+  "push_authorized": false
+}

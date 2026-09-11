@@ -1,0 +1,70 @@
+{
+  "schema": "llm_pda_qa_evidence_v1",
+  "task_id": "TASK-0010",
+  "phase": "F2",
+  "qa_cycle": 1,
+  "timestamp": "2026-09-10T20:36:19.3832676-07:00",
+  "verdict": "PASS",
+  "branch": "main",
+  "qa_base_commit": "d95fd51f42067f88807fd4ad2fbec924e03509b1",
+  "classification": "CLASS_B",
+  "pre_qa": {
+    "result": "PRE_QA_READY",
+    "expected_canonical_sha256": "7fe53802051b07d676abbf92fb48a75f82ac3e60d358cd78fbe98723f403a6ff",
+    "observed_canonical_sha256": "7fe53802051b07d676abbf92fb48a75f82ac3e60d358cd78fbe98723f403a6ff",
+    "candidate_obligation_sha256": "d493342e4e8d1f771f5c1d9fcef648fa0656e2aa35a617c67f5f21a064937f86",
+    "passed_requirements": 23
+  },
+  "candidate": {
+    "implementation_sha256": {
+      "extension/llm_pda.simulator/llm_pda_simulator/platform_runtime.py": "aafd8309e5e2c8837333e4986606016ad1b022d95dfa176abaceebe612a4b427",
+      "extension/llm_pda.simulator/llm_pda_simulator/study_service.py": "f02e842efa1e399f5a23a565e7d96129a3640f1de2cc11be19788a502e4f4842",
+      "extension/llm_pda.simulator/llm_pda_simulator/scenario_editor.py": "79e1c2df13d5a53b3b96bd5529ece46a20f94e8edabb9802c4031d37a143c9d7",
+      "tools/study_control.py": "e3b249e8043443a7523f7e228988667e884a065b94b6c109fc98b2e946a9359a"
+    },
+    "test_sha256": {
+      "tests/test_platform_runtime.py": "3f82aab8868ebc01fe2be39c2c7375cf082484d7b5ff53cbf6fcb4b0bf16fcc6",
+      "tests/test_study_service.py": "ade4d4958c39ade02df51569f730e350d2cca5f424527517b3adc4b5fa94121b",
+      "tests/test_study_control.py": "3e214f5d67f3066d4e02c1765db144d4837e6ade646370a95eb6558cc67b809c"
+    },
+    "git_diff_check": "PASS",
+    "scope": "PASS: exact declared implementation/test scope plus task anchor/evidence",
+    "protected_paths": "PASS: ScenarioManager, saved scene, ego, HMI, C0 logger, and TASK-0002 unchanged from frozen references",
+    "later_phase_leakage": "NONE",
+    "class_a_patterns": []
+  },
+  "checks": [
+    {"name": "frozen_pre_qa_gate_independent_replay", "result": "PASS", "observed": "PREQA-001 through PREQA-023 passed"},
+    {"name": "f2_f1_focused", "result": "PASS", "observed": "28 tests"},
+    {"name": "scenario_discovery", "result": "PASS", "observed": "6 tests"},
+    {"name": "full_unit_discovery", "result": "PASS", "observed": "136 tests"},
+    {"name": "project_validation", "result": "PASS", "observed": "v0.8.0; 19 modules; 8 scenarios; 5 conditions"},
+    {"name": "usd_path_validation", "result": "PASS", "observed": "USDA text fallback; required declarations found"},
+    {"name": "deterministic_build", "result": "PASS", "observed": "dist/llm_pda.simulator-0.8.0.zip"},
+    {"name": "lifecycle_ownership_cleanup_idempotency", "result": "PASS", "observed": "one manager per service; old and recreated update subscriptions released; repeated shutdown safe"},
+    {"name": "event_status_immutability_and_exact_plan", "result": "PASS", "observed": "exact plan digest 015b9cb65643ba2d97e54084150c298da6fc8e10cb676433351412724fae8363; ordered tuple sequences 1..9; epoch advanced to 1"},
+    {"name": "compatibility_cli_purity", "result": "PASS", "observed": "current call order preserved; canonical offline CLI; no forbidden Kit/UI/device/network/cloud imports; no F3/F4 types"},
+    {"name": "kit_smoke_provenance_and_natural_exit", "result": "PASS", "observed": "saved scene and exact repository extension selected; timeline/reset/stage-close checks; lifecycle observers released; zero unexpected errors; natural exit code 0"},
+    {"name": "kit_f2_exact_plan_start_update_reset_restart_abort", "result": "PASS", "observed": "runtime/ScenarioManager status and logger parity passed for run, reset, restarted run, and abort"},
+    {"name": "kit_f2_stage_and_extension_recreation", "result": "PASS", "observed": "stage close/reopen created distinct manager after old release; extension disable/on_shutdown/re-enable passed; process exited naturally with code 0"}
+  ],
+  "omniverse": {
+    "application": "D:/ov/kit-app-template/_build/windows-x86_64/release/apps/llmpda.sim.kit",
+    "kit_executable": "D:/ov/kit-app-template/_build/windows-x86_64/release/kit/kit.exe",
+    "scene": "scenes/highway_v4_physics.usda",
+    "extension": "llm_pda.simulator-0.8.0 from repository devPath only",
+    "smoke_run_id": "20260911T033053010Z-2e7133eb17894a72adef04f16a172c23",
+    "smoke_evidence": "docs/qa/evidence/TASK-0010/tier2_base/20260911T033053010Z-2e7133eb17894a72adef04f16a172c23/wrapper_evidence.json",
+    "f2_run_id": "20260911T033504308Z-1bcf99a00f434ff0928e83b9e60e9db9",
+    "f2_evidence": "docs/qa/evidence/TASK-0010/tier3_f2/20260911T033504308Z-1bcf99a00f434ff0928e83b9e60e9db9/kit_f2_lifecycle_evidence.json",
+    "f2_raw_log": "docs/qa/evidence/TASK-0010/tier3_f2/20260911T033504308Z-1bcf99a00f434ff0928e83b9e60e9db9/kit_run.log",
+    "f2_raw_log_bytes": 1010493,
+    "unexpected_error_count": 0,
+    "process_exit_code": 0,
+    "termination": "NATURAL"
+  },
+  "acceptance_assessment": "AC-1 through AC-10 passed. AC-11 is the Orchestrator's post-QA closure/checkpoint/commit action and is not a precondition for this QA verdict.",
+  "limitations": [],
+  "failure_classification": "NOT_APPLICABLE",
+  "recommended_route": "F2 Orchestrator closure, compact checkpoint, separate commit, then F3"
+}
