@@ -1,12 +1,12 @@
 import __main__
 import json
+from pathlib import Path
 
 import omni.kit.app
 import omni.timeline
 import omni.usd
 
-from pxr import Usd, UsdGeom, UsdPhysics
-
+from .actor_ownership import ActorOwnershipRegistry
 from .ego_controller import EGO_PATH, EgoController
 from .event_scheduler import EventScheduler
 from .experiment_logger import ExperimentLogger
@@ -14,6 +14,7 @@ from .live_state import LiveState
 from .hmi import HMIManager
 from .condition_manager import ConditionManager
 from .perception import PerceptionManager
+from .omniverse_world_adapter import OmniverseWorldAdapter, load_scene_interface_manifest
 from .scenario_model import (
     TRAFFIC_PATHS,
     LANE_X_M,
@@ -22,6 +23,7 @@ from .scenario_model import (
     normalize_scenario,
 )
 from .trial_state import TrialState, TrialStateMachine
+from .traffic_provider import DeterministicTrafficProvider
 
 
 def cleanup_legacy_controllers():
@@ -91,19 +93,33 @@ class ScenarioManager:
 
         self.stage = stage
         self.timeline = omni.timeline.get_timeline_interface()
-        self.meters_per_unit = UsdGeom.GetStageMetersPerUnit(stage)
-        if self.meters_per_unit <= 0:
-            raise RuntimeError("Stage meters-per-unit is invalid.")
-
-        self.traffic = {}
         self.active_scenario = None
         self.simulation_time = 0.0
         self.is_applied = False
         self._pending_manual_after_tor = False
 
         cleanup_legacy_controllers()
+        self.actor_ownership = ActorOwnershipRegistry(run_id="scenario-manager", epoch=0)
+        self.world_adapter = OmniverseWorldAdapter(stage, self.actor_ownership)
+        package_manifest = Path(__file__).resolve().parents[1] / "scenes" / "highway_v4_interface.json"
+        repository_manifest = Path(__file__).resolve().parents[3] / "scenes" / "highway_v4_interface.json"
+        manifest_path = package_manifest if package_manifest.is_file() else repository_manifest
+        self.scene_interface = load_scene_interface_manifest(manifest_path)
+        self.scene_verification = self.world_adapter.verify(self.scene_interface)
         self._verify_scene()
-        self._prepare_traffic()
+        self.meters_per_unit = float(self.scene_verification.meters_per_unit)
+
+        self.actor_ownership.register(
+            "ego", "ego", EGO_PATH, "legacy-ego-controller", ("ego_control",)
+        )
+        self._ego_ownership_lease = self.actor_ownership.acquire(
+            "ego", "legacy-ego-controller", "ego_control"
+        )
+        self.traffic_provider = DeterministicTrafficProvider(
+            self.world_adapter, self.actor_ownership, TRAFFIC_PATHS, self.meters_per_unit
+        )
+        self.traffic_provider.attach()
+        self.traffic = self.traffic_provider.traffic
 
         self.ego_controller = EgoController(stage, self.meters_per_unit)
         self.perception = PerceptionManager(
@@ -172,54 +188,34 @@ class ScenarioManager:
         except Exception:
             pass
         try:
+            self.traffic_provider.stop()
+        except Exception:
+            pass
+        try:
             self.ego_controller.shutdown()
         except Exception:
             pass
+        try:
+            self.actor_ownership.release(self._ego_ownership_lease)
+        except Exception:
+            pass
+        self.actor_ownership.release_all_reverse()
         self._subscription = None
         print("[LLM-PDA M8] Scenario Manager shut down.")
 
     def _verify_scene(self):
-        ego = self.stage.GetPrimAtPath(EGO_PATH)
-        if not ego.IsValid():
-            raise RuntimeError(f"Required ego prim was not found:\n{EGO_PATH}")
-
-        missing = []
-        for name, path in TRAFFIC_PATHS.items():
-            if not self.stage.GetPrimAtPath(path).IsValid():
-                missing.append(f"{name}: {path}")
-        if missing:
+        if not self.scene_verification.ok:
             raise RuntimeError(
-                "Required traffic prims are missing:\n"
-                + "\n".join(missing)
+                "Required scene interface resolution failed:\n"
+                + "\n".join(self.scene_verification.errors)
                 + "\n\nOpen the saved simulator scene before preparing a trial."
             )
 
     def _prepare_traffic(self):
-        for name, path in TRAFFIC_PATHS.items():
-            prim = self.stage.GetPrimAtPath(path)
-            _prepare_kinematic_traffic(prim)
-            op = _get_translate_op(prim)
-            current = op.Get()
-            self.traffic[name] = {
-                "prim": prim,
-                "translate_op": op,
-                "scene_y_units": float(current[1]),
-                "start_x_units": float(current[0]),
-                "start_y_units": float(current[1]),
-                "start_z_units": float(current[2]),
-                "base_speed_mps": 0.0,
-                "current_speed_mps": 0.0,
-                "enabled": True,
-                "motion_origin_time_s": 0.0,
-                "motion_origin_z_units": float(current[2]),
-                "motion_initial_speed_mps": 0.0,
-                "motion_target_speed_mps": 0.0,
-                "motion_rate_mps2": 0.0,
-            }
+        return self.traffic
 
     def is_traffic_enabled(self, name):
-        vehicle = self.traffic.get(name)
-        return bool(vehicle and vehicle.get("enabled", False))
+        return self.traffic_provider.is_enabled(name)
 
     def resolve_vehicle_placement(self, cfg, ego_z_m, ego_speed_mps):
         mode = cfg["placement_mode"]
@@ -384,51 +380,17 @@ class ScenarioManager:
         return errors, warnings, resolved
 
     def _reset_vehicle_motion(self, vehicle):
-        vehicle["motion_origin_time_s"] = 0.0
-        vehicle["motion_origin_z_units"] = vehicle["start_z_units"]
-        vehicle["motion_initial_speed_mps"] = vehicle["base_speed_mps"]
-        vehicle["motion_target_speed_mps"] = vehicle["base_speed_mps"]
-        vehicle["motion_rate_mps2"] = 0.0
-        vehicle["current_speed_mps"] = vehicle["base_speed_mps"]
+        self.traffic_provider.reset_vehicle_motion(vehicle)
 
     def _traffic_motion_at(self, vehicle, time_s):
-        t = max(0.0, float(time_s) - float(vehicle["motion_origin_time_s"]))
-        z0_units = float(vehicle["motion_origin_z_units"])
-        v0 = float(vehicle["motion_initial_speed_mps"])
-        vt = float(vehicle["motion_target_speed_mps"])
-        rate = abs(float(vehicle["motion_rate_mps2"]))
-
-        if rate <= 1e-9 or abs(vt - v0) <= 1e-9:
-            distance_m = vt * t
-            speed = vt
-        else:
-            accel = rate if vt > v0 else -rate
-            t_to_target = abs(vt - v0) / rate
-            if t <= t_to_target:
-                distance_m = v0 * t + 0.5 * accel * t * t
-                speed = v0 + accel * t
-            else:
-                accel_distance = v0 * t_to_target + 0.5 * accel * t_to_target * t_to_target
-                distance_m = accel_distance + vt * (t - t_to_target)
-                speed = vt
-
-        z_units = z0_units + distance_m / self.meters_per_unit
-        return z_units, max(0.0, float(speed))
+        return self.traffic_provider.motion_at(vehicle, time_s)
 
     def command_traffic_speed(self, target, target_speed_mps, rate_mps2, event_time_s):
-        if target not in self.traffic:
-            raise RuntimeError(f"Unknown traffic vehicle: {target}")
-        vehicle = self.traffic[target]
-        if not vehicle["enabled"]:
+        if target in self.traffic and not self.traffic[target]["enabled"]:
             return
-
-        z_units, current_speed = self._traffic_motion_at(vehicle, event_time_s)
-        vehicle["motion_origin_time_s"] = float(event_time_s)
-        vehicle["motion_origin_z_units"] = float(z_units)
-        vehicle["motion_initial_speed_mps"] = float(current_speed)
-        vehicle["motion_target_speed_mps"] = max(0.0, float(target_speed_mps))
-        vehicle["motion_rate_mps2"] = abs(float(rate_mps2))
-        vehicle["current_speed_mps"] = float(current_speed)
+        current_speed, _ = self.traffic_provider.command_speed(
+            target, target_speed_mps, rate_mps2, event_time_s
+        )
         print(
             f"[LLM-PDA M8] {target} speed event: {current_speed:.2f} -> "
             f"{float(target_speed_mps):.2f} m/s at {float(rate_mps2):.2f} m/s^2"
@@ -443,32 +405,7 @@ class ScenarioManager:
         if errors:
             return False, errors, warnings, resolved
 
-        units_per_meter = 1.0 / self.meters_per_unit
-        for name, cfg in scenario["traffic"].items():
-            vehicle = self.traffic[name]
-            prim = vehicle["prim"]
-
-            if not cfg["enabled"]:
-                vehicle["enabled"] = False
-                vehicle["base_speed_mps"] = 0.0
-                vehicle["current_speed_mps"] = 0.0
-                _set_visible(prim, False)
-                _set_collision_enabled_recursive(prim, False)
-                continue
-
-            _set_visible(prim, True)
-            _set_collision_enabled_recursive(prim, True)
-            x_units = LANE_X_M[cfg["lane"]] * units_per_meter
-            y_units = vehicle["scene_y_units"]
-            z_units = resolved[name]["center_z_m"] * units_per_meter
-            current = vehicle["translate_op"].Get()
-            vehicle["translate_op"].Set(type(current)(float(x_units), float(y_units), float(z_units)))
-            vehicle["start_x_units"] = float(x_units)
-            vehicle["start_y_units"] = float(y_units)
-            vehicle["start_z_units"] = float(z_units)
-            vehicle["base_speed_mps"] = float(cfg["speed_mps"])
-            vehicle["enabled"] = True
-            self._reset_vehicle_motion(vehicle)
+        self.traffic_provider.apply(scenario["traffic"], resolved, LANE_X_M)
 
         self.active_scenario = json.loads(json.dumps(scenario))
         self.is_applied = True
@@ -509,15 +446,15 @@ class ScenarioManager:
         if not self.is_applied:
             return False
         self.simulation_time = 0.0
-        for vehicle in self.traffic.values():
-            if not vehicle["enabled"]:
-                continue
-            current = vehicle["translate_op"].Get()
-            vehicle["translate_op"].Set(
-                type(current)(vehicle["start_x_units"], vehicle["start_y_units"], vehicle["start_z_units"])
-            )
-            self._reset_vehicle_motion(vehicle)
+        self.traffic_provider.reset()
         return True
+
+    def _reset_world_ownership(self):
+        self.actor_ownership.reset_epoch()
+        self._ego_ownership_lease = self.actor_ownership.acquire(
+            "ego", "legacy-ego-controller", "ego_control"
+        )
+        self.traffic_provider.reacquire_current_epoch()
 
     def reset_all(self, log_reason="trial_reset_during_logging"):
         if self.logger.active:
@@ -547,6 +484,7 @@ class ScenarioManager:
         if not self.is_applied or self.active_scenario is None:
             return False
 
+        self._reset_world_ownership()
         self.reset_traffic()
         self.ego_controller.reset(self.active_scenario["ego"])
         self.perception.reset_history(clear_latest=True)
@@ -767,19 +705,7 @@ class ScenarioManager:
         self.hmi.update(self.simulation_time)
         self.ego_controller.update(dt)
 
-        for vehicle in self.traffic.values():
-            if not vehicle["enabled"]:
-                continue
-            new_z_units, speed = self._traffic_motion_at(vehicle, self.simulation_time)
-            vehicle["current_speed_mps"] = speed
-            current = vehicle["translate_op"].Get()
-            vehicle["translate_op"].Set(
-                type(current)(
-                    vehicle["start_x_units"],
-                    vehicle["start_y_units"],
-                    float(new_z_units),
-                )
-            )
+        self.traffic_provider.step(self.simulation_time)
 
         perception_state = self.perception.update(dt, self.simulation_time)
         self.event_scheduler.update(

@@ -15,6 +15,7 @@ VERSION_FILE = ROOT / "VERSION"
 EXTENSION_SOURCE = ROOT / "extension" / "llm_pda.simulator"
 SCENARIO_SOURCE = ROOT / "scenarios"
 CONDITION_SOURCE = ROOT / "conditions"
+SCENE_INTERFACE_SOURCE = ROOT / "scenes" / "highway_v4_interface.json"
 DIST = ROOT / "dist"
 
 
@@ -49,6 +50,9 @@ def stage_tree(tmp: Path) -> Path:
         shutil.rmtree(conditions)
     shutil.copytree(SCENARIO_SOURCE, examples)
     shutil.copytree(CONDITION_SOURCE, conditions)
+    scene_interfaces = stage / "scenes"
+    scene_interfaces.mkdir(exist_ok=True)
+    shutil.copy2(SCENE_INTERFACE_SOURCE, scene_interfaces / SCENE_INTERFACE_SOURCE.name)
     return stage
 
 
@@ -75,6 +79,7 @@ def validate_zip_layout(path: Path) -> None:
         "config/extension.toml",
         "llm_pda_simulator/__init__.py",
         "llm_pda_simulator/extension.py",
+        "scenes/highway_v4_interface.json",
     }
     missing = sorted(required - names)
     if missing:

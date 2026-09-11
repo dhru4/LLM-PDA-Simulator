@@ -1,0 +1,580 @@
+{
+  "checks": [
+    {
+      "expected": {
+        "id": "llm_pda.simulator-0.8.0",
+        "root": "D:\\ov\\LLM-PDA-Simulator\\extension\\llm_pda.simulator"
+      },
+      "name": "repository_extension_provenance",
+      "observed": {
+        "id": "llm_pda.simulator-0.8.0",
+        "module": "d:/ov/llm-pda-simulator/extension/llm_pda.simulator/llm_pda_simulator/omniverse_world_adapter.py",
+        "root": "D:\\ov\\LLM-PDA-Simulator\\extension\\llm_pda.simulator"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-11T04:31:45.039761+00:00"
+    },
+    {
+      "expected": true,
+      "name": "scene_open",
+      "observed": [
+        true,
+        ""
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-11T04:31:45.777158+00:00"
+    },
+    {
+      "expected": "one manager/adapter/registry/provider and six traffic",
+      "name": "single_manager_and_f3_components",
+      "observed": {
+        "adapter": "OmniverseWorldAdapter",
+        "manager": "ScenarioManager",
+        "provider": "DeterministicTrafficProvider",
+        "registry": "ActorOwnershipRegistry",
+        "traffic_count": 6
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-11T04:31:45.802507+00:00"
+    },
+    {
+      "expected": {
+        "meters_per_unit": 0.01,
+        "roles": [
+          "CenterFrontVehicle",
+          "CenterRearVehicle",
+          "LeftFrontVehicle",
+          "LeftRearVehicle",
+          "RightFrontVehicle",
+          "RightRearVehicle",
+          "ego",
+          "ego.cabin",
+          "ego.camera",
+          "ego.collision"
+        ]
+      },
+      "name": "manifest_exact_roles_and_units",
+      "observed": {
+        "meters_per_unit": 0.01,
+        "ok": true,
+        "roles": {
+          "CenterFrontVehicle": "/World/DrivingDemo/CenterFrontVehicle",
+          "CenterRearVehicle": "/World/DrivingDemo/CenterRearVehicle",
+          "LeftFrontVehicle": "/World/DrivingDemo/LeftFrontVehicle",
+          "LeftRearVehicle": "/World/DrivingDemo/LeftRearVehicle",
+          "RightFrontVehicle": "/World/DrivingDemo/RightFrontVehicle",
+          "RightRearVehicle": "/World/DrivingDemo/RightRearVehicle",
+          "ego": "/World/WizardVehicle1/Vehicle",
+          "ego.cabin": "/World/WizardVehicle1/Vehicle/SimulatorCabin",
+          "ego.camera": "/World/WizardVehicle1/Vehicle/DriverCamera",
+          "ego.collision": "/World/WizardVehicle1/Vehicle/ChassisCollision"
+        },
+        "root": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-11T04:31:45.802507+00:00"
+    },
+    {
+      "expected": {
+        "ego": "legacy-ego-controller",
+        "leases": 7,
+        "registrations": 7,
+        "traffic": "deterministic-traffic"
+      },
+      "name": "ownership_registration_and_exclusivity",
+      "observed": {
+        "leases": [
+          "MutationAuthorization(lease_id='d833d039-b2a5-5377-9c6f-f150d40a8376', actor_id='ego', owner_id='legacy-ego-controller', scope='ego_control', run_id='scenario-manager', epoch=0)",
+          "MutationAuthorization(lease_id='69b32285-77a8-5b18-a32a-2cfae131cb1c', actor_id='CenterFrontVehicle', owner_id='deterministic-traffic', scope='world', run_id='scenario-manager', epoch=0)",
+          "MutationAuthorization(lease_id='aa6930c3-c41b-598b-934d-000060ef3c94', actor_id='CenterRearVehicle', owner_id='deterministic-traffic', scope='world', run_id='scenario-manager', epoch=0)",
+          "MutationAuthorization(lease_id='38c2131d-281e-5d88-b3ff-44b55ec395f6', actor_id='LeftFrontVehicle', owner_id='deterministic-traffic', scope='world', run_id='scenario-manager', epoch=0)",
+          "MutationAuthorization(lease_id='88cb7a1d-8354-50c2-9b86-3628f30929a5', actor_id='LeftRearVehicle', owner_id='deterministic-traffic', scope='world', run_id='scenario-manager', epoch=0)",
+          "MutationAuthorization(lease_id='56283315-2393-51b4-badf-8d75d4f7e8fb', actor_id='RightFrontVehicle', owner_id='deterministic-traffic', scope='world', run_id='scenario-manager', epoch=0)",
+          "MutationAuthorization(lease_id='3c9b9940-da0d-5635-8e0e-a1d6f6b44bbc', actor_id='RightRearVehicle', owner_id='deterministic-traffic', scope='world', run_id='scenario-manager', epoch=0)"
+        ],
+        "registrations": [
+          "ActorRegistration(actor_id='ego', actor_kind='ego', backend_path='/World/WizardVehicle1/Vehicle', owner_id='legacy-ego-controller', scopes=('ego_control',), run_id='scenario-manager', epoch=0)",
+          "ActorRegistration(actor_id='CenterFrontVehicle', actor_kind='traffic', backend_path='/World/DrivingDemo/CenterFrontVehicle', owner_id='deterministic-traffic', scopes=('world',), run_id='scenario-manager', epoch=0)",
+          "ActorRegistration(actor_id='CenterRearVehicle', actor_kind='traffic', backend_path='/World/DrivingDemo/CenterRearVehicle', owner_id='deterministic-traffic', scopes=('world',), run_id='scenario-manager', epoch=0)",
+          "ActorRegistration(actor_id='LeftFrontVehicle', actor_kind='traffic', backend_path='/World/DrivingDemo/LeftFrontVehicle', owner_id='deterministic-traffic', scopes=('world',), run_id='scenario-manager', epoch=0)",
+          "ActorRegistration(actor_id='LeftRearVehicle', actor_kind='traffic', backend_path='/World/DrivingDemo/LeftRearVehicle', owner_id='deterministic-traffic', scopes=('world',), run_id='scenario-manager', epoch=0)",
+          "ActorRegistration(actor_id='RightFrontVehicle', actor_kind='traffic', backend_path='/World/DrivingDemo/RightFrontVehicle', owner_id='deterministic-traffic', scopes=('world',), run_id='scenario-manager', epoch=0)",
+          "ActorRegistration(actor_id='RightRearVehicle', actor_kind='traffic', backend_path='/World/DrivingDemo/RightRearVehicle', owner_id='deterministic-traffic', scopes=('world',), run_id='scenario-manager', epoch=0)"
+        ]
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-11T04:31:45.802507+00:00"
+    },
+    {
+      "expected": true,
+      "name": "perception_and_duplicate_authority_rejected",
+      "observed": {
+        "audit": "OwnershipAuditEvent(sequence=21, action='reject', actor_id='CenterFrontVehicle', owner_id='perception', scope='world', run_id='scenario-manager', epoch=0, lease_id='', reason=\"Owner 'perception' is read-only and may not acquire leases.\")",
+        "rejected": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-11T04:31:45.803111+00:00"
+    },
+    {
+      "expected": true,
+      "name": "f2_plan_and_f3_prepare",
+      "observed": {
+        "plan_digest": "0e710bc783a7cfcb24f2c17d5f814f679c2213f1f2ebe5928beb1c37dad60d63",
+        "preflight": {
+          "errors": [],
+          "ok": true,
+          "resolved_capabilities": {},
+          "resolved_scene_roles": {
+            "ego_vehicle": "/World/WizardVehicle1/Vehicle"
+          },
+          "schema": "llm_pda_preflight_report_v1"
+        },
+        "prepared": [
+          true,
+          [],
+          [],
+          {
+            "CenterFrontVehicle": {
+              "bumper_gap_m": 19.8,
+              "center_z_m": 24.0,
+              "predicted_ttc_s": 4.95
+            },
+            "CenterRearVehicle": {
+              "bumper_gap_m": 19.8,
+              "center_z_m": -24.0,
+              "predicted_ttc_s": null
+            },
+            "LeftFrontVehicle": {
+              "bumper_gap_m": 29.8,
+              "center_z_m": 34.0,
+              "predicted_ttc_s": 14.9
+            },
+            "LeftRearVehicle": {
+              "bumper_gap_m": 29.8,
+              "center_z_m": -34.0,
+              "predicted_ttc_s": null
+            },
+            "RightFrontVehicle": {
+              "bumper_gap_m": 33.8,
+              "center_z_m": 38.0,
+              "predicted_ttc_s": 16.9
+            },
+            "RightRearVehicle": {
+              "bumper_gap_m": 35.8,
+              "center_z_m": -40.0,
+              "predicted_ttc_s": null
+            }
+          }
+        ],
+        "status": {
+          "closed": false,
+          "epoch": 0,
+          "event_sequence": 6,
+          "manager_attached": true,
+          "plan_digest": null,
+          "schema": "llm_pda_runtime_status_v1",
+          "state": "armed"
+        },
+        "validation": {
+          "errors": [],
+          "ok": true,
+          "schema": "llm_pda_study_validation_report_v1",
+          "warnings": []
+        }
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-11T04:31:45.826563+00:00"
+    },
+    {
+      "expected": "six exact kinematic displacements",
+      "name": "six_actor_numeric_movement",
+      "observed": {
+        "automation_active": true,
+        "elapsed_s": 0.552095,
+        "movement": {
+          "CenterFrontVehicle": {
+            "delta_m": [
+              0.0,
+              0.0,
+              4.416759999999999
+            ],
+            "expected_z_m": 4.41676,
+            "passed": true
+          },
+          "CenterRearVehicle": {
+            "delta_m": [
+              0.0,
+              0.0,
+              4.416759999999999
+            ],
+            "expected_z_m": 4.41676,
+            "passed": true
+          },
+          "LeftFrontVehicle": {
+            "delta_m": [
+              0.0,
+              0.0,
+              5.520950000000003
+            ],
+            "expected_z_m": 5.52095,
+            "passed": true
+          },
+          "LeftRearVehicle": {
+            "delta_m": [
+              0.0,
+              0.0,
+              5.520950000000003
+            ],
+            "expected_z_m": 5.52095,
+            "passed": true
+          },
+          "RightFrontVehicle": {
+            "delta_m": [
+              0.0,
+              0.0,
+              5.520950000000003
+            ],
+            "expected_z_m": 5.52095,
+            "passed": true
+          },
+          "RightRearVehicle": {
+            "delta_m": [
+              0.0,
+              0.0,
+              5.520950000000003
+            ],
+            "expected_z_m": 5.52095,
+            "passed": true
+          }
+        }
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-11T04:31:46.338799+00:00"
+    },
+    {
+      "expected": {
+        "distance_m": 5.1762360948384964,
+        "speed_mps": 5.739563000000002
+      },
+      "name": "speed_ramp_numeric_parity",
+      "observed": {
+        "distance_m": 5.176236094838496,
+        "elapsed_s": 0.7534789999999993,
+        "speed_mps": 5.739563000000002
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-11T04:31:47.102859+00:00"
+    },
+    {
+      "expected": {
+        "epoch": 2,
+        "leases": 7,
+        "reset_error_m": 0.01,
+        "reverse": [
+          "RightRearVehicle",
+          "RightFrontVehicle",
+          "LeftRearVehicle",
+          "LeftFrontVehicle",
+          "CenterRearVehicle",
+          "CenterFrontVehicle",
+          "ego"
+        ]
+      },
+      "name": "reset_epoch_stale_rejection_and_reverse_release",
+      "observed": {
+        "epoch": 2,
+        "leases": [
+          "MutationAuthorization(lease_id='215419fa-906a-5178-a7fe-b73e14be8d90', actor_id='ego', owner_id='legacy-ego-controller', scope='ego_control', run_id='scenario-manager', epoch=2)",
+          "MutationAuthorization(lease_id='5b6123ec-810b-5fd9-afae-0398877f2041', actor_id='CenterFrontVehicle', owner_id='deterministic-traffic', scope='world', run_id='scenario-manager', epoch=2)",
+          "MutationAuthorization(lease_id='e1d36bfb-547a-5047-bbda-862a0bdb5036', actor_id='CenterRearVehicle', owner_id='deterministic-traffic', scope='world', run_id='scenario-manager', epoch=2)",
+          "MutationAuthorization(lease_id='368d3111-e868-5fd9-83a4-044864354d2f', actor_id='LeftFrontVehicle', owner_id='deterministic-traffic', scope='world', run_id='scenario-manager', epoch=2)",
+          "MutationAuthorization(lease_id='531af1f3-65c7-5c56-8162-6f2c03d28117', actor_id='LeftRearVehicle', owner_id='deterministic-traffic', scope='world', run_id='scenario-manager', epoch=2)",
+          "MutationAuthorization(lease_id='39124cb6-3115-5d4e-a25d-e6ad2982fe9c', actor_id='RightFrontVehicle', owner_id='deterministic-traffic', scope='world', run_id='scenario-manager', epoch=2)",
+          "MutationAuthorization(lease_id='e99a4944-4cf7-55e6-872e-9c0be1530ff3', actor_id='RightRearVehicle', owner_id='deterministic-traffic', scope='world', run_id='scenario-manager', epoch=2)"
+        ],
+        "release_tail": [
+          "RightRearVehicle",
+          "RightFrontVehicle",
+          "LeftRearVehicle",
+          "LeftFrontVehicle",
+          "CenterRearVehicle",
+          "CenterFrontVehicle",
+          "ego"
+        ],
+        "reset_errors_m": {
+          "CenterFrontVehicle": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "CenterRearVehicle": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "LeftFrontVehicle": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "LeftRearVehicle": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "RightFrontVehicle": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "RightRearVehicle": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "stale_rejected": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-11T04:31:47.584507+00:00"
+    },
+    {
+      "expected": "restart then abort; exact F2 event order including requested compatibility prepare",
+      "name": "restart_abort_and_f2_event_parity",
+      "observed": {
+        "elapsed_s": 0.375232,
+        "events": [
+          "load",
+          "validate",
+          "preflight",
+          "resolve",
+          "arm",
+          "compatibility_prepare",
+          "start",
+          "reset",
+          "start",
+          "abort"
+        ],
+        "manager": {
+          "automation_active": false,
+          "condition": {
+            "active_condition": {
+              "condition_id": "no_warning_control",
+              "decision": {
+                "personalize_delivery": false,
+                "personalize_message": false,
+                "provider_id": "fixed"
+              },
+              "description": "TOR still changes the vehicle state, but no HMI warning is presented.",
+              "extensions": {},
+              "factors": {
+                "warning": "none"
+              },
+              "label": "No warning control",
+              "schema": "llm_pda_condition_v1",
+              "software_version": "0.8.0",
+              "warning": {
+                "enabled": false,
+                "message": {
+                  "enabled": true,
+                  "text": "TAKE OVER NOW"
+                },
+                "modalities": {
+                  "auditory_tone": {
+                    "duration_ms": 500,
+                    "enabled": false,
+                    "frequency_hz": 1000.0,
+                    "intensity": 1.0
+                  },
+                  "tactile": {
+                    "duration_ms": 500,
+                    "enabled": false,
+                    "intensity": 1.0,
+                    "pattern": "single"
+                  },
+                  "visual_text": {
+                    "duration_s": 4.0,
+                    "enabled": false
+                  }
+                }
+              }
+            },
+            "available_provider_ids": [
+              "fixed"
+            ],
+            "last_warning_plan": null
+          },
+          "condition_id": "no_warning_control",
+          "condition_label": "No warning control",
+          "decision_provider": "fixed",
+          "ego_lane": "center",
+          "ego_speed_mps": 0.09,
+          "events_fired": [],
+          "front_gap_m": 22.78,
+          "front_ttc_s": null,
+          "hmi": {
+            "audio_last_error": null,
+            "history_count": 0,
+            "last_warning": null,
+            "tactile_backend_connected": false
+          },
+          "last_event": "researcher_abort",
+          "logger": {
+            "active": false,
+            "csv_path": null,
+            "first_driver_input_time_s": null,
+            "last_saved_csv": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_F3\\20260911T043139290Z-12253e8bfeb94b61b5a789cf5ce40866\\trial_3004_no_warning_control_baseline_highway.csv",
+            "last_saved_events": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_F3\\20260911T043139290Z-12253e8bfeb94b61b5a789cf5ce40866\\trial_3004_no_warning_control_baseline_highway_events.json",
+            "sample_count": 14,
+            "tor_time_s": null
+          },
+          "participant_id": "QA_F3",
+          "scenario_name": "baseline_highway",
+          "session_id": "20260911T043139290Z-12253e8bfeb94b61b5a789cf5ce40866",
+          "state": "ABORTED",
+          "time_s": 0.375232,
+          "trial_number": 3004
+        },
+        "runtime": {
+          "closed": false,
+          "epoch": 1,
+          "event_sequence": 10,
+          "manager_attached": true,
+          "plan_digest": null,
+          "schema": "llm_pda_runtime_status_v1",
+          "state": "aborted"
+        }
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-11T04:31:48.071125+00:00"
+    },
+    {
+      "expected": {
+        "leases": 0,
+        "reverse": [
+          "RightRearVehicle",
+          "RightFrontVehicle",
+          "LeftRearVehicle",
+          "LeftFrontVehicle",
+          "CenterRearVehicle",
+          "CenterFrontVehicle",
+          "ego"
+        ],
+        "subscription": null
+      },
+      "name": "shutdown_reverse_release_and_no_stale_objects",
+      "observed": {
+        "leases": [],
+        "release_tail": [
+          "RightRearVehicle",
+          "RightFrontVehicle",
+          "LeftRearVehicle",
+          "LeftFrontVehicle",
+          "CenterRearVehicle",
+          "CenterFrontVehicle",
+          "ego"
+        ],
+        "runtime_manager": null,
+        "subscription": null
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-11T04:31:48.072650+00:00"
+    },
+    {
+      "expected": true,
+      "name": "stage_reopen_distinct_manager",
+      "observed": {
+        "closed": [
+          true,
+          ""
+        ],
+        "distinct": true,
+        "leases": [],
+        "prepared": [
+          true,
+          [],
+          [],
+          {
+            "CenterFrontVehicle": {
+              "bumper_gap_m": 19.8,
+              "center_z_m": 24.0,
+              "predicted_ttc_s": 4.95
+            },
+            "CenterRearVehicle": {
+              "bumper_gap_m": 19.8,
+              "center_z_m": -24.0,
+              "predicted_ttc_s": null
+            },
+            "LeftFrontVehicle": {
+              "bumper_gap_m": 29.8,
+              "center_z_m": 34.0,
+              "predicted_ttc_s": 14.9
+            },
+            "LeftRearVehicle": {
+              "bumper_gap_m": 29.8,
+              "center_z_m": -34.0,
+              "predicted_ttc_s": null
+            },
+            "RightFrontVehicle": {
+              "bumper_gap_m": 33.8,
+              "center_z_m": 38.0,
+              "predicted_ttc_s": 16.9
+            },
+            "RightRearVehicle": {
+              "bumper_gap_m": 35.8,
+              "center_z_m": -40.0,
+              "predicted_ttc_s": null
+            }
+          }
+        ],
+        "reopened": [
+          true,
+          ""
+        ],
+        "subscription": null
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-11T04:31:54.327498+00:00"
+    },
+    {
+      "expected": {
+        "all_services_closed": true,
+        "disabled": true,
+        "reenabled": true
+      },
+      "name": "extension_disable_reenable_no_duplicate_authority",
+      "observed": {
+        "disabled": true,
+        "reenabled": true,
+        "services": [
+          {
+            "closed": true,
+            "epoch": 1,
+            "event_sequence": 10,
+            "manager_attached": false,
+            "plan_digest": null,
+            "schema": "llm_pda_runtime_status_v1",
+            "state": "aborted"
+          },
+          {
+            "closed": true,
+            "epoch": 0,
+            "event_sequence": 1,
+            "manager_attached": false,
+            "plan_digest": null,
+            "schema": "llm_pda_runtime_status_v1",
+            "state": "armed"
+          }
+        ]
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-11T04:31:55.003086+00:00"
+    }
+  ],
+  "exception": null,
+  "finished_utc": "2026-09-11T04:31:55.297447+00:00",
+  "run_id": "20260911T043139290Z-12253e8bfeb94b61b5a789cf5ce40866",
+  "schema": "llm_pda_f3_kit_lifecycle_probe_v1",
+  "started_utc": "2026-09-11T04:31:44.896287+00:00",
+  "status": "PASS"
+}

@@ -1,0 +1,38 @@
+{
+  "checks": [
+    {
+      "expected": {
+        "id": "llm_pda.simulator-0.8.0",
+        "root": "D:\\ov\\LLM-PDA-Simulator\\extension\\llm_pda.simulator"
+      },
+      "name": "repository_extension_provenance",
+      "observed": {
+        "id": "llm_pda.simulator-0.8.0",
+        "module": "d:/ov/llm-pda-simulator/extension/llm_pda.simulator/llm_pda_simulator/omniverse_world_adapter.py",
+        "root": "D:\\ov\\LLM-PDA-Simulator\\extension\\llm_pda.simulator"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-11T04:29:02.981501+00:00"
+    },
+    {
+      "expected": true,
+      "name": "scene_open",
+      "observed": [
+        true,
+        ""
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-11T04:29:03.705576+00:00"
+    }
+  ],
+  "exception": {
+    "message": "[Errno 2] No such file or directory: 'D:\\\\ov\\\\LLM-PDA-Simulator\\\\scenarios\\\\baseline_highway.json'",
+    "traceback": "Traceback (most recent call last):\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0011/kit_f3_lifecycle_probe.py\", line 128, in _run\n    raw_scenario = json.loads(scenario_path.read_text(encoding=\"utf-8\"))\n                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"d:\\ov\\kit-app-template\\_build\\windows-x86_64\\release\\kit\\python\\Lib\\pathlib.py\", line 1027, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors) as f:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"d:\\ov\\kit-app-template\\_build\\windows-x86_64\\release\\kit\\python\\Lib\\pathlib.py\", line 1013, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: 'D:\\\\ov\\\\LLM-PDA-Simulator\\\\scenarios\\\\baseline_highway.json'\n",
+    "type": "FileNotFoundError"
+  },
+  "finished_utc": "2026-09-11T04:29:03.903205+00:00",
+  "run_id": "20260911T042857248Z-0288d5c325ed4f439ebd4b82e13389e5",
+  "schema": "llm_pda_f3_kit_lifecycle_probe_v1",
+  "started_utc": "2026-09-11T04:29:02.816536+00:00",
+  "status": "FAIL"
+}

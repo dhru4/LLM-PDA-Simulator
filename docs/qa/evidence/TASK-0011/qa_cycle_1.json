@@ -1,0 +1,33 @@
+{
+  "schema": "llm_pda_qa_cycle_v1",
+  "task_id": "TASK-0011",
+  "qa_cycle": 1,
+  "verdict": "FAIL",
+  "first_failing_tier": "Tier 2 - Minimal Omniverse smoke",
+  "failure_classification_recommendation": "FLAKY_BEHAVIOR",
+  "pre_qa": {"result": "PRE_QA_READY", "expected_canonical_sha256": "5a22681ca1df6dd61f8198ad00450e3bc6fb584b9d9f4dfd79e3e804cee1a5e8", "observed_canonical_sha256": "5a22681ca1df6dd61f8198ad00450e3bc6fb584b9d9f4dfd79e3e804cee1a5e8", "obligation_digest": "827ac51019cd40ca3cbd0fcf1b1b50e4ce15f9956738bda3e718cad7832b59a4", "observed": "PREQA-001 through PREQA-028 independently replayed and passed"},
+  "tier_1": {"status": "PASS", "checks": [
+    {"command": "python tools/validate_project.py", "exit_code": 0, "observed": "v0.8.0; 23 modules; 8 scenarios; 5 conditions"},
+    {"command": "python tools/validate_usd_paths.py scenes/highway_v4_physics.usda", "exit_code": 0, "observed": "required interface declarations found"},
+    {"command": "python -m unittest discover -s tests -v", "exit_code": 0, "observed": "147 tests passed"},
+    {"command": "python tools/build_extension.py twice", "exit_code": 0, "observed": "byte-identical SHA-256 B413A71827FF300A259C0E5E0CDAFA92DCEBC96826F49DB2C2FD6726DDC1D685; packaged manifest byte-identical"},
+    {"command": "git diff --check and scope/protected scans", "exit_code": 0, "observed": "expected F3 scope; protected scene/USD/ego/HMI/logger/R2 authority unchanged; no alternate backend/F4 type"}
+  ]},
+  "tier_2": {
+    "status": "FAIL",
+    "initial_candidate_run": {"run_id": "20260911T040817241Z-8b3240e58b1040afae2d396de5b9e523", "probe_status": "PASS", "wrapper_status": "FAIL", "process_exit_code": -2147483645, "unexpected_error_count": 2, "assertion": "carb::tasking::TaskGroup::~TaskGroup(): Assertion (empty()) failed: Destroying busy TaskGroup!", "timing": "after RUN_END, lifecycle post-quit/pre-shutdown, extension shutdown and terminal renderer/GPU plugin shutdown; 101 ms after Hydra default-engine initialization; crashreporter termination followed about 32 s later", "evidence_directory": "docs/qa/evidence/TASK-0011/tier2_base/20260911T040817241Z-8b3240e58b1040afae2d396de5b9e523"},
+    "candidate_reproductions": [
+      {"run_id": "20260911T041049001Z-c6852dc77e9946aabfb967056e3b310e", "status": "PASS", "exit_code": 0, "unexpected_errors": 0},
+      {"run_id": "20260911T041228568Z-25ac5249b69a4bc592d4ad1eee9934ff", "status": "PASS", "exit_code": 0, "unexpected_errors": 0}
+    ],
+    "accepted_baseline_commit": "0b5c605c70b8b5933aac6041ed5515ea41ab27dc",
+    "baseline_comparisons": [
+      {"run_id": "20260911T041136711Z-5ef7077487b34d89b1733ccfc28bcac7", "status": "PASS", "exit_code": 0, "unexpected_errors": 0, "extension_root": "D:/ov/TASK0011_baseline_compare/extension/llm_pda.simulator"},
+      {"run_id": "20260911T041212211Z-cd1fd16b3bd146bb88447a3f1651205e", "status": "PASS", "exit_code": 0, "unexpected_errors": 0, "extension_root": "D:/ov/TASK0011_baseline_compare/extension/llm_pda.simulator"}
+    ],
+    "comparison_conclusion": "The assertion did not reproduce in two more candidate runs or two identical detached-baseline runs. It is not proven baseline behavior and cannot be waived. The log most strongly implicates a renderer/Hydra parallel-start task surviving fast terminal shutdown, but ownership is not conclusively identified. Required natural-zero-exit determinism remains unresolved."
+  },
+  "tier_3": {"status": "NOT_EXECUTED", "reason": "Blocked by Tier 2 failure", "required": "F3 roles, six-actor movement/ramp/reset/restart/abort parity, ownership epoch/audit/reverse release, ego compatibility owner, Perception non-owner, F2 lifecycle regression"},
+  "tier_4": {"status": "NOT_EXECUTED", "reason": "Blocked by Tier 2 failure", "required": "stage/extension re-enable, duplicate callback/stale-object/error adversarial checks"},
+  "recommended_route": "Orchestrator should classify the non-reproducible shutdown race. Do not repair F3 production code without evidence tying the outstanding task to F3. A fresh QA cycle must begin at Tier 1 and obtain a clean smoke before feature runtime testing."
+}
