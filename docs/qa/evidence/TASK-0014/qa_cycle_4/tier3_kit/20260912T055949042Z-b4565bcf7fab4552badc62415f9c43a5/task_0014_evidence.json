@@ -1,0 +1,2613 @@
+{
+  "checks": [
+    {
+      "expected": {
+        "enabled_id": "llm_pda.simulator-0.8.0",
+        "root": "D:\\ov\\LLM-PDA-Simulator\\extension\\llm_pda.simulator"
+      },
+      "name": "repository_extension_provenance",
+      "observed": {
+        "enabled_id": "llm_pda.simulator-0.8.0",
+        "module": "D:\\ov\\LLM-PDA-Simulator\\extension\\llm_pda.simulator\\llm_pda_simulator\\device_hub.py"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:55.372977+00:00"
+    },
+    {
+      "expected": true,
+      "name": "scene_open",
+      "observed": [
+        true,
+        ""
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.065414+00:00"
+    },
+    {
+      "expected": "D:\\ov\\LLM-PDA-Simulator\\scenes\\highway_v4_physics.usda",
+      "name": "stage_identifier",
+      "observed": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.145584+00:00"
+    },
+    {
+      "expected": "one actual extension ScenarioEditor",
+      "name": "u2_actual_extension_gui_constructed",
+      "observed": 1,
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.245979+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_gui_select",
+      "observed": "Sources selected; raw data preserved.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.325226+00:00"
+    },
+    {
+      "expected": "same service with one manager subscription",
+      "name": "u2_one_manager_workflow_owner",
+      "observed": "StudyService",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.325226+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_gui_save",
+      "observed": "New bundle saved.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.329219+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_gui_load",
+      "observed": "Bundle loaded and source digests verified.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.339326+00:00"
+    },
+    {
+      "expected": "exact source bytes",
+      "name": "u2_raw_source_roundtrip",
+      "observed": {
+        "condition": {
+          "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_4\\tier3_kit\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\u2_data\\condition.json",
+          "sha256": "725ca5e934caa99f5eb9b76da558496001b5fecb8fb5d7c053dbe10b787af4cb"
+        },
+        "lab_profile": {
+          "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_4\\tier3_kit\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\u2_data\\lab_profile.json",
+          "sha256": "e7a3151f33dc7a295e401dc08956ecb5fae7737a82d2142d0e9121b033ee03a6"
+        },
+        "scenario": {
+          "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_4\\tier3_kit\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\u2_data\\scenario.json",
+          "sha256": "f68aacd740ba33d10c8fc0e34fe5414db3e2d331f049df6afade5a8304de3d6d"
+        },
+        "scene_manifest": {
+          "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_4\\tier3_kit\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\u2_data\\scene_manifest.json",
+          "sha256": "08b1475a5e175535ca7a8e62c857ce5dd91508d0854aec5d57689a9070a8fdab"
+        },
+        "study": {
+          "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_4\\tier3_kit\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\u2_data\\study.json",
+          "sha256": "c5c33bcad6fcbcb57cdde5fb6869f086ee2ddedfc6fda9ec5b11cb47b190ec4b"
+        }
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.339824+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_gui_validate",
+      "observed": "{\n  \"schema\": \"llm_pda_study_validation_report_v1\",\n  \"ok\": true,\n  \"errors\": [],\n  \"warnings\": []\n}",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.344294+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_gui_preflight",
+      "observed": "{\n  \"definition\": {\n    \"schema\": \"llm_pda_preflight_report_v1\",\n    \"ok\": true,\n    \"errors\": [],\n    \"resolved_capabilities\": {},\n    \"resolved_scene_roles\": {\n      \"ego_vehicle\": \"/World/WizardVehicle1/Vehicle\"\n    }\n  },\n  \"live\": {\n    \"backend\": {\n      \"status\": \"ready\"\n    },\n    \"scene\": {\n      \"status\": \"ready\"\n    },\n    \"provider\": {\n      \"status\": \"ready\"\n    },\n    \"devices\": {\n      \"status\": \"ready\"\n    },\n    \"draft_storage\": {\n      \"status\": \"ready\",\n      \"path\": \"D:\\\\ov\\\\LLM-PDA-Simulator\\\\docs\\\\qa\\\\evidence\\\\TASK-0014\\\\qa_cycle_4\\\\tier3_kit\\\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\\\u2_data\"\n    },\n    \"output_storage\": {\n      \"status\": \"ready\",\n      \"path\": \"D:\\\\ov\\\\LLM-PDA-Simulator\\\\docs\\\\qa\\\\evidence\\\\TASK-0014\\\\qa_cycle_4\\\\tier3_kit\\\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\\\u2_data\"\n    }\n  },\n  \"run_ready\": true,\n  \"limitations\": \"Local observations only; no lab, hardware or clean-machine acceptance.\"\n}",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.358017+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_gui_validate",
+      "observed": "{\n  \"schema\": \"llm_pda_study_validation_report_v1\",\n  \"ok\": true,\n  \"errors\": [],\n  \"warnings\": []\n}",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.362507+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_gui_preflight",
+      "observed": "{\n  \"definition\": {\n    \"schema\": \"llm_pda_preflight_report_v1\",\n    \"ok\": true,\n    \"errors\": [],\n    \"resolved_capabilities\": {},\n    \"resolved_scene_roles\": {\n      \"ego_vehicle\": \"/World/WizardVehicle1/Vehicle\"\n    }\n  },\n  \"live\": {\n    \"backend\": {\n      \"status\": \"ready\"\n    },\n    \"scene\": {\n      \"status\": \"ready\"\n    },\n    \"provider\": {\n      \"status\": \"ready\"\n    },\n    \"devices\": {\n      \"status\": \"ready\"\n    },\n    \"draft_storage\": {\n      \"status\": \"ready\",\n      \"path\": \"D:\\\\ov\\\\LLM-PDA-Simulator\\\\docs\\\\qa\\\\evidence\\\\TASK-0014\\\\qa_cycle_4\\\\tier3_kit\\\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\\\u2_data\"\n    },\n    \"output_storage\": {\n      \"status\": \"ready\",\n      \"path\": \"D:\\\\ov\\\\LLM-PDA-Simulator\\\\docs\\\\qa\\\\evidence\\\\TASK-0014\\\\qa_cycle_4\\\\tier3_kit\\\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\\\u2_data\"\n    }\n  },\n  \"run_ready\": true,\n  \"limitations\": \"Local observations only; no lab, hardware or clean-machine acceptance.\"\n}",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.375463+00:00"
+    },
+    {
+      "expected": "empty",
+      "name": "u2_definition_callbacks_pure",
+      "observed": {
+        "closed": false,
+        "epoch": 0,
+        "event_sequence": 0,
+        "manager_attached": true,
+        "plan_digest": null,
+        "runtime_mode": null,
+        "schema": "llm_pda_runtime_status_v2",
+        "state": "empty"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.375463+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_gui_resolve",
+      "observed": "{\n  \"plan_digest\": \"2bb5649e05fff18c545a0d26c7942767a11985ed12bad968e11d872fa1569e7c\",\n  \"runtime_mode\": \"VALIDATION\"\n}",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.406915+00:00"
+    },
+    {
+      "expected": true,
+      "name": "u2_actual_live_preflight",
+      "observed": {
+        "definition": {
+          "errors": [],
+          "ok": true,
+          "resolved_capabilities": {},
+          "resolved_scene_roles": {
+            "ego_vehicle": "/World/WizardVehicle1/Vehicle"
+          },
+          "schema": "llm_pda_preflight_report_v1"
+        },
+        "limitations": "Local observations only; no lab, hardware or clean-machine acceptance.",
+        "live": {
+          "backend": {
+            "status": "ready"
+          },
+          "devices": {
+            "status": "ready"
+          },
+          "draft_storage": {
+            "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_4\\tier3_kit\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\u2_data",
+            "status": "ready"
+          },
+          "output_storage": {
+            "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_4\\tier3_kit\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\u2_data",
+            "status": "ready"
+          },
+          "provider": {
+            "status": "ready"
+          },
+          "scene": {
+            "status": "ready"
+          }
+        },
+        "run_ready": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.416873+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_gui_arm",
+      "observed": "2bb5649e05fff18c545a0d26c7942767a11985ed12bad968e11d872fa1569e7c",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.440313+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_gui_run",
+      "observed": "{\n  \"schema\": \"llm_pda_command_receipt_v1\",\n  \"command\": \"start\",\n  \"sequence\": 6,\n  \"epoch\": 0,\n  \"state\": \"running\"\n}",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.458145+00:00"
+    },
+    {
+      "expected": "same plan running",
+      "name": "u2_exact_running_plan",
+      "observed": {
+        "closed": false,
+        "epoch": 0,
+        "event_sequence": 6,
+        "manager_attached": true,
+        "plan_digest": "2bb5649e05fff18c545a0d26c7942767a11985ed12bad968e11d872fa1569e7c",
+        "runtime_mode": "VALIDATION",
+        "schema": "llm_pda_runtime_status_v2",
+        "state": "running"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.766928+00:00"
+    },
+    {
+      "expected": "rejected without plan mutation",
+      "name": "u2_frozen_select",
+      "observed": "SELECT failed: Study plan is frozen. Abort before authoring; reset preserves the plan.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.771759+00:00"
+    },
+    {
+      "expected": "rejected without plan mutation",
+      "name": "u2_frozen_load",
+      "observed": "LOAD failed: Study plan is frozen. Abort before authoring; reset preserves the plan.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.773268+00:00"
+    },
+    {
+      "expected": "rejected without plan mutation",
+      "name": "u2_frozen_save",
+      "observed": "SAVE failed: Study plan is frozen. Abort before authoring; reset preserves the plan.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.775273+00:00"
+    },
+    {
+      "expected": "rejected without plan mutation",
+      "name": "u2_frozen_resolve",
+      "observed": "RESOLVE failed: Study plan is frozen. Abort before authoring; reset preserves the plan.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.776778+00:00"
+    },
+    {
+      "expected": "plan remains unchanged",
+      "name": "u2_frozen_legacy__on_start",
+      "observed": "START TRIAL failed: Study plan is frozen. Abort before editing or using legacy trial controls.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.777780+00:00"
+    },
+    {
+      "expected": "plan remains unchanged",
+      "name": "u2_frozen_legacy__on_preview_condition",
+      "observed": "CONDITION PREVIEW failed: Study plan is frozen. Abort before editing or using legacy trial controls.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.778292+00:00"
+    },
+    {
+      "expected": "plan remains unchanged",
+      "name": "u2_frozen_legacy__on_save",
+      "observed": "SAVE failed: Study plan is frozen. Abort before editing or using legacy trial controls.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.778292+00:00"
+    },
+    {
+      "expected": "plan remains unchanged",
+      "name": "u2_frozen_legacy__on_load",
+      "observed": "Study plan is frozen. Abort before editing or using legacy trial controls.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.778816+00:00"
+    },
+    {
+      "expected": "plan remains unchanged",
+      "name": "u2_frozen_legacy__on_save_condition",
+      "observed": "SAVE CONDITION failed: Study plan is frozen. Abort before editing or using legacy trial controls.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.778816+00:00"
+    },
+    {
+      "expected": "plan remains unchanged",
+      "name": "u2_frozen_legacy__on_load_condition",
+      "observed": "Study plan is frozen. Abort before editing or using legacy trial controls.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.779322+00:00"
+    },
+    {
+      "expected": "plan remains unchanged",
+      "name": "u2_frozen_legacy__on_next_trial",
+      "observed": "NEXT TRIAL failed: Study plan is frozen. Abort before editing or using legacy trial controls.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.779322+00:00"
+    },
+    {
+      "expected": "entire console/view selectors hidden, allowlisted view",
+      "name": "u2_actual_visibility_participant",
+      "observed": {
+        "label": "",
+        "projection": {
+          "view": "participant"
+        },
+        "readonly_visible": true,
+        "researcher_visible": false
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.779322+00:00"
+    },
+    {
+      "expected": "command rejected",
+      "name": "u2_readonly_participant_select",
+      "observed": "SELECT failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.779322+00:00"
+    },
+    {
+      "expected": "command rejected",
+      "name": "u2_readonly_participant_load",
+      "observed": "LOAD failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.779322+00:00"
+    },
+    {
+      "expected": "command rejected",
+      "name": "u2_readonly_participant_save",
+      "observed": "SAVE failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.779322+00:00"
+    },
+    {
+      "expected": "command rejected",
+      "name": "u2_readonly_participant_validate",
+      "observed": "VALIDATE failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.779904+00:00"
+    },
+    {
+      "expected": "command rejected",
+      "name": "u2_readonly_participant_preflight",
+      "observed": "PREFLIGHT failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.779904+00:00"
+    },
+    {
+      "expected": "command rejected",
+      "name": "u2_readonly_participant_resolve",
+      "observed": "RESOLVE failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.779904+00:00"
+    },
+    {
+      "expected": "command rejected",
+      "name": "u2_readonly_participant_arm",
+      "observed": "ARM failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.779904+00:00"
+    },
+    {
+      "expected": "command rejected",
+      "name": "u2_readonly_participant_run",
+      "observed": "RUN failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.779904+00:00"
+    },
+    {
+      "expected": "command rejected",
+      "name": "u2_readonly_participant_reset",
+      "observed": "RESET failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.779904+00:00"
+    },
+    {
+      "expected": "command rejected",
+      "name": "u2_readonly_participant_abort",
+      "observed": "ABORT failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.779904+00:00"
+    },
+    {
+      "expected": "command rejected",
+      "name": "u2_readonly_participant_inspect",
+      "observed": "INSPECT failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.779904+00:00"
+    },
+    {
+      "expected": "command rejected",
+      "name": "u2_readonly_participant_deployment",
+      "observed": "DEPLOYMENT failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.779904+00:00"
+    },
+    {
+      "expected": "rejected, running exact plan",
+      "name": "u2_readonly_legacy_participant__on_start",
+      "observed": "START TRIAL failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.779904+00:00"
+    },
+    {
+      "expected": "rejected, running exact plan",
+      "name": "u2_readonly_legacy_participant__on_reset_trial",
+      "observed": "RESET TRIAL failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.780410+00:00"
+    },
+    {
+      "expected": "rejected, running exact plan",
+      "name": "u2_readonly_legacy_participant__on_abort",
+      "observed": "ABORT failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.780410+00:00"
+    },
+    {
+      "expected": "rejected, running exact plan",
+      "name": "u2_readonly_legacy_participant__on_preview_condition",
+      "observed": "CONDITION PREVIEW failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.780410+00:00"
+    },
+    {
+      "expected": "rejected, running exact plan",
+      "name": "u2_readonly_legacy_participant__on_clear_hmi",
+      "observed": "CLEAR HMI failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.780920+00:00"
+    },
+    {
+      "expected": "rejected, running exact plan",
+      "name": "u2_readonly_legacy_participant__on_save",
+      "observed": "SAVE failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.780920+00:00"
+    },
+    {
+      "expected": "rejected, running exact plan",
+      "name": "u2_readonly_legacy_participant__on_load",
+      "observed": "Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.780920+00:00"
+    },
+    {
+      "expected": "rejected, running exact plan",
+      "name": "u2_readonly_legacy_participant__on_save_condition",
+      "observed": "SAVE CONDITION failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.781423+00:00"
+    },
+    {
+      "expected": "rejected, running exact plan",
+      "name": "u2_readonly_legacy_participant__on_load_condition",
+      "observed": "Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.781423+00:00"
+    },
+    {
+      "expected": "rejected, running exact plan",
+      "name": "u2_readonly_legacy_participant__on_next_trial",
+      "observed": "NEXT TRIAL failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.781919+00:00"
+    },
+    {
+      "expected": "entire console/view selectors hidden, allowlisted view",
+      "name": "u2_actual_visibility_observer",
+      "observed": {
+        "label": "Observer",
+        "projection": {
+          "state": "running",
+          "view": "observer"
+        },
+        "readonly_visible": true,
+        "researcher_visible": false
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.781919+00:00"
+    },
+    {
+      "expected": "command rejected",
+      "name": "u2_readonly_observer_select",
+      "observed": "SELECT failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.781919+00:00"
+    },
+    {
+      "expected": "command rejected",
+      "name": "u2_readonly_observer_load",
+      "observed": "LOAD failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.781919+00:00"
+    },
+    {
+      "expected": "command rejected",
+      "name": "u2_readonly_observer_save",
+      "observed": "SAVE failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.781919+00:00"
+    },
+    {
+      "expected": "command rejected",
+      "name": "u2_readonly_observer_validate",
+      "observed": "VALIDATE failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.781919+00:00"
+    },
+    {
+      "expected": "command rejected",
+      "name": "u2_readonly_observer_preflight",
+      "observed": "PREFLIGHT failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.781919+00:00"
+    },
+    {
+      "expected": "command rejected",
+      "name": "u2_readonly_observer_resolve",
+      "observed": "RESOLVE failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.781919+00:00"
+    },
+    {
+      "expected": "command rejected",
+      "name": "u2_readonly_observer_arm",
+      "observed": "ARM failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.781919+00:00"
+    },
+    {
+      "expected": "command rejected",
+      "name": "u2_readonly_observer_run",
+      "observed": "RUN failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.781919+00:00"
+    },
+    {
+      "expected": "command rejected",
+      "name": "u2_readonly_observer_reset",
+      "observed": "RESET failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.781919+00:00"
+    },
+    {
+      "expected": "command rejected",
+      "name": "u2_readonly_observer_abort",
+      "observed": "ABORT failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.781919+00:00"
+    },
+    {
+      "expected": "command rejected",
+      "name": "u2_readonly_observer_inspect",
+      "observed": "INSPECT failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.781919+00:00"
+    },
+    {
+      "expected": "command rejected",
+      "name": "u2_readonly_observer_deployment",
+      "observed": "DEPLOYMENT failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.781919+00:00"
+    },
+    {
+      "expected": "rejected, running exact plan",
+      "name": "u2_readonly_legacy_observer__on_start",
+      "observed": "START TRIAL failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.782415+00:00"
+    },
+    {
+      "expected": "rejected, running exact plan",
+      "name": "u2_readonly_legacy_observer__on_reset_trial",
+      "observed": "RESET TRIAL failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.782415+00:00"
+    },
+    {
+      "expected": "rejected, running exact plan",
+      "name": "u2_readonly_legacy_observer__on_abort",
+      "observed": "ABORT failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.782415+00:00"
+    },
+    {
+      "expected": "rejected, running exact plan",
+      "name": "u2_readonly_legacy_observer__on_preview_condition",
+      "observed": "CONDITION PREVIEW failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.782415+00:00"
+    },
+    {
+      "expected": "rejected, running exact plan",
+      "name": "u2_readonly_legacy_observer__on_clear_hmi",
+      "observed": "CLEAR HMI failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.783206+00:00"
+    },
+    {
+      "expected": "rejected, running exact plan",
+      "name": "u2_readonly_legacy_observer__on_save",
+      "observed": "SAVE failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.783206+00:00"
+    },
+    {
+      "expected": "rejected, running exact plan",
+      "name": "u2_readonly_legacy_observer__on_load",
+      "observed": "Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.783206+00:00"
+    },
+    {
+      "expected": "rejected, running exact plan",
+      "name": "u2_readonly_legacy_observer__on_save_condition",
+      "observed": "SAVE CONDITION failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.783206+00:00"
+    },
+    {
+      "expected": "rejected, running exact plan",
+      "name": "u2_readonly_legacy_observer__on_load_condition",
+      "observed": "Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.783713+00:00"
+    },
+    {
+      "expected": "rejected, running exact plan",
+      "name": "u2_readonly_legacy_observer__on_next_trial",
+      "observed": "NEXT TRIAL failed: Read-only application view.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.783713+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_gui_reset",
+      "observed": "true",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.852986+00:00"
+    },
+    {
+      "expected": "same ARMED plan",
+      "name": "u2_reset_keeps_exact_armed_plan",
+      "observed": {
+        "closed": false,
+        "epoch": 1,
+        "event_sequence": 7,
+        "manager_attached": true,
+        "plan_digest": "2bb5649e05fff18c545a0d26c7942767a11985ed12bad968e11d872fa1569e7c",
+        "runtime_mode": "VALIDATION",
+        "schema": "llm_pda_runtime_status_v2",
+        "state": "armed"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.912944+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_gui_inspect",
+      "observed": "{\n  \"source\": \"D:\\\\ov\\\\LLM-PDA-Simulator\\\\docs\\\\qa\\\\evidence\\\\TASK-0014\\\\qa_cycle_4\\\\tier3_kit\\\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\\\u2_data\\\\QA_U2_PRIVATE\\\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\\\trial_001_no_warning_control_m8_condition_demo_events.json\",\n  \"sha256\": \"03b1c8d2e050bd4240570feb1cb28250f109f62c812efc5a655f1a87573862e4\",\n  \"limitations\": \"Recorded evidence inspection only. No playback, PhysX reproduction or equivalence claim.\",\n  \"ok\": true,\n  \"schema\": \"llmpda_trial_events_v1\",\n  \"metadata\": {\n    \"schema\": \"llmpda_trial_events_v1\",\n    \"software_version\": \"0.8.0\",\n    \"participant_id\": \"QA_U2_PRIVATE\",\n    \"session_id\": \"20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\",\n    \"condition_id\": \"no_warning_control\",\n    \"trial_number\": 1,\n    \"run_index\": 1,\n    \"scenario_name\": \"m8_condition_demo\",\n    \"stage_url\": \"D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda\",\n    \"started_utc\": \"2026-09-12T05:59:56.456+00:00\",\n    \"scenario_snapshot\": {\n      \"schema\": \"llm_pda_scenario_v2\",\n      \"software_version\": \"0.8.0\",\n      \"scenario_name\": \"m8_condition_demo\",\n      \"random_seed\": 8001,\n      \"ego_reference_speed_mps\": 12.0,\n      \"vehicle_length_m\": 4.2,\n      \"ego\": {\n        \"automated_on_run\": true,\n        \"target_lane\": \"center\",\n        \"start_z_m\": 0.0,\n        \"target_speed_mps\": 12.0,\n        \"lane_hold_enabled\": true,\n        \"speed_deadband_mps\": 0.2,\n        \"speed_kp_throttle\": 0.06,\n        \"speed_kp_brake\": 0.12,\n        \"speed_feedforward\": 0.12,\n        \"max_throttle\": 0.65,\n        \"max_brake\": 0.6,\n        \"lane_kp\": 0.12,\n        \"heading_kp\": 0.75,\n        \"max_steer\": 0.22,\n        \"positive_steer_world_x_sign\": 1.0\n      },\n      \"traffic\": {\n        \"CenterFrontVehicle\": {\n          \"enabled\": true,\n          \"lane\": \"center\",\n          \"relation\": \"front\",\n          \"placement_mode\": \"Gap\",\n          \"placement_value\": 40.0,\n          \"speed_mps\": 10.0\n        },\n        \"CenterRearVehicle\": {\n          \"enabled\": false,\n          \"lane\": \"center\",\n          \"relation\": \"rear\",\n          \"placement_mode\": \"Gap\",\n          \"placement_value\": 19.8,\n          \"speed_mps\": 8.0\n        },\n        \"LeftFrontVehicle\": {\n          \"enabled\": true,\n          \"lane\": \"left\",\n          \"relation\": \"front\",\n          \"placement_mode\": \"Gap\",\n          \"placement_value\": 35.0,\n          \"speed_mps\": 11.0\n        },\n        \"LeftRearVehicle\": {\n          \"enabled\": true,\n          \"lane\": \"left\",\n          \"relation\": \"rear\",\n          \"placement_mode\": \"Gap\",\n          \"placement_value\": 35.0,\n          \"speed_mps\": 11.0\n        },\n        \"RightFrontVehicle\": {\n          \"enabled\": true,\n          \"lane\": \"right\",\n          \"relation\": \"front\",\n          \"placement_mode\": \"Gap\",\n          \"placement_value\": 42.0,\n          \"speed_mps\": 11.0\n        },\n        \"RightRearVehicle\": {\n          \"enabled\": true,\n          \"lane\": \"right\",\n          \"relation\": \"rear\",\n          \"placement_mode\": \"Gap\",\n          \"placement_value\": 38.0,\n          \"speed_mps\": 11.0\n        }\n      },\n      \"events\": [\n        {\n          \"action\": {\n            \"rate_mps2\": 3.5,\n            \"target\": \"CenterFrontVehicle\",\n            \"target_speed_mps\": 3.0,\n            \"type\": \"traffic_speed_change\"\n          },\n          \"enabled\": true,\n          \"id\": \"lead_brake\",\n          \"trigger\": {\n            \"type\": \"time\",\n            \"value\": 6.0\n          }\n        },\n        {\n          \"action\": {\n            \"release_automation\": true,\n            \"type\": \"tor\"\n          },\n          \"enabled\": true,\n          \"id\": \"tor\",\n          \"trigger\": {\n            \"type\": \"front_ttc_below\",\n            \"value\": 5.0\n          }\n        },\n        {\n          \"action\": {\n            \"stop_timeline\": true,\n            \"type\": \"end_trial\"\n          },\n          \"enabled\": true,\n          \"id\": \"trial_end\",\n          \"trigger\": {\n            \"event_id\": \"tor\",\n            \"type\": \"after_event\",\n            \"value\": 12.0\n          }\n        }\n      ]\n    },\n    \"condition_snapshot\": {\n      \"schema\": \"llm_pda_condition_v1\",\n      \"software_version\": \"0.8.0\",\n      \"condition_id\": \"no_warning_control\",\n      \"label\": \"No warning control\",\n      \"description\": \"TOR still changes the vehicle state, but no HMI warning is presented.\",\n      \"factors\": {\n        \"warning\": \"none\"\n      },\n      \"extensions\": {},\n      \"decision\": {\n        \"provider_id\": \"fixed\",\n        \"personalize_delivery\": false,\n        \"personalize_message\": false\n      },\n      \"warning\": {\n        \"enabled\": false,\n        \"message\": {\n          \"enabled\": true,\n          \"text\": \"TAKE OVER NOW\"\n        },\n        \"modalities\": {\n          \"visual_text\": {\n            \"enabled\": false,\n            \"duration_s\": 4.0\n          },\n          \"auditory_tone\": {\n            \"enabled\": false,\n            \"frequency_hz\": 1000.0,\n            \"duration_ms\": 500,\n            \"intensity\": 1.0\n          },\n          \"tactile\": {\n            \"enabled\": false,\n            \"intensity\": 1.0,\n            \"duration_ms\": 500,\n            \"pattern\": \"single\"\n          }\n        }\n      }\n    },\n    \"input_detection_thresholds\": {\n      \"steer\": 0.05,\n      \"brake\": 0.05,\n      \"accelerator\": 0.1\n    },\n    \"runtime_mode\": \"VALIDATION\",\n    \"device_bindings\": [],\n    \"ended_utc\": \"2026-09-12T05:59:56.784+00:00\",\n    \"final_state\": \"ABORTED\",\n    \"final_reason\": \"researcher_reset_trial\",\n    \"duration_s\": 0.6148,\n    \"sample_count\": 13,\n    \"csv_file\": \"trial_001_no_warning_control_m8_condition_demo.csv\",\n    \"events_file\": \"trial_001_no_warning_control_m8_condition_demo_events.json\",\n    \"summary\": {\n      \"tor_time_s\": null,\n      \"first_driver_input_time_s\": null,\n      \"first_driver_input_channel\": null,\n      \"first_driver_input_value\": null,\n      \"takeover_response_time_s\": null\n    }\n  },\n  \"events\": [\n    {\n      \"wall_time_utc\": \"2026-09-12T05:59:56.457+00:00\",\n      \"trial_time_s\": 0.0,\n      \"event_type\": \"state_transition\",\n      \"details\": {\n        \"state\": \"READY\",\n        \"reason\": \"trial_reset\"\n      }\n    },\n    {\n      \"wall_time_utc\": \"2026-09-12T05:59:56.457+00:00\",\n      \"trial_time_s\": 0.0,\n      \"event_type\": \"state_transition\",\n      \"details\": {\n        \"state\": \"AUTOMATED_DRIVING\",\n        \"reason\": \"trial_started\"\n      }\n    },\n    {\n      \"wall_time_utc\": \"2026-09-12T05:59:56.457+00:00\",\n      \"trial_time_s\": 0.0,\n      \"event_type\": \"logging_started\",\n      \"details\": {\n        \"csv_file\": \"trial_001_no_warning_control_m8_condition_demo.csv\"\n      }\n    },\n    {\n      \"wall_time_utc\": \"2026-09-12T05:59:56.457+00:00\",\n      \"trial_time_s\": 0.0,\n      \"event_type\": \"control_applied\",\n      \"details\": {\n        \"schema\": \"llm_pda_ego_control_provenance_v1\",\n        \"sequence\": 1,\n        \"fact\": \"control_applied\",\n        \"runtime_mode\": \"VALIDATION\",\n        \"source_id\": \"ego-control-authority\",\n        \"epoch\": 0,\n        \"time_s\": 0.0,\n        \"details\": {\n          \"operation\": \"reset\"\n        }\n      }\n    },\n    {\n      \"wall_time_utc\": \"2026-09-12T05:59:56.457+00:00\",\n      \"trial_time_s\": 0.0,\n      \"event_type\": \"control_applied\",\n      \"details\": {\n        \"schema\": \"llm_pda_ego_control_provenance_v1\",\n        \"sequence\": 2,\n        \"fact\": \"control_applied\",\n        \"runtime_mode\": \"VALIDATION\",\n        \"source_id\": \"ego-control-authority\",\n        \"epoch\": 1,\n        \"time_s\": 0.0,\n        \"details\": {\n          \"operation\": \"reset\"\n        }\n      }\n    },\n    {\n      \"wall_time_utc\": \"2026-09-12T05:59:56.457+00:00\",\n      \"trial_time_s\": 0.0,\n      \"event_type\": \"authority_transition\",\n      \"details\": {\n        \"schema\": \"llm_pda_ego_control_provenance_v1\",\n        \"sequence\": 3,\n        \"fact\": \"authority_transition\",\n        \"runtime_mode\": \"VALIDATION\",\n        \"source_id\": \"automation\",\n        \"epoch\": 1,\n        \"time_s\": 0.0,\n        \"details\": {\n          \"previous_source_id\": \"\",\n          \"reason\": \"automation_start\"\n        }\n      }\n    },\n    {\n      \"wall_time_utc\": \"2026-09-12T05:59:56.457+00:00\",\n      \"trial_time_s\": 0.0,\n      \"event_type\": \"control_applied\",\n      \"details\": {\n        \"schema\": \"llm_pda_ego_control_provenance_v1\",\n        \"sequence\": 4,\n        \"fact\": \"control_applied\",\n        \"runtime_mode\": \"VALIDATION\",\n        \"source_id\": \"automation\",\n        \"epoch\": 1,\n        \"time_s\": 0.0,\n        \"details\": {\n          \"operation\": \"start_automation\"\n        }\n      }\n    },\n    {\n      \"wall_time_utc\": \"2026-09-12T05:59:56.576+00:00\",\n      \"trial_time_s\": 0.3265,\n      \"event_type\": \"control_applied\",\n      \"details\": {\n        \"schema\": \"llm_pda_ego_control_provenance_v1\",\n        \"sequence\": 5,\n        \"fact\": \"control_applied\",\n        \"runtime_mode\": \"VALIDATION\",\n        \"source_id\": \"automation\",\n        \"epoch\": 1,\n        \"time_s\": 0.326526,\n        \"details\": {\n          \"operation\": \"update\"\n        }\n      }\n    },\n    {\n      \"wall_time_utc\": \"2026-09-12T05:59:56.596+00:00\",\n      \"trial_time_s\": 0.4481,\n      \"event_type\": \"control_applied\",\n      \"details\": {\n        \"schema\": \"llm_pda_ego_control_provenance_v1\",\n        \"sequence\": 6,\n        \"fact\": \"control_applied\",\n        \"runtime_mode\": \"VALIDATION\",\n        \"source_id\": \"automation\",\n        \"epoch\": 1,\n        \"time_s\": 0.448057,\n        \"details\": {\n          \"operation\": \"update\"\n        }\n      }\n    },\n    {\n      \"wall_time_utc\": \"2026-09-12T05:59:56.613+00:00\",\n      \"trial_time_s\": 0.4647,\n      \"event_type\": \"control_applied\",\n      \"details\": {\n        \"schema\": \"llm_pda_ego_control_provenance_v1\",\n        \"sequence\": 7,\n        \"fact\": \"control_applied\",\n        \"runtime_mode\": \"VALIDATION\",\n        \"source_id\": \"automation\",\n        \"epoch\": 1,\n        \"time_s\": 0.464727,\n        \"details\": {\n          \"operation\": \"update\"\n        }\n      }\n    },\n    {\n      \"wall_time_utc\": \"2026-09-12T05:59:56.630+00:00\",\n      \"trial_time_s\": 0.4814,\n      \"event_type\": \"control_applied\",\n      \"details\": {\n        \"schema\": \"llm_pda_ego_control_provenance_v1\",\n        \"sequence\": 8,\n        \"fact\": \"control_applied\",\n        \"runtime_mode\": \"VALIDATION\",\n        \"source_id\": \"automation\",\n        \"epoch\": 1,\n        \"time_s\": 0.481396,\n        \"details\": {\n          \"operation\": \"update\"\n        }\n      }\n    },\n    {\n      \"wall_time_utc\": \"2026-09-12T05:59:56.646+00:00\",\n      \"trial_time_s\": 0.4981,\n      \"event_type\": \"control_applied\",\n      \"details\": {\n        \"schema\": \"llm_pda_ego_control_provenance_v1\",\n        \"sequence\": 9,\n        \"fact\": \"control_applied\",\n        \"runtime_mode\": \"VALIDATION\",\n        \"source_id\": \"automation\",\n        \"epoch\": 1,\n        \"time_s\": 0.498066,\n        \"details\": {\n          \"operation\": \"update\"\n        }\n      }\n    },\n    {\n      \"wall_time_utc\": \"2026-09-12T05:59:56.665+00:00\",\n      \"trial_time_s\": 0.5147,\n      \"event_type\": \"control_applied\",\n      \"details\": {\n        \"schema\": \"llm_pda_ego_control_provenance_v1\",\n        \"sequence\": 10,\n        \"fact\": \"control_applied\",\n        \"runtime_mode\": \"VALIDATION\",\n        \"source_id\": \"automation\",\n        \"epoch\": 1,\n        \"time_s\": 0.514736,\n        \"details\": {\n          \"operation\": \"update\"\n        }\n      }\n    },\n    {\n      \"wall_time_utc\": \"2026-09-12T05:59:56.679+00:00\",\n      \"trial_time_s\": 0.5314,\n      \"event_type\": \"control_applied\",\n      \"details\": {\n        \"schema\": \"llm_pda_ego_control_provenance_v1\",\n        \"sequence\": 11,\n        \"fact\": \"control_applied\",\n        \"runtime_mode\": \"VALIDATION\",\n        \"source_id\": \"automation\",\n        \"epoch\": 1,\n        \"time_s\": 0.531405,\n        \"details\": {\n          \"operation\": \"update\"\n        }\n      }\n    },\n    {\n      \"wall_time_utc\": \"2026-09-12T05:59:56.696+00:00\",\n      \"trial_time_s\": 0.5481,\n      \"event_type\": \"control_applied\",\n      \"details\": {\n        \"schema\": \"llm_pda_ego_control_provenance_v1\",\n        \"sequence\": 12,\n        \"fact\": \"control_applied\",\n        \"runtime_mode\": \"VALIDATION\",\n        \"source_id\": \"automation\",\n        \"epoch\": 1,\n        \"time_s\": 0.548076,\n        \"details\": {\n          \"operation\": \"update\"\n        }\n      }\n    },\n    {\n      \"wall_time_utc\": \"2026-09-12T05:59:56.713+00:00\",\n      \"trial_time_s\": 0.5647,\n      \"event_type\": \"control_applied\",\n      \"details\": {\n        \"schema\": \"llm_pda_ego_control_provenance_v1\",\n        \"sequence\": 13,\n        \"fact\": \"control_applied\",\n        \"runtime_mode\": \"VALIDATION\",\n        \"source_id\": \"automation\",\n        \"epoch\": 1,\n        \"time_s\": 0.564747,\n        \"details\": {\n          \"operation\": \"update\"\n        }\n      }\n    },\n    {\n      \"wall_time_utc\": \"2026-09-12T05:59:56.733+00:00\",\n      \"trial_time_s\": 0.5814,\n      \"event_type\": \"control_applied\",\n      \"details\": {\n        \"schema\": \"llm_pda_ego_control_provenance_v1\",\n        \"sequence\": 14,\n        \"fact\": \"control_applied\",\n        \"runtime_mode\": \"VALIDATION\",\n        \"source_id\": \"automation\",\n        \"epoch\": 1,\n        \"time_s\": 0.58142,\n        \"details\": {\n          \"operation\": \"update\"\n        }\n      }\n    },\n    {\n      \"wall_time_utc\": \"2026-09-12T05:59:56.746+00:00\",\n      \"trial_time_s\": 0.5981,\n      \"event_type\": \"control_applied\",\n      \"details\": {\n        \"schema\": \"llm_pda_ego_control_provenance_v1\",\n        \"sequence\": 15,\n        \"fact\": \"control_applied\",\n        \"runtime_mode\": \"VALIDATION\",\n        \"source_id\": \"automation\",\n        \"epoch\": 1,\n        \"time_s\": 0.598091,\n        \"details\": {\n          \"operation\": \"update\"\n        }\n      }\n    },\n    {\n      \"wall_time_utc\": \"2026-09-12T05:59:56.762+00:00\",\n      \"trial_time_s\": 0.6148,\n      \"event_type\": \"control_applied\",\n      \"details\": {\n        \"schema\": \"llm_pda_ego_control_provenance_v1\",\n        \"sequence\": 16,\n        \"fact\": \"control_applied\",\n        \"runtime_mode\": \"VALIDATION\",\n        \"source_id\": \"automation\",\n        \"epoch\": 1,\n        \"time_s\": 0.6147640000000001,\n        \"details\": {\n          \"operation\": \"update\"\n        }\n      }\n    },\n    {\n      \"wall_time_utc\": \"2026-09-12T05:59:56.784+00:00\",\n      \"trial_time_s\": 0.6148,\n      \"event_type\": \"logging_stopped\",\n      \"details\": {\n        \"final_state\": \"ABORTED\",\n        \"reason\": \"researcher_reset_trial\"\n      }\n    }\n  ],\n  \"complete\": true,\n  \"plan_digest\": null,\n  \"control_reconstruction\": \"unavailable\",\n  \"recording_kind\": \"trial_events\"\n}",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.993131+00:00"
+    },
+    {
+      "expected": "actual envelope/provenance, unchanged bytes, no reconstruction",
+      "name": "u2_actual_reset_recording_readonly",
+      "observed": {
+        "complete": true,
+        "control_reconstruction": "unavailable",
+        "events": [
+          {
+            "details": {
+              "reason": "trial_reset",
+              "state": "READY"
+            },
+            "event_type": "state_transition",
+            "trial_time_s": 0.0,
+            "wall_time_utc": "2026-09-12T05:59:56.457+00:00"
+          },
+          {
+            "details": {
+              "reason": "trial_started",
+              "state": "AUTOMATED_DRIVING"
+            },
+            "event_type": "state_transition",
+            "trial_time_s": 0.0,
+            "wall_time_utc": "2026-09-12T05:59:56.457+00:00"
+          },
+          {
+            "details": {
+              "csv_file": "trial_001_no_warning_control_m8_condition_demo.csv"
+            },
+            "event_type": "logging_started",
+            "trial_time_s": 0.0,
+            "wall_time_utc": "2026-09-12T05:59:56.457+00:00"
+          },
+          {
+            "details": {
+              "details": {
+                "operation": "reset"
+              },
+              "epoch": 0,
+              "fact": "control_applied",
+              "runtime_mode": "VALIDATION",
+              "schema": "llm_pda_ego_control_provenance_v1",
+              "sequence": 1,
+              "source_id": "ego-control-authority",
+              "time_s": 0.0
+            },
+            "event_type": "control_applied",
+            "trial_time_s": 0.0,
+            "wall_time_utc": "2026-09-12T05:59:56.457+00:00"
+          },
+          {
+            "details": {
+              "details": {
+                "operation": "reset"
+              },
+              "epoch": 1,
+              "fact": "control_applied",
+              "runtime_mode": "VALIDATION",
+              "schema": "llm_pda_ego_control_provenance_v1",
+              "sequence": 2,
+              "source_id": "ego-control-authority",
+              "time_s": 0.0
+            },
+            "event_type": "control_applied",
+            "trial_time_s": 0.0,
+            "wall_time_utc": "2026-09-12T05:59:56.457+00:00"
+          },
+          {
+            "details": {
+              "details": {
+                "previous_source_id": "",
+                "reason": "automation_start"
+              },
+              "epoch": 1,
+              "fact": "authority_transition",
+              "runtime_mode": "VALIDATION",
+              "schema": "llm_pda_ego_control_provenance_v1",
+              "sequence": 3,
+              "source_id": "automation",
+              "time_s": 0.0
+            },
+            "event_type": "authority_transition",
+            "trial_time_s": 0.0,
+            "wall_time_utc": "2026-09-12T05:59:56.457+00:00"
+          },
+          {
+            "details": {
+              "details": {
+                "operation": "start_automation"
+              },
+              "epoch": 1,
+              "fact": "control_applied",
+              "runtime_mode": "VALIDATION",
+              "schema": "llm_pda_ego_control_provenance_v1",
+              "sequence": 4,
+              "source_id": "automation",
+              "time_s": 0.0
+            },
+            "event_type": "control_applied",
+            "trial_time_s": 0.0,
+            "wall_time_utc": "2026-09-12T05:59:56.457+00:00"
+          },
+          {
+            "details": {
+              "details": {
+                "operation": "update"
+              },
+              "epoch": 1,
+              "fact": "control_applied",
+              "runtime_mode": "VALIDATION",
+              "schema": "llm_pda_ego_control_provenance_v1",
+              "sequence": 5,
+              "source_id": "automation",
+              "time_s": 0.326526
+            },
+            "event_type": "control_applied",
+            "trial_time_s": 0.3265,
+            "wall_time_utc": "2026-09-12T05:59:56.576+00:00"
+          },
+          {
+            "details": {
+              "details": {
+                "operation": "update"
+              },
+              "epoch": 1,
+              "fact": "control_applied",
+              "runtime_mode": "VALIDATION",
+              "schema": "llm_pda_ego_control_provenance_v1",
+              "sequence": 6,
+              "source_id": "automation",
+              "time_s": 0.448057
+            },
+            "event_type": "control_applied",
+            "trial_time_s": 0.4481,
+            "wall_time_utc": "2026-09-12T05:59:56.596+00:00"
+          },
+          {
+            "details": {
+              "details": {
+                "operation": "update"
+              },
+              "epoch": 1,
+              "fact": "control_applied",
+              "runtime_mode": "VALIDATION",
+              "schema": "llm_pda_ego_control_provenance_v1",
+              "sequence": 7,
+              "source_id": "automation",
+              "time_s": 0.464727
+            },
+            "event_type": "control_applied",
+            "trial_time_s": 0.4647,
+            "wall_time_utc": "2026-09-12T05:59:56.613+00:00"
+          },
+          {
+            "details": {
+              "details": {
+                "operation": "update"
+              },
+              "epoch": 1,
+              "fact": "control_applied",
+              "runtime_mode": "VALIDATION",
+              "schema": "llm_pda_ego_control_provenance_v1",
+              "sequence": 8,
+              "source_id": "automation",
+              "time_s": 0.481396
+            },
+            "event_type": "control_applied",
+            "trial_time_s": 0.4814,
+            "wall_time_utc": "2026-09-12T05:59:56.630+00:00"
+          },
+          {
+            "details": {
+              "details": {
+                "operation": "update"
+              },
+              "epoch": 1,
+              "fact": "control_applied",
+              "runtime_mode": "VALIDATION",
+              "schema": "llm_pda_ego_control_provenance_v1",
+              "sequence": 9,
+              "source_id": "automation",
+              "time_s": 0.498066
+            },
+            "event_type": "control_applied",
+            "trial_time_s": 0.4981,
+            "wall_time_utc": "2026-09-12T05:59:56.646+00:00"
+          },
+          {
+            "details": {
+              "details": {
+                "operation": "update"
+              },
+              "epoch": 1,
+              "fact": "control_applied",
+              "runtime_mode": "VALIDATION",
+              "schema": "llm_pda_ego_control_provenance_v1",
+              "sequence": 10,
+              "source_id": "automation",
+              "time_s": 0.514736
+            },
+            "event_type": "control_applied",
+            "trial_time_s": 0.5147,
+            "wall_time_utc": "2026-09-12T05:59:56.665+00:00"
+          },
+          {
+            "details": {
+              "details": {
+                "operation": "update"
+              },
+              "epoch": 1,
+              "fact": "control_applied",
+              "runtime_mode": "VALIDATION",
+              "schema": "llm_pda_ego_control_provenance_v1",
+              "sequence": 11,
+              "source_id": "automation",
+              "time_s": 0.531405
+            },
+            "event_type": "control_applied",
+            "trial_time_s": 0.5314,
+            "wall_time_utc": "2026-09-12T05:59:56.679+00:00"
+          },
+          {
+            "details": {
+              "details": {
+                "operation": "update"
+              },
+              "epoch": 1,
+              "fact": "control_applied",
+              "runtime_mode": "VALIDATION",
+              "schema": "llm_pda_ego_control_provenance_v1",
+              "sequence": 12,
+              "source_id": "automation",
+              "time_s": 0.548076
+            },
+            "event_type": "control_applied",
+            "trial_time_s": 0.5481,
+            "wall_time_utc": "2026-09-12T05:59:56.696+00:00"
+          },
+          {
+            "details": {
+              "details": {
+                "operation": "update"
+              },
+              "epoch": 1,
+              "fact": "control_applied",
+              "runtime_mode": "VALIDATION",
+              "schema": "llm_pda_ego_control_provenance_v1",
+              "sequence": 13,
+              "source_id": "automation",
+              "time_s": 0.564747
+            },
+            "event_type": "control_applied",
+            "trial_time_s": 0.5647,
+            "wall_time_utc": "2026-09-12T05:59:56.713+00:00"
+          },
+          {
+            "details": {
+              "details": {
+                "operation": "update"
+              },
+              "epoch": 1,
+              "fact": "control_applied",
+              "runtime_mode": "VALIDATION",
+              "schema": "llm_pda_ego_control_provenance_v1",
+              "sequence": 14,
+              "source_id": "automation",
+              "time_s": 0.58142
+            },
+            "event_type": "control_applied",
+            "trial_time_s": 0.5814,
+            "wall_time_utc": "2026-09-12T05:59:56.733+00:00"
+          },
+          {
+            "details": {
+              "details": {
+                "operation": "update"
+              },
+              "epoch": 1,
+              "fact": "control_applied",
+              "runtime_mode": "VALIDATION",
+              "schema": "llm_pda_ego_control_provenance_v1",
+              "sequence": 15,
+              "source_id": "automation",
+              "time_s": 0.598091
+            },
+            "event_type": "control_applied",
+            "trial_time_s": 0.5981,
+            "wall_time_utc": "2026-09-12T05:59:56.746+00:00"
+          },
+          {
+            "details": {
+              "details": {
+                "operation": "update"
+              },
+              "epoch": 1,
+              "fact": "control_applied",
+              "runtime_mode": "VALIDATION",
+              "schema": "llm_pda_ego_control_provenance_v1",
+              "sequence": 16,
+              "source_id": "automation",
+              "time_s": 0.6147640000000001
+            },
+            "event_type": "control_applied",
+            "trial_time_s": 0.6148,
+            "wall_time_utc": "2026-09-12T05:59:56.762+00:00"
+          },
+          {
+            "details": {
+              "final_state": "ABORTED",
+              "reason": "researcher_reset_trial"
+            },
+            "event_type": "logging_stopped",
+            "trial_time_s": 0.6148,
+            "wall_time_utc": "2026-09-12T05:59:56.784+00:00"
+          }
+        ],
+        "limitations": "Recorded evidence inspection only. No playback, PhysX reproduction or equivalence claim.",
+        "metadata": {
+          "condition_id": "no_warning_control",
+          "condition_snapshot": {
+            "condition_id": "no_warning_control",
+            "decision": {
+              "personalize_delivery": false,
+              "personalize_message": false,
+              "provider_id": "fixed"
+            },
+            "description": "TOR still changes the vehicle state, but no HMI warning is presented.",
+            "extensions": {},
+            "factors": {
+              "warning": "none"
+            },
+            "label": "No warning control",
+            "schema": "llm_pda_condition_v1",
+            "software_version": "0.8.0",
+            "warning": {
+              "enabled": false,
+              "message": {
+                "enabled": true,
+                "text": "TAKE OVER NOW"
+              },
+              "modalities": {
+                "auditory_tone": {
+                  "duration_ms": 500,
+                  "enabled": false,
+                  "frequency_hz": 1000.0,
+                  "intensity": 1.0
+                },
+                "tactile": {
+                  "duration_ms": 500,
+                  "enabled": false,
+                  "intensity": 1.0,
+                  "pattern": "single"
+                },
+                "visual_text": {
+                  "duration_s": 4.0,
+                  "enabled": false
+                }
+              }
+            }
+          },
+          "csv_file": "trial_001_no_warning_control_m8_condition_demo.csv",
+          "device_bindings": [],
+          "duration_s": 0.6148,
+          "ended_utc": "2026-09-12T05:59:56.784+00:00",
+          "events_file": "trial_001_no_warning_control_m8_condition_demo_events.json",
+          "final_reason": "researcher_reset_trial",
+          "final_state": "ABORTED",
+          "input_detection_thresholds": {
+            "accelerator": 0.1,
+            "brake": 0.05,
+            "steer": 0.05
+          },
+          "participant_id": "QA_U2_PRIVATE",
+          "run_index": 1,
+          "runtime_mode": "VALIDATION",
+          "sample_count": 13,
+          "scenario_name": "m8_condition_demo",
+          "scenario_snapshot": {
+            "ego": {
+              "automated_on_run": true,
+              "heading_kp": 0.75,
+              "lane_hold_enabled": true,
+              "lane_kp": 0.12,
+              "max_brake": 0.6,
+              "max_steer": 0.22,
+              "max_throttle": 0.65,
+              "positive_steer_world_x_sign": 1.0,
+              "speed_deadband_mps": 0.2,
+              "speed_feedforward": 0.12,
+              "speed_kp_brake": 0.12,
+              "speed_kp_throttle": 0.06,
+              "start_z_m": 0.0,
+              "target_lane": "center",
+              "target_speed_mps": 12.0
+            },
+            "ego_reference_speed_mps": 12.0,
+            "events": [
+              {
+                "action": {
+                  "rate_mps2": 3.5,
+                  "target": "CenterFrontVehicle",
+                  "target_speed_mps": 3.0,
+                  "type": "traffic_speed_change"
+                },
+                "enabled": true,
+                "id": "lead_brake",
+                "trigger": {
+                  "type": "time",
+                  "value": 6.0
+                }
+              },
+              {
+                "action": {
+                  "release_automation": true,
+                  "type": "tor"
+                },
+                "enabled": true,
+                "id": "tor",
+                "trigger": {
+                  "type": "front_ttc_below",
+                  "value": 5.0
+                }
+              },
+              {
+                "action": {
+                  "stop_timeline": true,
+                  "type": "end_trial"
+                },
+                "enabled": true,
+                "id": "trial_end",
+                "trigger": {
+                  "event_id": "tor",
+                  "type": "after_event",
+                  "value": 12.0
+                }
+              }
+            ],
+            "random_seed": 8001,
+            "scenario_name": "m8_condition_demo",
+            "schema": "llm_pda_scenario_v2",
+            "software_version": "0.8.0",
+            "traffic": {
+              "CenterFrontVehicle": {
+                "enabled": true,
+                "lane": "center",
+                "placement_mode": "Gap",
+                "placement_value": 40.0,
+                "relation": "front",
+                "speed_mps": 10.0
+              },
+              "CenterRearVehicle": {
+                "enabled": false,
+                "lane": "center",
+                "placement_mode": "Gap",
+                "placement_value": 19.8,
+                "relation": "rear",
+                "speed_mps": 8.0
+              },
+              "LeftFrontVehicle": {
+                "enabled": true,
+                "lane": "left",
+                "placement_mode": "Gap",
+                "placement_value": 35.0,
+                "relation": "front",
+                "speed_mps": 11.0
+              },
+              "LeftRearVehicle": {
+                "enabled": true,
+                "lane": "left",
+                "placement_mode": "Gap",
+                "placement_value": 35.0,
+                "relation": "rear",
+                "speed_mps": 11.0
+              },
+              "RightFrontVehicle": {
+                "enabled": true,
+                "lane": "right",
+                "placement_mode": "Gap",
+                "placement_value": 42.0,
+                "relation": "front",
+                "speed_mps": 11.0
+              },
+              "RightRearVehicle": {
+                "enabled": true,
+                "lane": "right",
+                "placement_mode": "Gap",
+                "placement_value": 38.0,
+                "relation": "rear",
+                "speed_mps": 11.0
+              }
+            },
+            "vehicle_length_m": 4.2
+          },
+          "schema": "llmpda_trial_events_v1",
+          "session_id": "20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5",
+          "software_version": "0.8.0",
+          "stage_url": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+          "started_utc": "2026-09-12T05:59:56.456+00:00",
+          "summary": {
+            "first_driver_input_channel": null,
+            "first_driver_input_time_s": null,
+            "first_driver_input_value": null,
+            "takeover_response_time_s": null,
+            "tor_time_s": null
+          },
+          "trial_number": 1
+        },
+        "ok": true,
+        "plan_digest": null,
+        "recording_kind": "trial_events",
+        "schema": "llmpda_trial_events_v1",
+        "sha256": "03b1c8d2e050bd4240570feb1cb28250f109f62c812efc5a655f1a87573862e4",
+        "source": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_4\\tier3_kit\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\u2_data\\QA_U2_PRIVATE\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\trial_001_no_warning_control_m8_condition_demo_events.json"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:56.994653+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_gui_run",
+      "observed": "{\n  \"schema\": \"llm_pda_command_receipt_v1\",\n  \"command\": \"start\",\n  \"sequence\": 8,\n  \"epoch\": 1,\n  \"state\": \"running\"\n}",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:57.013795+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_gui_abort",
+      "observed": "{\n  \"schema\": \"llm_pda_command_receipt_v1\",\n  \"command\": \"abort\",\n  \"sequence\": 9,\n  \"epoch\": 1,\n  \"state\": \"aborted\"\n}",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:57.749967+00:00"
+    },
+    {
+      "expected": "ABORTED permits authoring, logger finalized",
+      "name": "u2_abort_authoring_and_logging",
+      "observed": {
+        "closed": false,
+        "epoch": 1,
+        "event_sequence": 9,
+        "manager_attached": true,
+        "plan_digest": "2bb5649e05fff18c545a0d26c7942767a11985ed12bad968e11d872fa1569e7c",
+        "runtime_mode": "VALIDATION",
+        "schema": "llm_pda_runtime_status_v2",
+        "state": "aborted"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:57.818288+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_gui_select",
+      "observed": "Sources selected; raw data preserved.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:57.832733+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_gui_resolve",
+      "observed": "{\n  \"plan_digest\": \"2bb5649e05fff18c545a0d26c7942767a11985ed12bad968e11d872fa1569e7c\",\n  \"runtime_mode\": \"VALIDATION\"\n}",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:57.882244+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_gui_abort",
+      "observed": "{\n  \"schema\": \"llm_pda_runtime_status_v2\",\n  \"state\": \"aborted\",\n  \"epoch\": 1,\n  \"event_sequence\": 14,\n  \"plan_digest\": \"2bb5649e05fff18c545a0d26c7942767a11985ed12bad968e11d872fa1569e7c\",\n  \"runtime_mode\": \"VALIDATION\",\n  \"manager_attached\": true,\n  \"closed\": false\n}",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:57.885720+00:00"
+    },
+    {
+      "expected": "compatibility RESOLVED abort recovers",
+      "name": "u2_resolved_abort_recovery",
+      "observed": {
+        "closed": false,
+        "epoch": 1,
+        "event_sequence": 14,
+        "manager_attached": true,
+        "plan_digest": "2bb5649e05fff18c545a0d26c7942767a11985ed12bad968e11d872fa1569e7c",
+        "runtime_mode": "VALIDATION",
+        "schema": "llm_pda_runtime_status_v2",
+        "state": "aborted"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:57.885720+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_gui_deployment",
+      "observed": "{\n  \"ok\": true,\n  \"checks\": {\n    \"package\": {\n      \"status\": \"ready\"\n    },\n    \"saved_scene\": {\n      \"status\": \"ready\",\n      \"missing\": [],\n      \"kind\": \"read-only composed path inspection\"\n    },\n    \"draft_storage\": {\n      \"status\": \"ready\",\n      \"path\": \"D:\\\\ov\\\\LLM-PDA-Simulator\\\\docs\\\\qa\\\\evidence\\\\TASK-0014\\\\qa_cycle_4\\\\tier3_kit\\\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\\\u2_data\"\n    },\n    \"output_storage\": {\n      \"status\": \"ready\",\n      \"path\": \"D:\\\\ov\\\\LLM-PDA-Simulator\\\\docs\\\\qa\\\\evidence\\\\TASK-0014\\\\qa_cycle_4\\\\tier3_kit\\\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\\\u2_data\"\n    }\n  },\n  \"limitations\": \"Bounded local package/static scene/storage checks; not installation, live physics, hardware or lab certification.\"\n}",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:57.912683+00:00"
+    },
+    {
+      "expected": "local package/scene/storage ready",
+      "name": "u2_actual_saved_composition_deployment",
+      "observed": {
+        "checks": {
+          "draft_storage": {
+            "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_4\\tier3_kit\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\u2_data",
+            "status": "ready"
+          },
+          "output_storage": {
+            "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_4\\tier3_kit\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\u2_data",
+            "status": "ready"
+          },
+          "package": {
+            "status": "ready"
+          },
+          "saved_scene": {
+            "kind": "read-only composed path inspection",
+            "missing": [],
+            "status": "ready"
+          }
+        },
+        "limitations": "Bounded local package/static scene/storage checks; not installation, live physics, hardware or lab certification.",
+        "ok": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:57.913179+00:00"
+    },
+    {
+      "expected": "raw sources/bundle unchanged",
+      "name": "u2_sources_and_bundle_unchanged",
+      "observed": true,
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:57.914173+00:00"
+    },
+    {
+      "expected": "one manager subscription and callback-free DeviceHub",
+      "name": "one_device_hub_no_new_subscription",
+      "observed": {
+        "hub_has_subscription": false,
+        "hub_has_thread": false,
+        "hub_type": "DeviceHub",
+        "manager_subscription": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:58.003545+00:00"
+    },
+    {
+      "expected": true,
+      "name": "legacy_participant_prepare",
+      "observed": [
+        true,
+        [],
+        [],
+        {
+          "CenterFrontVehicle": {
+            "bumper_gap_m": 40.0,
+            "center_z_m": 44.2,
+            "predicted_ttc_s": 20.0
+          },
+          "LeftFrontVehicle": {
+            "bumper_gap_m": 35.0,
+            "center_z_m": 39.2,
+            "predicted_ttc_s": 35.0
+          },
+          "LeftRearVehicle": {
+            "bumper_gap_m": 35.0,
+            "center_z_m": -39.2,
+            "predicted_ttc_s": null
+          },
+          "RightFrontVehicle": {
+            "bumper_gap_m": 42.0,
+            "center_z_m": 46.2,
+            "predicted_ttc_s": 42.0
+          },
+          "RightRearVehicle": {
+            "bumper_gap_m": 38.0,
+            "center_z_m": -42.2,
+            "predicted_ttc_s": null
+          }
+        }
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:58.011026+00:00"
+    },
+    {
+      "expected": "Participant automation, five legacy actors moving, no device binding",
+      "name": "legacy_participant_f1_f4_runtime_parity",
+      "observed": {
+        "device_bindings": [],
+        "status": {
+          "automation_active": true,
+          "condition": {
+            "active_condition": {
+              "condition_id": "no_warning_control",
+              "decision": {
+                "personalize_delivery": false,
+                "personalize_message": false,
+                "provider_id": "fixed"
+              },
+              "description": "TOR still changes the vehicle state, but no HMI warning is presented.",
+              "extensions": {},
+              "factors": {
+                "warning": "none"
+              },
+              "label": "No warning control",
+              "schema": "llm_pda_condition_v1",
+              "software_version": "0.8.0",
+              "warning": {
+                "enabled": false,
+                "message": {
+                  "enabled": true,
+                  "text": "TAKE OVER NOW"
+                },
+                "modalities": {
+                  "auditory_tone": {
+                    "duration_ms": 500,
+                    "enabled": false,
+                    "frequency_hz": 1000.0,
+                    "intensity": 1.0
+                  },
+                  "tactile": {
+                    "duration_ms": 500,
+                    "enabled": false,
+                    "intensity": 1.0,
+                    "pattern": "single"
+                  },
+                  "visual_text": {
+                    "duration_s": 4.0,
+                    "enabled": false
+                  }
+                }
+              }
+            },
+            "available_provider_ids": [
+              "fixed"
+            ],
+            "last_warning_plan": null
+          },
+          "condition_id": "no_warning_control",
+          "condition_label": "No warning control",
+          "decision_provider": "fixed",
+          "ego_authority_epoch": 1,
+          "ego_authority_source": "automation",
+          "ego_lane": "center",
+          "ego_speed_mps": 0.92,
+          "events_fired": [],
+          "front_gap_m": 52.72,
+          "front_ttc_s": null,
+          "hmi": {
+            "audio_last_error": null,
+            "history_count": 0,
+            "last_warning": null,
+            "tactile_backend_connected": false
+          },
+          "last_event": "trial_started",
+          "logger": {
+            "active": true,
+            "csv_path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_4\\tier3_kit\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\trial_data\\QA_TASK0014\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\trial_001_no_warning_control_m8_condition_demo.csv",
+            "first_driver_input_time_s": null,
+            "last_saved_csv": null,
+            "last_saved_events": null,
+            "sample_count": 45,
+            "tor_time_s": null
+          },
+          "participant_id": "QA_TASK0014",
+          "runtime_mode": "PARTICIPANT",
+          "scenario_name": "m8_condition_demo",
+          "session_id": "20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5",
+          "state": "AUTOMATED_DRIVING",
+          "time_s": 1.3224540000000005,
+          "trial_number": 1
+        },
+        "traffic_delta_units": {
+          "CenterFrontVehicle": 1322.4540000000006,
+          "LeftFrontVehicle": 1454.6994000000009,
+          "LeftRearVehicle": 1454.6994000000004,
+          "RightFrontVehicle": 1454.6994000000004,
+          "RightRearVehicle": 1454.6994000000004
+        }
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:59.325601+00:00"
+    },
+    {
+      "expected": "TOR releases to MANUAL and no-warning condition stays silent",
+      "name": "legacy_tor_manual_no_warning_parity",
+      "observed": {
+        "automation_active": false,
+        "condition": {
+          "active_condition": {
+            "condition_id": "no_warning_control",
+            "decision": {
+              "personalize_delivery": false,
+              "personalize_message": false,
+              "provider_id": "fixed"
+            },
+            "description": "TOR still changes the vehicle state, but no HMI warning is presented.",
+            "extensions": {},
+            "factors": {
+              "warning": "none"
+            },
+            "label": "No warning control",
+            "schema": "llm_pda_condition_v1",
+            "software_version": "0.8.0",
+            "warning": {
+              "enabled": false,
+              "message": {
+                "enabled": true,
+                "text": "TAKE OVER NOW"
+              },
+              "modalities": {
+                "auditory_tone": {
+                  "duration_ms": 500,
+                  "enabled": false,
+                  "frequency_hz": 1000.0,
+                  "intensity": 1.0
+                },
+                "tactile": {
+                  "duration_ms": 500,
+                  "enabled": false,
+                  "intensity": 1.0,
+                  "pattern": "single"
+                },
+                "visual_text": {
+                  "duration_s": 4.0,
+                  "enabled": false
+                }
+              }
+            }
+          },
+          "available_provider_ids": [
+            "fixed"
+          ],
+          "last_warning_plan": {
+            "condition_id": "no_warning_control",
+            "created_utc": "2026-09-12T05:59:59.326+00:00",
+            "enabled": false,
+            "message": {
+              "enabled": true,
+              "text": "TAKE OVER NOW"
+            },
+            "modalities": {
+              "auditory_tone": {
+                "duration_ms": 500,
+                "enabled": false,
+                "frequency_hz": 1000.0,
+                "intensity": 1.0
+              },
+              "tactile": {
+                "duration_ms": 500,
+                "enabled": false,
+                "intensity": 1.0,
+                "pattern": "single"
+              },
+              "visual_text": {
+                "duration_s": 4.0,
+                "enabled": false
+              }
+            },
+            "provenance": {
+              "decision_provider": "fixed",
+              "delivery_source": "fixed",
+              "message_source": "fixed",
+              "personalize_delivery": false,
+              "personalize_message": false
+            },
+            "schema": "llm_pda_warning_plan_v1",
+            "simulation_time_s": 1.322454,
+            "source": "tor"
+          }
+        },
+        "condition_id": "no_warning_control",
+        "condition_label": "No warning control",
+        "decision_provider": "fixed",
+        "ego_authority_epoch": 1,
+        "ego_authority_source": "keyboard-manual",
+        "ego_lane": "center",
+        "ego_speed_mps": 1.0,
+        "events_fired": [],
+        "front_gap_m": 52.99,
+        "front_ttc_s": null,
+        "hmi": {
+          "audio_last_error": null,
+          "history_count": 1,
+          "last_warning": {
+            "backend_status": {},
+            "condition_id": "no_warning_control",
+            "message": "TAKE OVER NOW",
+            "modalities": [],
+            "presented": false,
+            "source": "tor",
+            "time_s": 1.3225,
+            "warning_plan": {
+              "condition_id": "no_warning_control",
+              "created_utc": "2026-09-12T05:59:59.326+00:00",
+              "enabled": false,
+              "message": {
+                "enabled": true,
+                "text": "TAKE OVER NOW"
+              },
+              "modalities": {
+                "auditory_tone": {
+                  "duration_ms": 500,
+                  "enabled": false,
+                  "frequency_hz": 1000.0,
+                  "intensity": 1.0
+                },
+                "tactile": {
+                  "duration_ms": 500,
+                  "enabled": false,
+                  "intensity": 1.0,
+                  "pattern": "single"
+                },
+                "visual_text": {
+                  "duration_s": 4.0,
+                  "enabled": false
+                }
+              },
+              "provenance": {
+                "decision_provider": "fixed",
+                "delivery_source": "fixed",
+                "message_source": "fixed",
+                "personalize_delivery": false,
+                "personalize_message": false
+              },
+              "schema": "llm_pda_warning_plan_v1",
+              "simulation_time_s": 1.322454,
+              "source": "tor"
+            }
+          },
+          "tactile_backend_connected": false
+        },
+        "last_event": "automation_released_after_tor",
+        "logger": {
+          "active": true,
+          "csv_path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_4\\tier3_kit\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\trial_data\\QA_TASK0014\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\trial_001_no_warning_control_m8_condition_demo.csv",
+          "first_driver_input_time_s": null,
+          "last_saved_csv": null,
+          "last_saved_events": null,
+          "sample_count": 46,
+          "tor_time_s": 1.3225
+        },
+        "participant_id": "QA_TASK0014",
+        "runtime_mode": "PARTICIPANT",
+        "scenario_name": "m8_condition_demo",
+        "session_id": "20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5",
+        "state": "MANUAL_DRIVING",
+        "time_s": 1.3518970000000006,
+        "trial_number": 1
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:59.363516+00:00"
+    },
+    {
+      "expected": "old log finalized, one reset epoch, empty hub, exact traffic reset",
+      "name": "reset_while_logging_deterministic_cleanup",
+      "observed": {
+        "after_epoch": 2,
+        "before_epoch": 1,
+        "events_path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_4\\tier3_kit\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\trial_data\\QA_TASK0014\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\trial_001_no_warning_control_m8_condition_demo_events.json",
+        "final_reason": "researcher_reset_trial",
+        "final_state": "ABORTED",
+        "reset_error_units": {
+          "CenterFrontVehicle": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "LeftFrontVehicle": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "LeftRearVehicle": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "RightFrontVehicle": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "RightRearVehicle": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "reset_result": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:59.594914+00:00"
+    },
+    {
+      "expected": true,
+      "name": "validation_device_prepare",
+      "observed": [
+        true,
+        [],
+        [],
+        {}
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:59.661900+00:00"
+    },
+    {
+      "expected": 1,
+      "name": "validation_sample_present_run_2",
+      "observed": [
+        {
+          "details": {
+            "adapter_sequence": 1,
+            "binding_id": "required",
+            "channel_id": "x",
+            "connection_epoch": 1,
+            "event_type": "sample",
+            "host_receive_monotonic_ns": 5000,
+            "ingress_sequence": 1,
+            "mapped_timestamp_ns": 1000,
+            "mapping_reason": "valid",
+            "mapping_revision": 1,
+            "mapping_uncertainty_ns": 3,
+            "mapping_valid": true,
+            "phase": "post_scenario_update_pre_log",
+            "reset_epoch": 1,
+            "simulation_step": 1,
+            "simulation_time_ns": 45748000,
+            "source_timestamp_ns": 100,
+            "unit": "u",
+            "value": 1778837931
+          },
+          "event_type": "sample",
+          "trial_time_s": 0.0457,
+          "wall_time_utc": "2026-09-12T05:59:59.734+00:00"
+        }
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:59:59.801740+00:00"
+    },
+    {
+      "expected": 1,
+      "name": "validation_sample_present_run_3",
+      "observed": [
+        {
+          "details": {
+            "adapter_sequence": 1,
+            "binding_id": "required",
+            "channel_id": "x",
+            "connection_epoch": 1,
+            "event_type": "sample",
+            "host_receive_monotonic_ns": 5000,
+            "ingress_sequence": 2,
+            "mapped_timestamp_ns": 1000,
+            "mapping_reason": "valid",
+            "mapping_revision": 1,
+            "mapping_uncertainty_ns": 3,
+            "mapping_valid": true,
+            "phase": "post_scenario_update_pre_log",
+            "reset_epoch": 2,
+            "simulation_step": 1,
+            "simulation_time_ns": 45651000,
+            "source_timestamp_ns": 100,
+            "unit": "u",
+            "value": 1778837931
+          },
+          "event_type": "sample",
+          "trial_time_s": 0.0457,
+          "wall_time_utc": "2026-09-12T06:00:00.019+00:00"
+        }
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T06:00:00.079968+00:00"
+    },
+    {
+      "expected": "identical seeded sample/mapping after reset and unique finalized paths",
+      "name": "deterministic_simulated_run_reset_mapping_and_nonoverwrite",
+      "observed": {
+        "event_paths": [
+          "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_4\\tier3_kit\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\trial_data\\QA_TASK0014\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\trial_002_no_warning_control_ego_automation_test_events.json",
+          "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_4\\tier3_kit\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\trial_data\\QA_TASK0014\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\trial_003_no_warning_control_ego_automation_test_events.json"
+        ],
+        "hub_reset_epoch": 2,
+        "samples": [
+          {
+            "adapter_sequence": 1,
+            "binding_id": "required",
+            "channel_id": "x",
+            "connection_epoch": 1,
+            "event_type": "sample",
+            "host_receive_monotonic_ns": 5000,
+            "ingress_sequence": 1,
+            "mapped_timestamp_ns": 1000,
+            "mapping_reason": "valid",
+            "mapping_revision": 1,
+            "mapping_uncertainty_ns": 3,
+            "mapping_valid": true,
+            "phase": "post_scenario_update_pre_log",
+            "reset_epoch": 1,
+            "simulation_step": 1,
+            "simulation_time_ns": 45748000,
+            "source_timestamp_ns": 100,
+            "unit": "u",
+            "value": 1778837931
+          },
+          {
+            "adapter_sequence": 1,
+            "binding_id": "required",
+            "channel_id": "x",
+            "connection_epoch": 1,
+            "event_type": "sample",
+            "host_receive_monotonic_ns": 5000,
+            "ingress_sequence": 2,
+            "mapped_timestamp_ns": 1000,
+            "mapping_reason": "valid",
+            "mapping_revision": 1,
+            "mapping_uncertainty_ns": 3,
+            "mapping_valid": true,
+            "phase": "post_scenario_update_pre_log",
+            "reset_epoch": 2,
+            "simulation_step": 1,
+            "simulation_time_ns": 45651000,
+            "source_timestamp_ns": 100,
+            "unit": "u",
+            "value": 1778837931
+          }
+        ]
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T06:00:00.209872+00:00"
+    },
+    {
+      "expected": true,
+      "name": "required_loss_prepare",
+      "observed": [
+        true,
+        [],
+        [],
+        {}
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T06:00:00.258772+00:00"
+    },
+    {
+      "expected": "one loss, one adapter exception, one ABORT transition/finalization",
+      "name": "required_device_loss_aborts_once",
+      "observed": {
+        "aborted_transitions": [
+          {
+            "reason": "researcher_abort",
+            "state": "ABORTED",
+            "time_s": 0.1201
+          }
+        ],
+        "events_path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_4\\tier3_kit\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\trial_data\\QA_TASK0014\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\trial_004_no_warning_control_ego_automation_test_events.json",
+        "final_state": "ABORTED",
+        "hub_event_types": [
+          "reset",
+          "configured",
+          "connected",
+          "adapter_exception",
+          "device_loss"
+        ]
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T06:00:00.514896+00:00"
+    },
+    {
+      "expected": true,
+      "name": "optional_loss_prepare",
+      "observed": [
+        true,
+        [],
+        [],
+        {}
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T06:00:00.556790+00:00"
+    },
+    {
+      "expected": "trial remains active with one observable loss",
+      "name": "optional_loss_continue_degraded",
+      "observed": {
+        "hub_event_types": [
+          "reset",
+          "configured",
+          "connected",
+          "adapter_exception",
+          "device_loss"
+        ],
+        "logger_active": true,
+        "state": "AUTOMATED_DRIVING",
+        "timeline_playing": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T06:00:00.724474+00:00"
+    },
+    {
+      "expected": "stable released subscription, closed hub, inactive logger",
+      "name": "repeated_manager_shutdown_cleanup",
+      "observed": {
+        "first": {
+          "hub_closed": true,
+          "logger_active": false,
+          "subscription": null
+        },
+        "second": {
+          "hub_closed": true,
+          "logger_active": false,
+          "subscription": null
+        }
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T06:00:00.928750+00:00"
+    },
+    {
+      "expected": "epochs [1,2], identity mismatch rejected, idempotent close",
+      "name": "reconnect_identity_and_shutdown",
+      "observed": {
+        "closed": true,
+        "connected_epochs": [
+          1,
+          2
+        ],
+        "mismatch": "Reconnect identity mismatch."
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T06:00:00.956440+00:00"
+    },
+    {
+      "expected": "disable and re-enable succeed after subscriptions/hubs close",
+      "name": "extension_reenable_after_manager_cleanup",
+      "observed": {
+        "disabled_return": true,
+        "disabled_state": true,
+        "reenabled_return": true,
+        "reenabled_state": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T06:00:02.039734+00:00"
+    },
+    {
+      "expected": "six deterministic actors",
+      "name": "f3_six_actor_prepare",
+      "observed": [
+        true,
+        [],
+        [],
+        {
+          "CenterFrontVehicle": {
+            "bumper_gap_m": 19.8,
+            "center_z_m": 24.0,
+            "predicted_ttc_s": 4.95
+          },
+          "CenterRearVehicle": {
+            "bumper_gap_m": 19.8,
+            "center_z_m": -24.0,
+            "predicted_ttc_s": null
+          },
+          "LeftFrontVehicle": {
+            "bumper_gap_m": 29.8,
+            "center_z_m": 34.0,
+            "predicted_ttc_s": 14.9
+          },
+          "LeftRearVehicle": {
+            "bumper_gap_m": 29.8,
+            "center_z_m": -34.0,
+            "predicted_ttc_s": null
+          },
+          "RightFrontVehicle": {
+            "bumper_gap_m": 33.8,
+            "center_z_m": 38.0,
+            "predicted_ttc_s": 16.9
+          },
+          "RightRearVehicle": {
+            "bumper_gap_m": 35.8,
+            "center_z_m": -40.0,
+            "predicted_ttc_s": null
+          }
+        }
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T06:00:02.219289+00:00"
+    },
+    {
+      "expected": "OwnershipError",
+      "name": "f3_perception_write_authority_rejected",
+      "observed": true,
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T06:00:02.219801+00:00"
+    },
+    {
+      "expected": "six displacement errors < 0.05 m",
+      "name": "f3_six_actor_numeric_displacement",
+      "observed": {
+        "elapsed": 0.5788220000000001,
+        "errors_m": {
+          "CenterFrontVehicle": 8.881784197001252e-16,
+          "CenterRearVehicle": 8.881784197001252e-16,
+          "LeftFrontVehicle": 8.881784197001252e-16,
+          "LeftRearVehicle": 8.881784197001252e-16,
+          "RightFrontVehicle": 8.881784197001252e-16,
+          "RightRearVehicle": 8.881784197001252e-16
+        }
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T06:00:02.727144+00:00"
+    },
+    {
+      "expected": "analytic distance/speed parity",
+      "name": "f3_numeric_speed_ramp",
+      "observed": {
+        "distance": 5.263079646649999,
+        "elapsed": 0.7686699999999999,
+        "expected": 5.263079646649999,
+        "speed": 5.69399
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T06:00:03.490803+00:00"
+    },
+    {
+      "expected": "exact reset/next epoch/stale lease blocked",
+      "name": "f3_reset_deterministic_stale_lease_rejected",
+      "observed": {
+        "epoch": 2,
+        "errors_m": {
+          "CenterFrontVehicle": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "CenterRearVehicle": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "LeftFrontVehicle": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "LeftRearVehicle": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "RightFrontVehicle": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "RightRearVehicle": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "stale": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T06:00:03.735197+00:00"
+    },
+    {
+      "expected": {
+        "id": "llm_pda.simulator-0.8.0",
+        "root": "D:\\ov\\LLM-PDA-Simulator\\extension\\llm_pda.simulator"
+      },
+      "name": "f4_repository_extension_provenance",
+      "observed": {
+        "id": "llm_pda.simulator-0.8.0",
+        "module": "d:/ov/llm-pda-simulator/extension/llm_pda.simulator/llm_pda_simulator/ego_control_authority.py",
+        "root": "D:\\ov\\LLM-PDA-Simulator\\extension\\llm_pda.simulator"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T06:00:03.900187+00:00"
+    },
+    {
+      "expected": true,
+      "name": "f4_saved_highway_scene_open",
+      "observed": [
+        true,
+        ""
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T06:00:05.151368+00:00"
+    },
+    {
+      "expected": "one ScenarioManager, one EgoControlAuthority, one compatibility actuator, one current ego actor lease",
+      "name": "f4_single_manager_authority_and_actor_lease",
+      "observed": {
+        "actuator": "EgoController",
+        "authority": "EgoControlAuthority",
+        "leases": [
+          "MutationAuthorization(lease_id='a8359c4c-052d-5227-83ff-56c52e8b748e', actor_id='ego', owner_id='ego-control-authority', scope='ego_control', run_id='scenario-manager', epoch=0)",
+          "MutationAuthorization(lease_id='69b32285-77a8-5b18-a32a-2cfae131cb1c', actor_id='CenterFrontVehicle', owner_id='deterministic-traffic', scope='world', run_id='scenario-manager', epoch=0)",
+          "MutationAuthorization(lease_id='aa6930c3-c41b-598b-934d-000060ef3c94', actor_id='CenterRearVehicle', owner_id='deterministic-traffic', scope='world', run_id='scenario-manager', epoch=0)",
+          "MutationAuthorization(lease_id='38c2131d-281e-5d88-b3ff-44b55ec395f6', actor_id='LeftFrontVehicle', owner_id='deterministic-traffic', scope='world', run_id='scenario-manager', epoch=0)",
+          "MutationAuthorization(lease_id='88cb7a1d-8354-50c2-9b86-3628f30929a5', actor_id='LeftRearVehicle', owner_id='deterministic-traffic', scope='world', run_id='scenario-manager', epoch=0)",
+          "MutationAuthorization(lease_id='56283315-2393-51b4-badf-8d75d4f7e8fb', actor_id='RightFrontVehicle', owner_id='deterministic-traffic', scope='world', run_id='scenario-manager', epoch=0)",
+          "MutationAuthorization(lease_id='3c9b9940-da0d-5635-8e0e-a1d6f6b44bbc', actor_id='RightRearVehicle', owner_id='deterministic-traffic', scope='world', run_id='scenario-manager', epoch=0)"
+        ],
+        "manager": "ScenarioManager",
+        "registrations": [
+          "ActorRegistration(actor_id='ego', actor_kind='ego', backend_path='/World/WizardVehicle1/Vehicle', owner_id='ego-control-authority', scopes=('ego_control',), run_id='scenario-manager', epoch=0)",
+          "ActorRegistration(actor_id='CenterFrontVehicle', actor_kind='traffic', backend_path='/World/DrivingDemo/CenterFrontVehicle', owner_id='deterministic-traffic', scopes=('world',), run_id='scenario-manager', epoch=0)",
+          "ActorRegistration(actor_id='CenterRearVehicle', actor_kind='traffic', backend_path='/World/DrivingDemo/CenterRearVehicle', owner_id='deterministic-traffic', scopes=('world',), run_id='scenario-manager', epoch=0)",
+          "ActorRegistration(actor_id='LeftFrontVehicle', actor_kind='traffic', backend_path='/World/DrivingDemo/LeftFrontVehicle', owner_id='deterministic-traffic', scopes=('world',), run_id='scenario-manager', epoch=0)",
+          "ActorRegistration(actor_id='LeftRearVehicle', actor_kind='traffic', backend_path='/World/DrivingDemo/LeftRearVehicle', owner_id='deterministic-traffic', scopes=('world',), run_id='scenario-manager', epoch=0)",
+          "ActorRegistration(actor_id='RightFrontVehicle', actor_kind='traffic', backend_path='/World/DrivingDemo/RightFrontVehicle', owner_id='deterministic-traffic', scopes=('world',), run_id='scenario-manager', epoch=0)",
+          "ActorRegistration(actor_id='RightRearVehicle', actor_kind='traffic', backend_path='/World/DrivingDemo/RightRearVehicle', owner_id='deterministic-traffic', scopes=('world',), run_id='scenario-manager', epoch=0)"
+        ]
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T06:00:05.159122+00:00"
+    },
+    {
+      "expected": "AUTHORING/PARTICIPANT/VALIDATION/REPLAY explicitly selected before resolve and frozen through run",
+      "name": "f4_four_modes_select_freeze_and_persist",
+      "observed": {
+        "modes": [
+          {
+            "mode": "AUTHORING",
+            "plan_digest": "7df9fd50ec1d19af4179cfe79b8409ca5c2fae285c60ff62d1850cb8f97d3ce2",
+            "plan_schema": "llm_pda_resolved_trial_plan_v2",
+            "rejected_armed": true,
+            "rejected_resolved": true,
+            "rejected_running": true,
+            "runtime_status": {
+              "closed": false,
+              "epoch": 0,
+              "event_sequence": 6,
+              "manager_attached": true,
+              "plan_digest": "7df9fd50ec1d19af4179cfe79b8409ca5c2fae285c60ff62d1850cb8f97d3ce2",
+              "runtime_mode": "AUTHORING",
+              "schema": "llm_pda_runtime_status_v2",
+              "state": "running"
+            },
+            "tor_without_release": {
+              "pending_manual": false,
+              "source_after": "automation",
+              "source_before": "automation",
+              "state": "TOR"
+            }
+          },
+          {
+            "manual_start": {
+              "automation": false,
+              "controls": {
+                "accelerator": 0.0,
+                "brake": 0.0,
+                "brake0": 0.0,
+                "brake1": 0.0,
+                "handbrake": 0.0,
+                "steer": 0.0,
+                "steer_left": 0.0,
+                "steer_right": 0.0
+              },
+              "source": "keyboard-manual"
+            },
+            "mode": "PARTICIPANT",
+            "plan_digest": "98c7b4404fa4f56ec71af111ed71995371e947f7e6616b5903e6c870ab1df6d5",
+            "plan_schema": "llm_pda_resolved_trial_plan_v2",
+            "rejected_armed": true,
+            "rejected_resolved": true,
+            "rejected_running": true,
+            "runtime_status": {
+              "closed": false,
+              "epoch": 0,
+              "event_sequence": 13,
+              "manager_attached": true,
+              "plan_digest": "98c7b4404fa4f56ec71af111ed71995371e947f7e6616b5903e6c870ab1df6d5",
+              "runtime_mode": "PARTICIPANT",
+              "schema": "llm_pda_runtime_status_v2",
+              "state": "running"
+            }
+          },
+          {
+            "mode": "VALIDATION",
+            "numeric_automation": {
+              "expected_accelerator": 0.65,
+              "observed": {
+                "accelerator": 0.6499999761581421,
+                "brake": 0.0,
+                "brake0": 0.0,
+                "brake1": 0.0,
+                "handbrake": 0.0,
+                "steer": 0.0,
+                "steer_left": 0.0,
+                "steer_right": 0.0
+              },
+              "zero_dt_unchanged": true
+            },
+            "physical_evidence_no_implicit_transfer": {
+              "after": "automation",
+              "after_actual_input": "keyboard-manual",
+              "before": "automation"
+            },
+            "plan_digest": "d8bba7bae7d8d0bed7c86aa55312acd25438840e5bdfbf35796bbfbc30839bc5",
+            "plan_schema": "llm_pda_resolved_trial_plan_v2",
+            "rejected_armed": true,
+            "rejected_resolved": true,
+            "rejected_running": true,
+            "reset_epoch": {
+              "actor_stale_rejected": true,
+              "current_ego_leases": [
+                "MutationAuthorization(lease_id='d866af6b-178f-5d4d-a8c5-ddd1495b47f1', actor_id='ego', owner_id='ego-control-authority', scope='ego_control', run_id='scenario-manager', epoch=4)"
+              ],
+              "old": 3,
+              "request_immutable": true,
+              "reset": 4,
+              "restart": 5,
+              "source_stale_rejected": true
+            },
+            "runtime_status": {
+              "closed": false,
+              "epoch": 0,
+              "event_sequence": 20,
+              "manager_attached": true,
+              "plan_digest": "d8bba7bae7d8d0bed7c86aa55312acd25438840e5bdfbf35796bbfbc30839bc5",
+              "runtime_mode": "VALIDATION",
+              "schema": "llm_pda_runtime_status_v2",
+              "state": "running"
+            },
+            "tor_one_frame": {
+              "immediate_source": "keyboard-manual",
+              "immediate_state": "TOR",
+              "next_frame_state": "MANUAL_DRIVING"
+            }
+          },
+          {
+            "mode": "REPLAY",
+            "plan_digest": "247f97c8e936b6cd977391790036ea88c1bdf5caa0e65a10c186520bc3e0e8c8",
+            "plan_schema": "llm_pda_resolved_trial_plan_v2",
+            "rejected_armed": true,
+            "rejected_resolved": true,
+            "rejected_running": true,
+            "runtime_status": {
+              "closed": false,
+              "epoch": 1,
+              "event_sequence": 29,
+              "manager_attached": true,
+              "plan_digest": "247f97c8e936b6cd977391790036ea88c1bdf5caa0e65a10c186520bc3e0e8c8",
+              "runtime_mode": "REPLAY",
+              "schema": "llm_pda_runtime_status_v2",
+              "state": "running"
+            }
+          }
+        ],
+        "select_required": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T06:00:06.734835+00:00"
+    },
+    {
+      "expected": "unchanged automation/manual/TOR behavior, exact numeric controls, one-frame TOR, current epoch and no implicit transfer",
+      "name": "f4_automation_manual_tor_and_epoch_numeric_parity",
+      "observed": {
+        "authoring": {
+          "pending_manual": false,
+          "source_after": "automation",
+          "source_before": "automation",
+          "state": "TOR"
+        },
+        "participant": {
+          "automation": false,
+          "controls": {
+            "accelerator": 0.0,
+            "brake": 0.0,
+            "brake0": 0.0,
+            "brake1": 0.0,
+            "handbrake": 0.0,
+            "steer": 0.0,
+            "steer_left": 0.0,
+            "steer_right": 0.0
+          },
+          "source": "keyboard-manual"
+        },
+        "validation": {
+          "mode": "VALIDATION",
+          "numeric_automation": {
+            "expected_accelerator": 0.65,
+            "observed": {
+              "accelerator": 0.6499999761581421,
+              "brake": 0.0,
+              "brake0": 0.0,
+              "brake1": 0.0,
+              "handbrake": 0.0,
+              "steer": 0.0,
+              "steer_left": 0.0,
+              "steer_right": 0.0
+            },
+            "zero_dt_unchanged": true
+          },
+          "physical_evidence_no_implicit_transfer": {
+            "after": "automation",
+            "after_actual_input": "keyboard-manual",
+            "before": "automation"
+          },
+          "plan_digest": "d8bba7bae7d8d0bed7c86aa55312acd25438840e5bdfbf35796bbfbc30839bc5",
+          "plan_schema": "llm_pda_resolved_trial_plan_v2",
+          "rejected_armed": true,
+          "rejected_resolved": true,
+          "rejected_running": true,
+          "reset_epoch": {
+            "actor_stale_rejected": true,
+            "current_ego_leases": [
+              "MutationAuthorization(lease_id='d866af6b-178f-5d4d-a8c5-ddd1495b47f1', actor_id='ego', owner_id='ego-control-authority', scope='ego_control', run_id='scenario-manager', epoch=4)"
+            ],
+            "old": 3,
+            "request_immutable": true,
+            "reset": 4,
+            "restart": 5,
+            "source_stale_rejected": true
+          },
+          "runtime_status": {
+            "closed": false,
+            "epoch": 0,
+            "event_sequence": 20,
+            "manager_attached": true,
+            "plan_digest": "d8bba7bae7d8d0bed7c86aa55312acd25438840e5bdfbf35796bbfbc30839bc5",
+            "runtime_mode": "VALIDATION",
+            "schema": "llm_pda_runtime_status_v2",
+            "state": "running"
+          },
+          "tor_one_frame": {
+            "immediate_source": "keyboard-manual",
+            "immediate_state": "TOR",
+            "next_frame_state": "MANUAL_DRIVING"
+          }
+        }
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T06:00:06.734835+00:00"
+    },
+    {
+      "expected": "unregistered and conflicting sources rejected",
+      "name": "f4_authority_fail_closed_adversarial",
+      "observed": {
+        "conflict_rejected": true,
+        "unregistered_rejected": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T06:00:06.818771+00:00"
+    },
+    {
+      "expected": "four persisted provenance facts; first-input response; unchanged legacy CSV; Condition snapshot; no overwrite",
+      "name": "f4_persisted_provenance_legacy_csv_condition_and_nonoverwrite",
+      "observed": {
+        "csv_columns": [
+          "schema",
+          "software_version",
+          "wall_time_utc",
+          "participant_id",
+          "session_id",
+          "condition_id",
+          "trial_number",
+          "scenario_name",
+          "sample_index",
+          "trial_time_s",
+          "dt_s",
+          "trial_state",
+          "last_event",
+          "automation_active",
+          "ego_x_m",
+          "ego_z_m",
+          "ego_speed_mps",
+          "ego_longitudinal_speed_mps",
+          "ego_lateral_speed_mps",
+          "ego_heading_deg",
+          "ego_lane",
+          "control_accelerator",
+          "control_brake0",
+          "control_brake",
+          "control_brake1",
+          "control_handbrake",
+          "control_steer",
+          "control_steer_left",
+          "control_steer_right",
+          "primary_front_vehicle",
+          "front_gap_m",
+          "front_closing_speed_mps",
+          "front_ttc_s",
+          "left_front_vehicle",
+          "left_front_gap_m",
+          "left_front_closing_speed_mps",
+          "left_front_ttc_s",
+          "left_rear_vehicle",
+          "left_rear_gap_m",
+          "left_rear_closing_speed_mps",
+          "left_rear_ttc_s",
+          "center_front_vehicle",
+          "center_front_gap_m",
+          "center_front_closing_speed_mps",
+          "center_front_ttc_s",
+          "center_rear_vehicle",
+          "center_rear_gap_m",
+          "center_rear_closing_speed_mps",
+          "center_rear_ttc_s",
+          "right_front_vehicle",
+          "right_front_gap_m",
+          "right_front_closing_speed_mps",
+          "right_front_ttc_s",
+          "right_rear_vehicle",
+          "right_rear_gap_m",
+          "right_rear_closing_speed_mps",
+          "right_rear_ttc_s",
+          "CenterFrontVehicle_enabled",
+          "CenterFrontVehicle_lane",
+          "CenterFrontVehicle_relation",
+          "CenterFrontVehicle_x_m",
+          "CenterFrontVehicle_z_m",
+          "CenterFrontVehicle_speed_mps",
+          "CenterFrontVehicle_longitudinal_speed_mps",
+          "CenterFrontVehicle_lateral_speed_mps",
+          "CenterFrontVehicle_gap_m",
+          "CenterFrontVehicle_closing_speed_mps",
+          "CenterFrontVehicle_ttc_s",
+          "CenterRearVehicle_enabled",
+          "CenterRearVehicle_lane",
+          "CenterRearVehicle_relation",
+          "CenterRearVehicle_x_m",
+          "CenterRearVehicle_z_m",
+          "CenterRearVehicle_speed_mps",
+          "CenterRearVehicle_longitudinal_speed_mps",
+          "CenterRearVehicle_lateral_speed_mps",
+          "CenterRearVehicle_gap_m",
+          "CenterRearVehicle_closing_speed_mps",
+          "CenterRearVehicle_ttc_s",
+          "LeftFrontVehicle_enabled",
+          "LeftFrontVehicle_lane",
+          "LeftFrontVehicle_relation",
+          "LeftFrontVehicle_x_m",
+          "LeftFrontVehicle_z_m",
+          "LeftFrontVehicle_speed_mps",
+          "LeftFrontVehicle_longitudinal_speed_mps",
+          "LeftFrontVehicle_lateral_speed_mps",
+          "LeftFrontVehicle_gap_m",
+          "LeftFrontVehicle_closing_speed_mps",
+          "LeftFrontVehicle_ttc_s",
+          "LeftRearVehicle_enabled",
+          "LeftRearVehicle_lane",
+          "LeftRearVehicle_relation",
+          "LeftRearVehicle_x_m",
+          "LeftRearVehicle_z_m",
+          "LeftRearVehicle_speed_mps",
+          "LeftRearVehicle_longitudinal_speed_mps",
+          "LeftRearVehicle_lateral_speed_mps",
+          "LeftRearVehicle_gap_m",
+          "LeftRearVehicle_closing_speed_mps",
+          "LeftRearVehicle_ttc_s",
+          "RightFrontVehicle_enabled",
+          "RightFrontVehicle_lane",
+          "RightFrontVehicle_relation",
+          "RightFrontVehicle_x_m",
+          "RightFrontVehicle_z_m",
+          "RightFrontVehicle_speed_mps",
+          "RightFrontVehicle_longitudinal_speed_mps",
+          "RightFrontVehicle_lateral_speed_mps",
+          "RightFrontVehicle_gap_m",
+          "RightFrontVehicle_closing_speed_mps",
+          "RightFrontVehicle_ttc_s",
+          "RightRearVehicle_enabled",
+          "RightRearVehicle_lane",
+          "RightRearVehicle_relation",
+          "RightRearVehicle_x_m",
+          "RightRearVehicle_z_m",
+          "RightRearVehicle_speed_mps",
+          "RightRearVehicle_longitudinal_speed_mps",
+          "RightRearVehicle_lateral_speed_mps",
+          "RightRearVehicle_gap_m",
+          "RightRearVehicle_closing_speed_mps",
+          "RightRearVehicle_ttc_s"
+        ],
+        "fact_event_count": 11,
+        "facts": [
+          "authority_transition",
+          "control_applied",
+          "physical_input_detected",
+          "takeover_request_issued"
+        ],
+        "first_input": [
+          {
+            "details": {
+              "channel": "steer",
+              "takeover_response_time_s": 0.0781,
+              "threshold": 0.05,
+              "value": 0.2
+            },
+            "event_type": "first_driver_input",
+            "trial_time_s": 0.2296,
+            "wall_time_utc": "2026-09-12T06:00:06.218+00:00"
+          }
+        ],
+        "first_unchanged": true,
+        "latest_csv": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_4\\tier3_kit\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\experiment_data\\QA_F4\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\trial_4101_no_warning_control_baseline_highway.csv",
+        "latest_events": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_4\\tier3_kit\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\experiment_data\\QA_F4\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\trial_4101_no_warning_control_baseline_highway_events.json",
+        "saved_files": [
+          [
+            "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_4\\tier3_kit\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\experiment_data\\QA_F4\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\trial_4100_no_warning_control_baseline_highway.csv",
+            "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_4\\tier3_kit\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\experiment_data\\QA_F4\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\trial_4100_no_warning_control_baseline_highway_events.json"
+          ],
+          [
+            "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_4\\tier3_kit\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\experiment_data\\QA_F4\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\trial_4100_no_warning_control_baseline_highway_run02.csv",
+            "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_4\\tier3_kit\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\experiment_data\\QA_F4\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\trial_4100_no_warning_control_baseline_highway_run02_events.json"
+          ],
+          [
+            "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_4\\tier3_kit\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\experiment_data\\QA_F4\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\trial_4100_no_warning_control_baseline_highway_run04.csv",
+            "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_4\\tier3_kit\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\experiment_data\\QA_F4\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\trial_4100_no_warning_control_baseline_highway_run04_events.json"
+          ],
+          [
+            "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_4\\tier3_kit\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\experiment_data\\QA_F4\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\trial_4100_no_warning_control_baseline_highway_run05.csv",
+            "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_4\\tier3_kit\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\experiment_data\\QA_F4\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\trial_4100_no_warning_control_baseline_highway_run05_events.json"
+          ]
+        ]
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T06:00:06.820397+00:00"
+    },
+    {
+      "expected": "zero actor leases, no subscription/manager, idempotent closed service",
+      "name": "f4_shutdown_cleanup_idempotent",
+      "observed": {
+        "leases": [],
+        "runtime_manager": null,
+        "status": {
+          "closed": true,
+          "epoch": 1,
+          "event_sequence": 37,
+          "manager_attached": false,
+          "plan_digest": "7a0fd8caced147af78bab786e248efebdd8526e6b86570a4edcb299bcdccfb37",
+          "runtime_mode": "VALIDATION",
+          "schema": "llm_pda_runtime_status_v2",
+          "state": "aborted"
+        },
+        "subscription": null
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T06:00:06.822335+00:00"
+    },
+    {
+      "expected": true,
+      "name": "f4_stage_reopen_distinct_manager_no_stale_authority",
+      "observed": {
+        "closed": [
+          true,
+          ""
+        ],
+        "distinct": true,
+        "leases": [],
+        "prepared": [
+          true,
+          [],
+          [],
+          {
+            "CenterFrontVehicle": {
+              "bumper_gap_m": 19.8,
+              "center_z_m": 24.0,
+              "predicted_ttc_s": 4.95
+            },
+            "CenterRearVehicle": {
+              "bumper_gap_m": 19.8,
+              "center_z_m": -24.0,
+              "predicted_ttc_s": null
+            },
+            "LeftFrontVehicle": {
+              "bumper_gap_m": 29.8,
+              "center_z_m": 34.0,
+              "predicted_ttc_s": 14.9
+            },
+            "LeftRearVehicle": {
+              "bumper_gap_m": 29.8,
+              "center_z_m": -34.0,
+              "predicted_ttc_s": null
+            },
+            "RightFrontVehicle": {
+              "bumper_gap_m": 33.8,
+              "center_z_m": 38.0,
+              "predicted_ttc_s": 16.9
+            },
+            "RightRearVehicle": {
+              "bumper_gap_m": 35.8,
+              "center_z_m": -40.0,
+              "predicted_ttc_s": null
+            }
+          }
+        ],
+        "reopened": [
+          true,
+          ""
+        ],
+        "subscription": null
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T06:00:07.677069+00:00"
+    },
+    {
+      "expected": {
+        "all_services_closed": true,
+        "disabled": true,
+        "reenabled": true
+      },
+      "name": "f4_extension_disable_reenable_no_duplicate_or_stale_runtime",
+      "observed": {
+        "disabled": true,
+        "reenabled": true,
+        "services": [
+          {
+            "closed": true,
+            "epoch": 1,
+            "event_sequence": 37,
+            "manager_attached": false,
+            "plan_digest": "7a0fd8caced147af78bab786e248efebdd8526e6b86570a4edcb299bcdccfb37",
+            "runtime_mode": "VALIDATION",
+            "schema": "llm_pda_runtime_status_v2",
+            "state": "aborted"
+          },
+          {
+            "closed": true,
+            "epoch": 0,
+            "event_sequence": 1,
+            "manager_attached": false,
+            "plan_digest": null,
+            "runtime_mode": "PARTICIPANT",
+            "schema": "llm_pda_runtime_status_v2",
+            "state": "armed"
+          }
+        ]
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T06:00:08.415410+00:00"
+    },
+    {
+      "expected": "all current F4 accepted runtime checks PASS",
+      "name": "f4_full_all_modes_lifecycle_authority",
+      "observed": {
+        "checks": 10,
+        "exception": null,
+        "status": "PASS"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T06:00:08.804273+00:00"
+    }
+  ],
+  "cleanup": {
+    "stage_close_result": [
+      true,
+      "already closed"
+    ],
+    "stage_closed": true,
+    "timeline_stopped": true
+  },
+  "evidence_path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_4\\tier3_kit\\20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5\\task_0014_evidence.json",
+  "exception": null,
+  "finished_utc": "2026-09-12T06:00:08.972987+00:00",
+  "run_id": "20260912T055949042Z-b4565bcf7fab4552badc62415f9c43a5",
+  "schema": "llm_pda_task_0014_kit_probe_v1",
+  "started_utc": "2026-09-12T05:59:55.369470+00:00",
+  "status": "PASS",
+  "tier": 3
+}

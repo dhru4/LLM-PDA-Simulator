@@ -1,0 +1,68 @@
+{
+  "checks": [
+    {
+      "expected": {
+        "enabled_id": "llm_pda.simulator-0.8.0",
+        "root": "D:\\ov\\LLM-PDA-Simulator\\extension\\llm_pda.simulator"
+      },
+      "name": "repository_extension_provenance",
+      "observed": {
+        "enabled_id": "llm_pda.simulator-0.8.0",
+        "module": "D:\\ov\\LLM-PDA-Simulator\\extension\\llm_pda.simulator\\llm_pda_simulator\\device_hub.py"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:52:37.557706+00:00"
+    },
+    {
+      "expected": true,
+      "name": "scene_open",
+      "observed": [
+        true,
+        ""
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:52:38.250866+00:00"
+    },
+    {
+      "expected": "D:\\ov\\LLM-PDA-Simulator\\scenes\\highway_v4_physics.usda",
+      "name": "stage_identifier",
+      "observed": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:52:38.329536+00:00"
+    },
+    {
+      "expected": "one actual extension ScenarioEditor",
+      "name": "u2_actual_extension_gui_constructed",
+      "observed": 1,
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:52:38.419385+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_gui_select",
+      "observed": "Sources selected; raw data preserved.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:52:38.503353+00:00"
+    }
+  ],
+  "cleanup": {
+    "stage_close_result": [
+      true,
+      ""
+    ],
+    "stage_closed": true,
+    "timeline_stopped": true
+  },
+  "evidence_path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_2\\tier3_kit\\20260912T055231135Z-7d4ba15bc155431791b87c8cffe76eec\\task_0014_evidence.json",
+  "exception": {
+    "message": "'StudyService' object has no attribute '_manager'",
+    "traceback": "Traceback (most recent call last):\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0014/qa_cycle_2/task_0014_kit_probe.py\", line 750, in main\n    await u2_gui(evidence, repo_root, run_id)\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0014/qa_cycle_2/task_0014_kit_probe.py\", line 638, in u2_gui\n    check(evidence,'u2_one_manager_workflow_owner',workflow.service is service and service._manager._subscription is not None,'same service with one manager subscription',type(service).__name__)\n                                                                                   ^^^^^^^^^^^^^^^^\nAttributeError: 'StudyService' object has no attribute '_manager'\n",
+    "type": "AttributeError"
+  },
+  "finished_utc": "2026-09-12T05:52:38.906664+00:00",
+  "run_id": "20260912T055231135Z-7d4ba15bc155431791b87c8cffe76eec",
+  "schema": "llm_pda_task_0014_kit_probe_v1",
+  "started_utc": "2026-09-12T05:52:37.554196+00:00",
+  "status": "FAIL",
+  "tier": 3
+}

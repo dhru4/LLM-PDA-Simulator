@@ -1,0 +1,22 @@
+[
+  {
+    "InputObject": "        import importlib",
+    "SideIndicator": "=>"
+  },
+  {
+    "InputObject": "        current_editor_module = importlib.import_module('llm_pda_simulator.scenario_editor')",
+    "SideIndicator": "=>"
+  },
+  {
+    "InputObject": "        new_editors=[x for x in gc.get_objects() if isinstance(x,current_editor_module.ScenarioEditor) and x.researcher_frame is not None and x is not editor and x._ui_subscription is not None]",
+    "SideIndicator": "=>"
+  },
+  {
+    "InputObject": "",
+    "SideIndicator": "=>"
+  },
+  {
+    "InputObject": "        new_editors=[x for x in gc.get_objects() if isinstance(x,se.ScenarioEditor) and x.researcher_frame is not None and x is not editor and x._ui_subscription is not None]",
+    "SideIndicator": "<="
+  }
+]

@@ -259,6 +259,53 @@ class StudyService:
     def finalize(self, **kwargs: Any) -> Any:
         return self._runtime.finalize(**kwargs)
 
+    def configured_output_location(self):
+        """Existing logger output root; does not reconfigure logging."""
+        from .paths import EXPERIMENT_DIR
+        return EXPERIMENT_DIR
+
+    def observe_readiness(self, definitions=None) -> dict[str, dict[str, Any]]:
+        """Read-only observations; definition preflight does not imply live readiness."""
+        manager = self._runtime._manager
+        unavailable = {"status": "unavailable"}
+        result = {name: dict(unavailable) for name in ("backend", "scene", "provider", "devices")}
+        if manager is None or self.status().closed:
+            return result
+        result["backend"] = {"status": "ready" if getattr(manager, "_subscription", None) is not None else "unavailable"}
+        verification = getattr(manager, "scene_verification", None)
+        adapter = getattr(manager, "world_adapter", None)
+        if adapter is not None:
+            try:
+                verification = adapter.verify(manager.scene_interface)
+            except (AttributeError, RuntimeError, ValueError):
+                verification = None
+        if verification is not None:
+            result["scene"] = {"status": "ready" if verification.ok else "failed"}
+        # Recheck selected plan role paths in the actual live stage.
+        selected = definitions if definitions is not None else self._definitions
+        if selected is not None:
+            study, _, condition, profile, manifest = selected
+            stage = getattr(manager, "stage", None)
+            if stage is not None:
+                try:
+                    missing = [path for path in manifest.role_paths.values()
+                               if path is not None and not stage.GetPrimAtPath(path).IsValid()]
+                    if missing:
+                        result["scene"] = {"status": "failed", "missing": missing}
+                except (AttributeError, RuntimeError):
+                    result["scene"] = dict(unavailable)
+            providers = getattr(getattr(manager, "condition_manager", None), "available_provider_ids", None)
+            if providers is not None:
+                provider_id = condition.to_dict().get("decision", {}).get("provider_id", "fixed")
+                result["provider"] = {"status": "ready" if provider_id in providers else "failed"}
+            # Existing device configuration/health has no generic run-ready observation.
+            # Required devices remain unavailable here rather than guessed healthy.
+            has_devices = bool(study.required_capabilities)
+            if isinstance(profile, LabProfileV2):
+                has_devices = has_devices or any(x.required for x in profile.requirements)
+            result["devices"] = {"status": "unavailable" if has_devices else "ready"}
+        return result
+
     def status(self) -> RuntimeStatus:
         return self._runtime.status()
 

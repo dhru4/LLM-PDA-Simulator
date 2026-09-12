@@ -1,0 +1,305 @@
+{
+  "schema": "llm_pda_pre_qa_anchor_v1",
+  "task_id": "TASK-0014",
+  "task_revision": "U2-R1",
+  "trust_design_revision": "PRE_QA_TRUST_V1",
+  "source_commit": "f367278dafd1bc679ecbc2e4c8e033c7c880e703",
+  "researcher_approval_reference": "U2-WORKFLOW-AUTHORIZATION-2026-09-11",
+  "obligations": [
+    {
+      "requirement_id": "PREQA-001",
+      "description": "U2 application workflow exists",
+      "verification_type": "file_exists",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/study_workflow.py",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-002",
+      "description": "Workflow or protected regression passes",
+      "verification_type": "test_passes",
+      "target": "tests.test_study_workflow",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-003",
+      "description": "Workflow or protected regression passes",
+      "verification_type": "test_passes",
+      "target": "tests.test_study_service",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-004",
+      "description": "Workflow or protected regression passes",
+      "verification_type": "test_passes",
+      "target": "tests.test_platform_runtime",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-005",
+      "description": "Workflow or protected regression passes",
+      "verification_type": "test_passes",
+      "target": "tests.test_platform_contracts",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-006",
+      "description": "Workflow or protected regression passes",
+      "verification_type": "test_passes",
+      "target": "tests.test_runtime_modes",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-007",
+      "description": "Workflow or protected regression passes",
+      "verification_type": "test_passes",
+      "target": "tests.test_ego_control_authority",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-008",
+      "description": "Workflow or protected regression passes",
+      "verification_type": "test_passes",
+      "target": "tests.test_device_contracts",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-009",
+      "description": "Workflow or protected regression passes",
+      "verification_type": "test_passes",
+      "target": "tests.test_device_hub",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-010",
+      "description": "Workflow or protected regression passes",
+      "verification_type": "test_passes",
+      "target": "tests.test_time_mapping",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-011",
+      "description": "Workflow or protected regression passes",
+      "verification_type": "test_passes",
+      "target": "tests.test_simulated_device_adapter",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-012",
+      "description": "Workflow or protected regression passes",
+      "verification_type": "test_passes",
+      "target": "tests.test_experiment_logger",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-013",
+      "description": "Workflow or protected regression passes",
+      "verification_type": "test_passes",
+      "target": "tests.test_world_control",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-014",
+      "description": "Workflow or protected regression passes",
+      "verification_type": "test_passes",
+      "target": "tests.test_traffic_provider",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-015",
+      "description": "Workflow or protected regression passes",
+      "verification_type": "test_passes",
+      "target": "tests.test_scenario_manager_authority",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-016",
+      "description": "Workflow or protected regression passes",
+      "verification_type": "test_passes",
+      "target": "tests.test_scenario_manager_seams",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-017",
+      "description": "Supported workflow and limitations documented",
+      "verification_type": "file_exists",
+      "target": "docs/U2_WORKFLOW.md",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-018",
+      "description": "Accepted architecture/foundation or harness unchanged",
+      "verification_type": "path_unchanged",
+      "target": "docs/tasks/active/TASK-0002-target-modular-platform-architecture.md",
+      "required": true,
+      "reference": "f367278dafd1bc679ecbc2e4c8e033c7c880e703"
+    },
+    {
+      "requirement_id": "PREQA-019",
+      "description": "Accepted architecture/foundation or harness unchanged",
+      "verification_type": "path_unchanged",
+      "target": "docs/tasks/completed/TASK-0013-u1-device-time-integration-foundation.md",
+      "required": true,
+      "reference": "f367278dafd1bc679ecbc2e4c8e033c7c880e703"
+    },
+    {
+      "requirement_id": "PREQA-020",
+      "description": "Accepted architecture/foundation or harness unchanged",
+      "verification_type": "path_unchanged",
+      "target": "scenes/highway_v4_physics.usda",
+      "required": true,
+      "reference": "f367278dafd1bc679ecbc2e4c8e033c7c880e703"
+    },
+    {
+      "requirement_id": "PREQA-021",
+      "description": "Accepted architecture/foundation or harness unchanged",
+      "verification_type": "path_unchanged",
+      "target": "docs/USD_PATHS.md",
+      "required": true,
+      "reference": "f367278dafd1bc679ecbc2e4c8e033c7c880e703"
+    },
+    {
+      "requirement_id": "PREQA-022",
+      "description": "Accepted architecture/foundation or harness unchanged",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/platform_contracts.py",
+      "required": true,
+      "reference": "f367278dafd1bc679ecbc2e4c8e033c7c880e703"
+    },
+    {
+      "requirement_id": "PREQA-023",
+      "description": "Accepted architecture/foundation or harness unchanged",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/platform_runtime.py",
+      "required": true,
+      "reference": "f367278dafd1bc679ecbc2e4c8e033c7c880e703"
+    },
+    {
+      "requirement_id": "PREQA-024",
+      "description": "Accepted architecture/foundation or harness unchanged",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/scenario_manager.py",
+      "required": true,
+      "reference": "f367278dafd1bc679ecbc2e4c8e033c7c880e703"
+    },
+    {
+      "requirement_id": "PREQA-025",
+      "description": "Accepted architecture/foundation or harness unchanged",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/runtime_mode.py",
+      "required": true,
+      "reference": "f367278dafd1bc679ecbc2e4c8e033c7c880e703"
+    },
+    {
+      "requirement_id": "PREQA-026",
+      "description": "Accepted architecture/foundation or harness unchanged",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/ego_control_authority.py",
+      "required": true,
+      "reference": "f367278dafd1bc679ecbc2e4c8e033c7c880e703"
+    },
+    {
+      "requirement_id": "PREQA-027",
+      "description": "Accepted architecture/foundation or harness unchanged",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/device_contracts.py",
+      "required": true,
+      "reference": "f367278dafd1bc679ecbc2e4c8e033c7c880e703"
+    },
+    {
+      "requirement_id": "PREQA-028",
+      "description": "Accepted architecture/foundation or harness unchanged",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/device_hub.py",
+      "required": true,
+      "reference": "f367278dafd1bc679ecbc2e4c8e033c7c880e703"
+    },
+    {
+      "requirement_id": "PREQA-029",
+      "description": "Accepted architecture/foundation or harness unchanged",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/time_mapping.py",
+      "required": true,
+      "reference": "f367278dafd1bc679ecbc2e4c8e033c7c880e703"
+    },
+    {
+      "requirement_id": "PREQA-030",
+      "description": "Accepted architecture/foundation or harness unchanged",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/simulated_device_adapter.py",
+      "required": true,
+      "reference": "f367278dafd1bc679ecbc2e4c8e033c7c880e703"
+    },
+    {
+      "requirement_id": "PREQA-031",
+      "description": "Accepted architecture/foundation or harness unchanged",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/experiment_logger.py",
+      "required": true,
+      "reference": "f367278dafd1bc679ecbc2e4c8e033c7c880e703"
+    },
+    {
+      "requirement_id": "PREQA-032",
+      "description": "Accepted architecture/foundation or harness unchanged",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/hmi.py",
+      "required": true,
+      "reference": "f367278dafd1bc679ecbc2e4c8e033c7c880e703"
+    },
+    {
+      "requirement_id": "PREQA-033",
+      "description": "Accepted architecture/foundation or harness unchanged",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/warning_decision.py",
+      "required": true,
+      "reference": "f367278dafd1bc679ecbc2e4c8e033c7c880e703"
+    },
+    {
+      "requirement_id": "PREQA-034",
+      "description": "Accepted architecture/foundation or harness unchanged",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/condition_model.py",
+      "required": true,
+      "reference": "f367278dafd1bc679ecbc2e4c8e033c7c880e703"
+    },
+    {
+      "requirement_id": "PREQA-035",
+      "description": "Accepted architecture/foundation or harness unchanged",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/scenario_model.py",
+      "required": true,
+      "reference": "f367278dafd1bc679ecbc2e4c8e033c7c880e703"
+    },
+    {
+      "requirement_id": "PREQA-036",
+      "description": "Accepted architecture/foundation or harness unchanged",
+      "verification_type": "path_unchanged",
+      "target": "tools/qa/qa_harness.py",
+      "required": true,
+      "reference": "f367278dafd1bc679ecbc2e4c8e033c7c880e703"
+    },
+    {
+      "requirement_id": "PREQA-037",
+      "description": "Accepted architecture/foundation or harness unchanged",
+      "verification_type": "path_unchanged",
+      "target": "tools/qa/run_runtime_probe.ps1",
+      "required": true,
+      "reference": "f367278dafd1bc679ecbc2e4c8e033c7c880e703"
+    },
+    {
+      "requirement_id": "PREQA-038",
+      "description": "Accepted architecture/foundation or harness unchanged",
+      "verification_type": "path_unchanged",
+      "target": "docs/qa/qa_harness_config.json",
+      "required": true,
+      "reference": "f367278dafd1bc679ecbc2e4c8e033c7c880e703"
+    },
+    {
+      "requirement_id": "PREQA-039",
+      "description": "Accepted architecture/foundation or harness unchanged",
+      "verification_type": "path_unchanged",
+      "target": "docs/memory/repository_memory_v1.json",
+      "required": true,
+      "reference": "f367278dafd1bc679ecbc2e4c8e033c7c880e703"
+    }
+  ]
+}

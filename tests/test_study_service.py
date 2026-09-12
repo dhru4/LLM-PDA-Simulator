@@ -231,6 +231,30 @@ class StudyServiceContractTests(unittest.TestCase):
         self.assertEqual(mode, contracts.RuntimeMode.PARTICIPANT)
 
 
+class LiveObservationTests(unittest.TestCase):
+    def test_offline_observations_are_unavailable_and_never_move_lifecycle(self):
+        service = m.StudyService()
+        before = service.status()
+        report = service.observe_readiness(definitions())
+        self.assertTrue(all(item["status"] == "unavailable" for item in report.values()))
+        self.assertEqual(service.status(), before)
+        self.assertEqual(service.events(), ())
+        self.assertTrue(service.configured_output_location().is_absolute())
+
+    def test_missing_live_attributes_are_unavailable_instead_of_assumed_ready(self):
+        manager = FakeManager(object())
+        service = m.StudyService.for_stage(object(), manager_factory=lambda stage: manager)
+        before = service.status()
+        report = service.observe_readiness(definitions())
+        self.assertEqual(report["backend"]["status"], "unavailable")
+        self.assertEqual(report["scene"]["status"], "unavailable")
+        self.assertEqual(report["provider"]["status"], "unavailable")
+        self.assertEqual(report["devices"]["status"], "unavailable")
+        self.assertEqual(service.status(), before)
+        self.assertEqual(manager.trace, [])
+        service.shutdown()
+
+
 class CompatibilityFacadeTests(unittest.TestCase):
     def test_current_trial_lifecycle_delegates_in_original_order(self):
         manager = FakeManager(object())

@@ -1,0 +1,996 @@
+{
+  "checks": [
+    {
+      "expected": {
+        "enabled_id": "llm_pda.simulator-0.8.0",
+        "root": "D:\\ov\\LLM-PDA-Simulator\\extension\\llm_pda.simulator"
+      },
+      "name": "repository_extension_provenance",
+      "observed": {
+        "enabled_id": "llm_pda.simulator-0.8.0",
+        "module": "D:\\ov\\LLM-PDA-Simulator\\extension\\llm_pda.simulator\\llm_pda_simulator\\device_hub.py"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:03.683138+00:00"
+    },
+    {
+      "expected": true,
+      "name": "scene_open",
+      "observed": [
+        true,
+        ""
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.397443+00:00"
+    },
+    {
+      "expected": "D:\\ov\\LLM-PDA-Simulator\\scenes\\highway_v4_physics.usda",
+      "name": "stage_identifier",
+      "observed": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.474363+00:00"
+    },
+    {
+      "expected": 4,
+      "name": "malformed_and_secret_values_fail_closed",
+      "observed": [
+        "DeviceContractError",
+        "DeviceContractError",
+        "DeviceContractError",
+        "ValueError"
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.478414+00:00"
+    },
+    {
+      "expected": "exact digest rejection",
+      "name": "forged_plan_digest_rejected",
+      "observed": "arm requires the exact resolved plan digest.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.478920+00:00"
+    },
+    {
+      "expected": {
+        "mapping_reason": "mapping_revision_mismatch",
+        "rejected": [
+          "duplicate",
+          "invalid_channel",
+          "invalid_unit",
+          "out_of_order",
+          "reset_epoch_mismatch"
+        ]
+      },
+      "name": "invalid_order_epoch_and_revision_provenance",
+      "observed": {
+        "records": [
+          {
+            "adapter_sequence": 1,
+            "binding_id": "batch",
+            "channel_id": "x",
+            "connection_epoch": 1,
+            "event_type": "sample",
+            "host_receive_monotonic_ns": 5000,
+            "ingress_sequence": 1,
+            "mapped_timestamp_ns": 910,
+            "mapping_reason": "valid",
+            "mapping_revision": 1,
+            "mapping_uncertainty_ns": 3,
+            "mapping_valid": true,
+            "phase": "post_scenario_update_pre_log",
+            "reset_epoch": 0,
+            "simulation_step": 1,
+            "simulation_time_ns": 1,
+            "source_timestamp_ns": 10,
+            "unit": "u",
+            "value": 1
+          },
+          {
+            "adapter_sequence": 6,
+            "binding_id": "batch",
+            "channel_id": "x",
+            "connection_epoch": 1,
+            "event_type": "sample",
+            "host_receive_monotonic_ns": 5000,
+            "ingress_sequence": 7,
+            "mapped_timestamp_ns": null,
+            "mapping_reason": "mapping_revision_mismatch",
+            "mapping_revision": null,
+            "mapping_uncertainty_ns": null,
+            "mapping_valid": false,
+            "phase": "post_scenario_update_pre_log",
+            "reset_epoch": 0,
+            "simulation_step": 1,
+            "simulation_time_ns": 1,
+            "source_timestamp_ns": 14,
+            "unit": "u",
+            "value": 6
+          }
+        ],
+        "rejected": [
+          "duplicate",
+          "out_of_order",
+          "invalid_channel",
+          "invalid_unit",
+          "reset_epoch_mismatch"
+        ]
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.480436+00:00"
+    },
+    {
+      "expected": "Mapping revisions must increase.",
+      "name": "mapping_revision_rollback_rejected",
+      "observed": "Mapping revisions must increase.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.480436+00:00"
+    },
+    {
+      "expected": "raw times retained and mapped values null",
+      "name": "unmapped_time_never_fabricated",
+      "observed": {
+        "adapter_sequence": 1,
+        "binding_id": "unmapped",
+        "channel_id": "x",
+        "connection_epoch": 1,
+        "event_type": "sample",
+        "host_receive_monotonic_ns": 456,
+        "ingress_sequence": 1,
+        "mapped_timestamp_ns": null,
+        "mapping_reason": "mapping_unavailable",
+        "mapping_revision": null,
+        "mapping_uncertainty_ns": null,
+        "mapping_valid": false,
+        "phase": "post_scenario_update_pre_log",
+        "reset_epoch": 0,
+        "simulation_step": 1,
+        "simulation_time_ns": 9,
+        "source_timestamp_ns": 123,
+        "unit": "u",
+        "value": 7
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.480436+00:00"
+    },
+    {
+      "expected": "8 retained and 120 DROP_NEWEST per epoch",
+      "name": "bounded_maximum_burst_stable_drop_counts",
+      "observed": {
+        "first_accepted": 8,
+        "first_overflow": 120,
+        "first_values": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "second_accepted": 8,
+        "second_overflow": 120,
+        "second_values": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.490610+00:00"
+    },
+    {
+      "expected": "one exception, one loss, one abort signal",
+      "name": "adapter_exception_and_one_shot_abort_provenance",
+      "observed": {
+        "events": [
+          "configured",
+          "connected",
+          "adapter_exception",
+          "device_loss"
+        ],
+        "losses": [
+          "exception"
+        ]
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.491113+00:00"
+    },
+    {
+      "expected": "connected prefix a closed once and rolled back",
+      "name": "partial_connect_reverse_rollback",
+      "observed": {
+        "a_closed": 1,
+        "b_closed": 0,
+        "error": "qa_connect_failure",
+        "events": [
+          "configured:a",
+          "configured:b",
+          "connected:a",
+          "connect_rollback:a"
+        ]
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.491617+00:00"
+    },
+    {
+      "expected": "one loss per reset epoch and idempotent final close",
+      "name": "loss_reset_abort_finalize_cleanup_order",
+      "observed": {
+        "closed": true,
+        "loss_epochs": [
+          0,
+          1
+        ],
+        "losses": [
+          "sequence",
+          "sequence"
+        ]
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.492123+00:00"
+    },
+    {
+      "expected": "PermissionError",
+      "name": "u2_edge_readonly_participant_validate",
+      "observed": true,
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.493135+00:00"
+    },
+    {
+      "expected": "PermissionError",
+      "name": "u2_edge_readonly_participant_preflight",
+      "observed": true,
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.493135+00:00"
+    },
+    {
+      "expected": "PermissionError",
+      "name": "u2_edge_readonly_participant_arm",
+      "observed": true,
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.493135+00:00"
+    },
+    {
+      "expected": "PermissionError",
+      "name": "u2_edge_readonly_participant_start",
+      "observed": true,
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.493135+00:00"
+    },
+    {
+      "expected": "PermissionError",
+      "name": "u2_edge_readonly_participant_reset",
+      "observed": true,
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.493135+00:00"
+    },
+    {
+      "expected": "PermissionError",
+      "name": "u2_edge_readonly_participant_abort",
+      "observed": true,
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.493135+00:00"
+    },
+    {
+      "expected": "PermissionError",
+      "name": "u2_edge_readonly_observer_validate",
+      "observed": true,
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.493135+00:00"
+    },
+    {
+      "expected": "PermissionError",
+      "name": "u2_edge_readonly_observer_preflight",
+      "observed": true,
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.493135+00:00"
+    },
+    {
+      "expected": "PermissionError",
+      "name": "u2_edge_readonly_observer_arm",
+      "observed": true,
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.493135+00:00"
+    },
+    {
+      "expected": "PermissionError",
+      "name": "u2_edge_readonly_observer_start",
+      "observed": true,
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.493135+00:00"
+    },
+    {
+      "expected": "PermissionError",
+      "name": "u2_edge_readonly_observer_reset",
+      "observed": true,
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.493135+00:00"
+    },
+    {
+      "expected": "PermissionError",
+      "name": "u2_edge_readonly_observer_abort",
+      "observed": true,
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.493135+00:00"
+    },
+    {
+      "expected": "failed report, immutable source",
+      "name": "u2_edge_malformed_recording",
+      "observed": {
+        "error": "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+        "limitations": "Recorded evidence inspection only. No playback, PhysX reproduction or equivalence claim.",
+        "ok": false,
+        "sha256": "17eed55d881c0dd5fe0935a98d89dd9e52d62aed941f3fb7d17bd490e5aa3e8f",
+        "source": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_3\\tier4_kit\\20260912T055657305Z-75a0a4a9fb7742599645124363da1fd7\\edge_data\\bad.json"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.495169+00:00"
+    },
+    {
+      "expected": "incomplete/absent provenance explicit",
+      "name": "u2_edge_incomplete_recording",
+      "observed": {
+        "complete": false,
+        "control_reconstruction": "unavailable",
+        "events": [],
+        "limitations": "Recorded evidence inspection only. No playback, PhysX reproduction or equivalence claim.",
+        "metadata": {
+          "schema": "llmpda_trial_events_v1"
+        },
+        "ok": true,
+        "plan_digest": null,
+        "recording_kind": "trial_events",
+        "schema": "llmpda_trial_events_v1",
+        "sha256": "831928ab3f07ffa64dd6a68a2db1d420a91e64a468c9595d3970c6d6539259ad",
+        "source": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_3\\tier4_kit\\20260912T055657305Z-75a0a4a9fb7742599645124363da1fd7\\edge_data\\incomplete.json"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.501876+00:00"
+    },
+    {
+      "expected": "failed existing-file/missing-directory storage",
+      "name": "u2_edge_bad_storage",
+      "observed": true,
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.502401+00:00"
+    },
+    {
+      "expected": "invalid package/manifest blocked",
+      "name": "u2_edge_bad_deployment",
+      "observed": {
+        "checks": {
+          "draft_storage": {
+            "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_3\\tier4_kit\\20260912T055657305Z-75a0a4a9fb7742599645124363da1fd7\\edge_data",
+            "status": "ready"
+          },
+          "output_storage": {
+            "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_3\\tier4_kit\\20260912T055657305Z-75a0a4a9fb7742599645124363da1fd7\\edge_data",
+            "status": "ready"
+          },
+          "package": {
+            "error": "[Errno 2] No such file or directory: 'D:\\\\ov\\\\LLM-PDA-Simulator\\\\docs\\\\qa\\\\evidence\\\\TASK-0014\\\\qa_cycle_3\\\\tier4_kit\\\\20260912T055657305Z-75a0a4a9fb7742599645124363da1fd7\\\\edge_data\\\\config\\\\extension.toml'",
+            "status": "failed"
+          },
+          "saved_scene": {
+            "error": "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+            "status": "failed"
+          }
+        },
+        "limitations": "Bounded local package/static scene/storage checks; not installation, live physics, hardware or lab certification.",
+        "ok": false
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.504425+00:00"
+    },
+    {
+      "expected": "one actual extension GUI",
+      "name": "u2_edge_one_actual_gui",
+      "observed": 1,
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.604529+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_edge_callback_select",
+      "observed": "Sources selected; raw data preserved.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.657267+00:00"
+    },
+    {
+      "expected": "callback fails closed",
+      "name": "u2_edge_reject_select",
+      "observed": "SELECT failed: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.657771+00:00"
+    },
+    {
+      "expected": "original draft unchanged",
+      "name": "u2_edge_bad_source_transactional",
+      "observed": true,
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.657771+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_edge_callback_save",
+      "observed": "New bundle saved.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.664743+00:00"
+    },
+    {
+      "expected": "callback fails closed",
+      "name": "u2_edge_reject_save",
+      "observed": "SAVE failed: [Errno 17] File exists: 'D:\\\\ov\\\\LLM-PDA-Simulator\\\\docs\\\\qa\\\\evidence\\\\TASK-0014\\\\qa_cycle_3\\\\tier4_kit\\\\20260912T055657305Z-75a0a4a9fb7742599645124363da1fd7\\\\u2_live_edge_data\\\\new_bundle.json'",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.670777+00:00"
+    },
+    {
+      "expected": "exclusive save preserves existing bundle",
+      "name": "u2_edge_existing_bundle_never_overwritten",
+      "observed": true,
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.671329+00:00"
+    },
+    {
+      "expected": "callback fails closed",
+      "name": "u2_edge_reject_load",
+      "observed": "LOAD failed: Source digest mismatch.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.676383+00:00"
+    },
+    {
+      "expected": "digest failure preserves draft",
+      "name": "u2_edge_tamper_transactional",
+      "observed": true,
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.676383+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_edge_callback_select",
+      "observed": "Sources selected; raw data preserved.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.687055+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_edge_callback_resolve",
+      "observed": "{\n  \"plan_digest\": \"b9490d57c60d793e0430f7d4d8f600b6a2ebbd28c815a3aeee2dfca87636337d\",\n  \"runtime_mode\": \"VALIDATION\"\n}",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.718328+00:00"
+    },
+    {
+      "expected": "missing exact path blocks live readiness",
+      "name": "u2_edge_live_missing_selected_path",
+      "observed": {
+        "definition": {
+          "errors": [],
+          "ok": true,
+          "resolved_capabilities": {},
+          "resolved_scene_roles": {
+            "ego_vehicle": "/World/Missing"
+          },
+          "schema": "llm_pda_preflight_report_v1"
+        },
+        "limitations": "Local observations only; no lab, hardware or clean-machine acceptance.",
+        "live": {
+          "backend": {
+            "status": "ready"
+          },
+          "devices": {
+            "status": "ready"
+          },
+          "draft_storage": {
+            "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_3\\tier4_kit\\20260912T055657305Z-75a0a4a9fb7742599645124363da1fd7\\u2_live_edge_data",
+            "status": "ready"
+          },
+          "output_storage": {
+            "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_3\\tier4_kit\\20260912T055657305Z-75a0a4a9fb7742599645124363da1fd7\\u2_live_edge_data",
+            "status": "ready"
+          },
+          "provider": {
+            "status": "ready"
+          },
+          "scene": {
+            "missing": [
+              "/World/Missing"
+            ],
+            "status": "failed"
+          }
+        },
+        "run_ready": false
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.728643+00:00"
+    },
+    {
+      "expected": "callback fails closed",
+      "name": "u2_edge_reject_arm",
+      "observed": "ARM failed: Live run prerequisites failed or unavailable.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.738778+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_edge_callback_abort",
+      "observed": "{\n  \"schema\": \"llm_pda_runtime_status_v2\",\n  \"state\": \"aborted\",\n  \"epoch\": 0,\n  \"event_sequence\": 5,\n  \"plan_digest\": \"b9490d57c60d793e0430f7d4d8f600b6a2ebbd28c815a3aeee2dfca87636337d\",\n  \"runtime_mode\": \"VALIDATION\",\n  \"manager_attached\": true,\n  \"closed\": false\n}",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.742903+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_edge_callback_select",
+      "observed": "Sources selected; raw data preserved.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.756015+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_edge_callback_resolve",
+      "observed": "{\n  \"plan_digest\": \"f54ae2612b8fc30280061515abc11568a4494ed0862ef7067923d5a50f66d915\",\n  \"runtime_mode\": \"VALIDATION\"\n}",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.787411+00:00"
+    },
+    {
+      "expected": "missing requested provider blocks without fallback",
+      "name": "u2_edge_unavailable_provider_no_fallback",
+      "observed": {
+        "definition": {
+          "errors": [],
+          "ok": true,
+          "resolved_capabilities": {},
+          "resolved_scene_roles": {
+            "ego_vehicle": "/World/WizardVehicle1/Vehicle"
+          },
+          "schema": "llm_pda_preflight_report_v1"
+        },
+        "limitations": "Local observations only; no lab, hardware or clean-machine acceptance.",
+        "live": {
+          "backend": {
+            "status": "ready"
+          },
+          "devices": {
+            "status": "ready"
+          },
+          "draft_storage": {
+            "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_3\\tier4_kit\\20260912T055657305Z-75a0a4a9fb7742599645124363da1fd7\\u2_live_edge_data",
+            "status": "ready"
+          },
+          "output_storage": {
+            "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_3\\tier4_kit\\20260912T055657305Z-75a0a4a9fb7742599645124363da1fd7\\u2_live_edge_data",
+            "status": "ready"
+          },
+          "provider": {
+            "status": "failed"
+          },
+          "scene": {
+            "status": "ready"
+          }
+        },
+        "run_ready": false
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.798439+00:00"
+    },
+    {
+      "expected": "callback fails closed",
+      "name": "u2_edge_reject_arm",
+      "observed": "ARM failed: Live run prerequisites failed or unavailable.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.808680+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_edge_callback_abort",
+      "observed": "{\n  \"schema\": \"llm_pda_runtime_status_v2\",\n  \"state\": \"aborted\",\n  \"epoch\": 0,\n  \"event_sequence\": 10,\n  \"plan_digest\": \"f54ae2612b8fc30280061515abc11568a4494ed0862ef7067923d5a50f66d915\",\n  \"runtime_mode\": \"VALIDATION\",\n  \"manager_attached\": true,\n  \"closed\": false\n}",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.810083+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_edge_callback_select",
+      "observed": "Sources selected; raw data preserved.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.821196+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_edge_callback_resolve",
+      "observed": "{\n  \"plan_digest\": \"26bfdab905ee9beb7856c60b72aaad5ac9ee8c6926e762970a6182d5b6baa584\",\n  \"runtime_mode\": \"VALIDATION\"\n}",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.852693+00:00"
+    },
+    {
+      "expected": "required-device Studio readiness unavailable/blocking",
+      "name": "u2_edge_device_readiness_truthful",
+      "observed": {
+        "definition": {
+          "errors": [],
+          "ok": true,
+          "resolved_capabilities": {
+            "qa.required": "qa.explicit_device"
+          },
+          "resolved_scene_roles": {
+            "ego_vehicle": "/World/WizardVehicle1/Vehicle"
+          },
+          "schema": "llm_pda_preflight_report_v1"
+        },
+        "limitations": "Local observations only; no lab, hardware or clean-machine acceptance.",
+        "live": {
+          "backend": {
+            "status": "ready"
+          },
+          "devices": {
+            "status": "unavailable"
+          },
+          "draft_storage": {
+            "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_3\\tier4_kit\\20260912T055657305Z-75a0a4a9fb7742599645124363da1fd7\\u2_live_edge_data",
+            "status": "ready"
+          },
+          "output_storage": {
+            "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_3\\tier4_kit\\20260912T055657305Z-75a0a4a9fb7742599645124363da1fd7\\u2_live_edge_data",
+            "status": "ready"
+          },
+          "provider": {
+            "status": "ready"
+          },
+          "scene": {
+            "status": "ready"
+          }
+        },
+        "run_ready": false
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.863504+00:00"
+    },
+    {
+      "expected": "callback fails closed",
+      "name": "u2_edge_reject_arm",
+      "observed": "ARM failed: Live run prerequisites failed or unavailable.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.873669+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_edge_callback_abort",
+      "observed": "{\n  \"schema\": \"llm_pda_runtime_status_v2\",\n  \"state\": \"aborted\",\n  \"epoch\": 0,\n  \"event_sequence\": 15,\n  \"plan_digest\": \"26bfdab905ee9beb7856c60b72aaad5ac9ee8c6926e762970a6182d5b6baa584\",\n  \"runtime_mode\": \"VALIDATION\",\n  \"manager_attached\": true,\n  \"closed\": false\n}",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.874662+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_edge_callback_select",
+      "observed": "Sources selected; raw data preserved.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.881611+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_edge_callback_resolve",
+      "observed": "{\n  \"plan_digest\": \"dfaa6af72aa6e71b5600e1b5b9ec61b729eb056a9d2caeb946ef571da5386067\",\n  \"runtime_mode\": \"VALIDATION\"\n}",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.911630+00:00"
+    },
+    {
+      "expected": "different output probe cannot establish logger readiness",
+      "name": "u2_edge_actual_logger_storage_mismatch",
+      "observed": {
+        "definition": {
+          "errors": [],
+          "ok": true,
+          "resolved_capabilities": {},
+          "resolved_scene_roles": {
+            "ego_vehicle": "/World/WizardVehicle1/Vehicle"
+          },
+          "schema": "llm_pda_preflight_report_v1"
+        },
+        "limitations": "Local observations only; no lab, hardware or clean-machine acceptance.",
+        "live": {
+          "backend": {
+            "status": "ready"
+          },
+          "devices": {
+            "status": "ready"
+          },
+          "draft_storage": {
+            "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_3\\tier4_kit\\20260912T055657305Z-75a0a4a9fb7742599645124363da1fd7\\u2_live_edge_data",
+            "status": "ready"
+          },
+          "output_storage": {
+            "configured_path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_3\\tier4_kit\\20260912T055657305Z-75a0a4a9fb7742599645124363da1fd7\\u2_live_edge_data",
+            "error": "Configured logger output location differs from requested probe.",
+            "status": "failed"
+          },
+          "provider": {
+            "status": "ready"
+          },
+          "scene": {
+            "status": "ready"
+          }
+        },
+        "run_ready": false
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.921745+00:00"
+    },
+    {
+      "expected": "callback fails closed",
+      "name": "u2_edge_reject_arm",
+      "observed": "ARM failed: Live run prerequisites failed or unavailable.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.932063+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_edge_callback_abort",
+      "observed": "{\n  \"schema\": \"llm_pda_runtime_status_v2\",\n  \"state\": \"aborted\",\n  \"epoch\": 0,\n  \"event_sequence\": 20,\n  \"plan_digest\": \"dfaa6af72aa6e71b5600e1b5b9ec61b729eb056a9d2caeb946ef571da5386067\",\n  \"runtime_mode\": \"VALIDATION\",\n  \"manager_attached\": true,\n  \"closed\": false\n}",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.932560+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_edge_callback_select",
+      "observed": "Sources selected; raw data preserved.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.938046+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_edge_callback_resolve",
+      "observed": "{\n  \"plan_digest\": \"dfaa6af72aa6e71b5600e1b5b9ec61b729eb056a9d2caeb946ef571da5386067\",\n  \"runtime_mode\": \"VALIDATION\"\n}",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.967646+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_edge_callback_arm",
+      "observed": "dfaa6af72aa6e71b5600e1b5b9ec61b729eb056a9d2caeb946ef571da5386067",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:04.988440+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_edge_callback_run",
+      "observed": "{\n  \"schema\": \"llm_pda_command_receipt_v1\",\n  \"command\": \"start\",\n  \"sequence\": 26,\n  \"epoch\": 0,\n  \"state\": \"running\"\n}",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:05.005066+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_edge_callback_reset",
+      "observed": "true",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:05.299633+00:00"
+    },
+    {
+      "expected": "same plan ARMED, transient state cleared",
+      "name": "u2_edge_repeated_reset_0",
+      "observed": {
+        "closed": false,
+        "epoch": 1,
+        "event_sequence": 27,
+        "manager_attached": true,
+        "plan_digest": "dfaa6af72aa6e71b5600e1b5b9ec61b729eb056a9d2caeb946ef571da5386067",
+        "runtime_mode": "VALIDATION",
+        "schema": "llm_pda_runtime_status_v2",
+        "state": "armed"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:05.342170+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_edge_callback_abort",
+      "observed": "{\n  \"schema\": \"llm_pda_command_receipt_v1\",\n  \"command\": \"abort\",\n  \"sequence\": 28,\n  \"epoch\": 1,\n  \"state\": \"aborted\"\n}",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:05.343891+00:00"
+    },
+    {
+      "expected": "authoring restored and logging finalized",
+      "name": "u2_edge_repeated_abort_0",
+      "observed": {
+        "closed": false,
+        "epoch": 1,
+        "event_sequence": 28,
+        "manager_attached": true,
+        "plan_digest": "dfaa6af72aa6e71b5600e1b5b9ec61b729eb056a9d2caeb946ef571da5386067",
+        "runtime_mode": "VALIDATION",
+        "schema": "llm_pda_runtime_status_v2",
+        "state": "aborted"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:05.343891+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_edge_callback_select",
+      "observed": "Sources selected; raw data preserved.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:05.356117+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_edge_callback_resolve",
+      "observed": "{\n  \"plan_digest\": \"dfaa6af72aa6e71b5600e1b5b9ec61b729eb056a9d2caeb946ef571da5386067\",\n  \"runtime_mode\": \"VALIDATION\"\n}",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:05.412723+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_edge_callback_arm",
+      "observed": "dfaa6af72aa6e71b5600e1b5b9ec61b729eb056a9d2caeb946ef571da5386067",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:05.449323+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_edge_callback_run",
+      "observed": "{\n  \"schema\": \"llm_pda_command_receipt_v1\",\n  \"command\": \"start\",\n  \"sequence\": 34,\n  \"epoch\": 1,\n  \"state\": \"running\"\n}",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:05.483436+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_edge_callback_reset",
+      "observed": "true",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:06.203917+00:00"
+    },
+    {
+      "expected": "same plan ARMED, transient state cleared",
+      "name": "u2_edge_repeated_reset_1",
+      "observed": {
+        "closed": false,
+        "epoch": 2,
+        "event_sequence": 35,
+        "manager_attached": true,
+        "plan_digest": "dfaa6af72aa6e71b5600e1b5b9ec61b729eb056a9d2caeb946ef571da5386067",
+        "runtime_mode": "VALIDATION",
+        "schema": "llm_pda_runtime_status_v2",
+        "state": "armed"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:06.264308+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_edge_callback_abort",
+      "observed": "{\n  \"schema\": \"llm_pda_command_receipt_v1\",\n  \"command\": \"abort\",\n  \"sequence\": 36,\n  \"epoch\": 2,\n  \"state\": \"aborted\"\n}",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:06.265884+00:00"
+    },
+    {
+      "expected": "authoring restored and logging finalized",
+      "name": "u2_edge_repeated_abort_1",
+      "observed": {
+        "closed": false,
+        "epoch": 2,
+        "event_sequence": 36,
+        "manager_attached": true,
+        "plan_digest": "dfaa6af72aa6e71b5600e1b5b9ec61b729eb056a9d2caeb946ef571da5386067",
+        "runtime_mode": "VALIDATION",
+        "schema": "llm_pda_runtime_status_v2",
+        "state": "aborted"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:06.265884+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_edge_callback_select",
+      "observed": "Sources selected; raw data preserved.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:06.276207+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_edge_callback_resolve",
+      "observed": "{\n  \"plan_digest\": \"dfaa6af72aa6e71b5600e1b5b9ec61b729eb056a9d2caeb946ef571da5386067\",\n  \"runtime_mode\": \"VALIDATION\"\n}",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:06.328231+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_edge_callback_arm",
+      "observed": "dfaa6af72aa6e71b5600e1b5b9ec61b729eb056a9d2caeb946ef571da5386067",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:06.359139+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_edge_callback_run",
+      "observed": "{\n  \"schema\": \"llm_pda_command_receipt_v1\",\n  \"command\": \"start\",\n  \"sequence\": 42,\n  \"epoch\": 2,\n  \"state\": \"running\"\n}",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:06.391269+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_edge_callback_reset",
+      "observed": "true",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:06.754351+00:00"
+    },
+    {
+      "expected": "same plan ARMED, transient state cleared",
+      "name": "u2_edge_repeated_reset_2",
+      "observed": {
+        "closed": false,
+        "epoch": 3,
+        "event_sequence": 43,
+        "manager_attached": true,
+        "plan_digest": "dfaa6af72aa6e71b5600e1b5b9ec61b729eb056a9d2caeb946ef571da5386067",
+        "runtime_mode": "VALIDATION",
+        "schema": "llm_pda_runtime_status_v2",
+        "state": "armed"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:06.813828+00:00"
+    },
+    {
+      "expected": "callback succeeds",
+      "name": "u2_edge_callback_abort",
+      "observed": "{\n  \"schema\": \"llm_pda_command_receipt_v1\",\n  \"command\": \"abort\",\n  \"sequence\": 44,\n  \"epoch\": 3,\n  \"state\": \"aborted\"\n}",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:06.814822+00:00"
+    },
+    {
+      "expected": "authoring restored and logging finalized",
+      "name": "u2_edge_repeated_abort_2",
+      "observed": {
+        "closed": false,
+        "epoch": 3,
+        "event_sequence": 44,
+        "manager_attached": true,
+        "plan_digest": "dfaa6af72aa6e71b5600e1b5b9ec61b729eb056a9d2caeb946ef571da5386067",
+        "runtime_mode": "VALIDATION",
+        "schema": "llm_pda_runtime_status_v2",
+        "state": "aborted"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:06.815824+00:00"
+    },
+    {
+      "expected": "all old manager owners released",
+      "name": "u2_edge_released_old_callbacks",
+      "observed": {
+        "hub_closed": true,
+        "leases": [],
+        "subscription": null
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:57:06.819328+00:00"
+    },
+    {
+      "expected": "one new UI owner, old callbacks absent",
+      "name": "u2_edge_reenable_one_new_gui",
+      "observed": 0,
+      "status": "FAIL",
+      "timestamp_utc": "2026-09-12T05:57:08.115942+00:00"
+    }
+  ],
+  "cleanup": {
+    "stage_close_result": [
+      true,
+      ""
+    ],
+    "stage_closed": true,
+    "timeline_stopped": true
+  },
+  "evidence_path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0014\\qa_cycle_3\\tier4_kit\\20260912T055657305Z-75a0a4a9fb7742599645124363da1fd7\\task_0014_evidence.json",
+  "exception": {
+    "message": "u2_edge_reenable_one_new_gui: expected='one new UI owner, old callbacks absent', observed=0",
+    "traceback": "Traceback (most recent call last):\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0014/qa_cycle_3/task_0014_edge_probe.py\", line 847, in main\n    await u2_live_edges(evidence, repo_root, run_id)\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0014/qa_cycle_3/task_0014_edge_probe.py\", line 794, in u2_live_edges\n    check(evidence,'u2_edge_reenable_one_new_gui',len(new_editors)==1 and old._subscription is None,'one new UI owner, old callbacks absent',len(new_editors))\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0014/qa_cycle_3/task_0014_edge_probe.py\", line 61, in check\n    raise ProbeFailure(f\"{name}: expected={expected!r}, observed={observed!r}\")\nProbeFailure: u2_edge_reenable_one_new_gui: expected='one new UI owner, old callbacks absent', observed=0\n",
+    "type": "ProbeFailure"
+  },
+  "finished_utc": "2026-09-12T05:57:12.944572+00:00",
+  "run_id": "20260912T055657305Z-75a0a4a9fb7742599645124363da1fd7",
+  "schema": "llm_pda_task_0014_kit_probe_v1",
+  "started_utc": "2026-09-12T05:57:03.679922+00:00",
+  "status": "FAIL",
+  "tier": 4
+}

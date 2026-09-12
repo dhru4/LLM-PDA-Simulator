@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import omni.kit.app
 import omni.ui as ui
@@ -16,6 +17,7 @@ from .scenario_model import (
     safe_filename,
 )
 from .study_service import StudyService
+from .study_workflow import StudyWorkflow, SOURCE_TYPES, inspect_recording, deployment_report, package_version
 from .runtime_mode import RuntimeMode
 from .condition_model import (
     DEFAULT_CONDITION,
@@ -47,6 +49,10 @@ class ScenarioEditor:
         self._external_status = parent_set_status
         self.manager = None
         self.manager_stage = None
+        self.workflow = None
+        self.application_role = "researcher"
+        self.researcher_frame = None
+        self.readonly_frame = None
         self._ui_subscription = None
         self._ui_elapsed = 0.0
         self._loaded_scenario = normalize_scenario(DEFAULTS)
@@ -113,6 +119,7 @@ class ScenarioEditor:
                 pass
         self.manager = None
         self.manager_stage = None
+        self.workflow = None
         self.vehicle_widgets.clear()
 
     def _set_status(self, text):
@@ -143,9 +150,141 @@ class ScenarioEditor:
 
         self.manager = StudyService.for_stage(stage)
         self.manager_stage = stage
+        self.workflow = StudyWorkflow(self.manager, role=self.application_role,
+            draft_location=EXPERIMENT_DIR, output_location=EXPERIMENT_DIR)
         return self.manager
 
+    def set_application_role(self, role):
+        if role not in ("researcher", "participant", "observer"):
+            raise ValueError("Unknown application view.")
+        self.application_role = role
+        if self.workflow is not None:
+            self.workflow.role = role
+        if self.researcher_frame is not None:
+            self.researcher_frame.visible = role == "researcher"
+        if self.readonly_frame is not None:
+            self.readonly_frame.visible = role != "researcher"
+        # Existing HMI window remains the sole participant-facing warning owner.
+        if self.readonly_label is not None:
+            self.readonly_label.text = "" if role == "participant" else "Observer"
+
+    def _require_researcher(self):
+        if self.application_role != "researcher":
+            raise PermissionError("Read-only application view.")
+
+    def _require_legacy_authoring(self):
+        self._require_researcher()
+        if self.workflow is not None and self.workflow.frozen:
+            raise RuntimeError("Study plan is frozen. Abort before editing or using legacy trial controls.")
+
     def build_ui(self):
+        self.readonly_label = None
+        self.readonly_frame = ui.VStack(visible=False, height=0)
+        with self.readonly_frame:
+            self.readonly_label = ui.Label("", height=20)
+        self.researcher_frame = ui.VStack(height=0)
+        with self.researcher_frame:
+            with ui.HStack(height=24):
+                for role in ("participant", "observer"):
+                    ui.Button(role.title() + " view", clicked_fn=lambda r=role: self.set_application_role(r))
+            self._build_study_ui()
+            with ui.CollapsableFrame("Legacy Scenario / Condition editor", collapsed=True):
+                self._build_legacy_ui()
+
+    def _build_study_ui(self):
+        self.study_source_models = {}
+        with ui.CollapsableFrame("Study Studio", collapsed=False):
+            with ui.VStack(spacing=4, height=0):
+                ui.Label("Explicit local sources; resolve freezes the plan. RESET preserves it; ABORT permits authoring.")
+                for name in SOURCE_TYPES:
+                    with ui.HStack(height=24):
+                        ui.Label(name.replace("_", " ").title(), width=125)
+                        model = ui.SimpleStringModel("")
+                        self.study_source_models[name] = model
+                        ui.StringField(model)
+                self.bundle_model = ui.SimpleStringModel(str(EXPERIMENT_DIR / "study_bundle.json"))
+                with ui.HStack(height=24):
+                    ui.Label("Bundle path", width=125)
+                    ui.StringField(self.bundle_model)
+                    ui.Button("SELECT SOURCES", clicked_fn=lambda: self._study_action("select"))
+                with ui.HStack(height=25):
+                    ui.Button("LOAD BUNDLE", clicked_fn=lambda: self._study_action("load"))
+                    ui.Button("SAVE NEW BUNDLE", clicked_fn=lambda: self._study_action("save"))
+                    ui.Button("VALIDATE", clicked_fn=lambda: self._study_action("validate"))
+                    ui.Button("PREFLIGHT", clicked_fn=lambda: self._study_action("preflight"))
+                self.study_mode_combo = ui.ComboBox(0, "AUTHORING", "PARTICIPANT", "VALIDATION", "REPLAY")
+                with ui.HStack(height=24):
+                    ui.Label("Seed / Plan ID", width=125)
+                    self.study_seed_model = ui.SimpleIntModel(1)
+                    ui.IntField(self.study_seed_model, width=80)
+                    self.study_plan_model = ui.SimpleStringModel("")
+                    ui.StringField(self.study_plan_model)
+                with ui.HStack(height=25):
+                    for title, action in (("RESOLVE", "resolve"), ("ARM", "arm"), ("RUN", "run"),
+                                          ("RESET", "reset"), ("ABORT", "abort")):
+                        ui.Button(title, clicked_fn=lambda a=action: self._study_action(a))
+                self.study_status_label = ui.Label("Select explicit sources or load an existing bundle.", word_wrap=True, height=0)
+                with ui.CollapsableFrame("Local evidence / deployment checks", collapsed=True):
+                    with ui.VStack(spacing=4, height=0):
+                        self.recording_model = ui.SimpleStringModel("")
+                        ui.StringField(self.recording_model)
+                        ui.Button("INSPECT RECORDING", clicked_fn=lambda: self._study_action("inspect"))
+                        self.saved_scene_model = ui.SimpleStringModel("")
+                        ui.StringField(self.saved_scene_model)
+                        self.saved_manifest_model = ui.SimpleStringModel("")
+                        ui.StringField(self.saved_manifest_model)
+                        ui.Button("CHECK LOCAL DEPLOYMENT", clicked_fn=lambda: self._study_action("deployment"))
+                        ui.Label("Static local checks only; no playback, lab or hardware acceptance.", word_wrap=True)
+
+    def _study_action(self, action):
+        try:
+            self._require_researcher()
+            service = self._ensure_manager()
+            workflow = self.workflow
+            if action == "select":
+                workflow.select_sources({name: model.get_value_as_string() for name, model in self.study_source_models.items()})
+                result = "Sources selected; raw data preserved."
+            elif action == "load":
+                workflow.load_bundle(self.bundle_model.get_value_as_string())
+                result = "Bundle loaded and source digests verified."
+            elif action == "save":
+                workflow.save_bundle(self.bundle_model.get_value_as_string())
+                result = "New bundle saved."
+            elif action == "validate":
+                result = workflow.validate()
+            elif action == "preflight":
+                result = workflow.preflight()
+            elif action == "resolve":
+                plan = workflow.resolve(mode=("AUTHORING", "PARTICIPANT", "VALIDATION", "REPLAY")[_combo_index(self.study_mode_combo)],
+                    seed=self.study_seed_model.get_value_as_int(), plan_id=self.study_plan_model.get_value_as_string())
+                result = {"plan_digest": plan.content_digest, "runtime_mode": plan.runtime_mode.value}
+            elif action == "arm":
+                result = workflow.arm().content_digest
+            elif action == "run":
+                context = self._experiment_context()
+                if not context["participant_id"] or not context["session_id"] or context["trial_number"] < 1:
+                    raise ValueError("Enter the existing Session participant/session IDs and valid trial number.")
+                context["condition_id"] = workflow.plan.to_dict()["condition"]["condition_id"]
+                result = workflow.start(context).to_dict()
+            elif action == "reset":
+                result = workflow.reset()
+            elif action == "abort":
+                receipt = workflow.abort()
+                result = receipt.to_dict() if hasattr(receipt, "to_dict") else service.status().to_dict()
+            elif action == "inspect":
+                result = inspect_recording(self.recording_model.get_value_as_string())
+            elif action == "deployment":
+                root = Path(__file__).resolve().parents[1]
+                version = package_version(root / "config/extension.toml")
+                result = deployment_report(root, self.saved_scene_model.get_value_as_string(),
+                    self.saved_manifest_model.get_value_as_string(), EXPERIMENT_DIR, EXPERIMENT_DIR, version)
+            else:
+                raise ValueError("Unknown Study command.")
+            self.study_status_label.text = result if isinstance(result, str) else json.dumps(result, indent=2, default=str)
+        except Exception as exc:
+            self.study_status_label.text = f"{action.upper()} failed: {exc}"
+
+    def _build_legacy_ui(self):
         defaults = self._loaded_scenario
         ego_defaults = defaults["ego"]
 
@@ -745,6 +884,7 @@ class ScenarioEditor:
 
     def _on_start(self):
         try:
+            self._require_legacy_authoring()
             manager = self._ensure_manager()
             context = self._experiment_context()
             if not context["participant_id"]:
@@ -777,6 +917,10 @@ class ScenarioEditor:
 
     def _on_reset_trial(self):
         try:
+            self._require_researcher()
+            if self.workflow is not None and self.workflow.frozen:
+                self.workflow.reset()
+                return
             manager = self._ensure_manager()
             if not manager.is_applied or manager.active_scenario is None:
                 scenario = self._read_ui()
@@ -798,6 +942,7 @@ class ScenarioEditor:
 
     def _on_preview_condition(self):
         try:
+            self._require_legacy_authoring()
             manager = self._ensure_manager()
             record = manager.preview_condition(self._read_condition_ui())
             modalities = ", ".join(record.get("modalities", [])) or "none"
@@ -807,6 +952,7 @@ class ScenarioEditor:
 
     def _on_clear_hmi(self):
         try:
+            self._require_legacy_authoring()
             if self.manager is not None:
                 self.manager.clear_hmi()
             self._set_status("Active HMI outputs cleared.")
@@ -829,6 +975,7 @@ class ScenarioEditor:
 
     def _on_save_condition(self):
         try:
+            self._require_legacy_authoring()
             condition = self._read_condition_ui()
             stage = omni.usd.get_context().get_stage()
             if self.manager is not None and stage is self.manager_stage:
@@ -853,6 +1000,11 @@ class ScenarioEditor:
             self._set_status(f"SAVE CONDITION failed: {exc}")
 
     def _on_load_condition(self):
+        try:
+            self._require_legacy_authoring()
+        except Exception as exc:
+            self._set_status(str(exc))
+            return
         path = self._condition_path()
         try:
             with path.open("r", encoding="utf-8") as f:
@@ -867,6 +1019,7 @@ class ScenarioEditor:
 
     def _on_next_trial(self):
         try:
+            self._require_legacy_authoring()
             if self.manager is not None:
                 state = self.manager.trial_status()["state"]
                 if state in ("AUTOMATED_DRIVING", "HAZARD", "TOR", "MANUAL_DRIVING"):
@@ -880,6 +1033,10 @@ class ScenarioEditor:
 
     def _on_abort(self):
         try:
+            self._require_researcher()
+            if self.workflow is not None and self.workflow.frozen:
+                self.workflow.abort()
+                return
             if self.manager is not None:
                 self.manager.abort_trial()
             self._set_status("Trial aborted. Any active log was saved with final state ABORTED.")
@@ -892,6 +1049,7 @@ class ScenarioEditor:
 
     def _on_save(self):
         try:
+            self._require_legacy_authoring()
             scenario = self._read_ui()
             path = self._scenario_path()
             SCENARIO_DIR.mkdir(parents=True, exist_ok=True)
@@ -903,6 +1061,11 @@ class ScenarioEditor:
             self._set_status(f"SAVE failed: {exc}")
 
     def _on_load(self):
+        try:
+            self._require_legacy_authoring()
+        except Exception as exc:
+            self._set_status(str(exc))
+            return
         path = self._scenario_path()
         try:
             with path.open("r", encoding="utf-8") as f:
@@ -945,6 +1108,8 @@ class ScenarioEditor:
         self._refresh_monitor()
 
     def _refresh_monitor(self):
+        if self.application_role == "observer" and self.workflow is not None and self.readonly_label is not None:
+            self.readonly_label.text = "Observer: " + self.workflow.projection()["state"]
         if self.monitor_label is None:
             return
 
@@ -959,6 +1124,7 @@ class ScenarioEditor:
                 pass
             self.manager = None
             self.manager_stage = None
+            self.workflow = None
 
         if stage is None:
             self.monitor_label.text = "Stage: NOT OPEN\nOpen the saved LLM-PDA simulator scene."
