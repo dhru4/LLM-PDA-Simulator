@@ -233,6 +233,7 @@ class PlatformRuntime:
         runtime_mode: RuntimeMode | str,
         raw_scenario: Any = None,
         raw_condition: Any = None,
+        device_plan: Any = None,
     ) -> CommandReceipt:
         self._require_state("arm", (RuntimeState.RESOLVED,))
         if plan_digest != self._plan_digest:
@@ -248,8 +249,11 @@ class PlatformRuntime:
                 "arm requires both scenario and condition snapshots together."
             )
         if self._manager is not None and raw_scenario is not None:
+            prepare_kwargs = {"runtime_mode": mode}
+            if device_plan is not None:
+                prepare_kwargs["device_plan"] = device_plan
             result = self._manager.prepare_trial(
-                raw_scenario, raw_condition, runtime_mode=mode
+                raw_scenario, raw_condition, **prepare_kwargs
             )
             if not result[0]:
                 raise CommandRejectedError(
@@ -271,6 +275,17 @@ class PlatformRuntime:
             self._accept("start_fault", RuntimeState.FAULTED)
             raise
         return self._accept("start", RuntimeState.RUNNING)
+
+    def configure_devices(self, bindings, adapters, *, mappings=None, host_clock=None) -> None:
+        """Configure the manager-owned U1 hub before runtime resolution/arming."""
+        self._require_state(
+            "configure_devices",
+            (RuntimeState.EMPTY, RuntimeState.LOADED, RuntimeState.VALIDATED, RuntimeState.PREFLIGHTED),
+        )
+        manager = self._require_manager()
+        manager.configure_device_hub(
+            bindings, adapters, mappings=mappings, host_clock=host_clock
+        )
 
     def pause(self) -> None:
         self._require_open()

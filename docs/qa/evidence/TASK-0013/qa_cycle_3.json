@@ -1,0 +1,45 @@
+{
+  "schema": "llm_pda_task_0013_qa_cycle_v1",
+  "task_id": "TASK-0013",
+  "qa_cycle": 3,
+  "repair_cycle": 2,
+  "overall_verdict": "FAIL",
+  "first_failing_tier": 3,
+  "classification_recommendation": "TEST_ERROR",
+  "pre_qa": {
+    "result": "PRE_QA_READY",
+    "anchor_sha256": "a32149aa5371015284cc79d3f87dc663eb00e797bfdac2cae7eef2325218ca09",
+    "obligation_digest": "785a3ecfe9059d139e74ae232ffd57d997ceb80e99be0e7aece1a661763f8c85",
+    "required_checks": "PASS: PREQA-001 through PREQA-028",
+    "evidence": "docs/qa/evidence/TASK-0013/qa_cycle_3/independent_pre_qa_replay.json"
+  },
+  "tier_1": {
+    "status": "PASS",
+    "validate_project": "PASS: 29 Python modules, 8 scenarios, 5 conditions",
+    "validate_usd_paths": "PASS",
+    "unittest_discovery": "PASS: 185 tests",
+    "build_sha256": "b8a15dccd1c9eeab3b9c183f13e93ca99aec22a994781e0c2b6db30cddcac842",
+    "scope_and_protected_paths": "PASS",
+    "evidence": "docs/qa/evidence/TASK-0013/qa_cycle_3"
+  },
+  "tier_2": {
+    "status": "PASS",
+    "run_id": "20260912T042811269Z-a3c57bd11d5b463fa6060d1d8a6e4b3c",
+    "observed": "all required Kit checks, exact repository provenance, lifecycle release, stable log capture, zero unexpected errors, natural exit 0",
+    "evidence": "docs/qa/evidence/TASK-0013/qa_cycle_3/tier2_smoke/20260912T042811269Z-a3c57bd11d5b463fa6060d1d8a6e4b3c"
+  },
+  "tier_3": {
+    "status": "FAIL",
+    "run_id": "20260912T042841503Z-02ef7e8bde26464db49f4b18597754fb",
+    "failed_test": "legacy_tor_manual_no_warning_parity",
+    "expected": "QA-only probe required serialized trial state MANUAL",
+    "observed": "trial_status serialized state as MANUAL_DRIVING; automation_active was false and HMI last_warning had presented=false with an empty modalities list",
+    "cleanup": "PASS: timeline stopped, stage closed, natural process exit 1, no busy-TaskGroup assertion/modal recurrence, no Kit process remained",
+    "evidence": "docs/qa/evidence/TASK-0013/qa_cycle_3/tier3_kit/20260912T042841503Z-02ef7e8bde26464db49f4b18597754fb"
+  },
+  "tier_4": {
+    "status": "NOT_EXECUTED",
+    "reason": "strict stop-at-first-failing-tier rule"
+  },
+  "recommended_route": "TEST_ERROR to Orchestrator; required Tier 4 is not executed, so PASS is prohibited"
+}

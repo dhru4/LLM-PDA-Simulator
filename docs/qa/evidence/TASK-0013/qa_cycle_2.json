@@ -1,0 +1,45 @@
+{
+  "schema": "llm_pda_task_0013_qa_cycle_v1",
+  "task_id": "TASK-0013",
+  "qa_cycle": 2,
+  "repair_cycle": 1,
+  "overall_verdict": "FAIL",
+  "first_failing_tier": 3,
+  "classification_recommendation": "TEST_ERROR",
+  "pre_qa": {
+    "result": "PRE_QA_READY",
+    "anchor_sha256": "a32149aa5371015284cc79d3f87dc663eb00e797bfdac2cae7eef2325218ca09",
+    "obligation_digest": "785a3ecfe9059d139e74ae232ffd57d997ceb80e99be0e7aece1a661763f8c85",
+    "evidence": "docs/qa/evidence/TASK-0013/qa_cycle_2/independent_pre_qa_replay.json"
+  },
+  "tier_1": {
+    "status": "PASS",
+    "validate_project": "PASS: 29 Python modules, 8 scenarios, 5 conditions",
+    "validate_usd_paths": "PASS",
+    "unittest_discovery": "PASS: 185 tests",
+    "build_sha256": "b8a15dccd1c9eeab3b9c183f13e93ca99aec22a994781e0c2b6db30cddcac842",
+    "scope_and_protected_paths": "PASS",
+    "evidence": "docs/qa/evidence/TASK-0013/qa_cycle_2"
+  },
+  "tier_2": {
+    "status": "PASS",
+    "run_id": "20260912T042050656Z-de092ea0eb864780959b63e3b5734f17",
+    "observed": "all ten Kit checks, exact repository provenance, lifecycle release, stable log capture, zero unexpected errors, natural exit 0",
+    "evidence": "docs/qa/evidence/TASK-0013/qa_cycle_2/tier2_smoke/20260912T042050656Z-de092ea0eb864780959b63e3b5734f17"
+  },
+  "tier_3": {
+    "status": "FAIL",
+    "run_id": "20260912T042126859Z-b5874fa3b592402bb7baa100982398b3",
+    "failed_test": "legacy_tor_manual_no_warning_parity",
+    "expected": "accept trial_status state serialized as MANUAL",
+    "observed": "runtime reached manual/no-warning behavior, but QA-only probe dereferenced .value on the already serialized string",
+    "traceback": "AttributeError: 'str' object has no attribute 'value' at task_0013_kit_probe.py line 194",
+    "cleanup": "PASS: stage closed, timeline stopped, natural process exit 1, no busy-TaskGroup assertion/modal, no Kit process remained",
+    "evidence": "docs/qa/evidence/TASK-0013/qa_cycle_2/tier3_kit/20260912T042126859Z-b5874fa3b592402bb7baa100982398b3"
+  },
+  "tier_4": {
+    "status": "NOT_EXECUTED",
+    "reason": "strict stop-at-first-failing-tier rule"
+  },
+  "recommended_route": "QA Agent corrects only the QA probe state assertion and starts a new strict cycle from Tier 1"
+}

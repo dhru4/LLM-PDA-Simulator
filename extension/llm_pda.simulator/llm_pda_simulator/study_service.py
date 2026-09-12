@@ -7,11 +7,14 @@ from typing import Any, ClassVar, Optional
 from .platform_contracts import (
     ConditionDefinition,
     LabProfile,
+    LabProfileV2,
     ResolvedTrialPlan,
+    ResolvedTrialPlanV3,
     ScenarioDefinition,
     SceneInterfaceManifest,
     StudyDefinition,
     resolve_trial_plan,
+    resolve_trial_plan_v3,
 )
 from .platform_runtime import PlatformRuntime, RuntimeEvent, RuntimeStatus
 from .runtime_mode import RuntimeMode
@@ -74,12 +77,13 @@ class StudyService:
                 StudyDefinition,
                 ScenarioDefinition,
                 ConditionDefinition,
-                LabProfile,
+                LabProfile | LabProfileV2,
                 SceneInterfaceManifest,
             ]
         ] = None
-        self._resolved_plan: Optional[ResolvedTrialPlan] = None
-        self._armed_plan: Optional[ResolvedTrialPlan] = None
+        self._resolved_plan: Optional[ResolvedTrialPlan | ResolvedTrialPlanV3] = None
+        self._armed_plan: Optional[ResolvedTrialPlan | ResolvedTrialPlanV3] = None
+        self._device_mappings = {}
 
     @classmethod
     def for_stage(cls, stage: Any, *, manager_factory: Any = None) -> "StudyService":
@@ -90,23 +94,25 @@ class StudyService:
         study: StudyDefinition,
         scenario: ScenarioDefinition,
         condition: ConditionDefinition,
-        lab_profile: LabProfile,
+        lab_profile: LabProfile | LabProfileV2,
         scene_manifest: SceneInterfaceManifest,
     ) -> None:
         expected = (
             (study, StudyDefinition, "study"),
             (scenario, ScenarioDefinition, "scenario"),
             (condition, ConditionDefinition, "condition"),
-            (lab_profile, LabProfile, "lab_profile"),
             (scene_manifest, SceneInterfaceManifest, "scene_manifest"),
         )
         for value, expected_type, name in expected:
             if not isinstance(value, expected_type):
                 raise TypeError(f"{name} must be a {expected_type.__name__}.")
+        if not isinstance(lab_profile, (LabProfile, LabProfileV2)):
+            raise TypeError("lab_profile must be a LabProfile or LabProfileV2.")
         self._runtime.load()
         self._definitions = (study, scenario, condition, lab_profile, scene_manifest)
         self._resolved_plan = None
         self._armed_plan = None
+        self._device_mappings = {}
 
     def _require_definitions(self):
         if self._definitions is None:
@@ -135,7 +141,17 @@ class StudyService:
         capabilities = {}
         roles = {}
         try:
-            capabilities = dict(lab_profile.resolve_required(study.required_capabilities))
+            if isinstance(lab_profile, LabProfileV2):
+                resolved_devices = lab_profile.resolve_bindings()
+                missing_declared = sorted(set(study.required_capabilities).difference(resolved_devices))
+                if missing_declared:
+                    raise ValueError("Required capability resolution failed (missing: " + ", ".join(missing_declared) + ").")
+                capabilities = {
+                    key: (value.binding_id if value is not None else "optional.absent")
+                    for key, value in resolved_devices.items()
+                }
+            else:
+                capabilities = dict(lab_profile.resolve_required(study.required_capabilities))
         except ValueError as exc:
             errors.append(str(exc))
         try:
@@ -149,15 +165,37 @@ class StudyService:
             self._runtime.preflight()
         return report
 
-    def resolve(self, *, seed: int, plan_id: str) -> ResolvedTrialPlan:
+    def resolve(self, *, seed: int, plan_id: str) -> ResolvedTrialPlan | ResolvedTrialPlanV3:
         mode = self._runtime.status().runtime_mode
         if mode is None:
             raise RuntimeError("Select an explicit runtime mode before resolution.")
-        plan = resolve_trial_plan(
-            *self._require_definitions(),
+        study, scenario, condition, lab_profile, scene_manifest = self._require_definitions()
+        legacy_profile = lab_profile
+        if isinstance(lab_profile, LabProfileV2):
+            device_resolution = lab_profile.resolve_bindings()
+            legacy_profile = LabProfile(
+                lab_profile.profile_id,
+                {
+                    key: value.binding_id
+                    for key, value in device_resolution.items()
+                    if value is not None
+                },
+            )
+        base_plan = resolve_trial_plan(
+            study, scenario, condition, legacy_profile, scene_manifest,
             seed=seed,
             plan_id=plan_id,
             runtime_mode=mode,
+        )
+        plan = (
+            resolve_trial_plan_v3(
+                base_plan,
+                lab_profile,
+                device_seed=seed,
+                clock_mappings=self._device_mappings,
+            )
+            if isinstance(lab_profile, LabProfileV2)
+            else base_plan
         )
         self._runtime.resolve(plan.content_digest, plan.runtime_mode)
         self._resolved_plan = plan
@@ -166,7 +204,7 @@ class StudyService:
     def select_runtime_mode(self, runtime_mode: RuntimeMode | str) -> RuntimeMode:
         return self._runtime.select_runtime_mode(runtime_mode)
 
-    def arm(self, plan_digest: str) -> ResolvedTrialPlan:
+    def arm(self, plan_digest: str) -> ResolvedTrialPlan | ResolvedTrialPlanV3:
         if self._resolved_plan is None:
             raise RuntimeError("Resolve a trial plan before arming.")
         legacy_snapshots = self._resolved_plan.to_dict()
@@ -175,16 +213,38 @@ class StudyService:
             runtime_mode=self._resolved_plan.runtime_mode,
             raw_scenario=legacy_snapshots["scenario"],
             raw_condition=legacy_snapshots["condition"],
+            device_plan=(
+                {
+                    key: legacy_snapshots[key]
+                    for key in (
+                        "lab_profile_v2", "resolved_device_bindings",
+                        "device_seed", "device_profile_digest", "clock_mappings",
+                    )
+                }
+                if isinstance(self._resolved_plan, ResolvedTrialPlanV3)
+                else None
+            ),
         )
         self._armed_plan = self._resolved_plan
         return self._armed_plan
 
     @property
-    def armed_plan(self) -> Optional[ResolvedTrialPlan]:
+    def armed_plan(self) -> Optional[ResolvedTrialPlan | ResolvedTrialPlanV3]:
         return self._armed_plan
 
     def start(self, experiment_context: Optional[dict[str, Any]] = None) -> Any:
         return self._runtime.start(experiment_context)
+
+    def configure_devices(self, adapters, *, mappings=None, host_clock=None) -> None:
+        _, _, _, profile, _ = self._require_definitions()
+        if not isinstance(profile, LabProfileV2):
+            raise RuntimeError("Device configuration requires LabProfile v2.")
+        resolved = profile.resolve_bindings()
+        bindings = tuple(value for value in resolved.values() if value is not None)
+        self._runtime.configure_devices(
+            bindings, adapters, mappings=mappings, host_clock=host_clock
+        )
+        self._device_mappings = dict(mappings or {})
 
     def pause(self) -> None:
         return self._runtime.pause()

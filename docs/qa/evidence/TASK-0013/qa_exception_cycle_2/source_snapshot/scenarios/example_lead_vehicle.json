@@ -1,0 +1,66 @@
+{
+  "schema": "llm_pda_scenario_v1",
+  "software_version": "0.7.0",
+  "scenario_name": "example_lead_vehicle",
+  "random_seed": 1001,
+  "ego_reference_speed_mps": 12.0,
+  "ego": {
+    "automated_on_run": true,
+    "target_lane": "center",
+    "start_z_m": 0.0,
+    "target_speed_mps": 12.0,
+    "lane_hold_enabled": true,
+    "speed_deadband_mps": 0.2,
+    "speed_kp_throttle": 0.06,
+    "speed_kp_brake": 0.12,
+    "speed_feedforward": 0.12,
+    "max_throttle": 0.65,
+    "max_brake": 0.6,
+    "lane_kp": 0.12,
+    "heading_kp": 0.75,
+    "max_steer": 0.22,
+    "positive_steer_world_x_sign": 1.0
+  },
+  "traffic": {
+    "CenterFrontVehicle": {
+      "enabled": true,
+      "lane": "center",
+      "relation": "front",
+      "placement_mode": "TTC",
+      "placement_value": 5.0,
+      "speed_mps": 8.0
+    },
+    "LeftFrontVehicle": {
+      "enabled": true,
+      "lane": "left",
+      "relation": "front",
+      "placement_mode": "Gap",
+      "placement_value": 30.0,
+      "speed_mps": 11.0
+    },
+    "LeftRearVehicle": {
+      "enabled": true,
+      "lane": "left",
+      "relation": "rear",
+      "placement_mode": "Gap",
+      "placement_value": 25.0,
+      "speed_mps": 11.0
+    },
+    "RightFrontVehicle": {
+      "enabled": true,
+      "lane": "right",
+      "relation": "front",
+      "placement_mode": "Gap",
+      "placement_value": 32.0,
+      "speed_mps": 10.5
+    },
+    "RightRearVehicle": {
+      "enabled": true,
+      "lane": "right",
+      "relation": "rear",
+      "placement_mode": "Gap",
+      "placement_value": 28.0,
+      "speed_mps": 11.0
+    }
+  }
+}

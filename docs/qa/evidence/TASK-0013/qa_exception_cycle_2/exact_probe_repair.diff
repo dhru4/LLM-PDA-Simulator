@@ -1,0 +1,20 @@
+diff --git a/docs/qa/evidence/TASK-0013/qa_exception_cycle_1/task_0013_kit_probe.py b/docs/qa/evidence/TASK-0013/qa_exception_cycle_2/task_0013_kit_probe.py
+index 8024891..0434147 100644
+--- a/docs/qa/evidence/TASK-0013/qa_exception_cycle_1/task_0013_kit_probe.py
++++ b/docs/qa/evidence/TASK-0013/qa_exception_cycle_2/task_0013_kit_probe.py
+@@ -334,13 +334,13 @@ async def tier3(evidence, repo_root, run_id):
+         optional_events = [item.event_type for item in manager.device_hub.events()]
+         optional_ok = (
+             timeline.is_playing() and manager.logger.active
+-            and str(manager.trial_state.state.value) != "ABORTED"
++            and str(manager.trial_state.state) != "ABORTED"
+             and optional_events.count("device_loss") == 1
+         )
+         check(evidence, "optional_loss_continue_degraded", optional_ok,
+               "trial remains active with one observable loss", {
+                   "timeline_playing": timeline.is_playing(), "logger_active": manager.logger.active,
+-                  "state": manager.trial_state.state.value, "hub_event_types": optional_events,
++                  "state": manager.trial_state.state, "hub_event_types": optional_events,
+               })
+         manager.abort_trial()
+         manager.shutdown()

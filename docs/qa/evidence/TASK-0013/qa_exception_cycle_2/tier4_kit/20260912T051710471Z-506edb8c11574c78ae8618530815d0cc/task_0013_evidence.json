@@ -1,0 +1,254 @@
+{
+  "checks": [
+    {
+      "expected": {
+        "enabled_id": "llm_pda.simulator-0.8.0",
+        "root": "D:\\ov\\LLM-PDA-Simulator\\extension\\llm_pda.simulator"
+      },
+      "name": "repository_extension_provenance",
+      "observed": {
+        "enabled_id": "llm_pda.simulator-0.8.0",
+        "module": "D:\\ov\\LLM-PDA-Simulator\\extension\\llm_pda.simulator\\llm_pda_simulator\\device_hub.py"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:17:16.100287+00:00"
+    },
+    {
+      "expected": true,
+      "name": "scene_open",
+      "observed": [
+        true,
+        ""
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:17:16.794770+00:00"
+    },
+    {
+      "expected": "D:\\ov\\LLM-PDA-Simulator\\scenes\\highway_v4_physics.usda",
+      "name": "stage_identifier",
+      "observed": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:17:16.868249+00:00"
+    },
+    {
+      "expected": 4,
+      "name": "malformed_and_secret_values_fail_closed",
+      "observed": [
+        "DeviceContractError",
+        "DeviceContractError",
+        "DeviceContractError",
+        "ValueError"
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:17:16.872253+00:00"
+    },
+    {
+      "expected": "exact digest rejection",
+      "name": "forged_plan_digest_rejected",
+      "observed": "arm requires the exact resolved plan digest.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:17:16.872750+00:00"
+    },
+    {
+      "expected": {
+        "mapping_reason": "mapping_revision_mismatch",
+        "rejected": [
+          "duplicate",
+          "invalid_channel",
+          "invalid_unit",
+          "out_of_order",
+          "reset_epoch_mismatch"
+        ]
+      },
+      "name": "invalid_order_epoch_and_revision_provenance",
+      "observed": {
+        "records": [
+          {
+            "adapter_sequence": 1,
+            "binding_id": "batch",
+            "channel_id": "x",
+            "connection_epoch": 1,
+            "event_type": "sample",
+            "host_receive_monotonic_ns": 5000,
+            "ingress_sequence": 1,
+            "mapped_timestamp_ns": 910,
+            "mapping_reason": "valid",
+            "mapping_revision": 1,
+            "mapping_uncertainty_ns": 3,
+            "mapping_valid": true,
+            "phase": "post_scenario_update_pre_log",
+            "reset_epoch": 0,
+            "simulation_step": 1,
+            "simulation_time_ns": 1,
+            "source_timestamp_ns": 10,
+            "unit": "u",
+            "value": 1
+          },
+          {
+            "adapter_sequence": 6,
+            "binding_id": "batch",
+            "channel_id": "x",
+            "connection_epoch": 1,
+            "event_type": "sample",
+            "host_receive_monotonic_ns": 5000,
+            "ingress_sequence": 7,
+            "mapped_timestamp_ns": null,
+            "mapping_reason": "mapping_revision_mismatch",
+            "mapping_revision": null,
+            "mapping_uncertainty_ns": null,
+            "mapping_valid": false,
+            "phase": "post_scenario_update_pre_log",
+            "reset_epoch": 0,
+            "simulation_step": 1,
+            "simulation_time_ns": 1,
+            "source_timestamp_ns": 14,
+            "unit": "u",
+            "value": 6
+          }
+        ],
+        "rejected": [
+          "duplicate",
+          "out_of_order",
+          "invalid_channel",
+          "invalid_unit",
+          "reset_epoch_mismatch"
+        ]
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:17:16.874239+00:00"
+    },
+    {
+      "expected": "Mapping revisions must increase.",
+      "name": "mapping_revision_rollback_rejected",
+      "observed": "Mapping revisions must increase.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:17:16.874239+00:00"
+    },
+    {
+      "expected": "raw times retained and mapped values null",
+      "name": "unmapped_time_never_fabricated",
+      "observed": {
+        "adapter_sequence": 1,
+        "binding_id": "unmapped",
+        "channel_id": "x",
+        "connection_epoch": 1,
+        "event_type": "sample",
+        "host_receive_monotonic_ns": 456,
+        "ingress_sequence": 1,
+        "mapped_timestamp_ns": null,
+        "mapping_reason": "mapping_unavailable",
+        "mapping_revision": null,
+        "mapping_uncertainty_ns": null,
+        "mapping_valid": false,
+        "phase": "post_scenario_update_pre_log",
+        "reset_epoch": 0,
+        "simulation_step": 1,
+        "simulation_time_ns": 9,
+        "source_timestamp_ns": 123,
+        "unit": "u",
+        "value": 7
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:17:16.874239+00:00"
+    },
+    {
+      "expected": "8 retained and 120 DROP_NEWEST per epoch",
+      "name": "bounded_maximum_burst_stable_drop_counts",
+      "observed": {
+        "first_accepted": 8,
+        "first_overflow": 120,
+        "first_values": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "second_accepted": 8,
+        "second_overflow": 120,
+        "second_values": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:17:16.884705+00:00"
+    },
+    {
+      "expected": "one exception, one loss, one abort signal",
+      "name": "adapter_exception_and_one_shot_abort_provenance",
+      "observed": {
+        "events": [
+          "configured",
+          "connected",
+          "adapter_exception",
+          "device_loss"
+        ],
+        "losses": [
+          "exception"
+        ]
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:17:16.885202+00:00"
+    },
+    {
+      "expected": "connected prefix a closed once and rolled back",
+      "name": "partial_connect_reverse_rollback",
+      "observed": {
+        "a_closed": 1,
+        "b_closed": 0,
+        "error": "qa_connect_failure",
+        "events": [
+          "configured:a",
+          "configured:b",
+          "connected:a",
+          "connect_rollback:a"
+        ]
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:17:16.885202+00:00"
+    },
+    {
+      "expected": "one loss per reset epoch and idempotent final close",
+      "name": "loss_reset_abort_finalize_cleanup_order",
+      "observed": {
+        "closed": true,
+        "loss_epochs": [
+          0,
+          1
+        ],
+        "losses": [
+          "sequence",
+          "sequence"
+        ]
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:17:16.885699+00:00"
+    }
+  ],
+  "cleanup": {
+    "stage_close_result": [
+      true,
+      ""
+    ],
+    "stage_closed": true,
+    "timeline_stopped": true
+  },
+  "evidence_path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0013\\qa_exception_cycle_2\\tier4_kit\\20260912T051710471Z-506edb8c11574c78ae8618530815d0cc\\task_0013_evidence.json",
+  "exception": null,
+  "finished_utc": "2026-09-12T05:17:17.216500+00:00",
+  "run_id": "20260912T051710471Z-506edb8c11574c78ae8618530815d0cc",
+  "schema": "llm_pda_task_0013_kit_probe_v1",
+  "started_utc": "2026-09-12T05:17:16.096793+00:00",
+  "status": "PASS",
+  "tier": 4
+}

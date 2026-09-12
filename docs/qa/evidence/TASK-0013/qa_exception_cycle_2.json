@@ -1,0 +1,79 @@
+{
+  "schema": "llm_pda_task_0013_qa_exception_cycle_v1",
+  "task_id": "TASK-0013",
+  "qa_cycle": 6,
+  "exception_cycle": 2,
+  "overall_verdict": "PASS",
+  "workflow_outcome": "QA_PASSED",
+  "automatic_repair_history": "3/3 preserved",
+  "retry_circuit_breaker": "TRIPPED preserved",
+  "prior_exception_1": "FAIL preserved",
+  "pre_qa": {
+    "result": "PRE_QA_READY",
+    "anchor_sha256": "a32149aa5371015284cc79d3f87dc663eb00e797bfdac2cae7eef2325218ca09",
+    "obligation_digest": "785a3ecfe9059d139e74ae232ffd57d997ceb80e99be0e7aece1a661763f8c85",
+    "required_checks": "PASS_CURRENT: PREQA-001 through PREQA-028",
+    "evidence": "docs/qa/evidence/TASK-0013/qa_exception_cycle_2/independent_pre_qa_replay.json"
+  },
+  "scope_and_freeze": {
+    "status": "PASS_CURRENT",
+    "frozen_file_count": 86,
+    "changed_production_or_implementation_tests": [],
+    "exact_probe_diff": "only two authorized .value removals; acceptance conditions unchanged",
+    "resume_orchestration": "AST dispatcher selects unchanged optional-loss and remaining Tier-3 suffix; no acceptance statement modified",
+    "evidence": "docs/qa/evidence/TASK-0013/qa_exception_cycle_2/source_freeze_before.json",
+    "post_runtime_evidence": "docs/qa/evidence/TASK-0013/qa_exception_cycle_2/freeze_after_runtime.json"
+  },
+  "reuse_decision": {
+    "pass_reused": [],
+    "reason": "Prior complete dependency fingerprints were insufficient; all applicable checks were freshly executed rather than reused"
+  },
+  "offline": {
+    "status": "PASS_CURRENT",
+    "focused_qa_regression": "2 tests, exact optional-loss AST with canonical strings and unchanged negative cases",
+    "affected_regression": "53 tests",
+    "full_regression": "187 tests",
+    "validate_project": "PASS",
+    "validate_usd_paths": "PASS",
+    "git_diff_check": "PASS",
+    "build_sha256": "d82912fe538d12a8c200b436b5c55f78ed86142f04a8ca912ca2cf9418ce47ba",
+    "evidence": "docs/qa/evidence/TASK-0013/qa_exception_cycle_2/qa_repair_readiness.json"
+  },
+  "failure_first_runtime": {
+    "status": "PASS_CURRENT",
+    "run_id": "20260912T051609902Z-fd9a843b53e849efb4e408def195607b",
+    "check_count": 8,
+    "observed": "optional loss remains active with one loss; repeated manager shutdown releases subscription/logger/hub; reconnect epochs and identity rejection; extension re-enable",
+    "evidence": "docs/qa/evidence/TASK-0013/qa_exception_cycle_2/tier3_kit/20260912T051609902Z-fd9a843b53e849efb4e408def195607b"
+  },
+  "tier_3": {
+    "status": "PASS_CURRENT",
+    "run_id": "20260912T051641020Z-f533dfe541734ee29252760b5860b5cc",
+    "check_count": 19,
+    "observed": "one callback-free DeviceHub; legacy Participant/TOR/no-warning parity; deterministic traffic reset/log finalization; post-reset mapped samples repeat in runs 2/3; required loss ABORT once; optional CONTINUE_DEGRADED; shutdown/reconnect/re-enable cleanup",
+    "evidence": "docs/qa/evidence/TASK-0013/qa_exception_cycle_2/tier3_kit/20260912T051641020Z-f533dfe541734ee29252760b5860b5cc"
+  },
+  "tier_4": {
+    "status": "PASS_CURRENT",
+    "run_id": "20260912T051710471Z-506edb8c11574c78ae8618530815d0cc",
+    "check_count": 12,
+    "observed": "malformed/secret/forged-plan rejection; invalid channel/unit/order/epoch/revision provenance; mapping rollback rejection; unmapped raw time preserved; bounded 128-sample burst with stable overflow counts; exception one-shot loss; partial-connect rollback; loss/reset/final-close cleanup",
+    "evidence": "docs/qa/evidence/TASK-0013/qa_exception_cycle_2/tier4_kit/20260912T051710471Z-506edb8c11574c78ae8618530815d0cc"
+  },
+  "final_real_kit_confidence_gate": {
+    "status": "PASS_CURRENT",
+    "run_id": "20260912T051728221Z-7fd28aabd1934f32824a957d9d1f8940",
+    "observed": "all required TASK-0001-derived checks, exact extension provenance, saved scene, play/stop/reopen, observer release, stage closure, complete lifecycle markers, bounded log capture, natural exit 0",
+    "evidence": "docs/qa/evidence/TASK-0013/qa_exception_cycle_2/final_confidence/20260912T051728221Z-7fd28aabd1934f32824a957d9d1f8940"
+  },
+  "shutdown": {
+    "status": "PASS_CURRENT",
+    "all_current_runs_natural_exit_zero": true,
+    "unexpected_error_count": 0,
+    "residual_kit_process_count": 0,
+    "busy_taskgroup_recurrence": false,
+    "prior_user_assertion_evidence_preserved": true
+  },
+  "required_not_executed": [],
+  "recommended_route": "Orchestrator researcher handoff; stop before manual acceptance, U2, release/tag, or push"
+}

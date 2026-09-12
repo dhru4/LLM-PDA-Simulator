@@ -1,6 +1,7 @@
 import __main__
 import json
 from pathlib import Path
+import time
 
 import omni.kit.app
 import omni.timeline
@@ -26,6 +27,8 @@ from .scenario_model import (
 from .trial_state import TrialState, TrialStateMachine
 from .traffic_provider import DeterministicTrafficProvider
 from .runtime_mode import RuntimeMode
+from .device_contracts import StepContext
+from .device_hub import DeviceHub
 
 
 def cleanup_legacy_controllers():
@@ -99,6 +102,7 @@ class ScenarioManager:
         self.simulation_time = 0.0
         self.is_applied = False
         self._pending_manual_after_tor = False
+        self._device_plan_snapshot = None
 
         cleanup_legacy_controllers()
         self.actor_ownership = ActorOwnershipRegistry(run_id="scenario-manager", epoch=0)
@@ -144,6 +148,13 @@ class ScenarioManager:
         self.hmi = HMIManager()
         self.condition_manager = ConditionManager()
         self.logger = ExperimentLogger()
+        self._host_monotonic_ns = time.monotonic_ns
+        self._device_step = 0
+        self._device_abort_pending = None
+        self.device_hub = DeviceHub(
+            event_sink=self._on_device_event,
+            loss_sink=self._on_device_loss,
+        )
         self.experiment_context = {
             "participant_id": "P001",
             "session_id": "S01",
@@ -181,6 +192,10 @@ class ScenarioManager:
                 )
         except Exception as exc:
             print(f"[LLM-PDA M8] Logger shutdown warning: {exc}")
+        try:
+            self.device_hub.close()
+        except Exception as exc:
+            print(f"[LLM-PDA M8] DeviceHub shutdown warning: {exc}")
         try:
             self.ego_authority.release_to_manual(
                 time_s=self.simulation_time, reason="extension_shutdown"
@@ -436,7 +451,8 @@ class ScenarioManager:
         return self.condition_manager.validate(raw_condition)
 
     def prepare_trial(
-        self, raw_scenario, raw_condition=None, *, runtime_mode=RuntimeMode.PARTICIPANT
+        self, raw_scenario, raw_condition=None, *, runtime_mode=RuntimeMode.PARTICIPANT,
+        device_plan=None,
     ):
         mode = RuntimeMode.parse(runtime_mode)
         if (
@@ -463,6 +479,9 @@ class ScenarioManager:
             return False, c_errors, warnings + c_warnings, resolved
 
         self.experiment_context["condition_id"] = normalized_condition["condition_id"]
+        self._device_plan_snapshot = (
+            json.loads(json.dumps(device_plan)) if device_plan is not None else None
+        )
         return True, [], warnings + c_warnings, resolved
 
     def reset_traffic(self):
@@ -500,6 +519,9 @@ class ScenarioManager:
                 )
             except Exception as exc:
                 print(f"[LLM-PDA M8] Logger reset warning: {exc}")
+        self.device_hub.reset()
+        self._device_step = 0
+        self._device_abort_pending = None
         if self.timeline.is_playing():
             self.timeline.stop()
         try:
@@ -585,7 +607,18 @@ class ScenarioManager:
             stage_url=stage_url,
             trial_state_snapshot=self.trial_state.snapshot(),
             runtime_mode=self.runtime_mode,
+            device_bindings=self.device_hub.binding_provenance(),
+            device_plan=self._device_plan_snapshot,
         )
+        try:
+            self.device_hub.connect()
+        except Exception:
+            self.logger.finalize(
+                final_state="ABORTED",
+                reason="required_device_connect_failed",
+                simulation_time_s=self.simulation_time,
+            )
+            raise
         self._flush_ego_provenance()
 
     def mark_hazard(self, time_s, reason="hazard_triggered"):
@@ -761,6 +794,26 @@ class ScenarioManager:
         )
         self._sync_live_state(perception_state)
 
+        self._device_step += 1
+        device_records = self.device_hub.update(
+            StepContext(
+                step=self._device_step,
+                simulation_time_ns=int(round(self.simulation_time * 1_000_000_000)),
+                host_monotonic_ns=int(self._host_monotonic_ns()),
+                runtime_mode=self.runtime_mode.value,
+                reset_epoch=self.device_hub.reset_epoch,
+            )
+        )
+        if self.logger.active:
+            for record in device_records:
+                self.logger.record_device_time_event(record)
+        self.device_hub.drain()
+        if self._device_abort_pending is not None:
+            binding_id = self._device_abort_pending
+            self._device_abort_pending = None
+            self.abort_trial()
+            return
+
         if self.logger.active:
             physical_input = self.logger.update(
                 self.simulation_time,
@@ -794,3 +847,26 @@ class ScenarioManager:
             record = records[self._provenance_log_index]
             self._provenance_log_index += 1
             self.logger.record_control_authority_provenance(record)
+
+    def _on_device_event(self, event):
+        if self.logger.active:
+            self.logger.record_device_time_event(event)
+
+    def _on_device_loss(self, binding_id):
+        if self._device_abort_pending is None:
+            self._device_abort_pending = str(binding_id)
+
+    def configure_device_hub(self, bindings, adapters, *, mappings=None, host_clock=None):
+        """Install the one frozen U1 hub before a trial; no device controls world state."""
+        if self.timeline.is_playing() or self.logger.active:
+            raise RuntimeError("DeviceHub configuration is frozen while a trial is active.")
+        self.device_hub.close()
+        self.device_hub = DeviceHub(
+            tuple(bindings),
+            adapters,
+            mappings=mappings,
+            event_sink=self._on_device_event,
+            loss_sink=self._on_device_loss,
+        )
+        if host_clock is not None:
+            self._host_monotonic_ns = host_clock

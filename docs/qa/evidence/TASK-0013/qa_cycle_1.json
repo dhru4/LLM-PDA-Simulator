@@ -1,0 +1,48 @@
+{
+  "schema": "llm_pda_task_0013_qa_cycle_v1",
+  "task_id": "TASK-0013",
+  "qa_cycle": 1,
+  "overall_verdict": "FAIL",
+  "first_failing_tier": 3,
+  "classification_recommendation": "TEST_ERROR",
+  "pre_qa": {
+    "result": "PRE_QA_READY",
+    "evidence": "docs/qa/evidence/TASK-0013/qa_cycle_1/independent_pre_qa_replay.json"
+  },
+  "tier_1": {
+    "status": "PASS",
+    "validate_project": "PASS: v0.8.0; 29 Python modules; 8 scenarios; 5 conditions",
+    "validate_usd_paths": "PASS: required interface declarations found",
+    "unittest_discovery": "PASS: 185 tests",
+    "build_extension": "PASS: b8a15dccd1c9eeab3b9c183f13e93ca99aec22a994781e0c2b6db30cddcac842",
+    "scope": "PASS: exact approved implementation/test scope plus manifest, anchor, and QA evidence",
+    "protected_paths": "PASS: PREQA-019 through PREQA-027 unchanged from 48a440de2275ed5241ba589d15694308a4256107",
+    "prohibited_scope": "PASS: no prohibited changed path or implementation dependency found"
+  },
+  "tier_2": {
+    "status": "PASS",
+    "run_id": "20260912T040557575Z-83a3d4eb0c574dd6adfec3928e9a3b13",
+    "application": "llmpda.sim 0.1.0 on Kit 110.2.0+feature.342835.698af100.gl",
+    "observed": "exact repository extension; saved scene and stable prims; play/stop/reopen; stage close; lifecycle observer release; expected marker; zero unexpected errors; natural exit 0",
+    "evidence": "docs/qa/evidence/TASK-0013/qa_cycle_1/tier2_smoke/20260912T040557575Z-83a3d4eb0c574dd6adfec3928e9a3b13"
+  },
+  "tier_3": {
+    "status": "FAIL",
+    "run_id": "20260912T041421946Z-c8c818fa004d440f974182ba7ff2f142",
+    "process_id": 22684,
+    "failed_test": "legacy_participant_f1_f4_runtime_parity",
+    "expected": "QA probe accepts the runtime canonical PARTICIPANT enum value while verifying automation, legacy traffic movement, and no device bindings",
+    "observed": "runtime reported PARTICIPANT with automation active, all five legacy traffic actors moving, and zero device bindings; QA-only probe incorrectly compared it with lowercase participant",
+    "traceback": "ProbeFailure at task_0013_kit_probe.py line 186 via check() line 61",
+    "teardown_observed": "Destroying busy TaskGroup assertion modal and Kit log assertion after the QA-probe failure; process exited -2147483645; no Kit process remained",
+    "user_observed_screenshot": "docs/qa/evidence/TASK-0013/qa_cycle_1/user_observed/destroying_busy_taskgroup_assertion.png",
+    "user_observed_screenshot_sha256": "bcbbc2bc8246dc81b4e1e82a1b991c71693117b07f51845f66a0eb6da3ca4a44",
+    "evidence": "docs/qa/evidence/TASK-0013/qa_cycle_1/tier3_kit/20260912T041421946Z-c8c818fa004d440f974182ba7ff2f142"
+  },
+  "tier_4": {
+    "status": "NOT_EXECUTED",
+    "reason": "strict stop-at-first-failing-tier rule"
+  },
+  "blocking": true,
+  "recommended_route": "QA Agent: correct the QA-only enum assertion, review early-failure teardown handling, then begin a new strict QA cycle at Tier 1"
+}

@@ -14,6 +14,8 @@ except ModuleNotFoundError:
 contracts = import_pure("platform_contracts")
 runtime_module = import_pure("platform_runtime")
 m = import_pure("study_service")
+dc = import_pure("device_contracts")
+sim = import_pure("simulated_device_adapter")
 
 
 def definitions():
@@ -51,8 +53,11 @@ class FakeManager:
         self.is_applied = False
         self.active_scenario = None
 
-    def prepare_trial(self, scenario, condition=None, *, runtime_mode=None):
-        self.trace.append(("prepare", scenario, condition, runtime_mode))
+    def prepare_trial(self, scenario, condition=None, *, runtime_mode=None, device_plan=None):
+        entry = ("prepare", scenario, condition, runtime_mode)
+        if device_plan is not None:
+            entry += (device_plan,)
+        self.trace.append(entry)
         self.is_applied = True
         self.active_scenario = scenario
         return True, [], ["warning"], {"resolved": True}
@@ -85,11 +90,37 @@ class FakeManager:
     def clear_hmi(self):
         self.trace.append(("clear_hmi",))
 
+    def configure_device_hub(self, bindings, adapters, *, mappings=None, host_clock=None):
+        self.trace.append(("configure_devices", tuple(bindings), adapters, mappings, host_clock))
+
     def shutdown(self):
         self.shutdown_count += 1
 
 
 class StudyServiceContractTests(unittest.TestCase):
+    def test_device_profile_resolves_v3_and_configures_exact_binding(self):
+        study, scenario, condition, _, manifest = definitions()
+        channel = dc.ChannelDescriptor("gaze.x", "normalized")
+        descriptor = dc.DeviceDescriptor(
+            dc.DeviceIdentity("eye.primary", sim.SimulatedInputAdapter.ADAPTER_ID, "sim", "a" * 64),
+            "1.0.0", dc.Direction.INPUT, (channel,),
+        )
+        requirement = dc.CapabilityRequirement("gaze_2d", True, dc.Direction.INPUT, (channel,), dc.LossPolicy.ABORT)
+        binding = dc.ExplicitBinding("eye.binding", "gaze_2d", descriptor, None, dc.LossPolicy.ABORT, 4)
+        profile = contracts.LabProfileV2("lab.alpha", (requirement,), (binding,))
+        manager = FakeManager(object())
+        service = m.StudyService(runtime_module.PlatformRuntime.for_stage(object(), manager_factory=lambda stage: manager))
+        service.load(study, scenario, condition, profile, manifest)
+        service.configure_devices({"eye.binding": sim.SimulatedInputAdapter(descriptor, seed=1)}, host_clock=lambda: 1)
+        service.select_runtime_mode(contracts.RuntimeMode.VALIDATION)
+        self.assertTrue(service.validate().ok)
+        self.assertTrue(service.preflight().ok)
+        plan = service.resolve(seed=3, plan_id="trial.device")
+        self.assertIsInstance(plan, contracts.ResolvedTrialPlanV3)
+        self.assertEqual(manager.trace[0][0], "configure_devices")
+        service.arm(plan.content_digest)
+        self.assertEqual(manager.trace[-1][4]["device_seed"], 3)
+
     def test_load_validate_preflight_resolve_and_arm_exact_plan(self):
         values = definitions()
         service = m.StudyService()

@@ -13,6 +13,7 @@ except ModuleNotFoundError:  # Supports ``python -m unittest tests.test_...``.
 
 
 m = import_pure("platform_contracts")
+dc = import_pure("device_contracts")
 
 
 def scenario_raw(order_reversed=False):
@@ -402,6 +403,7 @@ class PurityBoundaryTests(unittest.TestCase):
                 "__future__",
                 "condition_model",
                 "dataclasses",
+                "device_contracts",
                 "hashlib",
                 "json",
                 "math",
@@ -412,6 +414,48 @@ class PurityBoundaryTests(unittest.TestCase):
                 "typing",
             },
         )
+
+
+class DeviceEnabledContractTests(unittest.TestCase):
+    @staticmethod
+    def profile(policy=dc.LossPolicy.ABORT):
+        channel = dc.ChannelDescriptor("gaze.x", "normalized")
+        descriptor = dc.DeviceDescriptor(
+            dc.DeviceIdentity("eye.primary", "simulated.input.v1", "simulator", "a" * 64),
+            "1.0.0", dc.Direction.INPUT, (channel,),
+            supported_loss_policies=(policy,), maximum_rate_hz=120, minimum_latency_ns=10,
+        )
+        requirement = dc.CapabilityRequirement(
+            "gaze_2d", True, dc.Direction.INPUT, (channel,), policy,
+            adapter_id="simulated.input.v1", device_id="eye.primary",
+            required_rate_hz=60, maximum_latency_ns=20,
+        )
+        binding = dc.ExplicitBinding("eye.binding", "gaze_2d", descriptor, None, policy, 16)
+        return m.LabProfileV2("lab.alpha", (requirement,), (binding,))
+
+    def test_v1_and_plan_v2_canonical_output_remain_unchanged(self):
+        before = resolve().canonical_json()
+        self.assertEqual(before, resolve().canonical_json())
+        self.assertEqual(m.LabProfile.SCHEMA, "llm_pda_lab_profile_v1")
+        self.assertEqual(m.ResolvedTrialPlan.SCHEMA, "llm_pda_resolved_trial_plan_v2")
+
+    def test_v2_resolution_and_plan_v3_freeze_explicit_binding(self):
+        base = resolve()
+        profile = self.profile()
+        plan = m.resolve_trial_plan_v3(base, profile, device_seed=17)
+        self.assertEqual(plan.schema, "llm_pda_resolved_trial_plan_v3")
+        self.assertEqual(plan.runtime_mode, base.runtime_mode)
+        self.assertEqual(plan.to_dict()["resolved_device_bindings"]["gaze_2d"]["binding_id"], "eye.binding")
+
+    def test_migration_requires_all_absent_device_facts(self):
+        with self.assertRaises(m.ContractValidationError):
+            m.migrate_lab_profile_v1_to_v2(make_contracts()[3], requirements=(), bindings=())
+        profile = self.profile()
+        migrated, report = m.migrate_lab_profile_v1_to_v2(
+            make_contracts()[3], requirements=profile.requirements, bindings=profile.bindings
+        )
+        self.assertEqual(migrated, profile)
+        self.assertEqual(report.target_schema, "llm_pda_lab_profile_v2")
 
     def test_later_phase_runtime_types_are_absent(self):
         later_phase_types = {

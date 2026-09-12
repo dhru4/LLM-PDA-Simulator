@@ -1,0 +1,65 @@
+{
+  "schema": "llm_pda_task_0013_qa_exception_cycle_v1",
+  "task_id": "TASK-0013",
+  "qa_cycle": 5,
+  "exception_cycle": 1,
+  "exception_cycle_limit": 1,
+  "overall_verdict": "FAIL",
+  "first_failing_tier": 3,
+  "classification_recommendation": "TEST_ERROR",
+  "workflow_outcome": "HUMAN_REVIEW_REQUIRED",
+  "retry_circuit_breaker": "TRIPPED",
+  "pre_qa": {
+    "result": "PRE_QA_READY",
+    "anchor_sha256": "a32149aa5371015284cc79d3f87dc663eb00e797bfdac2cae7eef2325218ca09",
+    "obligation_digest": "785a3ecfe9059d139e74ae232ffd57d997ceb80e99be0e7aece1a661763f8c85",
+    "required_checks": "PASS: PREQA-001 through PREQA-028",
+    "evidence": "docs/qa/evidence/TASK-0013/qa_exception_cycle_1/independent_pre_qa_replay.json"
+  },
+  "repair_impact": {
+    "status": "PASS",
+    "exact_paths": [
+      "extension/llm_pda.simulator/llm_pda_simulator/device_hub.py",
+      "tests/test_device_hub.py",
+      "tests/test_simulated_device_adapter.py"
+    ],
+    "scope_broadening": false,
+    "pass_reuse": "NONE; all applicable checks executed because no independently replayable pre-repair source snapshot was preserved",
+    "evidence": "docs/qa/evidence/TASK-0013/qa_exception_cycle_1/repair_impact_and_scope.json"
+  },
+  "exact_prior_failure": {
+    "status": "PASS",
+    "test": "tests.test_device_hub.DeviceHubTests.test_reset_before_first_connect_accepts_current_epoch_and_rejects_old_epoch",
+    "observed": "valid current-epoch sample accepted and deliberately stale old-epoch sample rejected as reset_epoch_mismatch",
+    "evidence": "docs/qa/evidence/TASK-0013/qa_exception_cycle_1/exact_prior_failure.log"
+  },
+  "invalidated_related_checks": {
+    "status": "PASS",
+    "tests": "PASS: 53 DeviceHub/simulated-adapter/ScenarioManager/runtime/logging/authority/world/traffic/compatibility tests",
+    "full_discovery": "PASS: 187 tests",
+    "validate_project": "PASS: 29 Python modules, 8 scenarios, 5 conditions",
+    "validate_usd_paths": "PASS",
+    "build_sha256": "d82912fe538d12a8c200b436b5c55f78ed86142f04a8ca912ca2cf9418ce47ba"
+  },
+  "tier_3": {
+    "status": "FAIL",
+    "run_id": "20260912T045650288Z-d699875d0f514ea7b6223caa22da3158",
+    "completed_checks": 15,
+    "repair_runtime_result": "PASS: post-reset samples accepted in runs 2 and 3; deterministic value/timestamp/mapping repeated; unique finalized event paths; required loss produced one ABORT",
+    "failed_test": "optional_loss_continue_degraded",
+    "expected": "evaluate active non-ABORTED optional-loss state with one observable loss",
+    "observed": "QA-only probe dereferenced .value on TrialStateMachine.state, which is canonically a string",
+    "traceback": "AttributeError: 'str' object has no attribute 'value' at task_0013_kit_probe.py line 337",
+    "cleanup": "PASS: timeline stopped, stage closed, natural process exit 1, no busy-TaskGroup assertion/modal recurrence, no Kit process remained",
+    "evidence": "docs/qa/evidence/TASK-0013/qa_exception_cycle_1/tier3_kit/20260912T045650288Z-d699875d0f514ea7b6223caa22da3158"
+  },
+  "tier_4": {
+    "status": "NOT_EXECUTED",
+    "reason": "strict stop-at-first-failing-tier rule"
+  },
+  "final_real_kit_confidence_gate": {
+    "status": "NOT_EXECUTED",
+    "reason": "strict stop-at-first-failing-tier rule"
+  },
+  "recommended_route": "HUMAN_REVIEW_REQUIRED; researcher-authorized exception cycle 1/1 failed and no further automatic retry is permitted"
+}

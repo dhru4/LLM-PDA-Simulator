@@ -17,6 +17,7 @@ from typing import Any, ClassVar, Iterable, Mapping
 
 from .condition_model import normalize_condition, validate_condition
 from .runtime_mode import RuntimeMode
+from .device_contracts import CapabilityRequirement, ClockMapping, Direction, ExplicitBinding, LossPolicy
 from .scenario_model import normalize_scenario
 
 
@@ -26,6 +27,8 @@ CONDITION_SCHEMA = "llm_pda_condition_v1"
 LAB_PROFILE_SCHEMA = "llm_pda_lab_profile_v1"
 SCENE_INTERFACE_MANIFEST_SCHEMA = "llm_pda_scene_interface_manifest_v1"
 RESOLVED_TRIAL_PLAN_SCHEMA = "llm_pda_resolved_trial_plan_v2"
+LAB_PROFILE_V2_SCHEMA = "llm_pda_lab_profile_v2"
+RESOLVED_TRIAL_PLAN_V3_SCHEMA = "llm_pda_resolved_trial_plan_v3"
 
 _ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}\Z")
 _USD_PRIM_PATH_RE = re.compile(
@@ -710,20 +713,202 @@ def resolve_trial_plan(
     )
 
 
+def _binding_compatible(requirement: CapabilityRequirement, binding: ExplicitBinding) -> bool:
+    descriptor = binding.descriptor
+    if binding.capability_id != requirement.capability_id:
+        return False
+    if requirement.adapter_id is not None and descriptor.identity.adapter_id != requirement.adapter_id:
+        return False
+    if requirement.adapter_version is not None and descriptor.adapter_version != requirement.adapter_version:
+        return False
+    if requirement.device_id is not None and descriptor.identity.device_id != requirement.device_id:
+        return False
+    if requirement.direction is Direction.INPUT and descriptor.direction not in (Direction.INPUT, Direction.BIDIRECTIONAL):
+        return False
+    if requirement.direction is Direction.OUTPUT and descriptor.direction not in (Direction.OUTPUT, Direction.BIDIRECTIONAL):
+        return False
+    available = {item.channel_id: item.unit for item in descriptor.channels}
+    if any(available.get(item.channel_id) != item.unit for item in requirement.channels):
+        return False
+    if requirement.clock_domain is not None and descriptor.clock_domain is not requirement.clock_domain:
+        return False
+    if requirement.required_rate_hz is not None and (
+        descriptor.maximum_rate_hz is None or descriptor.maximum_rate_hz < requirement.required_rate_hz
+    ):
+        return False
+    if requirement.maximum_latency_ns is not None and (
+        descriptor.minimum_latency_ns is None or descriptor.minimum_latency_ns > requirement.maximum_latency_ns
+    ):
+        return False
+    if binding.loss_policy is not requirement.loss_policy or requirement.loss_policy not in descriptor.supported_loss_policies:
+        return False
+    return requirement.calibration == binding.calibration
+
+
+@dataclass(frozen=True)
+class LabProfileV2(_CanonicalContract):
+    """Explicit device-enabled profile; legacy LabProfile v1 is unchanged."""
+
+    profile_id: str
+    requirements: tuple[CapabilityRequirement, ...]
+    bindings: tuple[ExplicitBinding, ...]
+    _snapshot: Mapping[str, Any] = field(init=False, repr=False, compare=True)
+
+    SCHEMA: ClassVar[str] = LAB_PROFILE_V2_SCHEMA
+    VERSION: ClassVar[int] = 2
+
+    def __post_init__(self) -> None:
+        profile_id = _validate_id(self.profile_id, "profile_id")
+        requirements = tuple(sorted(tuple(self.requirements), key=lambda item: item.capability_id))
+        bindings = tuple(sorted(tuple(self.bindings), key=lambda item: item.binding_id))
+        if any(not isinstance(item, CapabilityRequirement) for item in requirements):
+            raise ContractValidationError("requirements must contain CapabilityRequirement values.")
+        if any(not isinstance(item, ExplicitBinding) for item in bindings):
+            raise ContractValidationError("bindings must contain ExplicitBinding values.")
+        if len({item.capability_id for item in requirements}) != len(requirements):
+            raise ContractValidationError("Duplicate capability requirements are not allowed.")
+        if len({item.binding_id for item in bindings}) != len(bindings):
+            raise ContractValidationError("Duplicate binding IDs are not allowed.")
+        snapshot = _freeze_json({
+            "schema": self.SCHEMA,
+            "profile_id": profile_id,
+            "requirements": [item.to_dict() for item in requirements],
+            "bindings": [item.to_dict() for item in bindings],
+        })
+        object.__setattr__(self, "profile_id", profile_id)
+        object.__setattr__(self, "requirements", requirements)
+        object.__setattr__(self, "bindings", bindings)
+        object.__setattr__(self, "_snapshot", snapshot)
+
+    @property
+    def snapshot(self) -> Mapping[str, Any]:
+        return self._snapshot
+
+    def resolve_bindings(self) -> Mapping[str, ExplicitBinding | None]:
+        resolved: dict[str, ExplicitBinding | None] = {}
+        for requirement in self.requirements:
+            candidates = [item for item in self.bindings if _binding_compatible(requirement, item)]
+            if len(candidates) == 1:
+                resolved[requirement.capability_id] = candidates[0]
+            elif not candidates and not requirement.required and requirement.loss_policy is LossPolicy.CONTINUE_DEGRADED:
+                resolved[requirement.capability_id] = None
+            else:
+                kind = "missing" if not candidates else "ambiguous"
+                raise ContractValidationError(
+                    f"Device capability resolution failed ({kind}: {requirement.capability_id})."
+                )
+        return MappingProxyType(resolved)
+
+
+@dataclass(frozen=True)
+class LabProfileMigrationReport:
+    source_schema: str
+    target_schema: str
+    supplied_fields: tuple[str, ...]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"source_schema": self.source_schema, "target_schema": self.target_schema, "supplied_fields": list(self.supplied_fields)}
+
+
+def migrate_lab_profile_v1_to_v2(
+    profile: LabProfile,
+    *,
+    requirements: Iterable[CapabilityRequirement],
+    bindings: Iterable[ExplicitBinding],
+) -> tuple[LabProfileV2, LabProfileMigrationReport]:
+    if not isinstance(profile, LabProfile):
+        raise ContractValidationError("profile must be LabProfile v1.")
+    requirements = tuple(requirements)
+    bindings = tuple(bindings)
+    if not requirements:
+        raise ContractValidationError("Migration requires caller-supplied requirements; no device facts are guessed.")
+    migrated = LabProfileV2(profile.profile_id, requirements, bindings)
+    migrated.resolve_bindings()
+    return migrated, LabProfileMigrationReport(LAB_PROFILE_SCHEMA, LAB_PROFILE_V2_SCHEMA, ("bindings", "requirements"))
+
+
+@dataclass(frozen=True)
+class ResolvedTrialPlanV3(_CanonicalContract):
+    """Device-enabled additive plan; legacy ResolvedTrialPlan v2 is unchanged."""
+
+    base_plan: ResolvedTrialPlan
+    lab_profile_v2: LabProfileV2
+    resolved_bindings: Mapping[str, Optional[ExplicitBinding]]
+    device_seed: int
+    clock_mappings: Mapping[str, ClockMapping] = field(default_factory=dict)
+    _snapshot: Mapping[str, Any] = field(init=False, repr=False, compare=True)
+
+    SCHEMA: ClassVar[str] = RESOLVED_TRIAL_PLAN_V3_SCHEMA
+    VERSION: ClassVar[int] = 3
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.base_plan, ResolvedTrialPlan):
+            raise ContractValidationError("base_plan must be ResolvedTrialPlan v2.")
+        if not isinstance(self.lab_profile_v2, LabProfileV2):
+            raise ContractValidationError("lab_profile_v2 must be LabProfileV2.")
+        seed = _validate_seed(self.device_seed)
+        expected = self.lab_profile_v2.resolve_bindings()
+        supplied = dict(self.resolved_bindings)
+        if supplied != dict(expected):
+            raise ContractValidationError("resolved_bindings must exactly match deterministic profile resolution.")
+        bindings = {key: (value.to_dict() if value is not None else None) for key, value in sorted(supplied.items())}
+        mappings = dict(self.clock_mappings)
+        if any(key not in {item.binding_id for item in self.lab_profile_v2.bindings} for key in mappings):
+            raise ContractValidationError("clock_mappings contains an unknown binding ID.")
+        if any(not isinstance(value, ClockMapping) for value in mappings.values()):
+            raise ContractValidationError("clock_mappings values must be ClockMapping contracts.")
+        snapshot = _freeze_json({
+            **self.base_plan.to_dict(),
+            "schema": self.SCHEMA,
+            "lab_profile_v2": self.lab_profile_v2.to_dict(),
+            "resolved_device_bindings": bindings,
+            "device_seed": seed,
+            "device_profile_digest": self.lab_profile_v2.content_digest,
+            "clock_mappings": {key: value.to_dict() for key, value in sorted(mappings.items())},
+        })
+        object.__setattr__(self, "resolved_bindings", MappingProxyType(supplied))
+        object.__setattr__(self, "device_seed", seed)
+        object.__setattr__(self, "clock_mappings", MappingProxyType(mappings))
+        object.__setattr__(self, "_snapshot", snapshot)
+
+    @property
+    def snapshot(self) -> Mapping[str, Any]:
+        return self._snapshot
+
+    @property
+    def runtime_mode(self) -> RuntimeMode:
+        return self.base_plan.runtime_mode
+
+    @property
+    def plan_id(self) -> str:
+        return self.base_plan.plan_id
+
+
+def resolve_trial_plan_v3(base_plan: ResolvedTrialPlan, lab_profile: LabProfileV2, *, device_seed: int, clock_mappings=None) -> ResolvedTrialPlanV3:
+    return ResolvedTrialPlanV3(base_plan, lab_profile, lab_profile.resolve_bindings(), device_seed, clock_mappings or {})
+
+
 __all__ = [
     "CONDITION_SCHEMA",
     "LAB_PROFILE_SCHEMA",
+    "LAB_PROFILE_V2_SCHEMA",
     "RESOLVED_TRIAL_PLAN_SCHEMA",
+    "RESOLVED_TRIAL_PLAN_V3_SCHEMA",
     "SCENARIO_SCHEMA",
     "SCENE_INTERFACE_MANIFEST_SCHEMA",
     "STUDY_SCHEMA",
     "ConditionDefinition",
     "ContractValidationError",
     "LabProfile",
+    "LabProfileMigrationReport",
+    "LabProfileV2",
     "ResolvedTrialPlan",
+    "ResolvedTrialPlanV3",
     "RuntimeMode",
     "ScenarioDefinition",
     "SceneInterfaceManifest",
     "StudyDefinition",
     "resolve_trial_plan",
+    "migrate_lab_profile_v1_to_v2",
+    "resolve_trial_plan_v3",
 ]

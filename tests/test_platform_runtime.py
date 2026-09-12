@@ -42,8 +42,20 @@ class FakeManager:
     def complete_trial(self, **kwargs):
         self.trace.append(("complete_trial", kwargs))
 
+    def configure_device_hub(self, bindings, adapters, *, mappings=None, host_clock=None):
+        self.trace.append(("configure_devices", tuple(bindings), adapters, mappings, host_clock))
+
 
 class PlatformRuntimeLifecycleTests(unittest.TestCase):
+    def test_device_configuration_is_additive_and_pre_arm_only(self):
+        manager = FakeManager(object())
+        runtime = m.PlatformRuntime.for_stage(object(), manager_factory=lambda stage: manager)
+        runtime.configure_devices((), {}, host_clock=lambda: 1)
+        self.assertEqual(manager.trace[0][0], "configure_devices")
+        runtime.compatibility_prepare({"scenario_name": "s"}, {"condition_id": "c"})
+        with self.assertRaises(m.CommandRejectedError):
+            runtime.configure_devices((), {})
+
     def test_runtime_owns_one_manager_and_shutdown_is_idempotent(self):
         created = []
 

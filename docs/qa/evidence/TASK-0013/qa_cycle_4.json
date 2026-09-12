@@ -1,0 +1,53 @@
+{
+  "schema": "llm_pda_task_0013_qa_cycle_v1",
+  "task_id": "TASK-0013",
+  "qa_cycle": 4,
+  "repair_cycle": 3,
+  "overall_verdict": "FAIL",
+  "first_failing_tier": 3,
+  "classification_recommendation": "IMPLEMENTATION_ERROR",
+  "workflow_outcome": "HUMAN_REVIEW_REQUIRED",
+  "retry_circuit_breaker": "TRIPPED",
+  "pre_qa": {
+    "result": "PRE_QA_READY",
+    "anchor_sha256": "a32149aa5371015284cc79d3f87dc663eb00e797bfdac2cae7eef2325218ca09",
+    "obligation_digest": "785a3ecfe9059d139e74ae232ffd57d997ceb80e99be0e7aece1a661763f8c85",
+    "required_checks": "PASS: PREQA-001 through PREQA-028",
+    "evidence": "docs/qa/evidence/TASK-0013/qa_cycle_4/independent_pre_qa_replay.json"
+  },
+  "tier_1": {
+    "status": "PASS",
+    "validate_project": "PASS: 29 Python modules, 8 scenarios, 5 conditions",
+    "validate_usd_paths": "PASS",
+    "unittest_discovery": "PASS: 185 tests",
+    "build_sha256": "b8a15dccd1c9eeab3b9c183f13e93ca99aec22a994781e0c2b6db30cddcac842",
+    "scope_and_protected_paths": "PASS",
+    "evidence": "docs/qa/evidence/TASK-0013/qa_cycle_4"
+  },
+  "tier_2": {
+    "status": "PASS",
+    "run_id": "20260912T043258200Z-1a5f2a7ae7ff49b4908dce53ebf4e682",
+    "observed": "all required Kit checks, exact repository provenance, lifecycle release, stable log capture, zero unexpected errors, natural exit 0",
+    "evidence": "docs/qa/evidence/TASK-0013/qa_cycle_4/tier2_smoke/20260912T043258200Z-1a5f2a7ae7ff49b4908dce53ebf4e682"
+  },
+  "tier_3": {
+    "status": "FAIL",
+    "run_id": "20260912T043327221Z-a67460c2a21043919f2ff6463b4ed259",
+    "failed_test": "validation_sample_present_run_2",
+    "expected": "one deterministic simulated validation sample accepted and logged after run reset",
+    "observed": "zero sample events; runtime provenance recorded sample_rejected with reason reset_epoch_mismatch",
+    "supported_cause": "ScenarioManager.run calls DeviceHub.reset before first connect; DeviceHub increments its reset epoch but resets only already-connected adapters, so the subsequently connected simulated adapter emits reset_epoch 0 while the hub requires reset_epoch 1",
+    "affected_components": [
+      "extension/llm_pda.simulator/llm_pda_simulator/scenario_manager.py",
+      "extension/llm_pda.simulator/llm_pda_simulator/device_hub.py",
+      "extension/llm_pda.simulator/llm_pda_simulator/simulated_device_adapter.py"
+    ],
+    "cleanup": "PASS: timeline stopped, stage closed, natural process exit 1, no busy-TaskGroup assertion/modal recurrence, no Kit process remained",
+    "evidence": "docs/qa/evidence/TASK-0013/qa_cycle_4/tier3_kit/20260912T043327221Z-a67460c2a21043919f2ff6463b4ed259"
+  },
+  "tier_4": {
+    "status": "NOT_EXECUTED",
+    "reason": "strict stop-at-first-failing-tier rule"
+  },
+  "recommended_route": "HUMAN_REVIEW_REQUIRED under the exhausted 3/3 retry circuit breaker; no further automatic specialist dispatch"
+}

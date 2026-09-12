@@ -1,0 +1,599 @@
+{
+  "checks": [
+    {
+      "expected": {
+        "enabled_id": "llm_pda.simulator-0.8.0",
+        "root": "D:\\ov\\LLM-PDA-Simulator\\extension\\llm_pda.simulator"
+      },
+      "name": "repository_extension_provenance",
+      "observed": {
+        "enabled_id": "llm_pda.simulator-0.8.0",
+        "module": "D:\\ov\\LLM-PDA-Simulator\\extension\\llm_pda.simulator\\llm_pda_simulator\\device_hub.py"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T04:56:56.088359+00:00"
+    },
+    {
+      "expected": true,
+      "name": "scene_open",
+      "observed": [
+        true,
+        ""
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T04:56:56.772543+00:00"
+    },
+    {
+      "expected": "D:\\ov\\LLM-PDA-Simulator\\scenes\\highway_v4_physics.usda",
+      "name": "stage_identifier",
+      "observed": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T04:56:56.875405+00:00"
+    },
+    {
+      "expected": "one manager subscription and callback-free DeviceHub",
+      "name": "one_device_hub_no_new_subscription",
+      "observed": {
+        "hub_has_subscription": false,
+        "hub_has_thread": false,
+        "hub_type": "DeviceHub",
+        "manager_subscription": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T04:56:56.946711+00:00"
+    },
+    {
+      "expected": true,
+      "name": "legacy_participant_prepare",
+      "observed": [
+        true,
+        [],
+        [],
+        {
+          "CenterFrontVehicle": {
+            "bumper_gap_m": 40.0,
+            "center_z_m": 44.2,
+            "predicted_ttc_s": 20.0
+          },
+          "LeftFrontVehicle": {
+            "bumper_gap_m": 35.0,
+            "center_z_m": 39.2,
+            "predicted_ttc_s": 35.0
+          },
+          "LeftRearVehicle": {
+            "bumper_gap_m": 35.0,
+            "center_z_m": -39.2,
+            "predicted_ttc_s": null
+          },
+          "RightFrontVehicle": {
+            "bumper_gap_m": 42.0,
+            "center_z_m": 46.2,
+            "predicted_ttc_s": 42.0
+          },
+          "RightRearVehicle": {
+            "bumper_gap_m": 38.0,
+            "center_z_m": -42.2,
+            "predicted_ttc_s": null
+          }
+        }
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T04:56:56.958375+00:00"
+    },
+    {
+      "expected": "Participant automation, five legacy actors moving, no device binding",
+      "name": "legacy_participant_f1_f4_runtime_parity",
+      "observed": {
+        "device_bindings": [],
+        "status": {
+          "automation_active": true,
+          "condition": {
+            "active_condition": {
+              "condition_id": "no_warning_control",
+              "decision": {
+                "personalize_delivery": false,
+                "personalize_message": false,
+                "provider_id": "fixed"
+              },
+              "description": "TOR still changes the vehicle state, but no HMI warning is presented.",
+              "extensions": {},
+              "factors": {
+                "warning": "none"
+              },
+              "label": "No warning control",
+              "schema": "llm_pda_condition_v1",
+              "software_version": "0.8.0",
+              "warning": {
+                "enabled": false,
+                "message": {
+                  "enabled": true,
+                  "text": "TAKE OVER NOW"
+                },
+                "modalities": {
+                  "auditory_tone": {
+                    "duration_ms": 500,
+                    "enabled": false,
+                    "frequency_hz": 1000.0,
+                    "intensity": 1.0
+                  },
+                  "tactile": {
+                    "duration_ms": 500,
+                    "enabled": false,
+                    "intensity": 1.0,
+                    "pattern": "single"
+                  },
+                  "visual_text": {
+                    "duration_s": 4.0,
+                    "enabled": false
+                  }
+                }
+              }
+            },
+            "available_provider_ids": [
+              "fixed"
+            ],
+            "last_warning_plan": null
+          },
+          "condition_id": "no_warning_control",
+          "condition_label": "No warning control",
+          "decision_provider": "fixed",
+          "ego_authority_epoch": 1,
+          "ego_authority_source": "automation",
+          "ego_lane": "center",
+          "ego_speed_mps": 1.74,
+          "events_fired": [],
+          "front_gap_m": 48.55,
+          "front_ttc_s": null,
+          "hmi": {
+            "audio_last_error": null,
+            "history_count": 0,
+            "last_warning": null,
+            "tactile_backend_connected": false
+          },
+          "last_event": "trial_started",
+          "logger": {
+            "active": true,
+            "csv_path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0013\\qa_exception_cycle_1\\tier3_kit\\20260912T045650288Z-d699875d0f514ea7b6223caa22da3158\\trial_data\\QA_TASK0013\\20260912T045650288Z-d699875d0f514ea7b6223caa22da3158\\trial_001_no_warning_control_m8_condition_demo.csv",
+            "first_driver_input_time_s": null,
+            "last_saved_csv": null,
+            "last_saved_events": null,
+            "sample_count": 45,
+            "tor_time_s": null
+          },
+          "participant_id": "QA_TASK0013",
+          "runtime_mode": "PARTICIPANT",
+          "scenario_name": "m8_condition_demo",
+          "session_id": "20260912T045650288Z-d699875d0f514ea7b6223caa22da3158",
+          "state": "AUTOMATED_DRIVING",
+          "time_s": 0.9052000000000001,
+          "trial_number": 1
+        },
+        "traffic_delta_units": {
+          "CenterFrontVehicle": 905.1999999999998,
+          "LeftFrontVehicle": 995.7199999999998,
+          "LeftRearVehicle": 995.7200000000003,
+          "RightFrontVehicle": 995.7200000000003,
+          "RightRearVehicle": 995.7200000000003
+        }
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T04:56:57.797813+00:00"
+    },
+    {
+      "expected": "TOR releases to MANUAL and no-warning condition stays silent",
+      "name": "legacy_tor_manual_no_warning_parity",
+      "observed": {
+        "automation_active": false,
+        "condition": {
+          "active_condition": {
+            "condition_id": "no_warning_control",
+            "decision": {
+              "personalize_delivery": false,
+              "personalize_message": false,
+              "provider_id": "fixed"
+            },
+            "description": "TOR still changes the vehicle state, but no HMI warning is presented.",
+            "extensions": {},
+            "factors": {
+              "warning": "none"
+            },
+            "label": "No warning control",
+            "schema": "llm_pda_condition_v1",
+            "software_version": "0.8.0",
+            "warning": {
+              "enabled": false,
+              "message": {
+                "enabled": true,
+                "text": "TAKE OVER NOW"
+              },
+              "modalities": {
+                "auditory_tone": {
+                  "duration_ms": 500,
+                  "enabled": false,
+                  "frequency_hz": 1000.0,
+                  "intensity": 1.0
+                },
+                "tactile": {
+                  "duration_ms": 500,
+                  "enabled": false,
+                  "intensity": 1.0,
+                  "pattern": "single"
+                },
+                "visual_text": {
+                  "duration_s": 4.0,
+                  "enabled": false
+                }
+              }
+            }
+          },
+          "available_provider_ids": [
+            "fixed"
+          ],
+          "last_warning_plan": {
+            "condition_id": "no_warning_control",
+            "created_utc": "2026-09-12T04:56:57.799+00:00",
+            "enabled": false,
+            "message": {
+              "enabled": true,
+              "text": "TAKE OVER NOW"
+            },
+            "modalities": {
+              "auditory_tone": {
+                "duration_ms": 500,
+                "enabled": false,
+                "frequency_hz": 1000.0,
+                "intensity": 1.0
+              },
+              "tactile": {
+                "duration_ms": 500,
+                "enabled": false,
+                "intensity": 1.0,
+                "pattern": "single"
+              },
+              "visual_text": {
+                "duration_s": 4.0,
+                "enabled": false
+              }
+            },
+            "provenance": {
+              "decision_provider": "fixed",
+              "delivery_source": "fixed",
+              "message_source": "fixed",
+              "personalize_delivery": false,
+              "personalize_message": false
+            },
+            "schema": "llm_pda_warning_plan_v1",
+            "simulation_time_s": 0.9052,
+            "source": "tor"
+          }
+        },
+        "condition_id": "no_warning_control",
+        "condition_label": "No warning control",
+        "decision_provider": "fixed",
+        "ego_authority_epoch": 1,
+        "ego_authority_source": "keyboard-manual",
+        "ego_lane": "center",
+        "ego_speed_mps": 0.94,
+        "events_fired": [],
+        "front_gap_m": 48.84,
+        "front_ttc_s": null,
+        "hmi": {
+          "audio_last_error": null,
+          "history_count": 1,
+          "last_warning": {
+            "backend_status": {},
+            "condition_id": "no_warning_control",
+            "message": "TAKE OVER NOW",
+            "modalities": [],
+            "presented": false,
+            "source": "tor",
+            "time_s": 0.9052,
+            "warning_plan": {
+              "condition_id": "no_warning_control",
+              "created_utc": "2026-09-12T04:56:57.799+00:00",
+              "enabled": false,
+              "message": {
+                "enabled": true,
+                "text": "TAKE OVER NOW"
+              },
+              "modalities": {
+                "auditory_tone": {
+                  "duration_ms": 500,
+                  "enabled": false,
+                  "frequency_hz": 1000.0,
+                  "intensity": 1.0
+                },
+                "tactile": {
+                  "duration_ms": 500,
+                  "enabled": false,
+                  "intensity": 1.0,
+                  "pattern": "single"
+                },
+                "visual_text": {
+                  "duration_s": 4.0,
+                  "enabled": false
+                }
+              },
+              "provenance": {
+                "decision_provider": "fixed",
+                "delivery_source": "fixed",
+                "message_source": "fixed",
+                "personalize_delivery": false,
+                "personalize_message": false
+              },
+              "schema": "llm_pda_warning_plan_v1",
+              "simulation_time_s": 0.9052,
+              "source": "tor"
+            }
+          },
+          "tactile_backend_connected": false
+        },
+        "last_event": "automation_released_after_tor",
+        "logger": {
+          "active": true,
+          "csv_path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0013\\qa_exception_cycle_1\\tier3_kit\\20260912T045650288Z-d699875d0f514ea7b6223caa22da3158\\trial_data\\QA_TASK0013\\20260912T045650288Z-d699875d0f514ea7b6223caa22da3158\\trial_001_no_warning_control_m8_condition_demo.csv",
+          "first_driver_input_time_s": null,
+          "last_saved_csv": null,
+          "last_saved_events": null,
+          "sample_count": 46,
+          "tor_time_s": 0.9052
+        },
+        "participant_id": "QA_TASK0013",
+        "runtime_mode": "PARTICIPANT",
+        "scenario_name": "m8_condition_demo",
+        "session_id": "20260912T045650288Z-d699875d0f514ea7b6223caa22da3158",
+        "state": "MANUAL_DRIVING",
+        "time_s": 0.9366330000000002,
+        "trial_number": 1
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T04:56:57.824374+00:00"
+    },
+    {
+      "expected": "old log finalized, one reset epoch, empty hub, exact traffic reset",
+      "name": "reset_while_logging_deterministic_cleanup",
+      "observed": {
+        "after_epoch": 2,
+        "before_epoch": 1,
+        "events_path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0013\\qa_exception_cycle_1\\tier3_kit\\20260912T045650288Z-d699875d0f514ea7b6223caa22da3158\\trial_data\\QA_TASK0013\\20260912T045650288Z-d699875d0f514ea7b6223caa22da3158\\trial_001_no_warning_control_m8_condition_demo_events.json",
+        "final_reason": "researcher_reset_trial",
+        "final_state": "ABORTED",
+        "reset_error_units": {
+          "CenterFrontVehicle": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "LeftFrontVehicle": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "LeftRearVehicle": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "RightFrontVehicle": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "RightRearVehicle": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "reset_result": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T04:56:58.038910+00:00"
+    },
+    {
+      "expected": true,
+      "name": "validation_device_prepare",
+      "observed": [
+        true,
+        [],
+        [],
+        {}
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T04:56:58.477051+00:00"
+    },
+    {
+      "expected": 1,
+      "name": "validation_sample_present_run_2",
+      "observed": [
+        {
+          "details": {
+            "adapter_sequence": 1,
+            "binding_id": "required",
+            "channel_id": "x",
+            "connection_epoch": 1,
+            "event_type": "sample",
+            "host_receive_monotonic_ns": 5000,
+            "ingress_sequence": 1,
+            "mapped_timestamp_ns": 1000,
+            "mapping_reason": "valid",
+            "mapping_revision": 1,
+            "mapping_uncertainty_ns": 3,
+            "mapping_valid": true,
+            "phase": "post_scenario_update_pre_log",
+            "reset_epoch": 1,
+            "simulation_step": 1,
+            "simulation_time_ns": 259779000,
+            "source_timestamp_ns": 100,
+            "unit": "u",
+            "value": 1778837931
+          },
+          "event_type": "sample",
+          "trial_time_s": 0.2598,
+          "wall_time_utc": "2026-09-12T04:56:58.540+00:00"
+        }
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T04:56:58.626757+00:00"
+    },
+    {
+      "expected": 1,
+      "name": "validation_sample_present_run_3",
+      "observed": [
+        {
+          "details": {
+            "adapter_sequence": 1,
+            "binding_id": "required",
+            "channel_id": "x",
+            "connection_epoch": 1,
+            "event_type": "sample",
+            "host_receive_monotonic_ns": 5000,
+            "ingress_sequence": 2,
+            "mapped_timestamp_ns": 1000,
+            "mapping_reason": "valid",
+            "mapping_revision": 1,
+            "mapping_uncertainty_ns": 3,
+            "mapping_valid": true,
+            "phase": "post_scenario_update_pre_log",
+            "reset_epoch": 2,
+            "simulation_step": 1,
+            "simulation_time_ns": 44813000,
+            "source_timestamp_ns": 100,
+            "unit": "u",
+            "value": 1778837931
+          },
+          "event_type": "sample",
+          "trial_time_s": 0.0448,
+          "wall_time_utc": "2026-09-12T04:56:58.840+00:00"
+        }
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T04:56:58.886580+00:00"
+    },
+    {
+      "expected": "identical seeded sample/mapping after reset and unique finalized paths",
+      "name": "deterministic_simulated_run_reset_mapping_and_nonoverwrite",
+      "observed": {
+        "event_paths": [
+          "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0013\\qa_exception_cycle_1\\tier3_kit\\20260912T045650288Z-d699875d0f514ea7b6223caa22da3158\\trial_data\\QA_TASK0013\\20260912T045650288Z-d699875d0f514ea7b6223caa22da3158\\trial_002_no_warning_control_ego_automation_test_events.json",
+          "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0013\\qa_exception_cycle_1\\tier3_kit\\20260912T045650288Z-d699875d0f514ea7b6223caa22da3158\\trial_data\\QA_TASK0013\\20260912T045650288Z-d699875d0f514ea7b6223caa22da3158\\trial_003_no_warning_control_ego_automation_test_events.json"
+        ],
+        "hub_reset_epoch": 2,
+        "samples": [
+          {
+            "adapter_sequence": 1,
+            "binding_id": "required",
+            "channel_id": "x",
+            "connection_epoch": 1,
+            "event_type": "sample",
+            "host_receive_monotonic_ns": 5000,
+            "ingress_sequence": 1,
+            "mapped_timestamp_ns": 1000,
+            "mapping_reason": "valid",
+            "mapping_revision": 1,
+            "mapping_uncertainty_ns": 3,
+            "mapping_valid": true,
+            "phase": "post_scenario_update_pre_log",
+            "reset_epoch": 1,
+            "simulation_step": 1,
+            "simulation_time_ns": 259779000,
+            "source_timestamp_ns": 100,
+            "unit": "u",
+            "value": 1778837931
+          },
+          {
+            "adapter_sequence": 1,
+            "binding_id": "required",
+            "channel_id": "x",
+            "connection_epoch": 1,
+            "event_type": "sample",
+            "host_receive_monotonic_ns": 5000,
+            "ingress_sequence": 2,
+            "mapped_timestamp_ns": 1000,
+            "mapping_reason": "valid",
+            "mapping_revision": 1,
+            "mapping_uncertainty_ns": 3,
+            "mapping_valid": true,
+            "phase": "post_scenario_update_pre_log",
+            "reset_epoch": 2,
+            "simulation_step": 1,
+            "simulation_time_ns": 44813000,
+            "source_timestamp_ns": 100,
+            "unit": "u",
+            "value": 1778837931
+          }
+        ]
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T04:56:59.015167+00:00"
+    },
+    {
+      "expected": true,
+      "name": "required_loss_prepare",
+      "observed": [
+        true,
+        [],
+        [],
+        {}
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T04:56:59.060112+00:00"
+    },
+    {
+      "expected": "one loss, one adapter exception, one ABORT transition/finalization",
+      "name": "required_device_loss_aborts_once",
+      "observed": {
+        "aborted_transitions": [
+          {
+            "reason": "researcher_abort",
+            "state": "ABORTED",
+            "time_s": 0.1213
+          }
+        ],
+        "events_path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0013\\qa_exception_cycle_1\\tier3_kit\\20260912T045650288Z-d699875d0f514ea7b6223caa22da3158\\trial_data\\QA_TASK0013\\20260912T045650288Z-d699875d0f514ea7b6223caa22da3158\\trial_004_no_warning_control_ego_automation_test_events.json",
+        "final_state": "ABORTED",
+        "hub_event_types": [
+          "reset",
+          "configured",
+          "connected",
+          "adapter_exception",
+          "device_loss"
+        ]
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T04:56:59.307496+00:00"
+    },
+    {
+      "expected": true,
+      "name": "optional_loss_prepare",
+      "observed": [
+        true,
+        [],
+        [],
+        {}
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T04:56:59.354382+00:00"
+    }
+  ],
+  "cleanup": {
+    "stage_close_result": [
+      true,
+      ""
+    ],
+    "stage_closed": true,
+    "timeline_stopped": true
+  },
+  "evidence_path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0013\\qa_exception_cycle_1\\tier3_kit\\20260912T045650288Z-d699875d0f514ea7b6223caa22da3158\\task_0013_evidence.json",
+  "exception": {
+    "message": "'str' object has no attribute 'value'",
+    "traceback": "Traceback (most recent call last):\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0013/qa_exception_cycle_1/task_0013_kit_probe.py\", line 651, in main\n    await tier3(evidence, repo_root, run_id)\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0013/qa_exception_cycle_1/task_0013_kit_probe.py\", line 337, in tier3\n    and str(manager.trial_state.state.value) != \"ABORTED\"\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'str' object has no attribute 'value'\n",
+    "type": "AttributeError"
+  },
+  "finished_utc": "2026-09-12T04:57:05.465183+00:00",
+  "run_id": "20260912T045650288Z-d699875d0f514ea7b6223caa22da3158",
+  "schema": "llm_pda_task_0013_kit_probe_v1",
+  "started_utc": "2026-09-12T04:56:56.080380+00:00",
+  "status": "FAIL",
+  "tier": 3
+}

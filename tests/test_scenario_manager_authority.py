@@ -21,6 +21,14 @@ def method_source(source, name):
 
 
 class ScenarioManagerAuthorityWiringTests(unittest.TestCase):
+    def test_one_device_hub_uses_existing_update_subscription_and_ordering(self):
+        source = MANAGER.read_text(encoding="utf-8")
+        self.assertEqual(source.count("self.device_hub = DeviceHub("), 2)
+        self.assertEqual(source.count("create_subscription_to_pop("), 1)
+        update = method_source(source, "_on_update")
+        self.assertLess(update.index("self.event_scheduler.update("), update.index("self.device_hub.update("))
+        self.assertLess(update.index("self.device_hub.update("), update.index("self.logger.update("))
+
     def test_all_ego_mutation_routes_through_single_authority(self):
         source = MANAGER.read_text(encoding="utf-8")
         self.assertEqual(source.count("EgoControlAuthority("), 1)

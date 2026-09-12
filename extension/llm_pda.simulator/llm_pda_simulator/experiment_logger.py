@@ -3,6 +3,17 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
+
+_DEVICE_EVENT_TYPES = frozenset({
+    "configured", "connected", "connect_rollback", "mapping", "sample",
+    "sample_rejected", "overflow", "adapter_exception", "device_loss",
+    "reset", "closed",
+})
+_DEVICE_FORBIDDEN_KEYS = frozenset({
+    "serial", "serial_number", "endpoint", "url", "uri", "host", "ip",
+    "password", "token", "secret", "api_key",
+})
+
 from .paths import EXPERIMENT_DIR
 from .scenario_model import TRAFFIC_PATHS, safe_filename
 
@@ -234,6 +245,8 @@ class ExperimentLogger:
         stage_url,
         trial_state_snapshot=None,
         runtime_mode=None,
+        device_bindings=None,
+        device_plan=None,
     ):
         if self.active:
             self.finalize(
@@ -241,6 +254,13 @@ class ExperimentLogger:
                 reason="superseded_by_new_trial",
                 simulation_time_s=0.0,
             )
+
+        redacted_device_bindings = None
+        if device_bindings is not None:
+            redacted_device_bindings = self._redact_device_payload(device_bindings)
+        redacted_device_plan = None
+        if device_plan is not None:
+            redacted_device_plan = self._redact_device_payload(device_plan)
 
         participant = str(context.get("participant_id", "")).strip()
         session = str(context.get("session_id", "")).strip()
@@ -311,6 +331,10 @@ class ExperimentLogger:
             self._trial_metadata["runtime_mode"] = getattr(
                 runtime_mode, "value", str(runtime_mode)
             )
+        if redacted_device_bindings is not None:
+            self._trial_metadata["device_bindings"] = redacted_device_bindings
+        if redacted_device_plan is not None:
+            self._trial_metadata["device_plan"] = redacted_device_plan
 
         if trial_state_snapshot:
             history = trial_state_snapshot.get("history", [])
@@ -368,6 +392,45 @@ class ExperimentLogger:
         if fact not in allowed:
             raise ValueError(f"Unknown control-authority fact: {fact!r}.")
         return self._record_event(fact, payload["time_s"], payload)
+
+    @classmethod
+    def _redact_device_payload(cls, value, path="$device"):
+        if hasattr(value, "redacted_dict"):
+            value = value.redacted_dict()
+        elif hasattr(value, "to_dict"):
+            value = value.to_dict()
+        if isinstance(value, dict):
+            result = {}
+            for key, child in value.items():
+                lowered = str(key).lower()
+                if lowered in _DEVICE_FORBIDDEN_KEYS or any(
+                    marker in lowered
+                    for marker in ("password", "secret", "token", "serial", "endpoint", "api_key")
+                ):
+                    raise ValueError(f"Secret or endpoint field is forbidden at {path}.{key}.")
+                result[str(key)] = cls._redact_device_payload(child, f"{path}.{key}")
+            return result
+        if isinstance(value, (list, tuple)):
+            return [cls._redact_device_payload(child, path) for child in value]
+        if value is None or isinstance(value, (str, bool, int)):
+            return value
+        raise ValueError(f"Unsupported device provenance value at {path}.")
+
+    def record_device_time_event(self, record):
+        """Record one allowlisted, redacted actual device/time outcome."""
+        if not self.active:
+            return None
+        payload = record.to_dict() if hasattr(record, "to_dict") else dict(record)
+        payload = self._redact_device_payload(payload)
+        event_type = str(payload.get("event_type", ""))
+        if event_type not in _DEVICE_EVENT_TYPES:
+            raise ValueError(f"Unknown device/time event: {event_type!r}.")
+        required = {"binding_id", "reset_epoch", "connection_epoch"}
+        missing = sorted(required.difference(payload))
+        if missing:
+            raise ValueError("Device/time provenance is missing: " + ", ".join(missing))
+        time_ns = payload.get("simulation_time_ns", 0)
+        return self._record_event(event_type, int(time_ns) / 1_000_000_000, payload)
 
     def _capture_new_events(self, trial_state_machine, event_scheduler):
         state_history = getattr(trial_state_machine, "history", [])

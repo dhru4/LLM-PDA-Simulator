@@ -13,6 +13,27 @@ m = import_pure("experiment_logger")
 
 
 class ExperimentLoggerTests(unittest.TestCase):
+    def test_device_time_provenance_is_redacted_and_csv_compatible(self):
+        logger = m.ExperimentLogger()
+        original_fields = tuple(logger.fieldnames)
+        logger.start_trial(self._context(), self._scenario(), self._condition(), "stage", device_bindings={"binding_id": "eye", "identity_hash": "a" * 64}, device_plan={"resolved_device_bindings": {"optional": None}})
+        logger.record_device_time_event({
+            "event_type": "sample", "binding_id": "eye", "reset_epoch": 0,
+            "connection_epoch": 1, "source_timestamp_ns": 10,
+            "host_receive_monotonic_ns": 20, "mapped_timestamp_ns": None,
+            "mapping_revision": None, "mapping_uncertainty_ns": None,
+            "mapping_valid": False, "simulation_time_ns": 30,
+        })
+        result = logger.finalize("COMPLETE", "test", 1.0)
+        payload = json.loads(result["events_path"].read_text(encoding="utf-8"))
+        self.assertEqual(tuple(logger.fieldnames), original_fields)
+        self.assertEqual(payload["device_bindings"]["identity_hash"], "a" * 64)
+        self.assertIsNone(payload["device_plan"]["resolved_device_bindings"]["optional"])
+        self.assertEqual([item["event_type"] for item in payload["events"] if item["event_type"] == "sample"], ["sample"])
+        logger = m.ExperimentLogger()
+        with self.assertRaises(ValueError):
+            logger.start_trial(self._context(), self._scenario(), self._condition(), "stage", device_bindings={"serial_number": "raw"})
+
     def setUp(self):
         self._temp_dir = tempfile.TemporaryDirectory()
         self.experiment_dir = Path(self._temp_dir.name)

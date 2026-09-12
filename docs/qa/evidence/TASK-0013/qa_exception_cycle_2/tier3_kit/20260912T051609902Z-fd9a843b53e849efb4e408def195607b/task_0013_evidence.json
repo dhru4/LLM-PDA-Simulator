@@ -1,0 +1,124 @@
+{
+  "checks": [
+    {
+      "expected": {
+        "enabled_id": "llm_pda.simulator-0.8.0",
+        "root": "D:\\ov\\LLM-PDA-Simulator\\extension\\llm_pda.simulator"
+      },
+      "name": "repository_extension_provenance",
+      "observed": {
+        "enabled_id": "llm_pda.simulator-0.8.0",
+        "module": "D:\\ov\\LLM-PDA-Simulator\\extension\\llm_pda.simulator\\llm_pda_simulator\\device_hub.py"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:16:15.936407+00:00"
+    },
+    {
+      "expected": true,
+      "name": "scene_open",
+      "observed": [
+        true,
+        ""
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:16:16.650435+00:00"
+    },
+    {
+      "expected": "D:\\ov\\LLM-PDA-Simulator\\scenes\\highway_v4_physics.usda",
+      "name": "stage_identifier",
+      "observed": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:16:16.723015+00:00"
+    },
+    {
+      "expected": true,
+      "name": "optional_loss_prepare",
+      "observed": [
+        true,
+        [],
+        [],
+        {}
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:16:16.796787+00:00"
+    },
+    {
+      "expected": "trial remains active with one observable loss",
+      "name": "optional_loss_continue_degraded",
+      "observed": {
+        "hub_event_types": [
+          "reset",
+          "configured",
+          "connected",
+          "adapter_exception",
+          "device_loss"
+        ],
+        "logger_active": true,
+        "state": "AUTOMATED_DRIVING",
+        "timeline_playing": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:16:16.932280+00:00"
+    },
+    {
+      "expected": "stable released subscription, closed hub, inactive logger",
+      "name": "repeated_manager_shutdown_cleanup",
+      "observed": {
+        "first": {
+          "hub_closed": true,
+          "logger_active": false,
+          "subscription": null
+        },
+        "second": {
+          "hub_closed": true,
+          "logger_active": false,
+          "subscription": null
+        }
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:16:17.087063+00:00"
+    },
+    {
+      "expected": "epochs [1,2], identity mismatch rejected, idempotent close",
+      "name": "reconnect_identity_and_shutdown",
+      "observed": {
+        "closed": true,
+        "connected_epochs": [
+          1,
+          2
+        ],
+        "mismatch": "Reconnect identity mismatch."
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:16:17.113293+00:00"
+    },
+    {
+      "expected": "disable and re-enable succeed after subscriptions/hubs close",
+      "name": "extension_reenable_after_manager_cleanup",
+      "observed": {
+        "disabled_return": true,
+        "disabled_state": true,
+        "reenabled_return": true,
+        "reenabled_state": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-12T05:16:18.318887+00:00"
+    }
+  ],
+  "cleanup": {
+    "stage_close_result": [
+      true,
+      ""
+    ],
+    "stage_closed": true,
+    "timeline_stopped": true
+  },
+  "evidence_path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0013\\qa_exception_cycle_2\\tier3_kit\\20260912T051609902Z-fd9a843b53e849efb4e408def195607b\\task_0013_evidence.json",
+  "exception": null,
+  "finished_utc": "2026-09-12T05:16:25.056934+00:00",
+  "run_id": "20260912T051609902Z-fd9a843b53e849efb4e408def195607b",
+  "schema": "llm_pda_task_0013_kit_probe_v1",
+  "started_utc": "2026-09-12T05:16:15.933255+00:00",
+  "status": "PASS",
+  "tier": 3
+}
