@@ -1,6 +1,6 @@
 # TASK-0016 - Reproducible Experiment Configuration System
 
-**Status:** READY_FOR_USER  
+**Status:** USER_ACCEPTED
 **Created:** 2026-09-19  
 **Owner:** Orchestrator  
 **Baseline version:** accepted Task 15 branch commit `e05d3e72acc33318dba1b81f0978cc27b1430031`; validated baseline rules remain applicable
@@ -687,8 +687,21 @@ Manual acceptance steps:
 
 ## 13. Researcher decision
 
-`PENDING`
+`USER_ACCEPTED`
 
 Notes:
 
-- Task 16 was initiated from the accepted Task 15 branch as requested.
+**Accepted:** 2026-09-19
+
+The researcher explicitly reviewed and accepted the Reproducible Experiment Configuration System. This
+acceptance applies to TASK-0016 only. The accepted release-candidate artifact is
+`dist/llm_pda.simulator-0.8.0.zip` with SHA-256
+`dd5b2b05a4805c71a9f2812259736cd81ab86b75fbb729f1804224b90605664e`. The final independent QA record is
+`docs/qa/evidence/TASK-0016/qa_cycle_0/qa_summary.json` with SHA-256
+`4105c2d2bc66c07a04e1dc160d20ac34bc27217b59dfc354d5d9da2374b0e9a9` and verdict PASS.
+
+Acceptance finalization changes only this task record and the TASK-0016 researcher-acceptance evidence; no
+production, implementation-test, schema, scene, Condition, runtime, or QA-result file is changed. Task 16
+will be archived under `docs/tasks/completed/` and pushed on its own
+`codex/task-0016-reproducible-experiment-config` branch. No merge to `main`, pull request, tag, or new task is
+authorized or performed.
