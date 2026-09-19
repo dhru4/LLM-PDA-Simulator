@@ -1,8 +1,19 @@
+import copy
+from pathlib import Path
+
 import omni.kit.app
 import omni.ui as ui
 import omni.usd
 
-from .paths import CONDITION_DIR
+from .experiment_configuration import (
+    build_configuration,
+    load_configuration,
+    local_json_path,
+    materialize_scenario,
+    save_configuration,
+    save_configuration_as,
+)
+from .paths import CONDITION_DIR, CONFIG_DIR
 from .researcher_control import (
     FIXED_SCENE_NAME,
     TRAFFIC_NAMES,
@@ -42,11 +53,15 @@ class ScenarioEditor:
         self._ui_elapsed = 0.0
         self._loaded_scenario = normalize_scenario(DEFAULTS)
         self._verified_condition_id = None
+        self._associated_configuration_path = None
+        self._configuration_picker = None
+        self._configuration_picker_mode = None
 
         self.vehicle_widgets = {}
         self.status_label = None
         self.monitor_label = None
         self.condition_status_label = None
+        self.configuration_status_label = None
 
         self.participant_model = None
         self.session_model = None
@@ -73,6 +88,17 @@ class ScenarioEditor:
         self.condition_tactile_model = None
 
     def shutdown(self):
+        if self._configuration_picker is not None:
+            try:
+                self._configuration_picker.hide()
+            except Exception:
+                pass
+            try:
+                self._configuration_picker.destroy()
+            except Exception:
+                pass
+        self._configuration_picker = None
+        self._configuration_picker_mode = None
         self._ui_subscription = None
         if self.manager is not None:
             try:
@@ -132,6 +158,15 @@ class ScenarioEditor:
                         ui.Label("Trial number", width=165)
                         ui.IntField(self.trial_number_model)
                     ui.Label(f"Fixed saved scene: {FIXED_SCENE_NAME}", height=20)
+                    with ui.HStack(height=32, spacing=6):
+                        ui.Button("Load Configuration", clicked_fn=self._on_load_configuration)
+                        ui.Button("Save", clicked_fn=self._on_save_configuration)
+                        ui.Button("Save As", clicked_fn=self._on_save_configuration_as)
+                    self.configuration_status_label = ui.Label(
+                        "Configuration file: Not associated",
+                        word_wrap=True,
+                        height=38,
+                    )
 
             with ui.CollapsableFrame("Live Trial Monitor", collapsed=False):
                 with ui.VStack(spacing=4, height=0):
@@ -241,6 +276,278 @@ class ScenarioEditor:
         self._refresh_condition_status()
         self._refresh_placement_labels()
         self._refresh_monitor()
+
+    def _refresh_configuration_status(self):
+        if self.configuration_status_label is None:
+            return
+        if self._associated_configuration_path is None:
+            self.configuration_status_label.text = "Configuration file: Not associated"
+        else:
+            self.configuration_status_label.text = (
+                f"Configuration file: {self._associated_configuration_path}"
+            )
+
+    def _ensure_configuration_picker(self):
+        if self._configuration_picker is not None:
+            return self._configuration_picker
+        try:
+            from omni.kit.window.filepicker import FilePickerDialog
+        except (ImportError, AttributeError) as exc:
+            raise RuntimeError(
+                "Native configuration file picker is unavailable in this Kit build"
+            ) from exc
+        try:
+            picker = FilePickerDialog(
+                "Experiment Configuration",
+                apply_button_label="Select",
+                click_apply_handler=self._on_configuration_picker_apply,
+                click_cancel_handler=self._on_configuration_picker_cancel,
+                file_extension_options=[(".json", "JSON files")],
+            )
+        except (TypeError, AttributeError):
+            try:
+                picker = FilePickerDialog(
+                    "Experiment Configuration",
+                    click_apply_handler=self._on_configuration_picker_apply,
+                    click_cancel_handler=self._on_configuration_picker_cancel,
+                )
+            except (TypeError, AttributeError) as exc:
+                raise RuntimeError(
+                    "Native configuration file picker is unavailable in this Kit build"
+                ) from exc
+        self._configuration_picker = picker
+        for method_name, value in (
+            ("set_current_directory", str(CONFIG_DIR)),
+            ("set_file_extension", ".json"),
+        ):
+            method = getattr(picker, method_name, None)
+            if callable(method):
+                try:
+                    method(value)
+                except Exception:
+                    pass
+        return picker
+
+    def _show_configuration_picker(self, mode):
+        try:
+            picker = self._ensure_configuration_picker()
+            self._configuration_picker_mode = str(mode)
+            start_dir = (
+                self._associated_configuration_path.parent
+                if self._associated_configuration_path is not None
+                else Path(CONFIG_DIR)
+            )
+            filename = (
+                self._associated_configuration_path.name
+                if mode == "save_as" and self._associated_configuration_path is not None
+                else ""
+            )
+            set_name = getattr(picker, "set_filename", None)
+            if not callable(set_name):
+                set_name = getattr(picker, "set_file_name", None)
+            if callable(set_name):
+                try:
+                    set_name(filename)
+                except Exception:
+                    pass
+            try:
+                picker.show(str(start_dir))
+            except TypeError:
+                set_dir = getattr(picker, "set_current_directory", None)
+                if callable(set_dir):
+                    set_dir(str(start_dir))
+                picker.show()
+        except Exception as exc:
+            self._configuration_picker_mode = None
+            self._set_status(str(exc))
+
+    def _on_configuration_picker_cancel(self, *args):
+        if self._configuration_picker is not None:
+            try:
+                self._configuration_picker.hide()
+            except Exception:
+                pass
+        self._configuration_picker_mode = None
+
+    def _on_configuration_picker_apply(self, filename, dirname):
+        picker = self._configuration_picker
+        if picker is not None:
+            try:
+                picker.hide()
+            except Exception:
+                pass
+        mode = self._configuration_picker_mode
+        self._configuration_picker_mode = None
+        try:
+            name = str(filename or "").strip()
+            folder = str(dirname or "").strip()
+            if not name or not folder:
+                raise ValueError("Choose a configuration file name and folder.")
+            if "/" in name or "\\" in name or Path(name).name != name:
+                raise ValueError("Choose a file name without folder separators.")
+            path = local_json_path(
+                Path(folder) / name,
+                append_missing=(mode == "save_as"),
+            )
+            if mode == "load":
+                self._load_configuration_draft(path)
+            elif mode == "save_as":
+                self._save_configuration_as_path(path)
+            else:
+                raise ValueError("The configuration picker action is no longer active.")
+        except Exception as exc:
+            action = "Load Configuration" if mode == "load" else "Save As"
+            self._set_status(f"{action} failed: {exc}")
+
+    def _on_load_configuration(self):
+        self._show_configuration_picker("load")
+
+    def _on_save_configuration_as(self):
+        self._show_configuration_picker("save_as")
+
+    def _on_save_configuration(self):
+        if self._associated_configuration_path is None:
+            self._show_configuration_picker("save_as")
+            return
+        try:
+            payload = self._current_configuration_payload()
+            saved_path = save_configuration(
+                self._associated_configuration_path,
+                payload,
+                condition_dir=CONDITION_DIR,
+            )
+            self._set_status(f"Configuration saved: {saved_path}")
+            self._refresh_configuration_status()
+        except Exception as exc:
+            self._set_status(f"Save failed: {exc}")
+
+    def _current_configuration_payload(self):
+        scenario = self._read_scenario_draft()
+        condition = self._resolve_condition_draft()
+        return build_configuration(
+            scenario,
+            condition,
+            condition_dir=CONDITION_DIR,
+        )
+
+    def _save_configuration_as_path(self, path):
+        payload = self._current_configuration_payload()
+        saved_path = save_configuration_as(path, payload, condition_dir=CONDITION_DIR)
+        self._associated_configuration_path = saved_path
+        self._set_status(f"New configuration saved and associated: {saved_path}")
+        self._refresh_configuration_status()
+
+    def _capture_configuration_state(self):
+        return {
+            "controls": {
+                "random_seed": self._loaded_scenario.get("random_seed"),
+                "ego": {
+                    "start_z_m": self.ego_start_z_model.get_value_as_float(),
+                    "target_lane": LANES[_combo_index(self.ego_lane_combo)],
+                    "target_speed_mps": self.ego_speed_model.get_value_as_float(),
+                    "automated_on_run": self.ego_auto_model.get_value_as_bool(),
+                    "lane_hold_enabled": self.ego_lane_hold_model.get_value_as_bool(),
+                },
+                "traffic": self._traffic_draft(),
+                "hazard": {
+                    "enabled": self.hazard_enabled_model.get_value_as_bool(),
+                    "trigger_type": TRIGGER_TYPES[_combo_index(self.hazard_trigger_combo)],
+                    "trigger_value": self.hazard_trigger_value_model.get_value_as_float(),
+                    "target": TRAFFIC_NAMES[_combo_index(self.hazard_target_combo)],
+                    "target_speed_mps": self.hazard_target_speed_model.get_value_as_float(),
+                    "rate_mps2": self.hazard_rate_model.get_value_as_float(),
+                },
+                "tor": {
+                    "enabled": self.tor_enabled_model.get_value_as_bool(),
+                    "trigger_type": TRIGGER_TYPES[_combo_index(self.tor_trigger_combo)],
+                    "trigger_value": self.tor_trigger_value_model.get_value_as_float(),
+                    "release_automation": self.tor_release_model.get_value_as_bool(),
+                },
+                "trial_end": {
+                    "enabled": self.end_enabled_model.get_value_as_bool(),
+                    "delay_s": self.end_time_model.get_value_as_float(),
+                },
+            },
+            "selection": dict(
+                zip(("visual", "audio", "tactile"), self._modality_values())
+            ),
+            "loaded_scenario": copy.deepcopy(self._loaded_scenario),
+            "verified_condition_id": self._verified_condition_id,
+            "associated_path": self._associated_configuration_path,
+        }
+
+    @staticmethod
+    def _set_combo_value(combo, values, value):
+        combo.model.get_item_value_model().set_value(values.index(value))
+
+    def _apply_configuration_models(self, controls, selection):
+        ego = controls["ego"]
+        self.ego_start_z_model.set_value(ego["start_z_m"])
+        self._set_combo_value(self.ego_lane_combo, LANES, ego["target_lane"])
+        self.ego_speed_model.set_value(ego["target_speed_mps"])
+        self.ego_auto_model.set_value(ego["automated_on_run"])
+        self.ego_lane_hold_model.set_value(ego["lane_hold_enabled"])
+        for name in TRAFFIC_NAMES:
+            record = controls["traffic"][name]
+            widgets = self.vehicle_widgets[name]
+            widgets["enabled_model"].set_value(record["enabled"])
+            self._set_combo_value(widgets["lane_combo"], LANES, record["lane"])
+            self._set_combo_value(widgets["relation_combo"], RELATIONS, record["relation"])
+            self._set_combo_value(
+                widgets["placement_combo"], PLACEMENT_MODES, record["placement_mode"]
+            )
+            widgets["placement_model"].set_value(record["placement_value"])
+            widgets["speed_model"].set_value(record["speed_mps"])
+        hazard = controls["hazard"]
+        self.hazard_enabled_model.set_value(hazard["enabled"])
+        self._set_combo_value(
+            self.hazard_trigger_combo, TRIGGER_TYPES, hazard["trigger_type"]
+        )
+        self.hazard_trigger_value_model.set_value(hazard["trigger_value"])
+        self._set_combo_value(
+            self.hazard_target_combo, list(TRAFFIC_NAMES), hazard["target"]
+        )
+        self.hazard_target_speed_model.set_value(hazard["target_speed_mps"])
+        self.hazard_rate_model.set_value(hazard["rate_mps2"])
+        tor = controls["tor"]
+        self.tor_enabled_model.set_value(tor["enabled"])
+        self._set_combo_value(self.tor_trigger_combo, TRIGGER_TYPES, tor["trigger_type"])
+        self.tor_trigger_value_model.set_value(tor["trigger_value"])
+        self.tor_release_model.set_value(tor["release_automation"])
+        self.end_enabled_model.set_value(controls["trial_end"]["enabled"])
+        self.end_time_model.set_value(controls["trial_end"]["delay_s"])
+        self.condition_visual_model.set_value(selection["visual"])
+        self.condition_audio_model.set_value(selection["audio"])
+        self.condition_tactile_model.set_value(selection["tactile"])
+
+    def _load_configuration_draft(self, path):
+        payload = load_configuration(path, condition_dir=CONDITION_DIR)
+        scenario = materialize_scenario(payload, condition_dir=CONDITION_DIR)
+        before = self._capture_configuration_state()
+        try:
+            self._apply_configuration_models(
+                payload["scenario"], payload["condition"]["selection"]
+            )
+            self._loaded_scenario = scenario
+            self._verified_condition_id = payload["condition"]["condition_id"]
+            self._associated_configuration_path = local_json_path(path)
+        except Exception:
+            try:
+                self._apply_configuration_models(
+                    before["controls"], before["selection"]
+                )
+            finally:
+                self._loaded_scenario = before["loaded_scenario"]
+                self._verified_condition_id = before["verified_condition_id"]
+                self._associated_configuration_path = before["associated_path"]
+            raise
+        self._refresh_condition_status()
+        self._refresh_placement_labels()
+        self._refresh_configuration_status()
+        self._set_status(
+            f"Configuration loaded as draft: {self._associated_configuration_path}. "
+            "Press START TRIAL to apply it."
+        )
 
     @staticmethod
     def _string_row(label, model):

@@ -38,12 +38,31 @@ The normal extension window is one fixed-scene researcher panel. It provides:
 - existing ego settings and controls for the six saved traffic actors;
 - the existing hazard, TOR and after-TOR trial-end settings;
 - Visual, Audio and Tactile selectors backed only by saved Conditions; and
+- Load Configuration, Save and Save As through the native Kit file picker; and
 - START TRIAL, RESET TRIAL and ABORT / STOP.
 
 Editable values are a draft. START samples that draft and prepares the trial.
 RESET reuses the already-applied Scenario and Condition, so edits made during a
 trial do not alter the live world. The fixed scene remains
 `highway_v4_physics.usda`; the panel does not select scenes or create traffic.
+
+### Reusable experiment configurations
+
+The three configuration actions persist a versioned
+`llm_pda_experiment_configuration_v1` JSON envelope in the local simulator
+configuration folder. The envelope retains separate Scenario controls and an
+exact installed Condition snapshot. It includes all six fixed traffic actors,
+ego, hazard, TOR, trial-end controls and the Scenario `random_seed` provenance.
+Participant/session/trial identity and runtime/log/HMI state are deliberately
+excluded.
+
+Load and Save As use one reusable native file picker; the associated path is
+read-only in the panel. A successful Load changes only the draft and becomes
+active on the next START. Save writes the currently associated file. Save As
+appends `.json` when needed and refuses to overwrite an existing file, so
+load -> edit -> Save As leaves the loaded source unchanged. Invalid,
+unsupported, malformed or Condition-drifted files fail before any draft value
+or association changes.
 
 ## M8 architecture
 

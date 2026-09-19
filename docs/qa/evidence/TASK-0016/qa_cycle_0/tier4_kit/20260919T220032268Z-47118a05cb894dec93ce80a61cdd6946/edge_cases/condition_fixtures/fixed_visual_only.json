@@ -1,0 +1,19 @@
+{
+  "schema": "llm_pda_condition_v1",
+  "software_version": "0.8.0",
+  "condition_id": "fixed_visual_only",
+  "label": "Fixed visual warning",
+  "description": "Example visual-only condition.",
+  "factors": {"delivery": "visual", "message": "fixed"},
+  "extensions": {},
+  "decision": {"provider_id": "fixed", "personalize_delivery": false, "personalize_message": false},
+  "warning": {
+    "enabled": true,
+    "message": {"enabled": true, "text": "TAKE OVER NOW"},
+    "modalities": {
+      "visual_text": {"enabled": true, "duration_s": 4.0},
+      "auditory_tone": {"enabled": false, "frequency_hz": 1000.0, "duration_ms": 500, "intensity": 1.0},
+      "tactile": {"enabled": false, "intensity": 1.0, "duration_ms": 500, "pattern": "single"}
+    }
+  }
+}

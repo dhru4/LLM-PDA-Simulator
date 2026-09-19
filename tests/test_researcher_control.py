@@ -1,10 +1,14 @@
 from __future__ import annotations
 
 import ast
+import importlib
 import json
 from pathlib import Path
+import sys
 import tempfile
+import types
 import unittest
+from unittest import mock
 
 try:
     from _bootstrap import MODULE_DIR, ROOT, import_pure
@@ -13,9 +17,78 @@ except ModuleNotFoundError:
 
 
 control = import_pure("researcher_control")
+configuration = import_pure("experiment_configuration")
 scenario_model = import_pure("scenario_model")
 study_service = import_pure("study_service")
 runtime_module = import_pure("platform_runtime")
+
+
+class FakeModel:
+    def __init__(self, value, *, fail_next=False):
+        self.value = value
+        self.fail_next = fail_next
+
+    def set_value(self, value):
+        if self.fail_next:
+            self.fail_next = False
+            raise RuntimeError("injected setter failure")
+        self.value = value
+
+    def get_value_as_bool(self):
+        return bool(self.value)
+
+    def get_value_as_float(self):
+        return float(self.value)
+
+    def get_value_as_int(self):
+        return int(self.value)
+
+    def get_value_as_string(self):
+        return str(self.value)
+
+
+class FakeCombo:
+    class ComboModel:
+        def __init__(self, value):
+            self.value_model = FakeModel(value)
+
+        def get_item_value_model(self):
+            return self.value_model
+
+    def __init__(self, value):
+        self.model = self.ComboModel(value)
+
+
+class FakeLabel:
+    def __init__(self):
+        self.text = ""
+
+
+def import_scenario_editor_with_fake_omni():
+    if "llm_pda_simulator.scenario_editor" in sys.modules:
+        return sys.modules["llm_pda_simulator.scenario_editor"]
+    omni = types.ModuleType("omni")
+    omni.__path__ = []
+    kit = types.ModuleType("omni.kit")
+    kit.__path__ = []
+    app = types.ModuleType("omni.kit.app")
+    ui = types.ModuleType("omni.ui")
+    usd = types.ModuleType("omni.usd")
+    omni.kit = kit
+    omni.ui = ui
+    omni.usd = usd
+    kit.app = app
+    with mock.patch.dict(
+        sys.modules,
+        {
+            "omni": omni,
+            "omni.kit": kit,
+            "omni.kit.app": app,
+            "omni.ui": ui,
+            "omni.usd": usd,
+        },
+    ):
+        return importlib.import_module("llm_pda_simulator.scenario_editor")
 
 
 def scenario_controls():
@@ -155,6 +228,25 @@ class MappingTests(unittest.TestCase):
             )
         self.assertEqual(baseline, before)
 
+    def test_inverse_extraction_returns_only_complete_researcher_surface_and_seed(self):
+        baseline, ego, traffic, hazard, tor, trial_end = scenario_controls()
+        baseline["random_seed"] = 2**63 - 1
+        scenario = control.map_researcher_scenario(
+            baseline, ego=ego, traffic=traffic, hazard=hazard, tor=tor, trial_end=trial_end
+        )
+        extracted = control.extract_researcher_scenario_controls(scenario)
+        self.assertEqual(extracted["random_seed"], 2**63 - 1)
+        self.assertEqual(extracted["ego"], ego)
+        self.assertEqual(extracted["traffic"], traffic)
+        self.assertEqual(extracted["hazard"], hazard)
+        self.assertEqual(extracted["tor"], tor)
+        self.assertEqual(extracted["trial_end"], trial_end)
+        for hidden in (
+            "scenario_name", "vehicle_length_m", "speed_kp_throttle",
+            "positive_steer_world_x_sign", "events", "hmi",
+        ):
+            self.assertNotIn(hidden, extracted)
+
 
 class PlacementValidationRegressionTests(unittest.TestCase):
     def setUp(self):
@@ -265,6 +357,12 @@ class SavedConditionResolverTests(unittest.TestCase):
             path.write_text("{bad", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "malformed"):
                 control.resolve_saved_condition(False, False, False, condition_dir=root)
+            path.write_text(
+                '{"schema":"llm_pda_condition_v1","schema":"llm_pda_condition_v1"}',
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "malformed"):
+                control.resolve_saved_condition(False, False, False, condition_dir=root)
             payload = json.loads((ROOT / "conditions" / "fixed_visual_only.json").read_text(encoding="utf-8"))
             path.write_text(json.dumps(payload), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "ID mismatch"):
@@ -279,6 +377,11 @@ class SavedConditionResolverTests(unittest.TestCase):
             visual_path.write_text(json.dumps(payload), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "invalid"):
                 control.resolve_saved_condition(True, False, False, condition_dir=root)
+            payload = json.loads((ROOT / "conditions" / "no_warning_control.json").read_text(encoding="utf-8"))
+            payload["decision"]["provider_id"] = "personalized"
+            path.write_text(json.dumps(payload), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "fixed provider"):
+                control.resolve_saved_condition(False, False, False, condition_dir=root)
             payload = json.loads((ROOT / "conditions" / "no_warning_control.json").read_text(encoding="utf-8"))
             payload["warning"]["modalities"]["auditory_tone"]["duration_ms"] = 1
             path.write_text(json.dumps(payload), encoding="utf-8")
@@ -321,6 +424,120 @@ class MonitorFormatterTests(unittest.TestCase):
         ):
             self.assertIn(expected, text)
         self.assertNotIn("headway", text.lower())
+
+
+class ConfigurationHydrationTests(unittest.TestCase):
+    def make_editor(self):
+        module = import_scenario_editor_with_fake_omni()
+        editor = module.ScenarioEditor()
+        controls = control.extract_researcher_scenario_controls(editor._loaded_scenario)
+        ego = controls["ego"]
+        editor.participant_model = FakeModel("P-current")
+        editor.session_model = FakeModel("S-current")
+        editor.trial_number_model = FakeModel(77)
+        editor.ego_start_z_model = FakeModel(ego["start_z_m"])
+        editor.ego_lane_combo = FakeCombo(scenario_model.LANES.index(ego["target_lane"]))
+        editor.ego_speed_model = FakeModel(ego["target_speed_mps"])
+        editor.ego_auto_model = FakeModel(ego["automated_on_run"])
+        editor.ego_lane_hold_model = FakeModel(ego["lane_hold_enabled"])
+        editor.vehicle_widgets = {}
+        for name in control.TRAFFIC_NAMES:
+            record = controls["traffic"][name]
+            editor.vehicle_widgets[name] = {
+                "enabled_model": FakeModel(record["enabled"]),
+                "lane_combo": FakeCombo(scenario_model.LANES.index(record["lane"])),
+                "relation_combo": FakeCombo(scenario_model.RELATIONS.index(record["relation"])),
+                "placement_combo": FakeCombo(
+                    scenario_model.PLACEMENT_MODES.index(record["placement_mode"])
+                ),
+                "placement_label": FakeLabel(),
+                "placement_model": FakeModel(record["placement_value"]),
+                "speed_model": FakeModel(record["speed_mps"]),
+            }
+        hazard = controls["hazard"]
+        editor.hazard_enabled_model = FakeModel(hazard["enabled"])
+        editor.hazard_trigger_combo = FakeCombo(control.TRIGGER_TYPES.index(hazard["trigger_type"]))
+        editor.hazard_trigger_value_model = FakeModel(hazard["trigger_value"])
+        editor.hazard_target_combo = FakeCombo(control.TRAFFIC_NAMES.index(hazard["target"]))
+        editor.hazard_target_speed_model = FakeModel(hazard["target_speed_mps"])
+        editor.hazard_rate_model = FakeModel(hazard["rate_mps2"])
+        tor = controls["tor"]
+        editor.tor_enabled_model = FakeModel(tor["enabled"])
+        editor.tor_trigger_combo = FakeCombo(control.TRIGGER_TYPES.index(tor["trigger_type"]))
+        editor.tor_trigger_value_model = FakeModel(tor["trigger_value"])
+        editor.tor_release_model = FakeModel(tor["release_automation"])
+        editor.end_enabled_model = FakeModel(controls["trial_end"]["enabled"])
+        editor.end_time_model = FakeModel(controls["trial_end"]["delay_s"])
+        editor.condition_visual_model = FakeModel(False)
+        editor.condition_audio_model = FakeModel(False)
+        editor.condition_tactile_model = FakeModel(False)
+        editor.status_label = FakeLabel()
+        editor.condition_status_label = FakeLabel()
+        editor.configuration_status_label = FakeLabel()
+        return module, editor
+
+    def test_transactional_hydration_rolls_back_setter_failure_then_applies_all(self):
+        module, editor = self.make_editor()
+        loaded_scenario = scenario_model.normalize_scenario(scenario_model.DEFAULTS)
+        loaded_scenario["random_seed"] = 4444
+        loaded_scenario["ego"]["start_z_m"] = 6.25
+        condition = control.resolve_saved_condition(
+            True, False, False, condition_dir=ROOT / "conditions"
+        )
+        payload = configuration.build_configuration(
+            loaded_scenario, condition, condition_dir=ROOT / "conditions"
+        )
+        materialized = configuration.materialize_scenario(
+            payload, condition_dir=ROOT / "conditions"
+        )
+        before = editor._capture_configuration_state()
+        identity = (
+            editor.participant_model.value,
+            editor.session_model.value,
+            editor.trial_number_model.value,
+        )
+        editor.hazard_rate_model.fail_next = True
+        with mock.patch.object(module, "load_configuration", return_value=payload), mock.patch.object(
+            module, "materialize_scenario", return_value=materialized
+        ):
+            with self.assertRaisesRegex(RuntimeError, "injected setter failure"):
+                editor._load_configuration_draft(Path("failed.json"))
+        after_failure = editor._capture_configuration_state()
+        self.assertEqual(after_failure, before)
+        self.assertEqual(
+            (
+                editor.participant_model.value,
+                editor.session_model.value,
+                editor.trial_number_model.value,
+            ),
+            identity,
+        )
+
+        with mock.patch.object(module, "load_configuration", return_value=payload), mock.patch.object(
+            module, "materialize_scenario", return_value=materialized
+        ):
+            editor._load_configuration_draft(Path("loaded.json"))
+        after_success = editor._capture_configuration_state()
+        self.assertEqual(
+            after_success["controls"],
+            {
+                key: value
+                for key, value in payload["scenario"].items()
+                if key != "schema"
+            },
+        )
+        self.assertEqual(after_success["selection"], payload["condition"]["selection"])
+        self.assertEqual(after_success["loaded_scenario"], materialized)
+        self.assertEqual(after_success["associated_path"].name, "loaded.json")
+        self.assertIsNone(editor.manager)
+        self.assertEqual(
+            (
+                editor.participant_model.value,
+                editor.session_model.value,
+                editor.trial_number_model.value,
+            ),
+            identity,
+        )
 
 
 class LifecycleFacadeTests(unittest.TestCase):
@@ -440,6 +657,60 @@ class UISourceContractTests(unittest.TestCase):
         for mutation in ("prepare_trial", "run(", "reset_trial", "abort_trial", "clear_hmi"):
             self.assertNotIn(mutation, source)
         self.assertNotIn("headway", self.source.lower())
+
+    def test_configuration_actions_native_picker_and_shutdown_contract(self):
+        for required in (
+            '"Load Configuration"', '"Save"', '"Save As"',
+            "Configuration file: Not associated",
+            "FilePickerDialog", "self._configuration_picker",
+            "self._configuration_picker_mode",
+            "load_configuration", "save_configuration", "save_configuration_as",
+            "set_filename", 'file_extension_options=[(".json", "JSON files")]',
+        ):
+            self.assertIn(required, self.source)
+        self.assertNotIn("configuration_path_model", self.source)
+        imported = {
+            (node.module, alias.name)
+            for node in ast.walk(self.tree)
+            if isinstance(node, ast.ImportFrom)
+            for alias in node.names
+        }
+        self.assertNotIn(("scenario_manager", "ScenarioManager"), imported)
+        self.assertNotIn(("study_workflow", "StudyWorkflow"), imported)
+
+        shutdown = next(
+            node for node in ast.walk(self.tree)
+            if isinstance(node, ast.FunctionDef) and node.name == "shutdown"
+        )
+        shutdown_source = ast.unparse(shutdown)
+        self.assertIn("self._configuration_picker.hide()", shutdown_source)
+        self.assertIn("self._configuration_picker.destroy()", shutdown_source)
+        self.assertIn("self._configuration_picker = None", shutdown_source)
+        self.assertIn("self._configuration_picker_mode = None", shutdown_source)
+        self.assertLess(
+            shutdown_source.index("self._configuration_picker.destroy()"),
+            shutdown_source.index("self._ui_subscription = None"),
+        )
+
+        apply_callback = next(
+            node for node in ast.walk(self.tree)
+            if isinstance(node, ast.FunctionDef)
+            and node.name == "_on_configuration_picker_apply"
+        )
+        cancel_callback = next(
+            node for node in ast.walk(self.tree)
+            if isinstance(node, ast.FunctionDef)
+            and node.name == "_on_configuration_picker_cancel"
+        )
+        for callback in (apply_callback, cancel_callback):
+            callback_source = ast.unparse(callback)
+            self.assertIn(".hide()", callback_source)
+            self.assertNotIn(".destroy()", callback_source)
+
+        dependency = (
+            ROOT / "extension" / "llm_pda.simulator" / "config" / "extension.toml"
+        ).read_text(encoding="utf-8")
+        self.assertIn('"omni.kit.window.filepicker" = {}', dependency)
 
 
 class PurityTests(unittest.TestCase):

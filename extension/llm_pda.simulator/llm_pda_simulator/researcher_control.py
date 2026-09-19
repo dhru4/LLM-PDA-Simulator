@@ -28,6 +28,19 @@ CONDITION_BY_SIGNATURE = {
 }
 
 
+def _strict_json_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate key {key!r}")
+        result[key] = value
+    return result
+
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"non-standard constant {value!r}")
+
+
 def _mapping(value: Any, label: str) -> Mapping[str, Any]:
     if not isinstance(value, Mapping):
         raise ValueError(f"{label} controls are required.")
@@ -194,6 +207,66 @@ def modality_signature(visual: Any, audio: Any, tactile: Any) -> tuple[bool, boo
     return bool(visual), bool(audio), bool(tactile)
 
 
+def extract_researcher_scenario_controls(scenario: Mapping[str, Any]) -> dict[str, Any]:
+    """Extract only the Task 15 researcher-controlled Scenario surface."""
+    normalized = normalize_scenario(dict(scenario))
+    events = {
+        str(event.get("id")): event
+        for event in normalized.get("events", [])
+        if isinstance(event, Mapping)
+    }
+    try:
+        hazard = events["lead_brake"]
+        tor = events["tor"]
+        trial_end = events["trial_end"]
+    except KeyError as exc:
+        raise ValueError(f"Scenario is missing required event {exc.args[0]!r}.") from exc
+    hazard_trigger = _mapping(hazard.get("trigger"), "Hazard trigger")
+    hazard_action = _mapping(hazard.get("action"), "Hazard action")
+    tor_trigger = _mapping(tor.get("trigger"), "TOR trigger")
+    tor_action = _mapping(tor.get("action"), "TOR action")
+    end_trigger = _mapping(trial_end.get("trigger"), "Trial end trigger")
+    ego = normalized["ego"]
+    return {
+        "random_seed": normalized.get("random_seed"),
+        "ego": {
+            key: ego[key]
+            for key in (
+                "start_z_m", "target_lane", "target_speed_mps",
+                "automated_on_run", "lane_hold_enabled",
+            )
+        },
+        "traffic": {
+            name: {
+                key: normalized["traffic"][name][key]
+                for key in (
+                    "enabled", "lane", "relation", "placement_mode",
+                    "placement_value", "speed_mps",
+                )
+            }
+            for name in TRAFFIC_NAMES
+        },
+        "hazard": {
+            "enabled": hazard.get("enabled"),
+            "trigger_type": hazard_trigger.get("type"),
+            "trigger_value": hazard_trigger.get("value"),
+            "target": hazard_action.get("target"),
+            "target_speed_mps": hazard_action.get("target_speed_mps"),
+            "rate_mps2": hazard_action.get("rate_mps2"),
+        },
+        "tor": {
+            "enabled": tor.get("enabled"),
+            "trigger_type": tor_trigger.get("type"),
+            "trigger_value": tor_trigger.get("value"),
+            "release_automation": tor_action.get("release_automation"),
+        },
+        "trial_end": {
+            "enabled": trial_end.get("enabled"),
+            "delay_s": end_trigger.get("value"),
+        },
+    }
+
+
 def condition_spec_for_modalities(
     visual: Any, audio: Any, tactile: Any
 ) -> tuple[str, str]:
@@ -213,7 +286,7 @@ def condition_spec_for_modalities(
         ) from exc
 
 
-def _condition_signature(condition: Mapping[str, Any]) -> tuple[bool, bool, bool]:
+def condition_signature(condition: Mapping[str, Any]) -> tuple[bool, bool, bool]:
     warning = condition.get("warning") if isinstance(condition.get("warning"), Mapping) else {}
     modalities = warning.get("modalities") if isinstance(warning.get("modalities"), Mapping) else {}
     return tuple(
@@ -244,8 +317,12 @@ def resolve_saved_condition(
         raise ValueError(f"Saved Condition file cannot be read: {path}: {exc}") from exc
 
     try:
-        raw = json.loads(raw_text)
-    except json.JSONDecodeError as exc:
+        raw = json.loads(
+            raw_text,
+            object_pairs_hook=_strict_json_object,
+            parse_constant=_reject_json_constant,
+        )
+    except (json.JSONDecodeError, ValueError) as exc:
         raise ValueError(f"Saved Condition file is malformed: {path}: {exc}") from exc
     if not isinstance(raw, dict):
         raise ValueError(f"Saved Condition file must contain a JSON object: {path}")
@@ -270,7 +347,7 @@ def resolve_saved_condition(
         raise ValueError(
             f"Saved Condition warning-enabled state does not match {expected_id!r}."
         )
-    if _condition_signature(condition) != signature:
+    if condition_signature(condition) != signature:
         raise ValueError(
             f"Saved Condition modality signature does not match {expected_id!r}."
         )
@@ -395,6 +472,8 @@ __all__ = [
     "TRAFFIC_NAMES",
     "TRIGGER_TYPES",
     "condition_spec_for_modalities",
+    "condition_signature",
+    "extract_researcher_scenario_controls",
     "format_live_monitor",
     "map_researcher_scenario",
     "modality_signature",

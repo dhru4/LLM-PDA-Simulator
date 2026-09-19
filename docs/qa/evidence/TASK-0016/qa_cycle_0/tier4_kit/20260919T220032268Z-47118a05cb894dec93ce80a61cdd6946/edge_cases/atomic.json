@@ -1,0 +1,136 @@
+{
+  "condition": {
+    "condition_id": "fixed_visual_audio",
+    "selection": {
+      "audio": true,
+      "tactile": false,
+      "visual": true
+    },
+    "snapshot": {
+      "condition_id": "fixed_visual_audio",
+      "decision": {
+        "personalize_delivery": false,
+        "personalize_message": false,
+        "provider_id": "fixed"
+      },
+      "description": "Example fixed multimodal condition for validating M8 scenario/condition separation.",
+      "extensions": {},
+      "factors": {
+        "delivery": "visual_audio",
+        "message": "fixed",
+        "personalization": "none"
+      },
+      "label": "Fixed visual + auditory warning",
+      "schema": "llm_pda_condition_v1",
+      "software_version": "0.8.0",
+      "warning": {
+        "enabled": true,
+        "message": {
+          "enabled": true,
+          "text": "TAKE OVER NOW"
+        },
+        "modalities": {
+          "auditory_tone": {
+            "duration_ms": 500,
+            "enabled": true,
+            "frequency_hz": 1000.0,
+            "intensity": 1.0
+          },
+          "tactile": {
+            "duration_ms": 500,
+            "enabled": false,
+            "intensity": 1.0,
+            "pattern": "single"
+          },
+          "visual_text": {
+            "duration_s": 4.0,
+            "enabled": true
+          }
+        }
+      }
+    }
+  },
+  "fixed_scene": "highway_v4_physics.usda",
+  "scenario": {
+    "ego": {
+      "automated_on_run": true,
+      "lane_hold_enabled": true,
+      "start_z_m": 0.0,
+      "target_lane": "center",
+      "target_speed_mps": 12.0
+    },
+    "hazard": {
+      "enabled": true,
+      "rate_mps2": 5.0,
+      "target": "CenterFrontVehicle",
+      "target_speed_mps": 3.0,
+      "trigger_type": "time",
+      "trigger_value": 0.05
+    },
+    "random_seed": 7001,
+    "schema": "llm_pda_researcher_scenario_controls_v1",
+    "tor": {
+      "enabled": true,
+      "release_automation": true,
+      "trigger_type": "time",
+      "trigger_value": 0.12
+    },
+    "traffic": {
+      "CenterFrontVehicle": {
+        "enabled": true,
+        "lane": "center",
+        "placement_mode": "Absolute Z",
+        "placement_value": 60.0,
+        "relation": "front",
+        "speed_mps": 12.0
+      },
+      "CenterRearVehicle": {
+        "enabled": true,
+        "lane": "center",
+        "placement_mode": "Absolute Z",
+        "placement_value": -25.0,
+        "relation": "rear",
+        "speed_mps": 13.0
+      },
+      "LeftFrontVehicle": {
+        "enabled": true,
+        "lane": "left",
+        "placement_mode": "Absolute Z",
+        "placement_value": 80.0,
+        "relation": "front",
+        "speed_mps": 14.0
+      },
+      "LeftRearVehicle": {
+        "enabled": true,
+        "lane": "left",
+        "placement_mode": "Absolute Z",
+        "placement_value": -30.0,
+        "relation": "rear",
+        "speed_mps": 15.0
+      },
+      "RightFrontVehicle": {
+        "enabled": true,
+        "lane": "right",
+        "placement_mode": "Absolute Z",
+        "placement_value": 100.0,
+        "relation": "front",
+        "speed_mps": 16.0
+      },
+      "RightRearVehicle": {
+        "enabled": true,
+        "lane": "right",
+        "placement_mode": "Absolute Z",
+        "placement_value": -35.0,
+        "relation": "rear",
+        "speed_mps": 17.0
+      }
+    },
+    "trial_end": {
+      "delay_s": 0.3,
+      "enabled": true
+    }
+  },
+  "schema": "llm_pda_experiment_configuration_v1",
+  "simulator_version": "0.8.0",
+  "version": 1
+}

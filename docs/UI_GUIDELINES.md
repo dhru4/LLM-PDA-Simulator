@@ -8,6 +8,8 @@ the existing controls needed to configure and execute a trial:
 - Participant ID
 - Session ID
 - Trial number
+- Load Configuration, Save and Save As actions backed by one native Kit file
+  picker, with a read-only associated-file status
 - read-only live trial, perception, HMI/backend and logging status
 - ego Start Z, lane, automated speed, start-automated and lane-hold settings
 - enabled/lane/front-or-rear/Gap-TTC-Z/speed settings for the six saved traffic actors
@@ -23,6 +25,12 @@ Editable controls are a draft sampled by START. RESET after preparation always r
 the applied immutable Scenario and Condition snapshots. The panel must make that
 distinction visible and must show `front_gap_m` as gap/distance, never time headway.
 
+Load replaces the complete simulator-behavior draft only after full validation;
+it never replaces participant, session or trial identity and never applies or
+resets a live trial. Save writes only the already associated configuration.
+Save As exclusively creates a new local JSON file and never overwrites an
+existing name. There is no editable path field or custom file browser.
+
 Warning selectors may resolve only to the installed no-warning, Visual, Audio,
 Visual + Audio or Tactile saved Condition. Unsupported combinations and missing,
 malformed, invalid or mismatched files block START without fallback or file writes.
@@ -33,7 +41,7 @@ These platform capabilities remain programmatic and are not constructed in the n
 researcher window:
 
 - study source/bundle resolution and deployment inspection;
-- Scenario and Condition load/save editors;
+- separate Scenario and Condition authoring editors;
 - HMI preview and warning-parameter editing;
 - provider/personalization and experimental-factor editing;
 - controller gains, raw paths and developer diagnostics.
