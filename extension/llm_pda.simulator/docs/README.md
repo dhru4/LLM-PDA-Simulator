@@ -29,6 +29,22 @@ A Condition defines how the experimental manipulation is delivered:
 The same scenario can therefore be run under many conditions without
 duplicating traffic or event definitions.
 
+## Researcher control panel
+
+The normal extension window is one fixed-scene researcher panel. It provides:
+
+- participant, session and directly editable trial identifiers;
+- a compact read-only live monitor;
+- existing ego settings and controls for the six saved traffic actors;
+- the existing hazard, TOR and after-TOR trial-end settings;
+- Visual, Audio and Tactile selectors backed only by saved Conditions; and
+- START TRIAL, RESET TRIAL and ABORT / STOP.
+
+Editable values are a draft. START samples that draft and prepares the trial.
+RESET reuses the already-applied Scenario and Condition, so edits made during a
+trial do not alter the live world. The fixed scene remains
+`highway_v4_physics.usda`; the panel does not select scenes or create traffic.
+
 ## M8 architecture
 
     Scenario Manager -------------------+
@@ -123,9 +139,13 @@ Example condition structure:
 
 ## Reproducibility rule
 
-START TRIAL loads the selected Condition from its saved JSON file. This avoids
-running a trial under an unsaved/accidentally edited condition. Use Condition
-Configuration -> SAVE CONDITION after editing.
+START TRIAL resolves the three modality selectors to exactly one installed saved
+Condition JSON file and verifies its ID, fixed-provider policy, warning state,
+modality signature and warning parameters. The supported selections are none,
+Visual, Audio, Visual + Audio and Tactile. Visual + Tactile, Audio + Tactile and
+all three are blocked because no approved saved Condition represents them.
+Missing, malformed, invalid or mismatched files also block START. The panel does
+not create, edit, overwrite or silently substitute a Condition.
 
 The event log records both:
 
@@ -146,26 +166,27 @@ while the extension is active.
 
 ## First validation test
 
-1. Disable M7 and import `llm_pda.simulator-0.8.0.zip`.
-2. Open the normal saved simulator scene.
-3. Scenario: `m8_condition_demo` -> LOAD.
-4. Condition: `fixed_visual_audio` -> LOAD.
-5. Expand Condition Configuration and press PREVIEW CONDITION.
-6. Verify the visual warning and beep.
-7. Press START TRIAL and verify the same warning occurs at TOR.
-8. After completion, leave the scenario unchanged.
-9. Change Condition to `no_warning_control` -> LOAD.
-10. START TRIAL again. The hazard and TOR should be the same, automation should
-    still release, but no warning HMI should appear.
+1. Import `llm_pda.simulator-0.8.0.zip` and open
+   `scenes/highway_v4_physics.usda`.
+2. Enter Participant ID, Session ID and Trial number.
+3. Leave Visual, Audio and Tactile off, then press START TRIAL.
+4. Verify the resolved saved Condition is `no_warning_control`; hazard and TOR
+   behavior still run and no warning modality is presented.
+5. ABORT / STOP, enable Visual and Audio, and press START TRIAL again.
+6. Verify the resolved saved Condition is `fixed_visual_audio` and the visual
+   warning and audio request occur at TOR.
+7. Compare the live monitor and saved logs with the actual HMI/backend result.
 
-That A/B test validates that scenario behavior and condition behavior are now
-independent.
+This A/B test validates that Scenario behavior and saved-Condition behavior
+remain independent.
 
 ## Reset behavior
 
 RESET TRIAL remains deterministic and keeps the same trial number and active
 condition. It resets ego, traffic, perception history, event scheduler, state
-machine, decision-plan history and active HMI outputs.
+machine, decision-plan history and active HMI outputs. Draft control changes are
+not applied by RESET after a trial has been prepared; press START TRIAL to apply
+the next draft.
 
 ## Tactile status
 
