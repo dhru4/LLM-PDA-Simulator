@@ -321,6 +321,51 @@ class ExternalLLMProviderTests(unittest.TestCase):
         self.assertTrue(provider.validate_condition(broken))
         self.assertEqual(provider.readiness()["status"], "ready")
 
+    def test_readiness_is_no_network_and_monitor_snapshots_are_redacted_defensive(self):
+        transport = EchoConnector()
+        provider = self.make(transport)
+        self.assertEqual(provider.readiness()["status"], "ready")
+        self.assertEqual(transport.calls, 0)
+        active = condition()
+        self.assertTrue(provider.begin(
+            base_plan=base_plan(), live_state=observation(provider),
+            condition=active, scopes={"delivery": False, "message": True},
+        ))
+        pending = provider.monitor_snapshot()
+        self.assertEqual(pending["last_result"]["status"], "pending")
+        self.assertEqual(pending["last_request"]["sequence"], 5)
+        self.assertEqual(
+            pending["last_request"]["observations"]["sim.ego.v1"]["values"],
+            {"lane": "center", "speed_mps": 12.0},
+        )
+        serialized = json.dumps(pending, sort_keys=True)
+        for forbidden in (
+            "credential", "provider_id", "connector_id", "config_digest",
+            "condition_digest", "selection_digest", "trial_token", "CANARY",
+        ):
+            self.assertNotIn(forbidden, serialized)
+        pending["last_request"]["observations"]["sim.ego.v1"]["values"]["speed_mps"] = 99
+        self.assertEqual(
+            provider.monitor_snapshot()["last_request"]["observations"]
+            ["sim.ego.v1"]["values"]["speed_mps"],
+            12.0,
+        )
+        completion = self.wait_completion(provider, active)
+        self.assertIsNotNone(completion)
+        accepted = provider.monitor_snapshot()
+        self.assertEqual(accepted["last_result"]["status"], "accepted")
+        self.assertEqual(
+            accepted["last_result"]["proposal"]["message"]["text"], "VALIDATED"
+        )
+        provider.invalidate("reset", 3.0)
+        cleared = provider.monitor_snapshot()
+        self.assertIsNone(cleared["last_request"])
+        self.assertIsNone(cleared["last_result"])
+        provider.shutdown(3.1)
+        stopped = provider.monitor_snapshot()
+        self.assertIsNone(stopped["last_request"])
+        self.assertIsNone(stopped["last_result"])
+
     def test_source_exception_is_sanitized_and_never_submitted(self):
         class BadRegistry:
             def collect(self, *_args, **_kwargs):

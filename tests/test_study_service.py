@@ -281,6 +281,57 @@ class LiveObservationTests(unittest.TestCase):
 
 
 class CompatibilityFacadeTests(unittest.TestCase):
+    def test_external_llm_configuration_descriptor_readiness_monitor_and_disable_facades(self):
+        descriptor = import_pure("external_llm_contracts").DataSourceDescriptor(
+            "future.source.v1", "future_schema_v1", ("value",)
+        )
+
+        class ExternalManager(FakeManager):
+            def configure_external_llm(self, config, **dependencies):
+                self.trace.append(("configure_external", config, dependencies))
+                return {"configured": True}
+
+            def external_llm_descriptors(self):
+                return (descriptor,)
+
+            def external_llm_readiness(self):
+                return {"status": "ready"}
+
+            def external_llm_monitor(self):
+                return {
+                    "enabled": True, "readiness": {"status": "ready"},
+                    "last_request": {"sequence": 3}, "last_result": None,
+                }
+
+            def disable_external_llm(self):
+                self.trace.append(("disable_external",))
+                return {"enabled": False}
+
+        manager = ExternalManager(object())
+        service = m.StudyService(
+            runtime_module.PlatformRuntime.for_stage(
+                object(), manager_factory=lambda stage: manager
+            )
+        )
+        config = {"operator": "opaque"}
+        self.assertEqual(
+            service.configure_external_llm(config, connector="fixture"),
+            {"configured": True},
+        )
+        self.assertEqual(service.external_llm_descriptors(), (descriptor,))
+        self.assertEqual(service.external_llm_readiness(), {"status": "ready"})
+        monitor = service.external_llm_monitor()
+        monitor["last_request"]["sequence"] = 99
+        self.assertEqual(
+            service.external_llm_monitor()["last_request"]["sequence"], 3
+        )
+        self.assertEqual(service.disable_external_llm(), {"enabled": False})
+        self.assertEqual(
+            [entry[0] for entry in manager.trace],
+            ["configure_external", "disable_external"],
+        )
+        service.shutdown()
+
     def test_current_trial_lifecycle_delegates_in_original_order(self):
         manager = FakeManager(object())
         service = m.StudyService.for_stage(

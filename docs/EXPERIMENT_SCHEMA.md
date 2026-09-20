@@ -55,3 +55,16 @@ Endpoint, model, timeout, request interval, byte limits, and opaque credential r
 operator configuration schema `llm_pda_llm_provider_config_v1`; credential values never belong to experiment
 configuration. External requests use `llm_pda_llm_request_v1`; accepted remote responses use exact
 `llm_pda_llm_response_v1`; and only typed proposals may enter WarningDecisionManager.
+
+## Researcher experiment configuration
+
+`llm_pda_experiment_configuration_v1` remains supported exactly for the fixed saved-Condition workflow.
+`llm_pda_experiment_configuration_v2` is additive and persists the researcher-visible external enable flag,
+endpoint, model/deployment name, timeout, minimum request interval, the exact namespaced Condition selection,
+and the two existing Condition warning-authorization booleans. On load, the runtime Condition is materialized
+from the installed saved Condition plus those Condition-owned fields.
+
+V2 does not persist credential values or references, authorization headers, connector/provider implementation
+IDs, configuration/selection digests, runtime epochs/tokens, or participant/session identifiers. Enabling the
+external pipeline without selecting at least one warning-authorization scope is invalid rather than receiving
+a scientific default.

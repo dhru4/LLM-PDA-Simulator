@@ -147,6 +147,8 @@ class ExternalLLMProvider:
         self._jobs = queue.Queue(maxsize=1)
         self._results = queue.Queue(maxsize=1)
         self._events = []
+        self._last_request_snapshot = None
+        self._last_result_snapshot = None
         self._pending: _Pending | None = None
         self._epoch = 0
         self._trial_token = None
@@ -192,12 +194,67 @@ class ExternalLLMProvider:
             **kwargs,
         )
         self._events.append(record)
+        self._update_monitor_from_event(record)
         try:
             self._diagnostic.write(record)
         except (OSError, RuntimeError, ValueError):
             # Operational audit failure must not alter authorization or cleanup.
             pass
         return record
+
+    def _update_monitor_from_event(self, record):
+        if (
+            record.epoch is not None
+            and int(record.epoch) != self._epoch
+            and record.event_type != "shutdown"
+        ):
+            # Late completions remain auditable events, but a lifecycle-invalid
+            # trial must never repopulate the researcher view after it is cleared.
+            return
+        statuses = {
+            "submit": "pending",
+            "reject": "validation_rejected",
+            "throttle": "throttled",
+            "receive": "received",
+            "timeout": "timeout",
+            "error": "error",
+            "stale": "stale",
+            "cancel": "cancelled",
+            "accept": "accepted",
+            "plan": "applied",
+            "shutdown": "shutdown",
+        }
+        status = statuses.get(record.event_type)
+        if status is None:
+            return
+        result = {
+            "status": status,
+            "simulation_time_s": round(float(record.simulation_time_s), 6),
+        }
+        for name in (
+            "correlation_id", "request_bytes", "response_bytes", "latency_ms",
+            "error_category", "validation_code",
+        ):
+            value = getattr(record, name)
+            if value is not None:
+                result[name] = copy.deepcopy(value)
+        self._last_result_snapshot = result
+
+    def clear_monitor_snapshots(self):
+        self._last_request_snapshot = None
+        self._last_result_snapshot = None
+
+    def monitor_snapshot(self):
+        readiness = self.readiness()
+        safe_readiness = {"status": str(readiness.get("status", "failed"))}
+        if readiness.get("reason") is not None:
+            safe_readiness["reason"] = str(readiness["reason"])
+        return copy.deepcopy({
+            "enabled": bool(self._accepting),
+            "readiness": safe_readiness,
+            "last_request": self._last_request_snapshot,
+            "last_result": self._last_result_snapshot,
+        })
 
     def drain_events(self) -> tuple[LLMEventRecord, ...]:
         result = tuple(self._events)
@@ -229,6 +286,7 @@ class ExternalLLMProvider:
     def activate_trial(self) -> tuple[int, str]:
         if not self._accepting:
             raise RuntimeError("External provider is shut down.")
+        self.clear_monitor_snapshots()
         self._epoch += 1
         self._trial_token = "trial-" + str(self._id_factory())
         return self._epoch, self._trial_token
@@ -239,6 +297,7 @@ class ExternalLLMProvider:
         self._trial_token = None
         if old is not None:
             self._event("cancel", simulation_time_s, old, validation_code=str(reason))
+        self.clear_monitor_snapshots()
 
     def begin(self, *, base_plan, live_state, condition, scopes):
         if not isinstance(live_state, ObservationContext):
@@ -299,6 +358,20 @@ class ExternalLLMProvider:
             source_fields, now, now + self.config.timeout_s, len(request_bytes),
         )
         self._pending = pending
+        request_view = request.to_dict()
+        metadata_view = request_view.get("metadata") or {}
+        self._last_request_snapshot = {
+            "schema": request_view.get("schema"),
+            "correlation_id": correlation_id,
+            "sequence": metadata_view.get("sequence"),
+            "simulation_time_s": metadata_view.get("simulation_time_s"),
+            "live_state_sequence": metadata_view.get("live_state_sequence"),
+            "model": self.config.model,
+            "source_fields": list(source_fields),
+            "decision_context": copy.deepcopy(request_view.get("decision_context")),
+            "observations": copy.deepcopy(request_view.get("observations")),
+            "request_bytes": len(request_bytes),
+        }
         try:
             self._jobs.put_nowait(_Job(request_bytes, self.config.credential_ref))
         except queue.Full:
@@ -398,6 +471,8 @@ class ExternalLLMProvider:
             return None
         self._event("accept", simulation_time_s, pending, response_bytes=response_size,
                     latency_ms=latency_ms)
+        if self._last_result_snapshot is not None:
+            self._last_result_snapshot["proposal"] = proposal.to_dict()
         return ExternalDecisionCompletion(
             self.provider_id, copy.deepcopy(pending.base_plan), copy.deepcopy(pending.condition),
             dict(pending.scopes), proposal, pending.correlation_id, pending.epoch,
@@ -528,6 +603,7 @@ class ExternalLLMProvider:
         self._event("shutdown", simulation_time_s, validation_code="joined")
         self._worker = None
         self._diagnostic.close()
+        self.clear_monitor_snapshots()
 
 
 __all__ = ["ExternalDecisionCompletion", "ExternalLLMProvider"]

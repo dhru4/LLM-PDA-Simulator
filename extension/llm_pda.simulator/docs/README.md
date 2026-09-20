@@ -171,3 +171,14 @@ machine, decision-plan history and active HMI outputs.
 
 Tactile configuration remains fully represented in Conditions and WarningPlans,
 but physical tactor actuation still requires the future hardware adapter.
+
+## Researcher external LLM integration
+
+The single researcher panel supports existing `llm_pda_experiment_configuration_v1` files and additive v2
+files that persist external enablement, endpoint/model timing settings, exact registry-selected Condition
+context, and the existing independent message/delivery authorization scopes. Credentials remain outside saved
+configuration.
+
+The collapsed **External LLM / AI Integration** section separates enablement, **Data sent to LLM**, and
+**LLM Role / Warning Authorization**. **Test Connection** performs a no-network configuration, secret, and
+worker readiness preflight; Ready explicitly means the endpoint is first contacted on an authorized TOR.

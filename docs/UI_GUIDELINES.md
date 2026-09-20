@@ -36,3 +36,17 @@ Detailed controls should be collapsed or placed in a developer mode:
 
 Every new visible control must answer: "Does the experimenter need this while running a
 participant?" If not, keep it out of the default view.
+
+## External LLM controls
+
+The optional external integration stays in one collapsed section. It keeps three authorities visibly
+separate:
+
+- operational enable/disable and connection bounds;
+- registry-derived fields the external system may read;
+- existing Condition scopes that authorize message and/or modality influence.
+
+Operational enablement never grants a Condition scope. New external configurations with no selected
+warning-authorization scope are incomplete, and the no-network readiness action says that the endpoint is
+contacted only at the first authorized TOR. Credentials, credential references, headers, provider/connector
+implementation IDs, and raw transport bodies are never researcher-panel fields.

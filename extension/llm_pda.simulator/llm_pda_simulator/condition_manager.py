@@ -112,6 +112,12 @@ class ConditionManager:
             return {"status": "failed", "reason": "provider_unavailable"}
         return provider.readiness()
 
+    def provider_monitor(self, provider_id):
+        provider = self.decision_manager.provider(provider_id)
+        if provider is None or not callable(getattr(provider, "monitor_snapshot", None)):
+            return None
+        return provider.monitor_snapshot()
+
     def shutdown(self, simulation_time_s=0.0):
         for provider_id in sorted(self.available_provider_ids.difference({"fixed"})):
             provider = self.decision_manager.provider(provider_id)

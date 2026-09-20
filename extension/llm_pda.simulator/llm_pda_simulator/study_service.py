@@ -1,6 +1,7 @@
 """Application facade for pure study resolution and current runtime compatibility."""
 from __future__ import annotations
 
+import copy
 from dataclasses import dataclass
 from typing import Any, ClassVar, Optional
 
@@ -273,6 +274,49 @@ class StudyService:
         if not callable(configure):
             raise RuntimeError("Live runtime does not support external LLM configuration.")
         return configure(provider_config, **injected_dependencies)
+
+    def external_llm_descriptors(self):
+        manager = self._runtime._manager
+        if manager is None or self.status().closed:
+            from .external_llm_sources import default_registry
+            return default_registry().descriptors()
+        describe = getattr(manager, "external_llm_descriptors", None)
+        if not callable(describe):
+            raise RuntimeError("Live runtime does not expose external LLM data sources.")
+        return describe()
+
+    def disable_external_llm(self):
+        manager = self._runtime._manager
+        if manager is None or self.status().closed:
+            raise RuntimeError("A live runtime is required for external LLM configuration.")
+        disable = getattr(manager, "disable_external_llm", None)
+        if not callable(disable):
+            raise RuntimeError("Live runtime does not support external LLM disablement.")
+        return disable()
+
+    def external_llm_readiness(self):
+        manager = self._runtime._manager
+        if manager is None or self.status().closed:
+            return {"status": "not_configured"}
+        readiness = getattr(manager, "external_llm_readiness", None)
+        if not callable(readiness):
+            return {"status": "failed", "reason": "provider_unavailable"}
+        return readiness()
+
+    def external_llm_monitor(self):
+        manager = self._runtime._manager
+        if manager is None or self.status().closed:
+            return {
+                "enabled": False, "readiness": {"status": "not_configured"},
+                "last_request": None, "last_result": None,
+            }
+        monitor = getattr(manager, "external_llm_monitor", None)
+        if not callable(monitor):
+            return {
+                "enabled": False, "readiness": {"status": "unavailable"},
+                "last_request": None, "last_result": None,
+            }
+        return copy.deepcopy(monitor())
 
     def observe_readiness(self, definitions=None) -> dict[str, dict[str, Any]]:
         """Read-only observations; definition preflight does not imply live readiness."""

@@ -125,3 +125,16 @@ counts, and latency where applicable. They are mirrored to the active experiment
 non-overwriting operational NDJSON under the existing diagnostics directory. WarningPlan/HMI logging remains
 the authoritative record of what was actually delivered. Neither audit path retains request/response bodies,
 endpoint/header, credentials/references, arbitrary exceptions, or participant/session IDs.
+
+## Researcher readiness and monitor
+
+The collapsed researcher section keeps operational enablement, registry-derived readable fields, and the two
+existing Condition influence scopes separate. Its **Test Connection** action is a no-network configuration,
+credential, and worker preflight. `Ready` means the endpoint is contacted only on the first authorized TOR;
+it is not a wire-level endpoint health claim.
+
+The monitor retains at most one selected-only redacted request view and one typed/sanitized result view in
+memory. These defensive snapshots omit credentials/references, headers, endpoint, provider/connector
+implementation IDs, digests, epochs/tokens, and participant/session identifiers. They are never
+automatically logged and are cleared on new-trial activation, reset, Condition change, abort, completion,
+disable, and shutdown. Late stale completions remain auditable events but cannot repopulate a cleared view.

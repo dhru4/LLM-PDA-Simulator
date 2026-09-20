@@ -32,6 +32,7 @@ from .device_hub import DeviceHub
 from .external_llm_contracts import ObservationContext
 from .external_llm_connector import ProviderConfig, parse_provider_config
 from .external_llm_provider import ExternalLLMProvider
+from .external_llm_sources import default_registry
 from .paths import DIAGNOSTIC_DIR
 
 
@@ -151,6 +152,7 @@ class ScenarioManager:
         self.live_state = LiveState()
         self.hmi = HMIManager()
         self.condition_manager = ConditionManager()
+        self._external_llm_registry = default_registry()
         self.logger = ExperimentLogger()
         self._host_monotonic_ns = time.monotonic_ns
         self._device_step = 0
@@ -916,15 +918,52 @@ class ScenarioManager:
             self.condition_manager.available_provider_ids.difference({"fixed"})
         ):
             self.condition_manager.unregister_provider(existing_id)
+        selected_registry = registry or self._external_llm_registry
         provider = ExternalLLMProvider(
-            parsed_config, registry=registry, connector=connector,
+            parsed_config, registry=selected_registry, connector=connector,
             secret_provider=secret_provider, monotonic=monotonic,
             id_factory=id_factory, diagnostic_dir=(
                 DIAGNOSTIC_DIR if diagnostic_dir is None else diagnostic_dir
             ),
         )
+        self._external_llm_registry = selected_registry
         self.condition_manager.register_provider(provider.provider_id, provider)
         return provider.config.redacted_dict()
+
+    def external_llm_descriptors(self):
+        return self._external_llm_registry.descriptors()
+
+    def disable_external_llm(self):
+        if self.timeline.is_playing() or self.logger.active:
+            raise RuntimeError("External LLM configuration is frozen while a trial is active.")
+        for provider_id in sorted(
+            self.condition_manager.available_provider_ids.difference({"fixed"})
+        ):
+            self.condition_manager.unregister_provider(provider_id)
+        return {"enabled": False, "status": "not_configured"}
+
+    def external_llm_readiness(self):
+        provider_ids = sorted(
+            self.condition_manager.available_provider_ids.difference({"fixed"})
+        )
+        if not provider_ids:
+            return {"status": "not_configured"}
+        readiness = self.condition_manager.provider_readiness(provider_ids[0])
+        result = {"status": str(readiness.get("status", "failed"))}
+        if readiness.get("reason") is not None:
+            result["reason"] = str(readiness["reason"])
+        return result
+
+    def external_llm_monitor(self):
+        provider_ids = sorted(
+            self.condition_manager.available_provider_ids.difference({"fixed"})
+        )
+        if not provider_ids:
+            return {
+                "enabled": False, "readiness": {"status": "not_configured"},
+                "last_request": None, "last_result": None,
+            }
+        return self.condition_manager.provider_monitor(provider_ids[0])
 
     def _drain_external_decision(self):
         completion = self.condition_manager.poll_external(self.simulation_time)
