@@ -1,0 +1,63 @@
+{
+  "schema": "llm_pda_qa_summary_v1",
+  "task_id": "TASK-0017",
+  "qa_cycle": 10,
+  "continuation": "human-reviewed continuation 6",
+  "verdict": "PASS",
+  "classification_recommendation": null,
+  "candidate_fingerprint": {
+    "aggregate_sha256": "8ed3ab53b9370b04edffb586f3ae6345b5c7ac1ddb193b78c20b346a6758023d",
+    "file_count": 131,
+    "pre_post_match": true,
+    "changed_candidate_files": 0
+  },
+  "package_zip_sha256": "8ca8a9cd6fe516a6c1d79f141dc9ee1a686f3d8d66aabdeec737a7e3cca33060",
+  "gate": {
+    "final_status": "PRE_QA_READY",
+    "anchor_sha256": "0cc504e99b21b9683be2697dcb6b721a3539523bd98dd6c25f0efc80426f8d14",
+    "candidate_obligation_digest": "e073f185af1698d1152c707ae2156f198f46a99d9b1a539f1e3a8a76547b0aad",
+    "obligations_passed": 23,
+    "obligations_failed": 0
+  },
+  "tiers": {
+    "tier_1": {
+      "status": "PASS_REUSED",
+      "provenance": "qa_cycle_4",
+      "full_unittest_count": 234,
+      "four_release_blockers_passed": true
+    },
+    "tier_2": {
+      "status": "PASS_REUSED",
+      "provenance": "qa_cycle_4",
+      "runtime_run_id": "20260920T005517276Z-31efb002e57947e7ae3ebf89735413b7",
+      "passed_check_count": 10
+    },
+    "tier_3": {
+      "status": "PASS_COMPOSITE",
+      "baseline_run_id": "20260920T023419801Z-d753aa9bbf754381a4c14e5c904ffc64",
+      "baseline_passed_check_count": 44,
+      "actual_http_run_id": "20260920T031706136Z-d265bd70d82a4dcbb60d691fe8cfb9a5",
+      "actual_http_passed_check_count": 16,
+      "actual_http_connector": "JsonHttpConnector",
+      "actual_http_fallback_used": false
+    },
+    "tier_4": {
+      "status": "PASS_COMPOSITE",
+      "cycle_9_checkpoint_run_id": "20260920T024211558Z-2742fed222af44b5afe2d1ad7d163dca",
+      "cycle_9_reused_passed_check_count": 42,
+      "cycle_10_remainder_run_id": "20260920T031125181Z-823bd2a17cb440cab87fe97761fcf3bf",
+      "cycle_10_passed_check_count": 9,
+      "required_not_executed": []
+    }
+  },
+  "runtime_recorded_pass_checks_by_source": 121,
+  "required_not_executed": [],
+  "candidate_failure_established": false,
+  "manual_backend_acceptance": "manual_backend_acceptance.md",
+  "coverage_provenance": "coverage_provenance.json",
+  "raw_evidence": {
+    "root": "docs/qa/evidence/TASK-0017/qa_cycle_10/",
+    "tier_3_actual_http": "docs/qa/evidence/TASK-0017/qa_cycle_10/tier3_kit/20260920T031706136Z-d265bd70d82a4dcbb60d691fe8cfb9a5/",
+    "tier_4_remainder": "docs/qa/evidence/TASK-0017/qa_cycle_10/tier4_kit/20260920T031125181Z-823bd2a17cb440cab87fe97761fcf3bf/"
+  }
+}

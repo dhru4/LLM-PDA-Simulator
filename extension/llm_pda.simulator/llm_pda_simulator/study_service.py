@@ -264,6 +264,16 @@ class StudyService:
         from .paths import EXPERIMENT_DIR
         return EXPERIMENT_DIR
 
+    def configure_external_llm(self, provider_config, **injected_dependencies):
+        """Inject operator configuration into the live owner; never from study JSON."""
+        manager = self._runtime._manager
+        if manager is None or self.status().closed:
+            raise RuntimeError("A live runtime is required for external LLM configuration.")
+        configure = getattr(manager, "configure_external_llm", None)
+        if not callable(configure):
+            raise RuntimeError("Live runtime does not support external LLM configuration.")
+        return configure(provider_config, **injected_dependencies)
+
     def observe_readiness(self, definitions=None) -> dict[str, dict[str, Any]]:
         """Read-only observations; definition preflight does not imply live readiness."""
         manager = self._runtime._manager
@@ -294,10 +304,17 @@ class StudyService:
                         result["scene"] = {"status": "failed", "missing": missing}
                 except (AttributeError, RuntimeError):
                     result["scene"] = dict(unavailable)
-            providers = getattr(getattr(manager, "condition_manager", None), "available_provider_ids", None)
+            condition_manager = getattr(manager, "condition_manager", None)
+            providers = getattr(condition_manager, "available_provider_ids", None)
             if providers is not None:
                 provider_id = condition.to_dict().get("decision", {}).get("provider_id", "fixed")
-                result["provider"] = {"status": "ready" if provider_id in providers else "failed"}
+                readiness = getattr(condition_manager, "provider_readiness", None)
+                if provider_id not in providers:
+                    result["provider"] = {"status": "failed", "reason": "provider_unavailable"}
+                elif callable(readiness):
+                    result["provider"] = dict(readiness(provider_id))
+                else:
+                    result["provider"] = {"status": "ready" if provider_id == "fixed" else "failed"}
             # Existing device configuration/health has no generic run-ready observation.
             # Required devices remain unavailable here rather than guessed healthy.
             has_devices = bool(study.required_capabilities)

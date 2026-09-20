@@ -1,0 +1,76 @@
+{
+  "schema": "llm_pda_qa_summary_v1",
+  "task_id": "TASK-0017",
+  "qa_cycle": 9,
+  "continuation": "human-reviewed continuation 5",
+  "verdict": "FAIL",
+  "classification_recommendation": "TEST_ERROR",
+  "failed_tier": 4,
+  "candidate_fingerprint": {
+    "aggregate_sha256": "8ed3ab53b9370b04edffb586f3ae6345b5c7ac1ddb193b78c20b346a6758023d",
+    "file_count": 131,
+    "pre_post_match": true,
+    "changed_candidate_files": 0
+  },
+  "package_zip_sha256": "8ca8a9cd6fe516a6c1d79f141dc9ee1a686f3d8d66aabdeec737a7e3cca33060",
+  "gate": {
+    "final_status": "PRE_QA_READY",
+    "anchor_sha256": "0cc504e99b21b9683be2697dcb6b721a3539523bd98dd6c25f0efc80426f8d14",
+    "candidate_obligation_digest": "e073f185af1698d1152c707ae2156f198f46a99d9b1a539f1e3a8a76547b0aad",
+    "obligations_passed": 23,
+    "obligations_failed": 0
+  },
+  "tiers": {
+    "tier_1": {
+      "status": "PASS_REUSED",
+      "provenance": "qa_cycle_4",
+      "full_unittest_count": 234,
+      "four_release_blockers_passed": true
+    },
+    "tier_2": {
+      "status": "PASS_REUSED",
+      "provenance": "qa_cycle_4",
+      "runtime_run_id": "20260920T005517276Z-31efb002e57947e7ae3ebf89735413b7"
+    },
+    "tier_3": {
+      "status": "PASS_REUSED",
+      "provenance": "qa_cycle_8",
+      "runtime_run_id": "20260920T023419801Z-d753aa9bbf754381a4c14e5c904ffc64",
+      "passed_check_count": 44,
+      "failed_check_count": 0
+    },
+    "tier_4": {
+      "status": "FAIL",
+      "runtime_run_id": "20260920T024211558Z-2742fed222af44b5afe2d1ad7d163dca",
+      "recorded_passed_check_count": 42,
+      "recorded_failed_check_count": 0,
+      "corrected_malformed_check": "PASS",
+      "executed_rejection_mode_count": 9,
+      "timeout_rejection_runtime_status": "PASS",
+      "timeout_rejection_configuration_timeout_s": 0.15,
+      "lifecycle_stale_rejection_iterations": 3,
+      "single_inflight_status": "PASS",
+      "repeated_resource_cleanup_status": "PASS",
+      "probe_exception": "External LLM configuration is frozen while a trial is active.",
+      "exception_operation": "rate_manager.configure_external_llm",
+      "remaining_required_checks": "NOT_EXECUTED",
+      "not_executed": [
+        "minimum_interval_rate_throttle",
+        "rate_throttle_manager_cleanup",
+        "disable_reenable_inflight_late_rejected",
+        "extension_disable_reenable_three_cycles"
+      ]
+    }
+  },
+  "candidate_failure_established": false,
+  "assessment_basis": "The corrected malformed-response safety assertion and all subsequently recorded checks passed. A distinct QA setup exception occurred while configuring a fresh isolated rate-throttle manager before the remaining assertions, so mandatory checks remain NOT_EXECUTED and PASS is prohibited.",
+  "qa_probe": {
+    "authorized_fix": "Stop and settle the runtime before independent world baseline capture, gate response delivery until after baseline, then drain and compare.",
+    "exact_patch": "qa_probe_exact_patch.diff",
+    "unrelated_rate_manager_setup_repaired": false
+  },
+  "raw_evidence": {
+    "root": "docs/qa/evidence/TASK-0017/qa_cycle_9/",
+    "tier_4": "docs/qa/evidence/TASK-0017/qa_cycle_9/tier4_kit/20260920T024211558Z-2742fed222af44b5afe2d1ad7d163dca/"
+  }
+}

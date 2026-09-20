@@ -1,0 +1,45 @@
+diff --git a/docs/qa/evidence/TASK-0017/qa_cycle_7/task_0017_kit_probe.py b/docs/qa/evidence/TASK-0017/qa_cycle_8/task_0017_kit_probe.py
+index 891726e..c0a2c27 100644
+--- a/docs/qa/evidence/TASK-0017/qa_cycle_7/task_0017_kit_probe.py
++++ b/docs/qa/evidence/TASK-0017/qa_cycle_8/task_0017_kit_probe.py
+@@ -1,4 +1,4 @@
+-"""Independent real-Kit runtime acceptance probe for TASK-0017 QA cycle 7."""
++"""Independent real-Kit runtime acceptance probe for TASK-0017 QA cycle 8."""
+ from __future__ import annotations
+ 
+ import asyncio
+@@ -21,7 +21,7 @@ from pxr import Usd, UsdGeom
+ 
+ EXTENSION_ID = "llm_pda.simulator-0.8.0"
+ CANARY = "TASK0017-CANARY-SECRET"
+-SCHEMA = "llm_pda_task_0017_kit_probe_cycle_7_v1"
++SCHEMA = "llm_pda_task_0017_kit_probe_cycle_8_v1"
+ 
+ 
+ class ProbeFailure(RuntimeError):
+@@ -351,6 +351,16 @@ async def run_tier3(app, stage, root, evidence, modules):
+             focused_manager.hmi.history[-1]["warning_plan"]
+             if focused_manager.hmi.history else {}
+         )
++        record(
++            evidence, "tor_releases_to_manual",
++            not focused_manager.ego_authority.automation_active
++            and str(focused_manager.trial_state.state) == "MANUAL_DRIVING",
++            "manual authority after TOR",
++            {
++                "automation_active": focused_manager.ego_authority.automation_active,
++                "state": str(focused_manager.trial_state.state),
++            },
++        )
+         record(
+             evidence, "message_only_exactly_one_plan_hmi",
+             focused_delivered
+@@ -526,7 +536,7 @@ async def run_tier3(app, stage, root, evidence, modules):
+         await updates(app, 10)
+         plan = manager.hmi.history[-1]["warning_plan"] if manager.hmi.history else {}
+         record(evidence, "message_only_exactly_one_plan_hmi_full_path", delivered and len(manager.hmi.history) == hmi_before + 1 and plan.get("message", {}).get("text") == "EXTERNAL VALIDATED" and plan.get("provenance", {}).get("message_source") == "external.qa" and plan.get("provenance", {}).get("delivery_source") == "fixed", "exactly one authorized message-only plan/HMI", {"history_count": len(manager.hmi.history), "plan": plan})
+-        record(evidence, "tor_releases_to_manual", not manager.ego_authority.automation_active and str(manager.trial_state.state) == "MANUAL", "manual authority after TOR", {"automation_active": manager.ego_authority.automation_active, "state": str(manager.trial_state.state)})
++        record(evidence, "tor_releases_to_manual_full_path", not manager.ego_authority.automation_active and str(manager.trial_state.state) == "MANUAL_DRIVING", "manual authority after TOR", {"automation_active": manager.ego_authority.automation_active, "state": str(manager.trial_state.state)})
+         manager.complete_trial(stop_timeline=False, reason="qa_message_complete")
+         await updates(app, 3)
+         manager.timeline.stop()

@@ -1,0 +1,31 @@
+diff --git a/docs/qa/evidence/TASK-0017/qa_cycle_2/task_0017_kit_probe.py b/docs/qa/evidence/TASK-0017/qa_cycle_3/task_0017_kit_probe.py
+index 5dc5aa0..d1f6ded 100644
+--- a/docs/qa/evidence/TASK-0017/qa_cycle_2/task_0017_kit_probe.py
++++ b/docs/qa/evidence/TASK-0017/qa_cycle_3/task_0017_kit_probe.py
+@@ -1,4 +1,4 @@
+-"""Independent real-Kit runtime acceptance probe for TASK-0017 QA cycle 2."""
++"""Independent real-Kit runtime acceptance probe for TASK-0017 QA cycle 3."""
+ from __future__ import annotations
+ 
+ import asyncio
+@@ -21,7 +21,7 @@ from pxr import Usd, UsdGeom
+ 
+ EXTENSION_ID = "llm_pda.simulator-0.8.0"
+ CANARY = "TASK0017-CANARY-SECRET"
+-SCHEMA = "llm_pda_task_0017_kit_probe_v1"
++SCHEMA = "llm_pda_task_0017_kit_probe_cycle_3_v1"
+ 
+ 
+ class ProbeFailure(RuntimeError):
+@@ -207,7 +207,10 @@ async def run_tier3(app, stage, root, evidence, modules):
+     disabled = json.loads((root / "conditions" / "no_warning_control.json").read_text(encoding="utf-8"))
+     baseline = copy.deepcopy(scenario)
+     baseline["scenario_name"] = "task0017_qa_baseline"
+-    baseline["events"][0]["trigger"]["value"] = 0.25
++    # QA cycle 2 incorrectly moved this repository baseline event to 0.25 s,
++    # before the ego had established motion. Preserve the validated scenario
++    # timing so the lead-brake -> TTC -> TOR sequence is physically reachable.
++    baseline["events"][0]["trigger"]["value"] = 6.0
+     baseline["events"][2]["trigger"]["value"] = 0.5
+     no_events = no_event_scenario(scenario)
+     pre_threads = [t.name for t in threading.enumerate() if t.name == "LLM-PDA External Transport"]

@@ -38,6 +38,16 @@ class ScenarioManagerWiringTests(unittest.TestCase):
         offsets = [update.index(value) for value in order]
         self.assertEqual(offsets, sorted(offsets))
 
+    def test_external_completion_drains_before_timeline_early_return(self):
+        source = SCENARIO_MANAGER.read_text(encoding="utf-8")
+        update = source[source.index("    def _on_update"):]
+        self.assertLess(
+            update.index("self._drain_external_decision()"),
+            update.index("if not self.timeline.is_playing():"),
+        )
+        self.assertIn("ObservationContext.create(", source)
+        self.assertIn("self.condition_manager.shutdown(self.simulation_time)", source)
+
 
 class PerceptionBoundaryTests(unittest.TestCase):
     def test_perception_has_no_world_mutation_authority(self):

@@ -10,9 +10,39 @@ except ModuleNotFoundError:
     from tests._bootstrap import import_pure
 
 m = import_pure("experiment_logger")
+llm_contracts = import_pure("external_llm_contracts")
 
 
 class ExperimentLoggerTests(unittest.TestCase):
+    def test_external_llm_event_is_typed_redacted_and_csv_compatible(self):
+        logger = m.ExperimentLogger()
+        original_fields = tuple(logger.fieldnames)
+        logger.start_trial(self._context(), self._scenario(), self._condition(), "stage")
+        logger.record_external_llm_event(llm_contracts.LLMEventRecord(
+            "receive", 0.5, correlation_id="corr", epoch=2,
+            source_fields=("sim.ego.v1.speed_mps",), request_bytes=100,
+            response_bytes=50, latency_ms=25.0,
+        ))
+        logger.record_external_llm_event(llm_contracts.LLMEventRecord(
+            "error", 0.6, correlation_id="corr", epoch=2,
+            error_category="connector_exception",
+        ))
+        result = logger.finalize("COMPLETE", "test", 1.0)
+        payload = json.loads(result["events_path"].read_text(encoding="utf-8"))
+        event = next(item for item in payload["events"] if item["event_type"] == "external_llm_receive")
+        self.assertEqual(event["details"]["correlation_id"], "corr")
+        self.assertNotIn("request_body", json.dumps(event))
+        self.assertTrue(any(
+            item["event_type"] == "external_llm_error"
+            and item["details"]["error_category"] == "connector_exception"
+            for item in payload["events"]
+        ))
+        self.assertEqual(tuple(logger.fieldnames), original_fields)
+        logger = m.ExperimentLogger()
+        logger.start_trial(self._context(), self._scenario(), self._condition(), "stage")
+        with self.assertRaises(ValueError):
+            logger.record_external_llm_event({"response_body": "CANARY"})
+        logger.finalize("ABORTED", "test", 0.0)
     def test_device_time_provenance_is_redacted_and_csv_compatible(self):
         logger = m.ExperimentLogger()
         original_fields = tuple(logger.fieldnames)

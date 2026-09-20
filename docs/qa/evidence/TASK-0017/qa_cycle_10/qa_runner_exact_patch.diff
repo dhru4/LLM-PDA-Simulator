@@ -1,0 +1,20 @@
+diff --git a/docs/qa/evidence/TASK-0017/qa_cycle_9/run_task_0017_probe.ps1 b/docs/qa/evidence/TASK-0017/qa_cycle_10/run_task_0017_probe.ps1
+index 641e385..3b5621d 100644
+--- a/docs/qa/evidence/TASK-0017/qa_cycle_9/run_task_0017_probe.ps1
++++ b/docs/qa/evidence/TASK-0017/qa_cycle_10/run_task_0017_probe.ps1
+@@ -1,6 +1,7 @@
+ [CmdletBinding()]
+ param(
+     [Parameter(Mandatory = $true)][ValidateSet(3,4)][int]$Tier,
++    [ValidateSet('default','http_loopback')][string]$Mode = 'default',
+     [int]$TimeoutSeconds = 300
+ )
+ 
+@@ -39,6 +40,7 @@ $args = @(
+     "--/llmPdaQa/scenePath=$scene",
+     "--/llmPdaQa/repoRoot=$repo",
+     "--/llmPdaQa/taskTier=$Tier",
++    "--/llmPdaQa/probeMode=$Mode",
+     '--exec', $probe
+ )
+ $nativeArgs = ($args | ForEach-Object { Quote-Native $_ }) -join ' '

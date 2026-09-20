@@ -1,0 +1,68 @@
+{
+  "schema": "llm_pda_qa_summary_v1",
+  "task_id": "TASK-0017",
+  "qa_cycle": 4,
+  "run_id": "TASK-0017-QA4-20260919T175428-07:00",
+  "verdict": "FAIL",
+  "classification_recommendation": "TEST_ERROR",
+  "failed_tier": 3,
+  "candidate_fingerprint": {
+    "aggregate_sha256": "8ed3ab53b9370b04edffb586f3ae6345b5c7ac1ddb193b78c20b346a6758023d",
+    "file_count": 131,
+    "matches_cycle_3": true,
+    "pre_post_match": true
+  },
+  "gate": {
+    "initial_status": "PRE_QA_READY",
+    "final_status": "PRE_QA_READY",
+    "anchor_sha256": "0cc504e99b21b9683be2697dcb6b721a3539523bd98dd6c25f0efc80426f8d14",
+    "candidate_obligation_digest": "e073f185af1698d1152c707ae2156f198f46a99d9b1a539f1e3a8a76547b0aad",
+    "obligations_passed": 23
+  },
+  "tiers": {
+    "tier_1": {
+      "status": "PASS",
+      "full_unittest_count": 234,
+      "zip_sha256": "8ca8a9cd6fe516a6c1d79f141dc9ee1a686f3d8d66aabdeec737a7e3cca33060"
+    },
+    "tier_2": {
+      "status": "PASS",
+      "runtime_run_id": "20260920T005517276Z-31efb002e57947e7ae3ebf89735413b7"
+    },
+    "tier_3": {
+      "status": "FAIL",
+      "runtime_run_id": "20260920T005535090Z-8830d9de8a3b482faeba97c540ebbc07",
+      "passed_before_failure": [
+        "scene_open",
+        "stage_available",
+        "repository_extension_enabled",
+        "pipeline_absent_has_zero_workers",
+        "baseline_prepare",
+        "baseline_ttc_event_sequence",
+        "baseline_traffic_kinematic_movement",
+        "baseline_fixed_hmi_exactly_once",
+        "fixed_condition_zero_network",
+        "baseline_logger_finalized",
+        "reachable_ttc_prepare"
+      ],
+      "controlled_state_sequence": {
+        "status": "PASS",
+        "states": ["READY", "AUTOMATED_DRIVING", "HAZARD", "TOR", "MANUAL_DRIVING", "COMPLETE"],
+        "event_times_s": {"lead_brake": 0.5, "tor": 1.5, "trial_end": 2.5}
+      },
+      "failed_check": "real_kit_perception_ttc_crossing setup",
+      "expected": "Predicate tolerates an initially empty perception snapshot, then observes valid motion and 0 < TTC <= 5 seconds.",
+      "observed": "PerceptionManager.snapshot() returned None before the first populated frame; the QA predicate immediately called snapshot.get(...) and raised AttributeError.",
+      "traceback_location": "task_0017_kit_probe.py:272"
+    },
+    "tier_4": {
+      "status": "NOT_EXECUTED",
+      "reason": "Strict tier ordering stopped final automatic cycle 4 at the Tier 3 QA-probe exception."
+    }
+  },
+  "raw_evidence": {
+    "root": "docs/qa/evidence/TASK-0017/qa_cycle_4/",
+    "tier_2": "docs/qa/evidence/TASK-0017/qa_cycle_4/tier2_smoke/20260920T005517276Z-31efb002e57947e7ae3ebf89735413b7/",
+    "tier_3": "docs/qa/evidence/TASK-0017/qa_cycle_4/tier3_kit/20260920T005535090Z-8830d9de8a3b482faeba97c540ebbc07/"
+  }
+}

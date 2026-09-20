@@ -16,6 +16,7 @@ _DEVICE_FORBIDDEN_KEYS = frozenset({
 
 from .paths import EXPERIMENT_DIR
 from .scenario_model import TRAFFIC_PATHS, safe_filename
+from .external_llm_contracts import LLMEventRecord
 
 
 SOFTWARE_VERSION = "0.8.0"
@@ -369,6 +370,25 @@ class ExperimentLogger:
                 "warning_plan": warning_plan or {},
                 "hmi_execution": hmi_record or {},
             },
+        )
+
+    def record_external_llm_event(self, record):
+        """Record one typed, allowlisted event; raw payloads are never accepted."""
+        if not self.active:
+            return None
+        if not isinstance(record, LLMEventRecord):
+            raise ValueError("External LLM logging requires a typed redacted event record.")
+        payload = record.to_dict()
+        for forbidden in (
+            "participant_id", "session_id", "endpoint", "credential", "authorization",
+            "api_key", "request_body", "response_body", "raw_payload", "exception",
+        ):
+            if forbidden in payload:
+                raise ValueError("External LLM event contains a forbidden field.")
+        return self._record_event(
+            "external_llm_" + record.event_type,
+            record.simulation_time_s,
+            payload,
         )
 
     def record_control_authority_provenance(self, record):

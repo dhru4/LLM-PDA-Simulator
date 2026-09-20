@@ -1,0 +1,68 @@
+{
+  "schema": "llm_pda_qa_cycle_v1",
+  "task_id": "TASK-0017",
+  "qa_cycle": 1,
+  "run_id": "TASK-0017-QA1-20260919T171349-07:00",
+  "candidate_head": "d38f29ae01b1c670eeb8e90c6ed005a7ba93ff23",
+  "classification": "CLASS_C",
+  "overall_verdict": "FAIL",
+  "recommended_failure_classification": "IMPLEMENTATION_ERROR",
+  "first_failing_tier": 1,
+  "pre_qa": {
+    "result": "PRE_QA_READY",
+    "approved_anchor": "docs/qa/pre_qa_anchors/TASK-0017-v1.1.json",
+    "expected_and_observed_anchor_sha256": "0cc504e99b21b9683be2697dcb6b721a3539523bd98dd6c25f0efc80426f8d14",
+    "candidate_obligation_sha256": "e073f185af1698d1152c707ae2156f198f46a99d9b1a539f1e3a8a76547b0aad",
+    "approval_tuple": {
+      "task_id": "TASK-0017",
+      "task_revision": "TASK-0017-R1.1",
+      "trust_design_revision": "PRE_QA_TRUST_V1.1",
+      "source_commit": "d38f29ae01b1c670eeb8e90c6ed005a7ba93ff23",
+      "researcher_approval_reference": "TASK-0017-REQUEST-2026-09-19"
+    },
+    "evidence": "docs/qa/evidence/TASK-0017/qa_cycle_1/independent_pre_qa_replay.json"
+  },
+  "scope_audit": {
+    "result": "PASS",
+    "observed": "Actual candidate production, test, and documentation paths match the approved TASK-0017 scope; the frozen protected scene/USD/perception/ego/traffic/HMI/scenario-schema/QA-harness/CLASS-A-registry paths have no diff.",
+    "evidence": "docs/qa/evidence/TASK-0017/qa_cycle_1/tier1_scope_and_artifact.log"
+  },
+  "tier_1": [
+    {
+      "name": "validate_project",
+      "result": "PASS",
+      "observed": "v0.8.0; 34 Python modules compiled; 8 scenarios; 5 conditions",
+      "evidence": "docs/qa/evidence/TASK-0017/qa_cycle_1/tier1_validate_project.log"
+    },
+    {
+      "name": "validate_usd_paths",
+      "result": "PASS",
+      "observed": "Required interface declarations found in scenes/highway_v4_physics.usda",
+      "evidence": "docs/qa/evidence/TASK-0017/qa_cycle_1/tier1_validate_usd_paths.log"
+    },
+    {
+      "name": "unittest_discovery",
+      "result": "PASS",
+      "observed": "233 tests passed",
+      "evidence": "docs/qa/evidence/TASK-0017/qa_cycle_1/tier1_unittest_discovery.log"
+    },
+    {
+      "name": "build_extension",
+      "result": "PASS",
+      "observed": "dist/llm_pda.simulator-0.8.0.zip; SHA-256 efc1d5562e15675fb5e644018f5cabc69301e014f2f320a0c5eeb844e949ab9d",
+      "evidence": "docs/qa/evidence/TASK-0017/qa_cycle_1/tier1_build_extension.log"
+    },
+    {
+      "name": "required_scope_null_output_adversarial_probe",
+      "result": "FAIL",
+      "expected": "A required authorized message or delivery proposal set to JSON null is schema-invalid and is rejected before it can enter the decision path.",
+      "observed": "Both message:null and modalities:null produced non-null ExternalDecisionCompletion objects whose typed DecisionProposalV1 was empty, allowing fixed content to remain for a requested personalized scope.",
+      "affected_module": "extension/llm_pda.simulator/llm_pda_simulator/external_llm_provider.py",
+      "evidence": "docs/qa/evidence/TASK-0017/qa_cycle_1/tier1_adversarial_probe.log"
+    }
+  ],
+  "tiers_2_to_4": {
+    "result": "NOT_EXECUTED",
+    "reason": "Strict tier ordering requires QA to stop at the first failing Tier 1 check. No Omniverse/Kit smoke, runtime regression, feature acceptance, worker-shutdown-in-target-Kit, or runtime edge/adversarial test was executed."
+  }
+}

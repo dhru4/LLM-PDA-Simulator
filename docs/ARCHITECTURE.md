@@ -24,7 +24,7 @@ Researcher UI
                               |
                     +---------+---------+
                     |                   |
-                    v                   v
+                   v                   v
               Experiment Logger   Warning Decision Manager
                                         |
                                         v
@@ -35,6 +35,19 @@ Researcher UI
                                  /      |      \
                               Visual   Audio   Tactile
 ```
+
+An explicitly configured external provider adds an on-demand, read-only branch before the Warning Decision
+Manager:
+
+```text
+TOR snapshot (Kit thread) -> DataSourceRegistry -> canonical LLM request
+  -> one bounded transport worker -> strict response/current-trial gate
+  -> typed DecisionProposal -> Warning Decision Manager
+```
+
+The worker owns transport only. It has no Kit/USD/physics/traffic/HMI/UI/logger access. Fixed and disabled
+conditions do not create a request, and every accepted external proposal still becomes a WarningPlan through
+the existing manager before HMI execution. See `EXTERNAL_LLM_PIPELINE.md`.
 
 ## Scenario vs Condition
 
@@ -47,9 +60,9 @@ message, modalities, intensity/duration and decision-provider policy.
 The same Scenario must be runnable under many Conditions without copying/changing the
 traffic scenario.
 
-## Future AI layer
+## AI provider layer
 
-A future LLM/RAG/rule engine registers as a Warning Decision provider. It may be
-authorized by the Condition to personalize delivery, message, or both. It returns only
-provider output; the core manager creates a standardized `WarningPlan` and HMI executes
-that plan.
+Rule or external LLM engines register as Warning Decision providers. A Condition may independently authorize
+delivery and message personalization. External LLM transport returns only a validated typed proposal; the
+core manager creates the standardized `WarningPlan` and HMI executes that plan. RAG remains outside the
+implemented simulator-to-LLM pipeline.

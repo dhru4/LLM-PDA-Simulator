@@ -1,0 +1,95 @@
+diff --git a/docs/qa/evidence/TASK-0017/qa_cycle_8/task_0017_kit_probe.py b/docs/qa/evidence/TASK-0017/qa_cycle_9/task_0017_kit_probe.py
+index c0a2c27..42b7f7f 100644
+--- a/docs/qa/evidence/TASK-0017/qa_cycle_8/task_0017_kit_probe.py
++++ b/docs/qa/evidence/TASK-0017/qa_cycle_9/task_0017_kit_probe.py
+@@ -1,4 +1,4 @@
+-"""Independent real-Kit runtime acceptance probe for TASK-0017 QA cycle 8."""
++"""Independent real-Kit runtime acceptance probe for TASK-0017 QA cycle 9."""
+ from __future__ import annotations
+ 
+ import asyncio
+@@ -21,7 +21,7 @@ from pxr import Usd, UsdGeom
+ 
+ EXTENSION_ID = "llm_pda.simulator-0.8.0"
+ CANARY = "TASK0017-CANARY-SECRET"
+-SCHEMA = "llm_pda_task_0017_kit_probe_cycle_8_v1"
++SCHEMA = "llm_pda_task_0017_kit_probe_cycle_9_v1"
+ 
+ 
+ class ProbeFailure(RuntimeError):
+@@ -592,25 +592,29 @@ async def run_tier3(app, stage, root, evidence, modules):
+ async def run_rejection_case(app, manager, fixture, scenario, condition, mode, evidence):
+     ok, errors, _warnings, _resolved = manager.prepare_trial(scenario, condition)
+     record(evidence, f"{mode}_prepare", ok and not errors, True, {"ok": ok, "errors": errors})
+-    fixture.arm(mode, delayed=(mode == "timeout"))
++    # Gate every response until the read-only world baseline is captured.
++    # The timeout case remains withheld through its independent 0.15 s deadline.
++    fixture.arm(mode, delayed=True)
+     calls_before = fixture.calls
+     manager.run({"participant_id": "QA002", "session_id": "TASK0017", "trial_number": 10})
+     await updates(app, 12)
++    manager.timeline.stop()
++    await updates(app, 3)
+     world_before = {
+         "ego": z_m(manager.stage, "/World/WizardVehicle1/Vehicle", manager.meters_per_unit),
+         "front": z_m(manager.stage, "/World/DrivingDemo/CenterFrontVehicle", manager.meters_per_unit),
+     }
+     manager.trigger_tor(manager.simulation_time, release_automation=True, reason=f"qa_{mode}")
+     await wait_for(app, lambda: fixture.started.is_set(), updates_limit=60)
+-    manager.timeline.stop()
+     if mode == "timeout":
+         for _ in range(25):
+             await asyncio.sleep(0.01)
+             await app.next_update_async()
+-        fixture.release.set()
++    fixture.release.set()
++    provider = manager.condition_manager.decision_manager.provider("external.qa")
+     drained = await wait_for(
+         app,
+-        lambda: manager.condition_manager.decision_manager.provider("external.qa")._pending is None,
++        lambda: provider._pending is None,
+         updates_limit=240,
+         sleep_s=0.002,
+     )
+@@ -618,7 +622,40 @@ async def run_rejection_case(app, manager, fixture, scenario, condition, mode, e
+         "ego": z_m(manager.stage, "/World/WizardVehicle1/Vehicle", manager.meters_per_unit),
+         "front": z_m(manager.stage, "/World/DrivingDemo/CenterFrontVehicle", manager.meters_per_unit),
+     }
+-    record(evidence, f"{mode}_rejected_no_hmi_world_mutation", drained and len(manager.hmi.history) == 0 and world_before == world_after and fixture.calls == calls_before + 1, "drained, zero HMI/world mutation, exactly one request", {"drained": drained, "hmi_count": len(manager.hmi.history), "world_before": world_before, "world_after": world_after, "call_delta": fixture.calls-calls_before})
++    request = fixture.requests[-1]
++    correlation_id = request["metadata"]["correlation_id"]
++    diagnostic_records = []
++    if provider.diagnostic_path and Path(provider.diagnostic_path).is_file():
++        diagnostic_records = [
++            json.loads(line) for line in Path(provider.diagnostic_path).read_text(encoding="utf-8").splitlines()
++            if line.strip()
++        ]
++    case_records = [
++        item for item in diagnostic_records if item.get("correlation_id") == correlation_id
++    ]
++    malformed_validation = True
++    if mode == "malformed":
++        malformed_validation = (
++            any(
++                item.get("event_type") == "reject"
++                and item.get("validation_code") == "Response is not strict UTF-8 JSON."
++                for item in case_records
++            )
++            and not any(item.get("event_type") in {"timeout", "stale"} for item in case_records)
++        )
++    record(
++        evidence, f"{mode}_rejected_no_hmi_world_mutation",
++        drained and len(manager.hmi.history) == 0 and world_before == world_after
++        and fixture.calls == calls_before + 1 and malformed_validation,
++        "drained, zero HMI/world mutation, exactly one request; malformed is validation reject, not timeout",
++        {
++            "drained": drained, "hmi_count": len(manager.hmi.history),
++            "world_before": world_before, "world_after": world_after,
++            "call_delta": fixture.calls-calls_before,
++            "correlation_id": correlation_id, "provider_events": case_records,
++            "malformed_validation_rejection": malformed_validation,
++        },
++    )
+     manager.abort_trial()
+ 
+ 

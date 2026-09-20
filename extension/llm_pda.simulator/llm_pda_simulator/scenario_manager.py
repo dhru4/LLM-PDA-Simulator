@@ -29,6 +29,10 @@ from .traffic_provider import DeterministicTrafficProvider
 from .runtime_mode import RuntimeMode
 from .device_contracts import StepContext
 from .device_hub import DeviceHub
+from .external_llm_contracts import ObservationContext
+from .external_llm_connector import ProviderConfig, parse_provider_config
+from .external_llm_provider import ExternalLLMProvider
+from .paths import DIAGNOSTIC_DIR
 
 
 def cleanup_legacy_controllers():
@@ -174,6 +178,10 @@ class ScenarioManager:
         print("[LLM-PDA M8] Scenario Manager connected to current stage.")
 
     def shutdown(self):
+        # Join the finite-timeout transport before logger finalization so all
+        # shutdown/stale facts can still be mirrored into the active trial.
+        self.condition_manager.shutdown(self.simulation_time)
+        self._flush_external_events()
         try:
             if self.logger.active:
                 self.logger.update(
@@ -501,6 +509,8 @@ class ScenarioManager:
         self.traffic_provider.reacquire_current_epoch()
 
     def reset_all(self, log_reason="trial_reset_during_logging"):
+        self.condition_manager.reset()
+        self._flush_external_events()
         if self.logger.active:
             try:
                 self.logger.update(
@@ -539,7 +549,6 @@ class ScenarioManager:
         self.trial_state.reset(ready=True, time_s=0.0, reason="trial_reset")
         self.live_state.reset(self.active_scenario["scenario_name"], TrialState.READY)
         self.hmi.reset()
-        self.condition_manager.reset()
         self.simulation_time = 0.0
         self._pending_manual_after_tor = False
         return True
@@ -585,6 +594,7 @@ class ScenarioManager:
 
         # reset_all() also protects existing logs from accidental overwrite.
         self.reset_all()
+        self.condition_manager.activate_external_trial()
         automated = bool(self.active_scenario["ego"].get("automated_on_run", True))
         if automated:
             self.ego_authority.start_automation(
@@ -629,17 +639,47 @@ class ScenarioManager:
         self.ego_authority.request_takeover(time_s=float(time_s), reason=reason)
         self._flush_ego_provenance()
 
+        decision_input = self.live_state.snapshot()
+        identity = self.condition_manager.external_context_identity()
+        if identity is not None:
+            # Capture one coherent post-TOR read-only snapshot on the Kit
+            # thread only for an explicitly configured external provider.
+            perception = self.perception.snapshot()
+            self._sync_live_state(perception)
+            epoch, trial_token = identity
+            live = self.live_state.snapshot()
+            decision_input = ObservationContext.create(
+                simulation_time_s=float(time_s),
+                live_state_sequence=int(live.get("sequence", 0)),
+                epoch=epoch,
+                trial_token=trial_token,
+                perception=perception or {},
+                automation={
+                    "active": bool(self.ego_authority.automation_active),
+                    "authority_source": self.ego_authority.active_source_id,
+                    "authority_epoch": self.ego_authority.epoch,
+                },
+                trial={
+                    "state": self.trial_state.state,
+                    "last_event": self.trial_state.last_event,
+                    "events_fired": sorted(self.event_scheduler.fired_ids),
+                },
+                runtime={"runtime_mode": self.runtime_mode.value},
+            )
+
         plan = self.condition_manager.build_warning_plan(
-            live_state=self.live_state.snapshot(),
+            live_state=decision_input,
             simulation_time_s=float(time_s),
             source="tor",
         )
-        hmi_record = self.hmi.present_warning_plan(plan, float(time_s))
-        if self.logger.active:
-            try:
-                self.logger.record_warning_plan(float(time_s), plan, hmi_record)
-            except Exception as exc:
-                print(f"[LLM-PDA M8] Warning-plan logging warning: {exc}")
+        if plan is not None:
+            hmi_record = self.hmi.present_warning_plan(plan, float(time_s))
+            if self.logger.active:
+                try:
+                    self.logger.record_warning_plan(float(time_s), plan, hmi_record)
+                except Exception as exc:
+                    print(f"[LLM-PDA M8] Warning-plan logging warning: {exc}")
+        self._flush_external_events()
 
         if release_automation:
             self.ego_authority.release_to_manual(
@@ -665,6 +705,8 @@ class ScenarioManager:
         self._flush_ego_provenance()
         self.hmi.clear_active_outputs()
         self.trial_state.complete(when, reason)
+        self.condition_manager.invalidate_external("trial_complete", when)
+        self._flush_external_events()
         self._pending_manual_after_tor = False
         self._pending_log_finalize = ("COMPLETE", str(reason), float(when))
         if stop_timeline and self.timeline.is_playing():
@@ -680,6 +722,8 @@ class ScenarioManager:
         if self.timeline.is_playing():
             self.timeline.stop()
         self.trial_state.abort(self.simulation_time, "researcher_abort")
+        self.condition_manager.invalidate_external("trial_abort", self.simulation_time)
+        self._flush_external_events()
         self._pending_manual_after_tor = False
         self._sync_live_state(self.perception.snapshot())
         if self.logger.active:
@@ -765,6 +809,7 @@ class ScenarioManager:
             )
 
     def _on_update(self, event):
+        self._drain_external_decision()
         if not self.timeline.is_playing():
             return
 
@@ -855,6 +900,51 @@ class ScenarioManager:
     def _on_device_loss(self, binding_id):
         if self._device_abort_pending is None:
             self._device_abort_pending = str(binding_id)
+
+    def configure_external_llm(
+        self, provider_config, *, connector=None, secret_provider=None,
+        registry=None, monotonic=None, id_factory=None, diagnostic_dir=None,
+    ):
+        """Explicit operator-only injection; absent configuration means no worker/network."""
+        if self.timeline.is_playing() or self.logger.active:
+            raise RuntimeError("External LLM configuration is frozen while a trial is active.")
+        parsed_config = (
+            provider_config if isinstance(provider_config, ProviderConfig)
+            else parse_provider_config(provider_config)
+        )
+        for existing_id in sorted(
+            self.condition_manager.available_provider_ids.difference({"fixed"})
+        ):
+            self.condition_manager.unregister_provider(existing_id)
+        provider = ExternalLLMProvider(
+            parsed_config, registry=registry, connector=connector,
+            secret_provider=secret_provider, monotonic=monotonic,
+            id_factory=id_factory, diagnostic_dir=(
+                DIAGNOSTIC_DIR if diagnostic_dir is None else diagnostic_dir
+            ),
+        )
+        self.condition_manager.register_provider(provider.provider_id, provider)
+        return provider.config.redacted_dict()
+
+    def _drain_external_decision(self):
+        completion = self.condition_manager.poll_external(self.simulation_time)
+        if completion is not None:
+            try:
+                plan = self.condition_manager.complete_external(completion)
+                hmi_record = self.hmi.present_warning_plan(plan, self.simulation_time)
+                if self.logger.active:
+                    self.logger.record_warning_plan(self.simulation_time, plan, hmi_record)
+            except (RuntimeError, ValueError) as exc:
+                print(f"[LLM-PDA M8] External warning rejected: {type(exc).__name__}")
+        self._flush_external_events()
+
+    def _flush_external_events(self):
+        for record in self.condition_manager.drain_external_events():
+            if self.logger.active:
+                try:
+                    self.logger.record_external_llm_event(record)
+                except (RuntimeError, ValueError) as exc:
+                    print(f"[LLM-PDA M8] External event logging warning: {type(exc).__name__}")
 
     def configure_device_hub(self, bindings, adapters, *, mappings=None, host_clock=None):
         """Install the one frozen U1 hub before a trial; no device controls world state."""

@@ -254,6 +254,31 @@ class LiveObservationTests(unittest.TestCase):
         self.assertEqual(manager.trace, [])
         service.shutdown()
 
+    def test_external_provider_readiness_uses_live_config_secret_and_worker_check(self):
+        class ReadinessManager(FakeManager):
+            def __init__(self, stage):
+                super().__init__(stage)
+                self._subscription = object()
+                self.condition_manager = type("CM", (), {
+                    "available_provider_ids": {"fixed", "external.test"},
+                    "provider_readiness": staticmethod(
+                        lambda provider_id: {"status": "failed", "reason": "credential_unavailable"}
+                    ),
+                })()
+        values = list(definitions())
+        values[2] = contracts.ConditionDefinition(
+            "condition.alpha", {
+                "schema": "llm_pda_condition_v1", "condition_id": "condition.alpha",
+                "decision": {"provider_id": "external.test", "personalize_message": True},
+                "warning": {"enabled": False},
+            }
+        )
+        manager = ReadinessManager(object())
+        service = m.StudyService.for_stage(object(), manager_factory=lambda stage: manager)
+        report = service.observe_readiness(tuple(values))
+        self.assertEqual(report["provider"], {"status": "failed", "reason": "credential_unavailable"})
+        service.shutdown()
+
 
 class CompatibilityFacadeTests(unittest.TestCase):
     def test_current_trial_lifecycle_delegates_in_original_order(self):

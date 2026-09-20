@@ -1,0 +1,180 @@
+{
+  "schema": "llm_pda_pre_qa_anchor_v1",
+  "task_id": "TASK-0017",
+  "task_revision": "TASK-0017-R1.1",
+  "trust_design_revision": "PRE_QA_TRUST_V1.1",
+  "source_commit": "d38f29ae01b1c670eeb8e90c6ed005a7ba93ff23",
+  "researcher_approval_reference": "TASK-0017-REQUEST-2026-09-19",
+  "obligations": [
+    {
+      "requirement_id": "PREQA-001",
+      "description": "Provider-neutral external LLM contracts exist",
+      "verification_type": "file_exists",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/external_llm_contracts.py",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-002",
+      "description": "Data source registry and current-state adapters exist",
+      "verification_type": "file_exists",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/external_llm_sources.py",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-003",
+      "description": "Bounded provider-neutral connector exists",
+      "verification_type": "file_exists",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/external_llm_connector.py",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-004",
+      "description": "External decision provider coordinator and response gate exist",
+      "verification_type": "file_exists",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/external_llm_provider.py",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-005",
+      "description": "External LLM pipeline contracts and operator boundaries are documented",
+      "verification_type": "file_exists",
+      "target": "docs/EXTERNAL_LLM_PIPELINE.md",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-006",
+      "description": "External LLM contracts tests pass",
+      "verification_type": "test_passes",
+      "target": "discover:tests/test_external_llm_contracts.py",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-007",
+      "description": "Data source registry and adapter tests pass",
+      "verification_type": "test_passes",
+      "target": "discover:tests/test_external_llm_sources.py",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-008",
+      "description": "Connector bounds, transport failures, and secret-redaction tests pass",
+      "verification_type": "test_passes",
+      "target": "discover:tests/test_external_llm_connector.py",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-009",
+      "description": "External provider response, rate, deadline, epoch, and lifecycle tests pass",
+      "verification_type": "test_passes",
+      "target": "discover:tests/test_external_llm_provider.py",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-010",
+      "description": "WarningDecisionManager authorization and provenance regression passes",
+      "verification_type": "test_passes",
+      "target": "discover:tests/test_warning_decision.py",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-011",
+      "description": "Condition normalization and extension regression passes",
+      "verification_type": "test_passes",
+      "target": "discover:tests/test_condition_model.py",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-012",
+      "description": "ScenarioManager ownership and lifecycle seam regression passes",
+      "verification_type": "test_passes",
+      "target": "tests.test_scenario_manager_seams",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-013",
+      "description": "Experiment logger data-integrity and redaction regression passes",
+      "verification_type": "test_passes",
+      "target": "tests.test_experiment_logger",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-014",
+      "description": "StudyService readiness and lifecycle regression passes",
+      "verification_type": "test_passes",
+      "target": "tests.test_study_service",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-015",
+      "description": "Saved USD scene remains unchanged from the approved source commit",
+      "verification_type": "path_unchanged",
+      "target": "scenes/highway_v4_physics.usda",
+      "required": true,
+      "reference": "d38f29ae01b1c670eeb8e90c6ed005a7ba93ff23"
+    },
+    {
+      "requirement_id": "PREQA-016",
+      "description": "Stable USD interface documentation remains unchanged",
+      "verification_type": "path_unchanged",
+      "target": "docs/USD_PATHS.md",
+      "required": true,
+      "reference": "d38f29ae01b1c670eeb8e90c6ed005a7ba93ff23"
+    },
+    {
+      "requirement_id": "PREQA-017",
+      "description": "Read-only perception implementation remains unchanged",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/perception.py",
+      "required": true,
+      "reference": "d38f29ae01b1c670eeb8e90c6ed005a7ba93ff23"
+    },
+    {
+      "requirement_id": "PREQA-018",
+      "description": "PhysX ego controller remains unchanged",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/ego_controller.py",
+      "required": true,
+      "reference": "d38f29ae01b1c670eeb8e90c6ed005a7ba93ff23"
+    },
+    {
+      "requirement_id": "PREQA-019",
+      "description": "Deterministic traffic provider remains unchanged",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/traffic_provider.py",
+      "required": true,
+      "reference": "d38f29ae01b1c670eeb8e90c6ed005a7ba93ff23"
+    },
+    {
+      "requirement_id": "PREQA-020",
+      "description": "HMI execution backend remains unchanged",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/hmi.py",
+      "required": true,
+      "reference": "d38f29ae01b1c670eeb8e90c6ed005a7ba93ff23"
+    },
+    {
+      "requirement_id": "PREQA-021",
+      "description": "Scenario scientific schema remains unchanged",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/scenario_model.py",
+      "required": true,
+      "reference": "d38f29ae01b1c670eeb8e90c6ed005a7ba93ff23"
+    },
+    {
+      "requirement_id": "PREQA-022",
+      "description": "QA harness implementation remains unchanged",
+      "verification_type": "path_unchanged",
+      "target": "tools/qa/qa_harness.py",
+      "required": true,
+      "reference": "d38f29ae01b1c670eeb8e90c6ed005a7ba93ff23"
+    },
+    {
+      "requirement_id": "PREQA-023",
+      "description": "CLASS A pattern registry remains unchanged",
+      "verification_type": "path_unchanged",
+      "target": "docs/qa/class_a_patterns.json",
+      "required": true,
+      "reference": "d38f29ae01b1c670eeb8e90c6ed005a7ba93ff23"
+    }
+  ]
+}
