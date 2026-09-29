@@ -1,0 +1,784 @@
+{
+  "audio_limitation": "Async PlaySound call acceptance was observed; audibility, exact spoken pronunciation, onset, duration, and acoustic level were not independently measured.",
+  "checks": [
+    {
+      "expected": "saved scene loaded",
+      "name": "scene_loaded",
+      "observed": {
+        "opened": true,
+        "stage": true
+      },
+      "status": "PASS",
+      "utc": "2026-09-29T19:52:36.910115+00:00"
+    },
+    {
+      "expected": "module from isolated ZIP extraction",
+      "name": "isolated_package_selected",
+      "observed": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0021\\qa_cycle_1\\isolated\\llm_pda.simulator\\llm_pda_simulator\\warning_stimuli.py",
+      "status": "PASS",
+      "utc": "2026-09-29T19:52:36.920627+00:00"
+    },
+    {
+      "expected": "packaged byte identity",
+      "name": "zip_byte_identity_library.json",
+      "observed": "library.json",
+      "status": "PASS",
+      "utc": "2026-09-29T19:52:36.929640+00:00"
+    },
+    {
+      "expected": "packaged byte identity",
+      "name": "zip_byte_identity_composite.wav",
+      "observed": "composite.wav",
+      "status": "PASS",
+      "utc": "2026-09-29T19:52:36.931641+00:00"
+    },
+    {
+      "expected": "packaged byte identity",
+      "name": "zip_byte_identity_speech.wav",
+      "observed": "speech.wav",
+      "status": "PASS",
+      "utc": "2026-09-29T19:52:36.932641+00:00"
+    },
+    {
+      "expected": "packaged byte identity",
+      "name": "zip_byte_identity_tone.wav",
+      "observed": "tone.wav",
+      "status": "PASS",
+      "utc": "2026-09-29T19:52:36.933641+00:00"
+    },
+    {
+      "expected": "QA-only loaded snapshot with four deliveries",
+      "name": "library_snapshot",
+      "observed": {
+        "digest": "424bd5219908d7c7690375647920bf33678ecbff4a9394a94a625a7a8c8c7215",
+        "version": "QA-only-1"
+      },
+      "status": "PASS",
+      "utc": "2026-09-29T19:52:36.957674+00:00"
+    },
+    {
+      "expected": "base unchanged; IDs and independent sources preserved",
+      "name": "visual_pure_resolution",
+      "observed": {
+        "correlation_id": "qa_keep",
+        "decision_provider": "fixed",
+        "delivery_source": "qa_delivery_caller",
+        "delivery_stimulus_id": "visual",
+        "message_source": "qa_message_caller",
+        "message_stimulus_id": "qa_message",
+        "stimulus_library_digest": "424bd5219908d7c7690375647920bf33678ecbff4a9394a94a625a7a8c8c7215",
+        "stimulus_library_id": "qa_fixture",
+        "stimulus_library_version": "QA-only-1"
+      },
+      "status": "PASS",
+      "utc": "2026-09-29T19:52:36.960174+00:00"
+    },
+    {
+      "expected": "exact resolved plan and actual HMI result logged",
+      "name": "visual_log_exact_plan_and_result",
+      "observed": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0021\\qa_cycle_1\\tier3_kit\\20260929T195230978Z-5ba56ea71da1453299531d3420fc5342\\trial_data\\QA_SYNTHETIC\\20260929T195230978Z-5ba56ea71da1453299531d3420fc5342\\trial_001_qa_synthetic_qa_explicit_library_events.json",
+      "status": "PASS",
+      "utc": "2026-09-29T19:52:37.009713+00:00"
+    },
+    {
+      "expected": "exact visual status and audio call outcome",
+      "name": "visual_hmi_status",
+      "observed": {
+        "actual": {
+          "approved_audio_playback_call_succeeded": null,
+          "audio_failure_category": null,
+          "backend_status": {
+            "visual_text": true
+          },
+          "condition_id": "qa_synthetic",
+          "intended_audio_components": null,
+          "message": "Synthetic warning test cue.",
+          "message_text_rendered": true,
+          "modalities": [
+            "visual_text"
+          ],
+          "presented": true,
+          "selected_audio_sha256": null,
+          "source": "qa_explicit_api",
+          "time_s": 1.0,
+          "warning_plan": {
+            "condition_id": "qa_synthetic",
+            "created_utc": "2026-09-29T19:52:36.959175+00:00",
+            "enabled": true,
+            "message": {
+              "enabled": true,
+              "text": "Synthetic warning test cue."
+            },
+            "modalities": {
+              "approved_audio": {
+                "enabled": false
+              },
+              "auditory_tone": {
+                "duration_ms": 100,
+                "enabled": false,
+                "frequency_hz": 700.0,
+                "intensity": 0.5
+              },
+              "tactile": {
+                "duration_ms": 0,
+                "enabled": false,
+                "intensity": 0.0,
+                "pattern": "single"
+              },
+              "visual_text": {
+                "duration_s": 2.0,
+                "enabled": true
+              }
+            },
+            "provenance": {
+              "correlation_id": "qa_keep",
+              "decision_provider": "fixed",
+              "delivery_source": "qa_delivery_caller",
+              "delivery_stimulus_id": "visual",
+              "message_source": "qa_message_caller",
+              "message_stimulus_id": "qa_message",
+              "stimulus_library_digest": "424bd5219908d7c7690375647920bf33678ecbff4a9394a94a625a7a8c8c7215",
+              "stimulus_library_id": "qa_fixture",
+              "stimulus_library_version": "QA-only-1"
+            },
+            "schema": "llm_pda_warning_plan_v1",
+            "simulation_time_s": 1.0,
+            "source": "qa_explicit_api"
+          }
+        },
+        "visual_visible": true
+      },
+      "status": "PASS",
+      "utc": "2026-09-29T19:52:37.009713+00:00"
+    },
+    {
+      "expected": "visual hidden after reset",
+      "name": "visual_reset_clears_visual",
+      "observed": false,
+      "status": "PASS",
+      "utc": "2026-09-29T19:52:37.013213+00:00"
+    },
+    {
+      "expected": "base unchanged; IDs and independent sources preserved",
+      "name": "tone_pure_resolution",
+      "observed": {
+        "correlation_id": "qa_keep",
+        "decision_provider": "fixed",
+        "delivery_source": "qa_delivery_caller",
+        "delivery_stimulus_id": "tone",
+        "intended_audio_components": [
+          "tone"
+        ],
+        "intended_audio_gap_ms": 0,
+        "intended_audio_order": null,
+        "message_source": "qa_message_caller",
+        "message_stimulus_id": "qa_message",
+        "selected_wav_sha256": "963059a6682d16659402204d207e458a5be4adf44f49a3d6d827fdaa066b9296",
+        "stimulus_library_digest": "424bd5219908d7c7690375647920bf33678ecbff4a9394a94a625a7a8c8c7215",
+        "stimulus_library_id": "qa_fixture",
+        "stimulus_library_version": "QA-only-1"
+      },
+      "status": "PASS",
+      "utc": "2026-09-29T19:52:37.022222+00:00"
+    },
+    {
+      "expected": "exact resolved plan and actual HMI result logged",
+      "name": "tone_log_exact_plan_and_result",
+      "observed": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0021\\qa_cycle_1\\tier3_kit\\20260929T195230978Z-5ba56ea71da1453299531d3420fc5342\\trial_data\\QA_SYNTHETIC\\20260929T195230978Z-5ba56ea71da1453299531d3420fc5342\\trial_002_qa_synthetic_qa_explicit_library_events.json",
+      "status": "PASS",
+      "utc": "2026-09-29T19:52:37.072776+00:00"
+    },
+    {
+      "expected": "exact visual status and audio call outcome",
+      "name": "tone_hmi_status",
+      "observed": {
+        "actual": {
+          "approved_audio_playback_call_succeeded": true,
+          "audio_failure_category": null,
+          "backend_status": {
+            "approved_audio": true
+          },
+          "condition_id": "qa_synthetic",
+          "intended_audio_components": [
+            "tone"
+          ],
+          "message": "Synthetic warning test cue.",
+          "message_text_rendered": false,
+          "modalities": [
+            "approved_audio"
+          ],
+          "presented": true,
+          "selected_audio_sha256": "963059a6682d16659402204d207e458a5be4adf44f49a3d6d827fdaa066b9296",
+          "source": "qa_explicit_api",
+          "time_s": 2.0,
+          "warning_plan": {
+            "condition_id": "qa_synthetic",
+            "created_utc": "2026-09-29T19:52:37.019222+00:00",
+            "enabled": true,
+            "message": {
+              "enabled": true,
+              "text": "Synthetic warning test cue."
+            },
+            "modalities": {
+              "approved_audio": {
+                "components": [
+                  "tone"
+                ],
+                "enabled": true,
+                "engine": null,
+                "gap_ms": 0,
+                "order": null,
+                "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0021\\qa_cycle_1\\isolated\\llm_pda.simulator\\stimuli\\qa_fixture\\assets\\tone.wav",
+                "rate": 0,
+                "sha256": "963059a6682d16659402204d207e458a5be4adf44f49a3d6d827fdaa066b9296",
+                "voice": null,
+                "volume": 50
+              },
+              "auditory_tone": {
+                "duration_ms": 100,
+                "enabled": false,
+                "frequency_hz": 700.0,
+                "intensity": 0.5
+              },
+              "tactile": {
+                "duration_ms": 0,
+                "enabled": false,
+                "intensity": 0.0,
+                "pattern": "single"
+              },
+              "visual_text": {
+                "duration_s": 2.0,
+                "enabled": false
+              }
+            },
+            "provenance": {
+              "correlation_id": "qa_keep",
+              "decision_provider": "fixed",
+              "delivery_source": "qa_delivery_caller",
+              "delivery_stimulus_id": "tone",
+              "intended_audio_components": [
+                "tone"
+              ],
+              "intended_audio_gap_ms": 0,
+              "intended_audio_order": null,
+              "message_source": "qa_message_caller",
+              "message_stimulus_id": "qa_message",
+              "selected_wav_sha256": "963059a6682d16659402204d207e458a5be4adf44f49a3d6d827fdaa066b9296",
+              "stimulus_library_digest": "424bd5219908d7c7690375647920bf33678ecbff4a9394a94a625a7a8c8c7215",
+              "stimulus_library_id": "qa_fixture",
+              "stimulus_library_version": "QA-only-1"
+            },
+            "schema": "llm_pda_warning_plan_v1",
+            "simulation_time_s": 1.0,
+            "source": "qa_explicit_api"
+          }
+        },
+        "visual_visible": false
+      },
+      "status": "PASS",
+      "utc": "2026-09-29T19:52:37.072776+00:00"
+    },
+    {
+      "expected": "selected packaged waveform hash",
+      "name": "tone_wav_identity",
+      "observed": "963059a6682d16659402204d207e458a5be4adf44f49a3d6d827fdaa066b9296",
+      "status": "PASS",
+      "utc": "2026-09-29T19:52:37.072776+00:00"
+    },
+    {
+      "expected": "visual hidden after reset",
+      "name": "tone_reset_clears_visual",
+      "observed": false,
+      "status": "PASS",
+      "utc": "2026-09-29T19:52:37.099794+00:00"
+    },
+    {
+      "expected": "base unchanged; IDs and independent sources preserved",
+      "name": "speech_pure_resolution",
+      "observed": {
+        "correlation_id": "qa_keep",
+        "decision_provider": "fixed",
+        "delivery_source": "qa_delivery_caller",
+        "delivery_stimulus_id": "speech",
+        "intended_audio_components": [
+          "speech"
+        ],
+        "intended_audio_gap_ms": 0,
+        "intended_audio_order": null,
+        "message_source": "qa_message_caller",
+        "message_stimulus_id": "qa_message",
+        "selected_wav_sha256": "f14ac97cd4b4168c242887a075e5f1cdb7cf2a575538c8669ac9f326bc3fcf67",
+        "stimulus_library_digest": "424bd5219908d7c7690375647920bf33678ecbff4a9394a94a625a7a8c8c7215",
+        "stimulus_library_id": "qa_fixture",
+        "stimulus_library_version": "QA-only-1"
+      },
+      "status": "PASS",
+      "utc": "2026-09-29T19:52:37.112305+00:00"
+    },
+    {
+      "expected": "exact resolved plan and actual HMI result logged",
+      "name": "speech_log_exact_plan_and_result",
+      "observed": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0021\\qa_cycle_1\\tier3_kit\\20260929T195230978Z-5ba56ea71da1453299531d3420fc5342\\trial_data\\QA_SYNTHETIC\\20260929T195230978Z-5ba56ea71da1453299531d3420fc5342\\trial_003_qa_synthetic_qa_explicit_library_events.json",
+      "status": "PASS",
+      "utc": "2026-09-29T19:52:37.158831+00:00"
+    },
+    {
+      "expected": "exact visual status and audio call outcome",
+      "name": "speech_hmi_status",
+      "observed": {
+        "actual": {
+          "approved_audio_playback_call_succeeded": true,
+          "audio_failure_category": null,
+          "backend_status": {
+            "approved_audio": true
+          },
+          "condition_id": "qa_synthetic",
+          "intended_audio_components": [
+            "speech"
+          ],
+          "message": "Synthetic warning test cue.",
+          "message_text_rendered": false,
+          "modalities": [
+            "approved_audio"
+          ],
+          "presented": true,
+          "selected_audio_sha256": "f14ac97cd4b4168c242887a075e5f1cdb7cf2a575538c8669ac9f326bc3fcf67",
+          "source": "qa_explicit_api",
+          "time_s": 3.0,
+          "warning_plan": {
+            "condition_id": "qa_synthetic",
+            "created_utc": "2026-09-29T19:52:37.109305+00:00",
+            "enabled": true,
+            "message": {
+              "enabled": true,
+              "text": "Synthetic warning test cue."
+            },
+            "modalities": {
+              "approved_audio": {
+                "components": [
+                  "speech"
+                ],
+                "enabled": true,
+                "engine": "System.Speech host QA fixture",
+                "gap_ms": 0,
+                "order": null,
+                "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0021\\qa_cycle_1\\isolated\\llm_pda.simulator\\stimuli\\qa_fixture\\assets\\speech.wav",
+                "rate": 0,
+                "sha256": "f14ac97cd4b4168c242887a075e5f1cdb7cf2a575538c8669ac9f326bc3fcf67",
+                "voice": "Microsoft Zira Desktop",
+                "volume": 50
+              },
+              "auditory_tone": {
+                "duration_ms": 100,
+                "enabled": false,
+                "frequency_hz": 700.0,
+                "intensity": 0.5
+              },
+              "tactile": {
+                "duration_ms": 0,
+                "enabled": false,
+                "intensity": 0.0,
+                "pattern": "single"
+              },
+              "visual_text": {
+                "duration_s": 2.0,
+                "enabled": false
+              }
+            },
+            "provenance": {
+              "correlation_id": "qa_keep",
+              "decision_provider": "fixed",
+              "delivery_source": "qa_delivery_caller",
+              "delivery_stimulus_id": "speech",
+              "intended_audio_components": [
+                "speech"
+              ],
+              "intended_audio_gap_ms": 0,
+              "intended_audio_order": null,
+              "message_source": "qa_message_caller",
+              "message_stimulus_id": "qa_message",
+              "selected_wav_sha256": "f14ac97cd4b4168c242887a075e5f1cdb7cf2a575538c8669ac9f326bc3fcf67",
+              "stimulus_library_digest": "424bd5219908d7c7690375647920bf33678ecbff4a9394a94a625a7a8c8c7215",
+              "stimulus_library_id": "qa_fixture",
+              "stimulus_library_version": "QA-only-1"
+            },
+            "schema": "llm_pda_warning_plan_v1",
+            "simulation_time_s": 1.0,
+            "source": "qa_explicit_api"
+          }
+        },
+        "visual_visible": false
+      },
+      "status": "PASS",
+      "utc": "2026-09-29T19:52:37.158831+00:00"
+    },
+    {
+      "expected": "selected packaged waveform hash",
+      "name": "speech_wav_identity",
+      "observed": "f14ac97cd4b4168c242887a075e5f1cdb7cf2a575538c8669ac9f326bc3fcf67",
+      "status": "PASS",
+      "utc": "2026-09-29T19:52:37.158831+00:00"
+    },
+    {
+      "expected": "visual hidden after reset",
+      "name": "speech_reset_clears_visual",
+      "observed": false,
+      "status": "PASS",
+      "utc": "2026-09-29T19:52:37.168335+00:00"
+    },
+    {
+      "expected": "base unchanged; IDs and independent sources preserved",
+      "name": "composite_pure_resolution",
+      "observed": {
+        "correlation_id": "qa_keep",
+        "decision_provider": "fixed",
+        "delivery_source": "qa_delivery_caller",
+        "delivery_stimulus_id": "composite",
+        "intended_audio_components": [
+          "tone",
+          "speech"
+        ],
+        "intended_audio_gap_ms": 100,
+        "intended_audio_order": "tone_then_speech",
+        "message_source": "qa_message_caller",
+        "message_stimulus_id": "qa_message",
+        "selected_wav_sha256": "d6677e2cfe6eff7fc540b15ded3590833771e0143bf28392dce94d44e24bc52f",
+        "stimulus_library_digest": "424bd5219908d7c7690375647920bf33678ecbff4a9394a94a625a7a8c8c7215",
+        "stimulus_library_id": "qa_fixture",
+        "stimulus_library_version": "QA-only-1"
+      },
+      "status": "PASS",
+      "utc": "2026-09-29T19:52:37.174335+00:00"
+    },
+    {
+      "expected": "exact resolved plan and actual HMI result logged",
+      "name": "composite_log_exact_plan_and_result",
+      "observed": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0021\\qa_cycle_1\\tier3_kit\\20260929T195230978Z-5ba56ea71da1453299531d3420fc5342\\trial_data\\QA_SYNTHETIC\\20260929T195230978Z-5ba56ea71da1453299531d3420fc5342\\trial_004_qa_synthetic_qa_explicit_library_events.json",
+      "status": "PASS",
+      "utc": "2026-09-29T19:52:37.223354+00:00"
+    },
+    {
+      "expected": "exact visual status and audio call outcome",
+      "name": "composite_hmi_status",
+      "observed": {
+        "actual": {
+          "approved_audio_playback_call_succeeded": true,
+          "audio_failure_category": null,
+          "backend_status": {
+            "approved_audio": true
+          },
+          "condition_id": "qa_synthetic",
+          "intended_audio_components": [
+            "tone",
+            "speech"
+          ],
+          "message": "Synthetic warning test cue.",
+          "message_text_rendered": false,
+          "modalities": [
+            "approved_audio"
+          ],
+          "presented": true,
+          "selected_audio_sha256": "d6677e2cfe6eff7fc540b15ded3590833771e0143bf28392dce94d44e24bc52f",
+          "source": "qa_explicit_api",
+          "time_s": 4.0,
+          "warning_plan": {
+            "condition_id": "qa_synthetic",
+            "created_utc": "2026-09-29T19:52:37.172335+00:00",
+            "enabled": true,
+            "message": {
+              "enabled": true,
+              "text": "Synthetic warning test cue."
+            },
+            "modalities": {
+              "approved_audio": {
+                "components": [
+                  "tone",
+                  "speech"
+                ],
+                "enabled": true,
+                "engine": "System.Speech host QA fixture",
+                "gap_ms": 100,
+                "order": "tone_then_speech",
+                "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0021\\qa_cycle_1\\isolated\\llm_pda.simulator\\stimuli\\qa_fixture\\assets\\composite.wav",
+                "rate": 0,
+                "sha256": "d6677e2cfe6eff7fc540b15ded3590833771e0143bf28392dce94d44e24bc52f",
+                "voice": "Microsoft Zira Desktop",
+                "volume": 50
+              },
+              "auditory_tone": {
+                "duration_ms": 100,
+                "enabled": false,
+                "frequency_hz": 700.0,
+                "intensity": 0.5
+              },
+              "tactile": {
+                "duration_ms": 0,
+                "enabled": false,
+                "intensity": 0.0,
+                "pattern": "single"
+              },
+              "visual_text": {
+                "duration_s": 2.0,
+                "enabled": false
+              }
+            },
+            "provenance": {
+              "correlation_id": "qa_keep",
+              "decision_provider": "fixed",
+              "delivery_source": "qa_delivery_caller",
+              "delivery_stimulus_id": "composite",
+              "intended_audio_components": [
+                "tone",
+                "speech"
+              ],
+              "intended_audio_gap_ms": 100,
+              "intended_audio_order": "tone_then_speech",
+              "message_source": "qa_message_caller",
+              "message_stimulus_id": "qa_message",
+              "selected_wav_sha256": "d6677e2cfe6eff7fc540b15ded3590833771e0143bf28392dce94d44e24bc52f",
+              "stimulus_library_digest": "424bd5219908d7c7690375647920bf33678ecbff4a9394a94a625a7a8c8c7215",
+              "stimulus_library_id": "qa_fixture",
+              "stimulus_library_version": "QA-only-1"
+            },
+            "schema": "llm_pda_warning_plan_v1",
+            "simulation_time_s": 1.0,
+            "source": "qa_explicit_api"
+          }
+        },
+        "visual_visible": false
+      },
+      "status": "PASS",
+      "utc": "2026-09-29T19:52:37.223354+00:00"
+    },
+    {
+      "expected": "selected packaged waveform hash",
+      "name": "composite_wav_identity",
+      "observed": "d6677e2cfe6eff7fc540b15ded3590833771e0143bf28392dce94d44e24bc52f",
+      "status": "PASS",
+      "utc": "2026-09-29T19:52:37.223354+00:00"
+    },
+    {
+      "expected": "visual hidden after reset",
+      "name": "composite_reset_clears_visual",
+      "observed": false,
+      "status": "PASS",
+      "utc": "2026-09-29T19:52:37.227860+00:00"
+    },
+    {
+      "expected": "one unique log per explicit plan",
+      "name": "unique_nonoverwriting_logs",
+      "observed": [
+        "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0021\\qa_cycle_1\\tier3_kit\\20260929T195230978Z-5ba56ea71da1453299531d3420fc5342\\trial_data\\QA_SYNTHETIC\\20260929T195230978Z-5ba56ea71da1453299531d3420fc5342\\trial_001_qa_synthetic_qa_explicit_library_events.json",
+        "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0021\\qa_cycle_1\\tier3_kit\\20260929T195230978Z-5ba56ea71da1453299531d3420fc5342\\trial_data\\QA_SYNTHETIC\\20260929T195230978Z-5ba56ea71da1453299531d3420fc5342\\trial_002_qa_synthetic_qa_explicit_library_events.json",
+        "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0021\\qa_cycle_1\\tier3_kit\\20260929T195230978Z-5ba56ea71da1453299531d3420fc5342\\trial_data\\QA_SYNTHETIC\\20260929T195230978Z-5ba56ea71da1453299531d3420fc5342\\trial_003_qa_synthetic_qa_explicit_library_events.json",
+        "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0021\\qa_cycle_1\\tier3_kit\\20260929T195230978Z-5ba56ea71da1453299531d3420fc5342\\trial_data\\QA_SYNTHETIC\\20260929T195230978Z-5ba56ea71da1453299531d3420fc5342\\trial_004_qa_synthetic_qa_explicit_library_events.json"
+      ],
+      "status": "PASS",
+      "utc": "2026-09-29T19:52:37.231860+00:00"
+    },
+    {
+      "expected": "speech call accepted; abort/reset/disable each stop active sound; history cleared",
+      "name": "cycle_1_abort_reset_disable",
+      "observed": {
+        "history": 0,
+        "stops": 3
+      },
+      "status": "PASS",
+      "utc": "2026-09-29T19:52:37.247867+00:00"
+    },
+    {
+      "expected": "speech call accepted; abort/reset/disable each stop active sound; history cleared",
+      "name": "cycle_2_abort_reset_disable",
+      "observed": {
+        "history": 0,
+        "stops": 3
+      },
+      "status": "PASS",
+      "utc": "2026-09-29T19:52:37.267876+00:00"
+    },
+    {
+      "expected": "speech call accepted; abort/reset/disable each stop active sound; history cleared",
+      "name": "cycle_3_abort_reset_disable",
+      "observed": {
+        "history": 0,
+        "stops": 3
+      },
+      "status": "PASS",
+      "utc": "2026-09-29T19:52:37.288388+00:00"
+    },
+    {
+      "expected": "3 playback calls and 9 stop calls",
+      "name": "no_stale_replay_after_three_cycles",
+      "observed": [
+        {
+          "flags": 131075,
+          "sound": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0021\\qa_cycle_1\\isolated\\llm_pda.simulator\\stimuli\\qa_fixture\\assets\\speech.wav",
+          "utc": "2026-09-29T19:52:37.235862+00:00"
+        },
+        {
+          "flags": 0,
+          "sound": null,
+          "utc": "2026-09-29T19:52:37.236362+00:00"
+        },
+        {
+          "flags": 0,
+          "sound": null,
+          "utc": "2026-09-29T19:52:37.247867+00:00"
+        },
+        {
+          "flags": 0,
+          "sound": null,
+          "utc": "2026-09-29T19:52:37.247867+00:00"
+        },
+        {
+          "flags": 131075,
+          "sound": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0021\\qa_cycle_1\\isolated\\llm_pda.simulator\\stimuli\\qa_fixture\\assets\\speech.wav",
+          "utc": "2026-09-29T19:52:37.252368+00:00"
+        },
+        {
+          "flags": 0,
+          "sound": null,
+          "utc": "2026-09-29T19:52:37.252868+00:00"
+        },
+        {
+          "flags": 0,
+          "sound": null,
+          "utc": "2026-09-29T19:52:37.267376+00:00"
+        },
+        {
+          "flags": 0,
+          "sound": null,
+          "utc": "2026-09-29T19:52:37.267876+00:00"
+        },
+        {
+          "flags": 131075,
+          "sound": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0021\\qa_cycle_1\\isolated\\llm_pda.simulator\\stimuli\\qa_fixture\\assets\\speech.wav",
+          "utc": "2026-09-29T19:52:37.271876+00:00"
+        },
+        {
+          "flags": 0,
+          "sound": null,
+          "utc": "2026-09-29T19:52:37.272376+00:00"
+        },
+        {
+          "flags": 0,
+          "sound": null,
+          "utc": "2026-09-29T19:52:37.287888+00:00"
+        },
+        {
+          "flags": 0,
+          "sound": null,
+          "utc": "2026-09-29T19:52:37.288388+00:00"
+        }
+      ],
+      "status": "PASS",
+      "utc": "2026-09-29T19:52:37.288388+00:00"
+    },
+    {
+      "expected": "resolver rejects altered WAV and HMI logs incomplete delivery without fallback",
+      "name": "tampered_waveform_fail_closed",
+      "observed": {
+        "hmi": {
+          "approved_audio_playback_call_succeeded": false,
+          "audio_failure_category": "asset_verification_failed",
+          "backend_status": {
+            "approved_audio": false
+          },
+          "condition_id": "qa_synthetic",
+          "intended_audio_components": [
+            "speech"
+          ],
+          "message": "Synthetic warning test cue.",
+          "message_text_rendered": false,
+          "modalities": [
+            "approved_audio"
+          ],
+          "presented": false,
+          "selected_audio_sha256": "f14ac97cd4b4168c242887a075e5f1cdb7cf2a575538c8669ac9f326bc3fcf67",
+          "source": "qa_explicit_api",
+          "time_s": 20.0,
+          "warning_plan": {
+            "condition_id": "qa_synthetic",
+            "created_utc": "2026-09-29T19:52:37.288388+00:00",
+            "enabled": true,
+            "message": {
+              "enabled": true,
+              "text": "Synthetic warning test cue."
+            },
+            "modalities": {
+              "approved_audio": {
+                "components": [
+                  "speech"
+                ],
+                "enabled": true,
+                "engine": "System.Speech host QA fixture",
+                "gap_ms": 0,
+                "order": null,
+                "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0021\\qa_cycle_1\\isolated\\llm_pda.simulator\\stimuli\\qa_fixture\\assets\\speech.wav",
+                "rate": 0,
+                "sha256": "f14ac97cd4b4168c242887a075e5f1cdb7cf2a575538c8669ac9f326bc3fcf67",
+                "voice": "Microsoft Zira Desktop",
+                "volume": 50
+              },
+              "auditory_tone": {
+                "duration_ms": 100,
+                "enabled": false,
+                "frequency_hz": 700.0,
+                "intensity": 0.5
+              },
+              "tactile": {
+                "duration_ms": 0,
+                "enabled": false,
+                "intensity": 0.0,
+                "pattern": "single"
+              },
+              "visual_text": {
+                "duration_s": 2.0,
+                "enabled": false
+              }
+            },
+            "provenance": {
+              "correlation_id": "qa_keep",
+              "decision_provider": "fixed",
+              "delivery_source": "qa_delivery_caller",
+              "delivery_stimulus_id": "speech",
+              "intended_audio_components": [
+                "speech"
+              ],
+              "intended_audio_gap_ms": 0,
+              "intended_audio_order": null,
+              "message_source": "qa_message_caller",
+              "message_stimulus_id": "qa_message",
+              "selected_wav_sha256": "f14ac97cd4b4168c242887a075e5f1cdb7cf2a575538c8669ac9f326bc3fcf67",
+              "stimulus_library_digest": "424bd5219908d7c7690375647920bf33678ecbff4a9394a94a625a7a8c8c7215",
+              "stimulus_library_id": "qa_fixture",
+              "stimulus_library_version": "QA-only-1"
+            },
+            "schema": "llm_pda_warning_plan_v1",
+            "simulation_time_s": 1.0,
+            "source": "qa_explicit_api"
+          }
+        },
+        "resolver_rejected": true
+      },
+      "status": "PASS",
+      "utc": "2026-09-29T19:52:37.296891+00:00"
+    },
+    {
+      "expected": "synthetic fixture restored byte-identically",
+      "name": "qa_fixture_restored",
+      "observed": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0021\\qa_cycle_1\\isolated\\llm_pda.simulator\\stimuli\\qa_fixture\\assets\\speech.wav",
+      "status": "PASS",
+      "utc": "2026-09-29T19:52:37.300891+00:00"
+    }
+  ],
+  "finished_utc": "2026-09-29T19:52:37.440948+00:00",
+  "package_root": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0021\\qa_cycle_1\\isolated\\llm_pda.simulator",
+  "run_id": "20260929T195230978Z-5ba56ea71da1453299531d3420fc5342",
+  "scene": "D:\\ov\\LLM-PDA-Simulator\\scenes\\highway_v4_physics.usda",
+  "schema": "llm_pda_task_0021_kit_probe_v1",
+  "started_utc": "2026-09-29T19:52:36.175128+00:00",
+  "status": "PASS",
+  "synthetic_fixture_only": true,
+  "zip": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0021\\qa_cycle_1\\synthetic_qa_extension.zip"
+}

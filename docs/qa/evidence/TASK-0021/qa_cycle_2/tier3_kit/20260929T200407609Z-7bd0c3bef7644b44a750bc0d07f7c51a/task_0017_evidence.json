@@ -1,0 +1,746 @@
+{
+  "checks": [
+    {
+      "expected": true,
+      "name": "scene_open",
+      "observed": "(True, '')",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T20:04:13.456838+00:00"
+    },
+    {
+      "expected": true,
+      "name": "stage_available",
+      "observed": "Usd.Stage.Open(rootLayer=Sdf.Find('D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda'), sessionLayer=Sdf.Find('anon:00000522780F1780'), pathResolverContext=<invalid repr>)",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T20:04:13.583980+00:00"
+    },
+    {
+      "expected": true,
+      "name": "repository_extension_enabled",
+      "observed": "llm_pda.simulator-0.8.0",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T20:04:13.583980+00:00"
+    },
+    {
+      "expected": "JsonHttpConnector",
+      "name": "actual_json_http_connector_selected",
+      "observed": "JsonHttpConnector",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T20:04:13.756658+00:00"
+    },
+    {
+      "expected": true,
+      "name": "http_loopback_prepare",
+      "observed": {
+        "errors": [],
+        "ok": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T20:04:13.769167+00:00"
+    },
+    {
+      "expected": "populated independent perception snapshot",
+      "name": "http_loopback_expected_snapshot_ready",
+      "observed": {
+        "ego": {
+          "heading_deg": 0.01,
+          "lane": "center",
+          "lateral_speed_mps": 0.0,
+          "longitudinal_speed_mps": 0.0,
+          "motion_valid": true,
+          "position_m": {
+            "x": 0.0,
+            "z": 0.37
+          },
+          "speed_mph": 0.0,
+          "speed_mps": 0.0
+        },
+        "lane_context": {
+          "center": {
+            "front": {
+              "closing_speed_mps": 0.0,
+              "id": "CenterFrontVehicle",
+              "lane": "center",
+              "lateral_speed_mps": 0.0,
+              "longitudinal_gap_m": 47.47,
+              "longitudinal_speed_mps": 0.0,
+              "motion_valid": true,
+              "position_m": {
+                "x": 0.0,
+                "z": 52.04
+              },
+              "relation": "ahead",
+              "relative_longitudinal_position_m": 51.67,
+              "same_lane_as_ego": true,
+              "speed_mph": 0.0,
+              "speed_mps": 0.0,
+              "ttc_s": null
+            },
+            "front_closing_speed_mps": 0.0,
+            "front_gap_m": 47.47,
+            "front_ttc_s": null,
+            "rear": null,
+            "rear_closing_speed_mps": null,
+            "rear_gap_m": null,
+            "rear_ttc_s": null
+          },
+          "left": {
+            "front": {
+              "closing_speed_mps": 0.0,
+              "id": "LeftFrontVehicle",
+              "lane": "left",
+              "lateral_speed_mps": 0.0,
+              "longitudinal_gap_m": 43.26,
+              "longitudinal_speed_mps": 0.0,
+              "motion_valid": true,
+              "position_m": {
+                "x": -3.5,
+                "z": 47.82
+              },
+              "relation": "ahead",
+              "relative_longitudinal_position_m": 47.46,
+              "same_lane_as_ego": false,
+              "speed_mph": 0.0,
+              "speed_mps": 0.0,
+              "ttc_s": null
+            },
+            "front_closing_speed_mps": 0.0,
+            "front_gap_m": 43.26,
+            "front_ttc_s": null,
+            "rear": {
+              "closing_speed_mps": 0.0,
+              "id": "LeftRearVehicle",
+              "lane": "left",
+              "lateral_speed_mps": 0.0,
+              "longitudinal_gap_m": 26.74,
+              "longitudinal_speed_mps": 0.0,
+              "motion_valid": true,
+              "position_m": {
+                "x": -3.5,
+                "z": -30.58
+              },
+              "relation": "behind",
+              "relative_longitudinal_position_m": -30.94,
+              "same_lane_as_ego": false,
+              "speed_mph": 0.0,
+              "speed_mps": 0.0,
+              "ttc_s": null
+            },
+            "rear_closing_speed_mps": 0.0,
+            "rear_gap_m": 26.74,
+            "rear_ttc_s": null
+          },
+          "right": {
+            "front": {
+              "closing_speed_mps": 0.0,
+              "id": "RightFrontVehicle",
+              "lane": "right",
+              "lateral_speed_mps": 0.0,
+              "longitudinal_gap_m": 50.26,
+              "longitudinal_speed_mps": 0.0,
+              "motion_valid": true,
+              "position_m": {
+                "x": 3.5,
+                "z": 54.82
+              },
+              "relation": "ahead",
+              "relative_longitudinal_position_m": 54.46,
+              "same_lane_as_ego": false,
+              "speed_mph": 0.0,
+              "speed_mps": 0.0,
+              "ttc_s": null
+            },
+            "front_closing_speed_mps": 0.0,
+            "front_gap_m": 50.26,
+            "front_ttc_s": null,
+            "rear": {
+              "closing_speed_mps": 0.0,
+              "id": "RightRearVehicle",
+              "lane": "right",
+              "lateral_speed_mps": 0.0,
+              "longitudinal_gap_m": 29.74,
+              "longitudinal_speed_mps": 0.0,
+              "motion_valid": true,
+              "position_m": {
+                "x": 3.5,
+                "z": -33.58
+              },
+              "relation": "behind",
+              "relative_longitudinal_position_m": -33.94,
+              "same_lane_as_ego": false,
+              "speed_mph": 0.0,
+              "speed_mps": 0.0,
+              "ttc_s": null
+            },
+            "rear_closing_speed_mps": 0.0,
+            "rear_gap_m": 29.74,
+            "rear_ttc_s": null
+          }
+        },
+        "nearest_front": {
+          "center": {
+            "closing_speed_mps": 0.0,
+            "id": "CenterFrontVehicle",
+            "lane": "center",
+            "lateral_speed_mps": 0.0,
+            "longitudinal_gap_m": 47.47,
+            "longitudinal_speed_mps": 0.0,
+            "motion_valid": true,
+            "position_m": {
+              "x": 0.0,
+              "z": 52.04
+            },
+            "relation": "ahead",
+            "relative_longitudinal_position_m": 51.67,
+            "same_lane_as_ego": true,
+            "speed_mph": 0.0,
+            "speed_mps": 0.0,
+            "ttc_s": null
+          },
+          "left": {
+            "closing_speed_mps": 0.0,
+            "id": "LeftFrontVehicle",
+            "lane": "left",
+            "lateral_speed_mps": 0.0,
+            "longitudinal_gap_m": 43.26,
+            "longitudinal_speed_mps": 0.0,
+            "motion_valid": true,
+            "position_m": {
+              "x": -3.5,
+              "z": 47.82
+            },
+            "relation": "ahead",
+            "relative_longitudinal_position_m": 47.46,
+            "same_lane_as_ego": false,
+            "speed_mph": 0.0,
+            "speed_mps": 0.0,
+            "ttc_s": null
+          },
+          "right": {
+            "closing_speed_mps": 0.0,
+            "id": "RightFrontVehicle",
+            "lane": "right",
+            "lateral_speed_mps": 0.0,
+            "longitudinal_gap_m": 50.26,
+            "longitudinal_speed_mps": 0.0,
+            "motion_valid": true,
+            "position_m": {
+              "x": 3.5,
+              "z": 54.82
+            },
+            "relation": "ahead",
+            "relative_longitudinal_position_m": 54.46,
+            "same_lane_as_ego": false,
+            "speed_mph": 0.0,
+            "speed_mps": 0.0,
+            "ttc_s": null
+          }
+        },
+        "nearest_rear": {
+          "center": null,
+          "left": {
+            "closing_speed_mps": 0.0,
+            "id": "LeftRearVehicle",
+            "lane": "left",
+            "lateral_speed_mps": 0.0,
+            "longitudinal_gap_m": 26.74,
+            "longitudinal_speed_mps": 0.0,
+            "motion_valid": true,
+            "position_m": {
+              "x": -3.5,
+              "z": -30.58
+            },
+            "relation": "behind",
+            "relative_longitudinal_position_m": -30.94,
+            "same_lane_as_ego": false,
+            "speed_mph": 0.0,
+            "speed_mps": 0.0,
+            "ttc_s": null
+          },
+          "right": {
+            "closing_speed_mps": 0.0,
+            "id": "RightRearVehicle",
+            "lane": "right",
+            "lateral_speed_mps": 0.0,
+            "longitudinal_gap_m": 29.74,
+            "longitudinal_speed_mps": 0.0,
+            "motion_valid": true,
+            "position_m": {
+              "x": 3.5,
+              "z": -33.58
+            },
+            "relation": "behind",
+            "relative_longitudinal_position_m": -33.94,
+            "same_lane_as_ego": false,
+            "speed_mph": 0.0,
+            "speed_mps": 0.0,
+            "ttc_s": null
+          }
+        },
+        "primary_front_hazard": {
+          "closing_speed_mps": 0.0,
+          "gap_m": 47.47,
+          "lane": "center",
+          "ttc_s": null,
+          "vehicle_id": "CenterFrontVehicle"
+        },
+        "road": {
+          "distance_to_end_m": 499.63,
+          "end_z_m": 500.0,
+          "start_z_m": -100.0,
+          "status": "on_road"
+        },
+        "schema": "llmpda_perception_v4",
+        "simulation_time_s": 0.784,
+        "source": "integrated_from_perception_v3",
+        "traffic": [
+          {
+            "closing_speed_mps": 0.0,
+            "id": "CenterFrontVehicle",
+            "lane": "center",
+            "lateral_speed_mps": 0.0,
+            "longitudinal_gap_m": 47.47,
+            "longitudinal_speed_mps": 0.0,
+            "motion_valid": true,
+            "position_m": {
+              "x": 0.0,
+              "z": 52.04
+            },
+            "relation": "ahead",
+            "relative_longitudinal_position_m": 51.67,
+            "same_lane_as_ego": true,
+            "speed_mph": 0.0,
+            "speed_mps": 0.0,
+            "ttc_s": null
+          },
+          {
+            "closing_speed_mps": 0.0,
+            "id": "LeftFrontVehicle",
+            "lane": "left",
+            "lateral_speed_mps": 0.0,
+            "longitudinal_gap_m": 43.26,
+            "longitudinal_speed_mps": 0.0,
+            "motion_valid": true,
+            "position_m": {
+              "x": -3.5,
+              "z": 47.82
+            },
+            "relation": "ahead",
+            "relative_longitudinal_position_m": 47.46,
+            "same_lane_as_ego": false,
+            "speed_mph": 0.0,
+            "speed_mps": 0.0,
+            "ttc_s": null
+          },
+          {
+            "closing_speed_mps": 0.0,
+            "id": "LeftRearVehicle",
+            "lane": "left",
+            "lateral_speed_mps": 0.0,
+            "longitudinal_gap_m": 26.74,
+            "longitudinal_speed_mps": 0.0,
+            "motion_valid": true,
+            "position_m": {
+              "x": -3.5,
+              "z": -30.58
+            },
+            "relation": "behind",
+            "relative_longitudinal_position_m": -30.94,
+            "same_lane_as_ego": false,
+            "speed_mph": 0.0,
+            "speed_mps": 0.0,
+            "ttc_s": null
+          },
+          {
+            "closing_speed_mps": 0.0,
+            "id": "RightFrontVehicle",
+            "lane": "right",
+            "lateral_speed_mps": 0.0,
+            "longitudinal_gap_m": 50.26,
+            "longitudinal_speed_mps": 0.0,
+            "motion_valid": true,
+            "position_m": {
+              "x": 3.5,
+              "z": 54.82
+            },
+            "relation": "ahead",
+            "relative_longitudinal_position_m": 54.46,
+            "same_lane_as_ego": false,
+            "speed_mph": 0.0,
+            "speed_mps": 0.0,
+            "ttc_s": null
+          },
+          {
+            "closing_speed_mps": 0.0,
+            "id": "RightRearVehicle",
+            "lane": "right",
+            "lateral_speed_mps": 0.0,
+            "longitudinal_gap_m": 29.74,
+            "longitudinal_speed_mps": 0.0,
+            "motion_valid": true,
+            "position_m": {
+              "x": 3.5,
+              "z": -33.58
+            },
+            "relation": "behind",
+            "relative_longitudinal_position_m": -33.94,
+            "same_lane_as_ego": false,
+            "speed_mph": 0.0,
+            "speed_mps": 0.0,
+            "ttc_s": null
+          }
+        ]
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T20:04:14.507543+00:00"
+    },
+    {
+      "expected": {
+        "ego": 0.3659521484375,
+        "front": 52.03785
+      },
+      "name": "http_loopback_perception_read_only",
+      "observed": {
+        "ego": 0.3659521484375,
+        "front": 52.03785
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T20:04:14.507543+00:00"
+    },
+    {
+      "expected": "HTTP worker starts and TOR returns under 0.2s",
+      "name": "http_loopback_begin_nonblocking",
+      "observed": {
+        "elapsed_s": 0.018023500000708736,
+        "started": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T20:04:14.555573+00:00"
+    },
+    {
+      "expected": {
+        "fields": {
+          "prep.personalization.v1": [
+            "digest",
+            "profile_category_id"
+          ],
+          "prep.scenario.v1": [
+            "scenario_digest"
+          ],
+          "sim.automation.v1": [
+            "active",
+            "authority_epoch",
+            "authority_source",
+            "runtime_mode"
+          ],
+          "sim.ego.v1": [
+            "lane",
+            "motion_valid",
+            "speed_mps"
+          ],
+          "sim.front_vehicle.v1": [
+            "available",
+            "closing_speed_mps",
+            "gap_m",
+            "ttc_s"
+          ],
+          "sim.takeover.v1": [
+            "events_fired",
+            "last_event",
+            "trial_state"
+          ]
+        },
+        "sources": [
+          "prep.personalization.v1",
+          "prep.scenario.v1",
+          "sim.automation.v1",
+          "sim.ego.v1",
+          "sim.front_vehicle.v1",
+          "sim.takeover.v1"
+        ]
+      },
+      "name": "http_loopback_schema_and_exact_selection",
+      "observed": {
+        "fields": {
+          "prep.personalization.v1": [
+            "digest",
+            "profile_category_id"
+          ],
+          "prep.scenario.v1": [
+            "scenario_digest"
+          ],
+          "sim.automation.v1": [
+            "active",
+            "authority_epoch",
+            "authority_source",
+            "runtime_mode"
+          ],
+          "sim.ego.v1": [
+            "lane",
+            "motion_valid",
+            "speed_mps"
+          ],
+          "sim.front_vehicle.v1": [
+            "available",
+            "closing_speed_mps",
+            "gap_m",
+            "ttc_s"
+          ],
+          "sim.takeover.v1": [
+            "events_fired",
+            "last_event",
+            "trial_state"
+          ]
+        },
+        "sources": [
+          "prep.personalization.v1",
+          "prep.scenario.v1",
+          "sim.automation.v1",
+          "sim.ego.v1",
+          "sim.front_vehicle.v1",
+          "sim.takeover.v1"
+        ],
+        "top_keys": [
+          "decision_context",
+          "metadata",
+          "observations",
+          "schema"
+        ]
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T20:04:14.556076+00:00"
+    },
+    {
+      "expected": "selected pretrial values and 0.0 origin",
+      "name": "actual_http_prep_values_and_origin",
+      "observed": {
+        "prep.personalization.v1": {
+          "schema": "llm_pda_personalization_context_v1",
+          "simulation_time_s": 0.0,
+          "source_sequence": 0,
+          "values": {
+            "digest": "0f7dba51dbb6610864775a23533e4c83a3cb799004bbc435fb1ccd37ec496e94",
+            "profile_category_id": "category_http"
+          }
+        },
+        "prep.scenario.v1": {
+          "schema": "llm_pda_scenario_preparation_v1",
+          "simulation_time_s": 0.0,
+          "source_sequence": 0,
+          "values": {
+            "scenario_digest": "ddab2184ccb70f7a1e8e187793afc41bd9b2ba6126f6d5c2b709f0d32b53121a"
+          }
+        }
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T20:04:14.556076+00:00"
+    },
+    {
+      "expected": "canary only in Authorization header; no participant/session/config secret in body",
+      "name": "http_loopback_secret_header_boundary",
+      "observed": {
+        "authorization_present": true,
+        "request_bytes": 2487
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T20:04:14.556076+00:00"
+    },
+    {
+      "expected": "independently captured current ego/front/automation plus TOR state",
+      "name": "http_loopback_current_tor_frame_values",
+      "observed": {
+        "automation": {
+          "active": true,
+          "authority_epoch": 1,
+          "authority_source": "automation",
+          "runtime_mode": "PARTICIPANT"
+        },
+        "ego": {
+          "lane": "center",
+          "motion_valid": true,
+          "speed_mps": 0.0
+        },
+        "front": {
+          "available": true,
+          "closing_speed_mps": 0.0,
+          "gap_m": 47.47,
+          "ttc_s": null
+        },
+        "takeover": {
+          "events_fired": [],
+          "last_event": "qa_http_loopback_tor",
+          "trial_state": "TOR"
+        }
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T20:04:14.556576+00:00"
+    },
+    {
+      "expected": "timeline advances and no HMI while localhost response is gated",
+      "name": "http_loopback_delayed_response_does_not_stall_kit",
+      "observed": {
+        "end": 0.9333333333333346,
+        "hmi_count": 0,
+        "start": 0.6833333333333338
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T20:04:15.247076+00:00"
+    },
+    {
+      "expected": "one HTTP request and exactly one authorized message-only plan/HMI",
+      "name": "http_loopback_exactly_one_plan_hmi",
+      "observed": {
+        "history_count": 1,
+        "plan": {
+          "condition_id": "external_qa_http_loopback",
+          "created_utc": "2026-09-29T20:04:14.512+00:00",
+          "enabled": true,
+          "message": {
+            "enabled": true,
+            "text": "EXTERNAL VALIDATED"
+          },
+          "modalities": {
+            "auditory_tone": {
+              "duration_ms": 500,
+              "enabled": false,
+              "frequency_hz": 1000.0,
+              "intensity": 1.0
+            },
+            "tactile": {
+              "duration_ms": 500,
+              "enabled": false,
+              "intensity": 1.0,
+              "pattern": "single"
+            },
+            "visual_text": {
+              "duration_s": 4.0,
+              "enabled": true
+            }
+          },
+          "provenance": {
+            "condition_digest": "4b625b5c1999df62423acd8d24e7765e7895abf32737058f1a2a6845a1db5bc0",
+            "correlation_id": "6c761a384ff643dfa44db93f60a91064",
+            "decision_provider": "external.qa",
+            "delivery_source": "fixed",
+            "epoch": 4,
+            "message_source": "external.qa",
+            "personalize_delivery": false,
+            "personalize_message": true,
+            "provider_metadata": {
+              "finish_reason": "fixture",
+              "response_id": "qa-http-loopback"
+            }
+          },
+          "schema": "llm_pda_warning_plan_v1",
+          "simulation_time_s": 0.783785,
+          "source": "tor"
+        },
+        "request_count": 1
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T20:04:15.401187+00:00"
+    },
+    {
+      "expected": [
+        "warning_plan",
+        "external_llm_accept",
+        "external_llm_plan"
+      ],
+      "name": "http_loopback_plan_and_events_logged",
+      "observed": [
+        "state_transition",
+        "state_transition",
+        "logging_started",
+        "control_applied",
+        "control_applied",
+        "authority_transition",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "takeover_request_issued",
+        "external_llm_submit",
+        "authority_transition",
+        "control_applied",
+        "state_transition",
+        "state_transition",
+        "warning_plan",
+        "external_llm_receive",
+        "external_llm_accept",
+        "external_llm_plan",
+        "control_applied",
+        "state_transition",
+        "logging_stopped"
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T20:04:15.755933+00:00"
+    },
+    {
+      "expected": "no canary in participant/diagnostic/config/plan/ZIP artifacts",
+      "name": "http_loopback_canary_artifact_scan",
+      "observed": [],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T20:04:15.786961+00:00"
+    },
+    {
+      "expected": "zero provider/server workers, writer, or subscription leaks",
+      "name": "http_loopback_bounded_cleanup",
+      "observed": {
+        "diagnostic_stream": "None",
+        "logger_active": false,
+        "provider_worker_alive": false,
+        "provider_workers": [],
+        "server_close_elapsed_s": 0.18077499999890279,
+        "server_thread_alive": false,
+        "subscription": "None"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T20:04:16.037627+00:00"
+    }
+  ],
+  "evidence_path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0021\\qa_cycle_2\\tier3_kit\\20260929T200407609Z-7bd0c3bef7644b44a750bc0d07f7c51a\\task_0017_evidence.json",
+  "exception": null,
+  "finished_utc": "2026-09-29T20:04:21.116013+00:00",
+  "run_id": "20260929T200407609Z-7bd0c3bef7644b44a750bc0d07f7c51a",
+  "schema": "llm_pda_task_0017_kit_probe_cycle_10_v1",
+  "started_utc": "2026-09-29T20:04:12.800396+00:00",
+  "status": "PASS",
+  "tier": 3
+}
