@@ -80,9 +80,17 @@ standalone API preserves the base plan's unrelated identity/provenance and adds
 library ID/version/digest, both selected IDs and independent selection sources.
 Approved audio is an additive `approved_audio` modality naming one hashed,
 packaged PCM WAV; the resolved plan disables legacy generated tone playback.
-Current TOR and external provider v1 routing do not call this resolver. Saved
+Development TOR and external provider v1 routing do not call this resolver. Saved
 Scenario and Condition schemas and semantics remain unchanged. See
 `docs/WARNING_STIMULI.md`.
+
+An opt-in `llm_pda_research_selection_binding_v1` now binds approved catalog
+IDs and a frozen library to one prepared trial. Its distinct
+`llm_pda_llm_research_request_v1` and `llm_pda_llm_research_response_v1`
+contracts select IDs only; the Kit thread resolves them into this WarningPlan
+before HMI. The legacy external v1 development contract remains unchanged.
+The selected-only `llm_pda_research_disclosure_v1` event is locally committed
+before research transport submission. See `docs/EXTERNAL_LLM_PIPELINE.md`.
 
 ## Logging principle
 

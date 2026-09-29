@@ -1,0 +1,34 @@
+{
+  "schema": "task21_task22_premerge_cycle2_harness_prep_v1",
+  "status": "PREPARED_NOT_RUN",
+  "scope": "QA-only TASK-0015 Tier-3 reset/quit probe",
+  "prior_probe": {
+    "path": "../task_0015_reset_probe.py",
+    "sha256": "29B565FDB20EE50FDD99762D01899467A26B49C43B762D8BF87B25A2347181D8"
+  },
+  "new_probe": {
+    "path": "../task_0015_reset_frame_ready_probe.py",
+    "sha256": "999FC99AF1DEB3DAAAD8B03C92BE665D86CF261079F1B25825DBB4EACC58BE99"
+  },
+  "prior_launcher": {
+    "path": "../run_task_0015_reset_probe.ps1",
+    "sha256": "125BF08C0097000E24E5EB8AAC7571B7DE43AF8B94226DDA5D87C6B423455BBA"
+  },
+  "new_launcher": {
+    "path": "../run_task_0015_reset_frame_ready.ps1",
+    "sha256": "2D498409C866F81D88BDD4ADBDBC9A768E3FE672F77F7EDC7A3D10AB9947D104"
+  },
+  "delta": "Probe imports time and, directly after the successful scene-open check in corrected_failure, awaits one official omni.usd context frame via asyncio.wait_for(..., timeout=30.0); records monotonic elapsed seconds and explicit frame readiness PASS or timeout FAIL. Awaitable cancellation is completed before leaving the frame-wait block. Launcher only selects the new probe file; all wrapper exit, timeout and unexpected-error gates remain unchanged.",
+  "static_validation": {
+    "python_ast_parse": "PASS",
+    "powershell_parser_error_count": 0,
+    "kit_launched": false,
+    "runtime_api_verified": false
+  },
+  "validation_plan_after_orchestrator_dispatch": [
+    "Independently compare current candidate HEAD/tree, all isolated package Python/fixture hashes, Kit/experience/scene hashes, new probe/launcher hashes and prior PASS checkpoint wrappers with the recorded provenance.",
+    "Run only run_task_0015_reset_frame_ready.ps1 -Tier 3 as the focused exact reset/quit reproduction with full raw Kit log and strict wrapper gates.",
+    "Stop on any probe, timeout, native shutdown or wrapper failure. Record premerge cycle-2 FAIL and leave every subsequent check NOT_EXECUTED.",
+    "If the focused wrapper exits naturally with zero unexpected errors and the provenance audit passes, assess whether previous Tier-1 through Tier-4 PASS checkpoints plus this run satisfy the user-requested premerge gate; do not broadly rerun the matrix."
+  ]
+}

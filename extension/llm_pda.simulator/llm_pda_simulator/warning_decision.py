@@ -3,6 +3,8 @@ from datetime import datetime, timezone
 
 from .condition_model import normalize_condition, validate_condition
 from .external_llm_contracts import DecisionProposalV1, canonical_digest
+from .research_selection import ResearchSelectionProposal
+from .warning_stimuli import resolve_stimuli_to_plan
 
 
 WARNING_PLAN_SCHEMA = "llm_pda_warning_plan_v1"
@@ -151,6 +153,8 @@ class WarningDecisionManager:
     def complete_external(self, completion, current_condition):
         """Convert one already-gated typed proposal into the sole WarningPlan."""
         proposal = getattr(completion, "proposal", None)
+        if isinstance(proposal, ResearchSelectionProposal):
+            return self._complete_research_selection(completion, current_condition)
         provider_id = str(getattr(completion, "provider_id", ""))
         if not isinstance(proposal, DecisionProposalV1):
             raise RuntimeError("External completion does not contain a typed proposal.")
@@ -194,5 +198,52 @@ class WarningDecisionManager:
         )
         if errors:
             raise RuntimeError("External proposal produced an invalid warning plan: " + "; ".join(errors))
+        self.last_plan = copy.deepcopy(plan)
+        return plan
+
+    def _complete_research_selection(self, completion, current_condition):
+        """Resolve only approved IDs on the owner thread; commit after success."""
+        condition = normalize_condition(current_condition)
+        binding = completion.research_binding
+        if binding is None or canonical_digest(condition) != completion.condition_digest:
+            raise RuntimeError("Research selection Condition or binding is stale.")
+        provider = self._providers.get(completion.provider_id)
+        if provider is None:
+            raise RuntimeError("Research selection provider is unavailable.")
+        if (getattr(provider, "epoch", None) != completion.epoch
+                or getattr(provider, "trial_token", None) != completion.trial_token
+                or getattr(provider, "_research_binding", None) is not binding):
+            raise RuntimeError("Research selection trial identity is stale.")
+        scopes = {"message": bool(condition["decision"].get("personalize_message")),
+                  "delivery": bool(condition["decision"].get("personalize_delivery"))}
+        if scopes != dict(binding.scopes) or scopes != dict(completion.scopes):
+            raise RuntimeError("Research selection scopes changed.")
+        base = copy.deepcopy(completion.base_plan)
+        if base.get("schema") != WARNING_PLAN_SCHEMA or base.get("condition_id") != condition["condition_id"]:
+            raise RuntimeError("Research selection base plan is invalid.")
+        doc = binding.document()
+        mid = (completion.proposal.message_stimulus_id if scopes["message"] else
+               doc["baseline_message_id"])
+        did = (completion.proposal.delivery_stimulus_id if scopes["delivery"] else
+               doc["baseline_delivery_id"])
+        if mid not in doc["eligible_message_ids"] or did not in doc["eligible_delivery_ids"]:
+            raise RuntimeError("Research selection is outside the frozen approved catalog.")
+        plan = resolve_stimuli_to_plan(
+            binding.library_snapshot, base, mid, did,
+            completion.provider_id if scopes["message"] else "research_binding",
+            completion.provider_id if scopes["delivery"] else "research_binding",
+            binding.library_snapshot.digest,
+        )
+        plan["provenance"].update({
+            "research_binding_digest": binding.digest,
+            "research_catalog_digest": binding.catalog_digest,
+            "research_preparation_digest": binding.preparation_digest,
+            "research_request_digest": completion.request_digest,
+            "research_disclosure_digest": completion.disclosure_digest,
+            "research_personalization_kind": doc["personalization_kind"],
+            "research_expected_artifacts": copy.deepcopy(doc["expected_artifacts"]),
+            "research_provider_claims": completion.proposal.provenance(),
+            "selection_validated": True,
+        })
         self.last_plan = copy.deepcopy(plan)
         return plan

@@ -1,8 +1,10 @@
 import copy
 import csv
 import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
+import tempfile
 
 
 _DEVICE_EVENT_TYPES = frozenset({
@@ -18,6 +20,7 @@ _DEVICE_FORBIDDEN_KEYS = frozenset({
 from .paths import EXPERIMENT_DIR
 from .scenario_model import TRAFFIC_PATHS, safe_filename
 from .external_llm_contracts import LLMEventRecord
+from .research_selection import validate_research_disclosure
 
 
 SOFTWARE_VERSION = "0.8.0"
@@ -78,6 +81,7 @@ class ExperimentLogger:
         self._last_saved_csv = None
         self._last_saved_events = None
         self._thresholds = dict(DEFAULT_INPUT_THRESHOLDS)
+        self._research_disclosure_path_owned = False
 
         self.fieldnames = self._build_fieldnames()
 
@@ -306,6 +310,7 @@ class ExperimentLogger:
 
         self.active = True
         self._events = []
+        self._research_disclosure_path_owned = False
         self._sample_count = 0
         self._last_flush_sim_time = 0.0
         self._state_history_index = 0
@@ -378,6 +383,44 @@ class ExperimentLogger:
                 "hmi_execution": hmi_record or {},
             },
         )
+
+    def record_research_disclosure(self, record, simulation_time_s):
+        """Commit selected-only values to this trial's local event file before transport."""
+        if not self.active or self.events_path is None:
+            raise RuntimeError("Research disclosure requires an active participant trial log.")
+        value = validate_research_disclosure(record)
+        if self.events_path.exists() and not self._research_disclosure_path_owned:
+            raise RuntimeError("Refusing to overwrite an unowned participant event file.")
+        event = self._record_event("research_disclosure", simulation_time_s, value)
+        payload = dict(self._trial_metadata)
+        payload.update({"provisional": True, "events": self._events})
+        temp_path = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                mode="w", encoding="utf-8", dir=self.events_path.parent,
+                prefix=self.events_path.name + ".", suffix=".tmp", delete=False,
+            ) as stream:
+                temp_path = Path(stream.name)
+                json.dump(payload, stream, indent=2, sort_keys=False, allow_nan=False)
+                stream.flush()
+                os.fsync(stream.fileno())
+            if self._research_disclosure_path_owned:
+                os.replace(temp_path, self.events_path)
+            else:
+                # Atomic no-overwrite reservation for the first disclosure.
+                os.link(temp_path, self.events_path)
+                temp_path.unlink()
+            self._research_disclosure_path_owned = True
+        except Exception:
+            if self._events and self._events[-1] is event:
+                self._events.pop()
+            if temp_path is not None:
+                try:
+                    temp_path.unlink(missing_ok=True)
+                except OSError:
+                    pass
+            raise
+        return event
 
     def record_external_llm_event(self, record):
         """Record one typed, allowlisted event; raw payloads are never accepted."""

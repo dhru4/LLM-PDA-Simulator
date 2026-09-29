@@ -392,6 +392,16 @@ class StudyService:
         """Assign an approved category mapping to the prepared, idle trial."""
         return self._runtime.compatibility_load_personalization_context(raw_context)
 
+    def load_research_selection_binding(self, raw_binding: Any) -> dict[str, str]:
+        """Bind one approved catalog to the currently prepared, idle live trial."""
+        manager = self._runtime._manager
+        if manager is None or self.status().closed:
+            raise RuntimeError("A live runtime is required for research selection.")
+        bind = getattr(manager, "load_research_selection_binding", None)
+        if not callable(bind):
+            raise RuntimeError("Live runtime does not support research selection.")
+        return bind(raw_binding)
+
     def reset_trial(self) -> Any:
         return self._runtime.compatibility_reset()
 

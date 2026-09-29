@@ -1,0 +1,51 @@
+{
+  "schema": "task21_task22_premerge_integration_qa_cycle1_v1",
+  "overall": "FAIL",
+  "classification_recommendation": "FLAKY_BEHAVIOR",
+  "candidate_head": "5536d1ffbfeb007bd7cafbaa0574b06799c8ee9a",
+  "candidate_tree": "baa3ff7597d006fad42b894218d923f12614d372",
+  "reuse_audit": "reuse_audit.json",
+  "pass_reused": [
+    "cycle0_tier1_four_commands",
+    "cycle0_tier2_smoke",
+    "cycle0_task21_feature_33_checks",
+    "cycle0_task22_feature_32_checks",
+    "cycle0_task15_baseline"
+  ],
+  "tier3_fresh_pass_run_ids": [
+    "20260929T223718226Z-e83c7928718645c8bc32924703d78ab0",
+    "20260929T223748543Z-88d3b45aced04d2e8557c71303fbe189",
+    "20260929T223819904Z-8994afacde424f25931bf5762acd183d",
+    "20260929T223844976Z-1b93a3a28f234cf2b5e6a0c0ae1f29ff",
+    "20260929T223902099Z-d870ee15984a4becb98b2bcdcf347586"
+  ],
+  "tier4_fresh_pass_run_ids": [
+    "20260929T223956876Z-20f33239e76f412a9e5ff5a0c0abe862",
+    "20260929T224018358Z-aa74388c75e94e999292911cc3c67bc0",
+    "20260929T224051286Z-f351f81b38cb42fb9e9404ca3998393e",
+    "20260929T224131218Z-e9745b8c29ec480284ddf0c34b496f55",
+    "20260929T224152424Z-1030c5a39e914b6cae3a1c2270c9eb4e",
+    "20260929T224217673Z-5fd26e9864124d208d1d4a7d1f277a66",
+    "20260929T224247839Z-249df35f8f7442259bbf0477aecd0eb0",
+    "20260929T224316948Z-b70ff55416414f69be2d2d1ca032808c"
+  ],
+  "confidence_first_pass_run_id": "20260929T224412365Z-b4ffe60948694fdd96e9f950218c8207",
+  "first_failure": {
+    "check": "TASK-0015 reset during HMI native shutdown confidence repetition",
+    "run_id": "20260929T224423398Z-eed3d0140ba94a3ba0f97fe4f6914ba4",
+    "kit_pid": 16164,
+    "probe_status": "PASS",
+    "probe_checks_passed": 3,
+    "run_end_pass_marker": true,
+    "wrapper_status": "FAIL",
+    "process_exit_code": -1,
+    "native_error": "carb::tasking::TaskGroup::~TaskGroup(): Assertion (empty()) failed: Destroying busy TaskGroup!",
+    "timestamp_utc": "2026-09-29T22:44:30Z",
+    "full_kit_log": "../tier3_kit/20260929T224423398Z-eed3d0140ba94a3ba0f97fe4f6914ba4/kit_run.log",
+    "wrapper": "../tier3_kit/20260929T224423398Z-eed3d0140ba94a3ba0f97fe4f6914ba4/wrapper_evidence.json"
+  },
+  "remaining_confidence": "NOT_EXECUTED",
+  "production_repair": false,
+  "merged": false,
+  "pushed": false
+}

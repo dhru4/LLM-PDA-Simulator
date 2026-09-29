@@ -309,7 +309,14 @@ class SecretProvider(Protocol):
 
 _LLM_EVENT_TYPES = frozenset({
     "submit", "reject", "throttle", "receive", "timeout", "error",
-    "stale", "cancel", "accept", "plan", "shutdown",
+    "stale", "cancel", "accept", "plan", "shutdown", "disclosure_committed",
+    "resolution_rejected", "resolution_accepted", "hmi_execution",
+})
+_LLM_RESEARCH_CLAIM_KEYS = frozenset({
+    "generation_id", "policy_version", "policy_digest", "knowledge_base_version",
+    "knowledge_base_digest", "prompt_version", "prompt_digest", "instruction_version",
+    "instruction_digest", "model", "deployment_id", "stimulus_library_version",
+    "stimulus_library_digest", "provider_response_id", "finish_reason",
 })
 
 
@@ -328,6 +335,20 @@ class LLMEventRecord:
     latency_ms: float | None = None
     error_category: str | None = None
     validation_code: str | None = None
+    binding_digest: str | None = None
+    catalog_digest: str | None = None
+    library_digest: str | None = None
+    preparation_digest: str | None = None
+    request_digest: str | None = None
+    disclosure_digest: str | None = None
+    message_stimulus_id: str | None = None
+    delivery_stimulus_id: str | None = None
+    selected_wav_sha256: str | None = None
+    research_claims: tuple[tuple[str, str], ...] = ()
+    sample_digests: tuple[tuple[str, str], ...] = ()
+    hmi_presented: bool | None = None
+    message_text_rendered: bool | None = None
+    approved_audio_playback_call_succeeded: bool | None = None
 
     def __post_init__(self) -> None:
         if self.event_type not in _LLM_EVENT_TYPES:
@@ -343,6 +364,22 @@ class LLMEventRecord:
             if value is not None and int(value) < 0:
                 raise ValueError(f"External LLM event {name} must be non-negative.")
         object.__setattr__(self, "source_fields", tuple(sorted(str(x) for x in self.source_fields)))
+        claims = tuple(sorted((str(key), str(value)) for key, value in self.research_claims))
+        if len(claims) > 16 or len({key for key, _ in claims}) != len(claims) or any(
+            key not in _LLM_RESEARCH_CLAIM_KEYS or len(value) > 256 for key, value in claims
+        ):
+            raise ValueError("Research claims exceed event bounds.")
+        object.__setattr__(self, "research_claims", claims)
+        sample_digests = tuple(sorted((str(key), str(value)) for key, value in self.sample_digests))
+        if len(sample_digests) > 32 or any(len(key) > 128 or len(value) != 64
+                                             or any(ch not in "0123456789abcdef" for ch in value)
+                                             for key, value in sample_digests):
+            raise ValueError("Research sample digests exceed event bounds.")
+        object.__setattr__(self, "sample_digests", sample_digests)
+        for name in ("hmi_presented", "message_text_rendered", "approved_audio_playback_call_succeeded"):
+            value = getattr(self, name)
+            if value is not None and type(value) is not bool:
+                raise ValueError(f"External LLM event {name} must be boolean.")
 
     def to_dict(self) -> dict[str, Any]:
         result = {"schema": EVENT_SCHEMA, "event_type": self.event_type,
@@ -351,12 +388,20 @@ class LLMEventRecord:
             "correlation_id", "epoch", "condition_digest", "selection_digest",
             "config_digest", "request_bytes", "response_bytes", "latency_ms",
             "error_category", "validation_code",
+            "binding_digest", "catalog_digest", "library_digest", "preparation_digest",
+            "request_digest", "disclosure_digest", "message_stimulus_id",
+            "delivery_stimulus_id", "selected_wav_sha256",
+            "hmi_presented", "message_text_rendered", "approved_audio_playback_call_succeeded",
         ):
             value = getattr(self, name)
             if value is not None:
                 result[name] = value
         if self.source_fields:
             result["source_fields"] = list(self.source_fields)
+        if self.research_claims:
+            result["research_claims"] = dict(self.research_claims)
+        if self.sample_digests:
+            result["sample_digests"] = dict(self.sample_digests)
         return result
 
 

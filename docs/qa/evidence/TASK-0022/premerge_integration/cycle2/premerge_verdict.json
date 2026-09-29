@@ -1,0 +1,45 @@
+{
+  "schema": "task21_task22_premerge_integration_qa_cycle2_v1",
+  "overall": "PASS",
+  "scope": "Researcher-authorized final focused premerge reset/quit reproduction on combined TASK-0021 and TASK-0022 tree",
+  "candidate_head": "5536d1ffbfeb007bd7cafbaa0574b06799c8ee9a",
+  "candidate_tree": "baa3ff7597d006fad42b894218d923f12614d372",
+  "preflight_reuse_audit": "preflight_reuse_audit.json",
+  "post_run_reuse_audit": "post_run_reuse_audit.json",
+  "pass_reused": {
+    "tier1": "Four exit-zero root commands, including 310 unit tests, from premerge cycle 0",
+    "tier2": "Fresh Kit smoke from premerge cycle 0",
+    "tier3": "Eight PASS Kit wrappers with probe/log/source provenance from premerge cycles 0 and 1",
+    "tier4": "Eight PASS Kit wrappers with probe/log/source provenance from premerge cycle 1"
+  },
+  "sole_fresh_kit_run": {
+    "check": "TASK-0015 Tier-3 reset during HMI and natural Kit shutdown after bounded USD frame wait",
+    "run_id": "20260929T225830535Z-26157f496e824a698682c1d7b2b209ac",
+    "probe_status": "PASS",
+    "probe_checks_passed": 4,
+    "frame_readiness_status": "READY",
+    "frame_wait_s": 7.686999999998079,
+    "frame_timeout_s": 30.0,
+    "run_start_marker": true,
+    "run_end_pass_marker": true,
+    "wrapper_status": "PASS",
+    "process_exit_code": 0,
+    "timed_out": false,
+    "forced_termination": false,
+    "unexpected_error_lines": 0,
+    "residual_kit_processes": 0,
+    "full_kit_log": "../tier3_kit/20260929T225830535Z-26157f496e824a698682c1d7b2b209ac/kit_run.log",
+    "kit_log_sha256": "1941FBC77D659CD1B4BF617E56443589FAEF132D188ADFD1F45F82E2DCD4D1C0",
+    "wrapper": "../tier3_kit/20260929T225830535Z-26157f496e824a698682c1d7b2b209ac/wrapper_evidence.json",
+    "probe": "../tier3_kit/20260929T225830535Z-26157f496e824a698682c1d7b2b209ac/task_0015_evidence.json"
+  },
+  "prior_premerge_failures_preserved": true,
+  "limitations": [
+    "A clean focused run does not identify the owner or root cause of the earlier native Kit TaskGroup assertion or prove it cannot recur.",
+    "No live external personalization provider exists; simulator-side contracts used controlled localhost evidence.",
+    "Software WAV playback-call success does not establish physical audibility or participant stimulus approval."
+  ],
+  "production_repair": false,
+  "merged": false,
+  "pushed": false
+}

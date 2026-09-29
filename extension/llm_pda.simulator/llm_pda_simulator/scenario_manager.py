@@ -1,5 +1,6 @@
 import __main__
 import json
+from collections.abc import Mapping
 from pathlib import Path
 import time
 
@@ -29,12 +30,15 @@ from .traffic_provider import DeterministicTrafficProvider
 from .runtime_mode import RuntimeMode
 from .device_contracts import StepContext
 from .device_hub import DeviceHub
-from .external_llm_contracts import ObservationContext
+from .external_llm_contracts import ObservationContext, canonical_digest
 from .external_llm_connector import ProviderConfig, parse_provider_config
 from .external_llm_provider import ExternalLLMProvider
 from .external_llm_sources import default_registry
+from .external_llm_sources import parse_selection, selection_digest
 from .personalization_context import load_personalization_context, project_scenario_preparation
 from .paths import DIAGNOSTIC_DIR
+from .research_selection import create_research_binding
+from .warning_stimuli import load_warning_stimulus_library
 
 
 def cleanup_legacy_controllers():
@@ -111,6 +115,8 @@ class ScenarioManager:
         self._device_plan_snapshot = None
         self._personalization_snapshot = None
         self._scenario_preparation_snapshot = None
+        self._research_binding = None
+        self._research_rebind_required = False
 
         cleanup_legacy_controllers()
         self.actor_ownership = ActorOwnershipRegistry(run_id="scenario-manager", epoch=0)
@@ -188,6 +194,7 @@ class ScenarioManager:
         self.condition_manager.shutdown(self.simulation_time)
         self._personalization_snapshot = None
         self._scenario_preparation_snapshot = None
+        self._research_binding = None
         self._flush_external_events()
         try:
             if self.logger.active:
@@ -471,8 +478,14 @@ class ScenarioManager:
     ):
         if self.timeline.is_playing() or self.logger.active:
             raise RuntimeError("Cannot prepare a new trial while a trial is active.")
+        old_provider_id = self.condition_manager.active_condition.get("decision", {}).get("provider_id")
+        old_provider = self.condition_manager.decision_manager.provider(old_provider_id)
+        if old_provider is not None and callable(getattr(old_provider, "set_research_binding", None)):
+            old_provider.set_research_binding(None)
         self._personalization_snapshot = None
         self._scenario_preparation_snapshot = None
+        self._research_binding = None
+        self._research_rebind_required = False
         profile = (
             load_personalization_context(personalization_context)
             if personalization_context is not None else None
@@ -517,7 +530,78 @@ class ScenarioManager:
         if self.timeline.is_playing() or self.logger.active:
             raise RuntimeError("Cannot replace personalization context during a trial.")
         self._personalization_snapshot = load_personalization_context(raw_context)
+        if self._research_binding is not None:
+            provider = self.condition_manager.decision_manager.provider(
+                self.condition_manager.active_condition["decision"]["provider_id"]
+            )
+            if provider is not None:
+                provider.set_research_binding(None)
+            self._research_binding = None
+            self._research_rebind_required = True
         return self._personalization_snapshot.digest
+
+    def load_research_selection_binding(self, raw_binding):
+        """Explicit operator pretrial binding to one installed approved catalog."""
+        if not self.is_applied or self.active_scenario is None or self._scenario_preparation_snapshot is None:
+            raise RuntimeError("Prepare a trial before binding research selection.")
+        if self.timeline.is_playing() or self.logger.active:
+            raise RuntimeError("Research selection cannot change during an active trial.")
+        if not isinstance(raw_binding, Mapping):
+            raise ValueError("Research selection binding must be an object.")
+        condition = self.condition_manager.active_condition
+        provider_id = condition.get("decision", {}).get("provider_id")
+        provider = self.condition_manager.decision_manager.provider(provider_id)
+        if provider is None or not isinstance(provider, ExternalLLMProvider):
+            raise RuntimeError("Research selection requires an installed external provider.")
+        if provider.readiness().get("status") != "ready":
+            raise RuntimeError("External provider is not ready for research selection.")
+        selection = parse_selection(condition.get("extensions") or {})
+        provider.registry.validate_selection(selection)
+        for item in selection:
+            if item.source_id == "prep.personalization.v1":
+                if self._personalization_snapshot is None:
+                    raise ValueError("Selected personalization preparation is missing.")
+                available = self._personalization_snapshot.source_values()
+            elif item.source_id == "prep.scenario.v1":
+                available = self._scenario_preparation_snapshot.source_values()
+            else:
+                continue  # Explicit registered sim.* fields are collected at TOR.
+            if not set(item.fields) <= set(available):
+                raise ValueError("Selected preparation field is unavailable.")
+        library = load_warning_stimulus_library(raw_binding.get("library_id"))
+        binding = create_research_binding(
+            raw_binding, library_snapshot=library, condition=condition,
+            provider_id=provider_id, model=provider.config.model,
+            selection_digest=selection_digest(selection),
+            scenario_preparation_digest=self._scenario_preparation_snapshot.digest,
+            personalization_digest=(self._personalization_snapshot.digest
+                                    if self._personalization_snapshot is not None else None),
+        )
+        provider.set_research_binding(binding)
+        self._research_binding = binding
+        self._research_rebind_required = False
+        return {"binding_digest": binding.digest, "catalog_digest": binding.catalog_digest,
+                "library_digest": library.digest}
+
+    def _validate_research_binding_current(self):
+        if self._research_rebind_required:
+            raise RuntimeError("Research selection requires explicit rebinding before START.")
+        binding = self._research_binding
+        if binding is None:
+            return
+        condition = self.condition_manager.active_condition
+        provider = self.condition_manager.decision_manager.provider(condition["decision"]["provider_id"])
+        selection = parse_selection(condition.get("extensions") or {})
+        if (provider is None or provider.readiness().get("status") != "ready"
+                or provider._research_binding is not binding
+                or binding.condition_digest != canonical_digest(condition)
+                or binding.selection_digest != selection_digest(selection)
+                or binding.preparation_digest != self._scenario_preparation_snapshot.digest
+                or binding.personalization_digest != (self._personalization_snapshot.digest
+                                                       if self._personalization_snapshot is not None else None)
+                or load_warning_stimulus_library(binding.library_snapshot.library_id).digest
+                   != binding.library_snapshot.digest):
+            raise RuntimeError("Research selection binding is stale; rebind before START.")
 
     def reset_traffic(self):
         if not self.is_applied:
@@ -616,6 +700,7 @@ class ScenarioManager:
             != self._scenario_preparation_snapshot.digest
         ):
             raise RuntimeError("Prepared scenario context is missing or stale.")
+        self._validate_research_binding_current()
         if experiment_context is not None:
             self.set_experiment_context(experiment_context)
         # The loaded Condition is authoritative; do not allow a free-text
@@ -965,9 +1050,13 @@ class ScenarioManager:
             id_factory=id_factory, diagnostic_dir=(
                 DIAGNOSTIC_DIR if diagnostic_dir is None else diagnostic_dir
             ),
+            disclosure_sink=self.logger.record_research_disclosure,
         )
         self._external_llm_registry = selected_registry
         self.condition_manager.register_provider(provider.provider_id, provider)
+        if self._research_binding is not None:
+            self._research_binding = None
+            self._research_rebind_required = True
         return provider.config.redacted_dict()
 
     def external_llm_descriptors(self):
@@ -980,6 +1069,9 @@ class ScenarioManager:
             self.condition_manager.available_provider_ids.difference({"fixed"})
         ):
             self.condition_manager.unregister_provider(provider_id)
+        if self._research_binding is not None:
+            self._research_binding = None
+            self._research_rebind_required = True
         return {"enabled": False, "status": "not_configured"}
 
     def external_llm_readiness(self):
@@ -1011,6 +1103,9 @@ class ScenarioManager:
             try:
                 plan = self.condition_manager.complete_external(completion)
                 hmi_record = self.hmi.present_warning_plan(plan, self.simulation_time)
+                self.condition_manager.mark_external_hmi_execution(
+                    completion, hmi_record, plan, self.simulation_time
+                )
                 if self.logger.active:
                     self.logger.record_warning_plan(self.simulation_time, plan, hmi_record)
             except (RuntimeError, ValueError) as exc:

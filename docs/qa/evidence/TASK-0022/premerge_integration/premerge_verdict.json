@@ -1,0 +1,85 @@
+{
+  "schema": "task21_task22_premerge_integration_qa_v1",
+  "overall": "FAIL",
+  "classification_recommendation": "FLAKY_BEHAVIOR",
+  "first_failing_tier": 3,
+  "first_failing_check": "TASK-0015 reset during HMI",
+  "first_failing_run_id": "20260929T223243030Z-12ef04ccd8094042b1d51e5dff54c8c0",
+  "tier1": [
+    {
+      "check": "validate_project",
+      "args": [
+        "tools/validate_project.py"
+      ],
+      "started_utc": "2026-09-29T22:28:04.4377594Z",
+      "exit_code": 0,
+      "log": "docs/qa/evidence/TASK-0022/premerge_integration/validate_project.log"
+    },
+    {
+      "check": "validate_usd_paths",
+      "args": [
+        "tools/validate_usd_paths.py",
+        "scenes/highway_v4_physics.usda"
+      ],
+      "started_utc": "2026-09-29T22:28:04.5973119Z",
+      "exit_code": 0,
+      "log": "docs/qa/evidence/TASK-0022/premerge_integration/validate_usd_paths.log"
+    },
+    {
+      "check": "unittest",
+      "args": [
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "started_utc": "2026-09-29T22:28:04.6650949Z",
+      "exit_code": 0,
+      "log": "docs/qa/evidence/TASK-0022/premerge_integration/unittest.log"
+    },
+    {
+      "check": "build_extension",
+      "args": [
+        "tools/build_extension.py"
+      ],
+      "started_utc": "2026-09-29T22:28:14.0349695Z",
+      "exit_code": 0,
+      "log": "docs/qa/evidence/TASK-0022/premerge_integration/build_extension.log"
+    }
+  ],
+  "tier2_run_id": "20260929T222843500Z-4597e110008547689e895fdf0982f4bd",
+  "tier3_runs": [
+    {
+      "run_id": "20260929T223047401Z-d6e0ff283df64216b69f3e959d12179c",
+      "status": "PASS",
+      "exit_code": 0,
+      "kit_log": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0022\\premerge_integration\\tier3_kit\\20260929T223047401Z-d6e0ff283df64216b69f3e959d12179c\\kit_run.log"
+    },
+    {
+      "run_id": "20260929T223111851Z-9acc05e0cf564c4a9d9f9d8f576b4893",
+      "status": "PASS",
+      "exit_code": 0,
+      "kit_log": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0022\\premerge_integration\\tier3_kit\\20260929T223111851Z-9acc05e0cf564c4a9d9f9d8f576b4893\\kit_run.log"
+    },
+    {
+      "run_id": "20260929T223217809Z-d02b5966a242479c9549ef8d1d18c966",
+      "status": "PASS",
+      "exit_code": 0,
+      "kit_log": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0022\\premerge_integration\\tier3_kit\\20260929T223217809Z-d02b5966a242479c9549ef8d1d18c966\\kit_run.log"
+    },
+    {
+      "run_id": "20260929T223243030Z-12ef04ccd8094042b1d51e5dff54c8c0",
+      "status": "FAIL",
+      "exit_code": -1073741819,
+      "kit_log": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0022\\premerge_integration\\tier3_kit\\20260929T223243030Z-12ef04ccd8094042b1d51e5dff54c8c0\\kit_run.log"
+    }
+  ],
+  "remaining_tier3": "NOT_EXECUTED",
+  "tier4": "NOT_EXECUTED",
+  "confidence": "NOT_EXECUTED",
+  "reuse": "NONE",
+  "merged": false,
+  "pushed": false
+}
