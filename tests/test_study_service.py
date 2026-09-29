@@ -65,6 +65,10 @@ class FakeManager:
     def run(self, experiment_context=None):
         self.trace.append(("start", experiment_context))
 
+    def load_personalization_context(self, raw_context):
+        self.trace.append(("load_profile", dict(raw_context)))
+        return "digest"
+
     def reset_trial(self):
         self.trace.append(("reset",))
         return True
@@ -98,6 +102,19 @@ class FakeManager:
 
 
 class StudyServiceContractTests(unittest.TestCase):
+    def test_preparation_facade_requires_armed_and_dispatches_explicit_mapping(self):
+        manager = FakeManager(object())
+        service = m.StudyService(runtime_module.PlatformRuntime.for_stage(
+            object(), manager_factory=lambda stage: manager))
+        with self.assertRaises(runtime_module.CommandRejectedError):
+            service.load_personalization_context({"profile_category_id": "category_A"})
+        service.prepare_trial({"scenario_name": "safe"}, {"condition_id": "fixed"})
+        self.assertEqual(service.load_personalization_context({"profile_category_id": "category_A"}), "digest")
+        self.assertEqual(manager.trace[-1][0], "load_profile")
+        service.run()
+        with self.assertRaises(runtime_module.CommandRejectedError):
+            service.load_personalization_context({"profile_category_id": "category_B"})
+
     def test_device_profile_resolves_v3_and_configures_exact_binding(self):
         study, scenario, condition, _, manifest = definitions()
         channel = dc.ChannelDescriptor("gaze.x", "normalized")
@@ -254,8 +271,84 @@ class LiveObservationTests(unittest.TestCase):
         self.assertEqual(manager.trace, [])
         service.shutdown()
 
+    def test_external_provider_readiness_uses_live_config_secret_and_worker_check(self):
+        class ReadinessManager(FakeManager):
+            def __init__(self, stage):
+                super().__init__(stage)
+                self._subscription = object()
+                self.condition_manager = type("CM", (), {
+                    "available_provider_ids": {"fixed", "external.test"},
+                    "provider_readiness": staticmethod(
+                        lambda provider_id: {"status": "failed", "reason": "credential_unavailable"}
+                    ),
+                })()
+        values = list(definitions())
+        values[2] = contracts.ConditionDefinition(
+            "condition.alpha", {
+                "schema": "llm_pda_condition_v1", "condition_id": "condition.alpha",
+                "decision": {"provider_id": "external.test", "personalize_message": True},
+                "warning": {"enabled": False},
+            }
+        )
+        manager = ReadinessManager(object())
+        service = m.StudyService.for_stage(object(), manager_factory=lambda stage: manager)
+        report = service.observe_readiness(tuple(values))
+        self.assertEqual(report["provider"], {"status": "failed", "reason": "credential_unavailable"})
+        service.shutdown()
+
 
 class CompatibilityFacadeTests(unittest.TestCase):
+    def test_external_llm_configuration_descriptor_readiness_monitor_and_disable_facades(self):
+        descriptor = import_pure("external_llm_contracts").DataSourceDescriptor(
+            "future.source.v1", "future_schema_v1", ("value",)
+        )
+
+        class ExternalManager(FakeManager):
+            def configure_external_llm(self, config, **dependencies):
+                self.trace.append(("configure_external", config, dependencies))
+                return {"configured": True}
+
+            def external_llm_descriptors(self):
+                return (descriptor,)
+
+            def external_llm_readiness(self):
+                return {"status": "ready"}
+
+            def external_llm_monitor(self):
+                return {
+                    "enabled": True, "readiness": {"status": "ready"},
+                    "last_request": {"sequence": 3}, "last_result": None,
+                }
+
+            def disable_external_llm(self):
+                self.trace.append(("disable_external",))
+                return {"enabled": False}
+
+        manager = ExternalManager(object())
+        service = m.StudyService(
+            runtime_module.PlatformRuntime.for_stage(
+                object(), manager_factory=lambda stage: manager
+            )
+        )
+        config = {"operator": "opaque"}
+        self.assertEqual(
+            service.configure_external_llm(config, connector="fixture"),
+            {"configured": True},
+        )
+        self.assertEqual(service.external_llm_descriptors(), (descriptor,))
+        self.assertEqual(service.external_llm_readiness(), {"status": "ready"})
+        monitor = service.external_llm_monitor()
+        monitor["last_request"]["sequence"] = 99
+        self.assertEqual(
+            service.external_llm_monitor()["last_request"]["sequence"], 3
+        )
+        self.assertEqual(service.disable_external_llm(), {"enabled": False})
+        self.assertEqual(
+            [entry[0] for entry in manager.trace],
+            ["configure_external", "disable_external"],
+        )
+        service.shutdown()
+
     def test_current_trial_lifecycle_delegates_in_original_order(self):
         manager = FakeManager(object())
         service = m.StudyService.for_stage(

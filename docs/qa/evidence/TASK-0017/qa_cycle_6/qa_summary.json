@@ -1,0 +1,67 @@
+{
+  "schema": "llm_pda_qa_summary_v1",
+  "task_id": "TASK-0017",
+  "qa_cycle": 6,
+  "continuation": "human-reviewed continuation 2",
+  "verdict": "FAIL",
+  "classification_recommendation": "TEST_ERROR",
+  "failed_tier": 3,
+  "candidate_fingerprint": {
+    "aggregate_sha256": "8ed3ab53b9370b04edffb586f3ae6345b5c7ac1ddb193b78c20b346a6758023d",
+    "file_count": 131,
+    "matches_cycle_4": true,
+    "pre_post_match": true
+  },
+  "gate": {
+    "reused_initial_status": "PRE_QA_READY",
+    "final_status": "PRE_QA_READY",
+    "anchor_sha256": "0cc504e99b21b9683be2697dcb6b721a3539523bd98dd6c25f0efc80426f8d14",
+    "candidate_obligation_digest": "e073f185af1698d1152c707ae2156f198f46a99d9b1a539f1e3a8a76547b0aad",
+    "obligations_passed": 23
+  },
+  "tiers": {
+    "tier_1": {
+      "status": "PASS_REUSED",
+      "provenance": "qa_cycle_4",
+      "full_unittest_count": 234,
+      "zip_sha256": "8ca8a9cd6fe516a6c1d79f141dc9ee1a686f3d8d66aabdeec737a7e3cca33060"
+    },
+    "tier_2": {
+      "status": "PASS_REUSED",
+      "provenance": "qa_cycle_4",
+      "runtime_run_id": "20260920T005517276Z-31efb002e57947e7ae3ebf89735413b7"
+    },
+    "tier_3": {
+      "status": "FAIL",
+      "setup_error_run_id": "20260920T020725270Z-5dcac19c9adf4d0cbd8721986c9cfdf2",
+      "runtime_run_id": "20260920T020912410Z-9816e938a06b4968bd8baecffbc78b93",
+      "passed_check_count": 33,
+      "failed_check_count": 1,
+      "corrected_current_tor_frame_values": "PASS",
+      "corrected_current_tor_frame_values_details": {
+        "independent_expected_capture": true,
+        "same_frame_no_intervening_update": true,
+        "all_selected_ego_front_automation_takeover_fields_matched": true
+      },
+      "failed_check": "message_only_exactly_one_plan_hmi",
+      "expected": "A valid delayed response inside the configured deadline produces exactly one authorized WarningPlan/HMI.",
+      "observed": "The QA fixture released at approximately 594 ms despite a 150 ms provider deadline. Diagnostics recorded timeout/deadline_exceeded at 172 ms and stale/deadline_exceeded for the later response, so zero HMI was correct.",
+      "candidate_implicated": false,
+      "diagnostic_file": "tier3_kit/20260920T020912410Z-9816e938a06b4968bd8baecffbc78b93/external_llm_c350f7cf0f09476fb97a07e0c4b1b038.ndjson"
+    },
+    "tier_4": {
+      "status": "NOT_EXECUTED",
+      "reason": "Strict tier ordering stopped cycle 6 at the Tier-3 QA timing defect."
+    }
+  },
+  "qa_probe": {
+    "authorized_fix": "Capture independent expected perception after explicit update and immediately before synchronous trigger; run the failed comparison first.",
+    "exact_patch": "qa_probe_exact_patch.diff",
+    "unrelated_delayed_fixture_timing_repaired": false
+  },
+  "raw_evidence": {
+    "root": "docs/qa/evidence/TASK-0017/qa_cycle_6/",
+    "tier_3_setup_error": "docs/qa/evidence/TASK-0017/qa_cycle_6/tier3_kit/20260920T020725270Z-5dcac19c9adf4d0cbd8721986c9cfdf2/",
+    "tier_3": "docs/qa/evidence/TASK-0017/qa_cycle_6/tier3_kit/20260920T020912410Z-9816e938a06b4968bd8baecffbc78b93/"
+  }
+}

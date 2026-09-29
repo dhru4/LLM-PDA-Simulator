@@ -1,0 +1,470 @@
+diff --git a/docs/qa/evidence/TASK-0017/qa_cycle_9/task_0017_kit_probe.py b/docs/qa/evidence/TASK-0017/qa_cycle_10/task_0017_kit_probe.py
+index 42b7f7f..c4c7063 100644
+--- a/docs/qa/evidence/TASK-0017/qa_cycle_9/task_0017_kit_probe.py
++++ b/docs/qa/evidence/TASK-0017/qa_cycle_10/task_0017_kit_probe.py
+@@ -1,9 +1,10 @@
+-"""Independent real-Kit runtime acceptance probe for TASK-0017 QA cycle 9."""
++"""Independent real-Kit runtime acceptance probe for TASK-0017 QA cycle 10."""
+ from __future__ import annotations
+ 
+ import asyncio
+ import copy
+ from datetime import datetime, timezone
++from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+ import json
+ from pathlib import Path
+ import threading
+@@ -21,7 +22,7 @@ from pxr import Usd, UsdGeom
+ 
+ EXTENSION_ID = "llm_pda.simulator-0.8.0"
+ CANARY = "TASK0017-CANARY-SECRET"
+-SCHEMA = "llm_pda_task_0017_kit_probe_cycle_9_v1"
++SCHEMA = "llm_pda_task_0017_kit_probe_cycle_10_v1"
+ 
+ 
+ class ProbeFailure(RuntimeError):
+@@ -156,6 +157,80 @@ class FixtureConnector:
+         self.release.set()
+ 
+ 
++class LoopbackGateway:
++    """Deterministic localhost HTTP gateway for the real JsonHttpConnector."""
++
++    def __init__(self, contracts):
++        self.contracts = contracts
++        self.requests = []
++        self.headers = []
++        self.started = threading.Event()
++        self.release = threading.Event()
++        owner = self
++
++        class Handler(BaseHTTPRequestHandler):
++            def do_POST(self):
++                length = int(self.headers.get("Content-Length", "0"))
++                payload = self.rfile.read(length)
++                request = json.loads(payload.decode("utf-8"))
++                owner.requests.append(request)
++                owner.headers.append(dict(self.headers.items()))
++                owner.started.set()
++                owner.release.wait(2.5)
++                metadata = request["metadata"]
++                response = {
++                    "schema": contracts.RESPONSE_SCHEMA,
++                    "request_id": metadata["request_id"],
++                    "correlation_id": metadata["correlation_id"],
++                    "epoch": metadata["epoch"],
++                    "trial_token": metadata["trial_token"],
++                    "provider_id": metadata["provider_id"],
++                    "connector_id": metadata["connector_id"],
++                    "model": metadata["model"],
++                    "config_digest": metadata["config_digest"],
++                    "condition_digest": metadata["condition_digest"],
++                    "selection_digest": metadata["selection_digest"],
++                    "proposal": {
++                        "message": {"enabled": True, "text": "EXTERNAL VALIDATED"},
++                        "provider_metadata": {
++                            "response_id": "qa-http-loopback",
++                            "finish_reason": "fixture",
++                        },
++                    },
++                }
++                body = json.dumps(response, sort_keys=True, allow_nan=False).encode("utf-8")
++                self.send_response(200)
++                self.send_header("Content-Type", "application/json")
++                self.send_header("Content-Length", str(len(body)))
++                self.send_header("Connection", "close")
++                self.end_headers()
++                self.wfile.write(body)
++
++            def log_message(self, _format, *_args):
++                return
++
++        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
++        self.server.daemon_threads = True
++        self.thread = threading.Thread(
++            target=self.server.serve_forever,
++            name="TASK0017 QA HTTP Loopback",
++            daemon=True,
++        )
++
++    @property
++    def endpoint(self):
++        return f"http://127.0.0.1:{self.server.server_port}/decision"
++
++    def start(self):
++        self.thread.start()
++
++    def close(self):
++        self.release.set()
++        self.server.shutdown()
++        self.server.server_close()
++        self.thread.join(timeout=2.0)
++
++
+ def provider_config(connector_module):
+     return {
+         "schema": connector_module.CONFIG_SCHEMA,
+@@ -842,6 +917,340 @@ async def run_tier4(app, stage, root, evidence, modules):
+             manager.shutdown()
+ 
+ 
++async def run_tier4_remainder(app, stage, root, evidence, modules):
++    """Resume cycle-9's verified checkpoint at its first unexecuted assertion."""
++    ScenarioManager = modules["ScenarioManager"]
++    contracts = modules["contracts"]
++    connector_module = modules["connector"]
++    scenario = no_event_scenario(json.loads((root / "scenarios" / "m8_condition_demo.json").read_text(encoding="utf-8")))
++    fixed = json.loads((root / "conditions" / "fixed_visual_only.json").read_text(encoding="utf-8"))
++    condition = external_condition(fixed, contracts, delivery=False, message=True, suffix="edge")
++
++    # Authorized cycle-10 synchronization: ensure any prior Kit stop/teardown
++    # has settled before the next isolated fixture is configured or started.
++    timeline = omni.timeline.get_timeline_interface()
++    timeline.stop()
++    await updates(app, 8)
++
++    rate_manager = ScenarioManager(stage)
++    rate_fixture = FixtureConnector(contracts)
++    rate_config = provider_config(connector_module)
++    rate_config["minimum_interval_s"] = 60.0
++    rate_manager.configure_external_llm(
++        rate_config, connector=rate_fixture,
++        secret_provider=CanarySecretProvider(),
++        diagnostic_dir=Path(evidence["evidence_path"]).parent,
++    )
++    rate_provider = rate_manager.condition_manager.decision_manager.provider("external.qa")
++    try:
++        ok, errors, _warnings, _resolved = rate_manager.prepare_trial(scenario, condition)
++        record(evidence, "rate_throttle_prepare", ok and not errors, True, {"ok": ok, "errors": errors})
++        rate_fixture.arm("valid_message")
++        rate_manager.run({"participant_id": "QA005", "session_id": "TASK0017", "trial_number": 50})
++        await updates(app, 8)
++        rate_manager.trigger_tor(rate_manager.simulation_time, release_automation=True, reason="qa_rate")
++        first_delivered = await wait_for(
++            app,
++            lambda: rate_provider._pending is None and len(rate_manager.hmi.history) == 1,
++            updates_limit=240,
++            sleep_s=0.002,
++        )
++        current = rate_manager.perception.snapshot()
++        epoch, token = rate_manager.condition_manager.external_context_identity()
++        context = contracts.ObservationContext.create(
++            simulation_time_s=rate_manager.simulation_time,
++            live_state_sequence=1000,
++            epoch=epoch,
++            trial_token=token,
++            perception=current,
++            automation={
++                "active": False,
++                "authority_source": "manual",
++                "authority_epoch": rate_manager.ego_authority.epoch,
++            },
++            trial={
++                "state": str(rate_manager.trial_state.state),
++                "last_event": rate_manager.trial_state.last_event,
++                "events_fired": sorted(rate_manager.event_scheduler.fired_ids),
++            },
++            runtime={"runtime_mode": rate_manager.runtime_mode.value},
++        )
++        base_plan = rate_manager.condition_manager.decision_manager._base_plan(
++            condition, rate_manager.simulation_time, "qa_rate_second",
++        )
++        calls_before = rate_fixture.calls
++        second = rate_provider.begin(
++            base_plan=base_plan, live_state=context, condition=condition,
++            scopes={"delivery": False, "message": True},
++        )
++        await updates(app, 3)
++        record(evidence, "minimum_interval_rate_throttle", first_delivered and second is False and rate_fixture.calls == calls_before, "first delivered; second rejected inside 60 s interval with no transport call", {
++            "first_delivered": first_delivered, "second_result": second,
++            "calls_before": calls_before, "calls_after": rate_fixture.calls,
++        })
++        rate_manager.abort_trial()
++    finally:
++        rate_manager.shutdown()
++
++    timeline.stop()
++    await updates(app, 8)
++    rate_workers = [t.name for t in threading.enumerate() if t.name == "LLM-PDA External Transport"]
++    record(evidence, "rate_throttle_manager_cleanup", not rate_workers and rate_provider._diagnostic._stream is None and rate_manager._subscription is None and not rate_manager.logger.active, "zero worker/writer/subscription leaks", {
++        "workers": rate_workers, "diagnostic_stream": str(rate_provider._diagnostic._stream),
++        "subscription": str(rate_manager._subscription), "logger_active": rate_manager.logger.active,
++    })
++
++    disable_manager = ScenarioManager(stage)
++    disable_fixture = FixtureConnector(contracts)
++    disable_manager.configure_external_llm(
++        provider_config(connector_module), connector=disable_fixture,
++        secret_provider=CanarySecretProvider(),
++        diagnostic_dir=Path(evidence["evidence_path"]).parent,
++    )
++    disable_provider = disable_manager.condition_manager.decision_manager.provider("external.qa")
++    ok, errors, _warnings, _resolved = disable_manager.prepare_trial(scenario, condition)
++    record(evidence, "disable_stale_prepare", ok and not errors, True, {"ok": ok, "errors": errors})
++    disable_fixture.arm("valid_message", delayed=True)
++    disable_manager.run({"participant_id": "QA006", "session_id": "TASK0017", "trial_number": 60})
++    await updates(app, 8)
++    disable_manager.trigger_tor(disable_manager.simulation_time, release_automation=True, reason="qa_disable")
++    disable_started = await wait_for(app, lambda: disable_fixture.started.is_set(), updates_limit=60)
++    disable_shutdown_start = time.perf_counter()
++    disable_manager.shutdown()
++    disable_shutdown_elapsed = time.perf_counter() - disable_shutdown_start
++    disable_fixture.release.set()
++
++    timeline.stop()
++    await updates(app, 8)
++    ext = app.get_extension_manager()
++    reenable_observations = []
++    for repeat in range(3):
++        ext.set_extension_enabled_immediate(EXTENSION_ID, False)
++        await updates(app, 5)
++        disabled = not ext.is_extension_enabled(EXTENSION_ID)
++        ext.set_extension_enabled_immediate(EXTENSION_ID, True)
++        await updates(app, 5)
++        enabled = ext.is_extension_enabled(EXTENSION_ID)
++        workers = [t.name for t in threading.enumerate() if t.name == "LLM-PDA External Transport"]
++        reenable_observations.append({"repeat": repeat + 1, "disabled": disabled, "enabled": enabled, "external_workers": workers})
++    record(evidence, "disable_reenable_inflight_late_rejected", disable_started and len(disable_manager.hmi.history) == 0 and not disable_provider.worker_alive and disable_fixture.closed >= 1 and disable_manager._subscription is None and not disable_manager.logger.active and disable_shutdown_elapsed <= 1.0, "in-flight response invalidated; zero HMI/worker/writer/subscription; bounded shutdown", {
++        "started": disable_started, "hmi_count": len(disable_manager.hmi.history),
++        "worker_alive": disable_provider.worker_alive, "connector_closed": disable_fixture.closed,
++        "subscription": str(disable_manager._subscription),
++        "logger_active": disable_manager.logger.active,
++        "shutdown_elapsed_s": disable_shutdown_elapsed,
++    })
++    record(evidence, "extension_disable_reenable_three_cycles", all(item["disabled"] and item["enabled"] and not item["external_workers"] for item in reenable_observations), "three clean disable/re-enable cycles and zero external workers", reenable_observations)
++
++
++async def run_http_loopback(app, stage, root, evidence, modules):
++    """Exercise the real JsonHttpConnector against a deterministic local HTTP server."""
++    ScenarioManager = modules["ScenarioManager"]
++    contracts = modules["contracts"]
++    connector_module = modules["connector"]
++    scenario = no_event_scenario(json.loads((root / "scenarios" / "m8_condition_demo.json").read_text(encoding="utf-8")))
++    fixed = json.loads((root / "conditions" / "fixed_visual_only.json").read_text(encoding="utf-8"))
++    condition = external_condition(fixed, contracts, delivery=False, message=True, suffix="http_loopback")
++    timeline = omni.timeline.get_timeline_interface()
++    timeline.stop()
++    await updates(app, 8)
++
++    gateway = LoopbackGateway(contracts)
++    gateway.start()
++    manager = ScenarioManager(stage)
++    config = success_provider_config(connector_module)
++    config["connector_id"] = connector_module.JsonHttpConnector.CONNECTOR_ID
++    config["endpoint"] = gateway.endpoint
++    manager.configure_external_llm(
++        config,
++        secret_provider=CanarySecretProvider(),
++        diagnostic_dir=Path(evidence["evidence_path"]).parent,
++    )
++    provider = manager.condition_manager.decision_manager.provider("external.qa")
++    saved_files = []
++    plan = {}
++    try:
++        record(
++            evidence, "actual_json_http_connector_selected",
++            type(provider._connector).__name__ == "JsonHttpConnector",
++            "JsonHttpConnector", type(provider._connector).__name__,
++        )
++        ok, errors, _warnings, _resolved = manager.prepare_trial(scenario, condition)
++        record(evidence, "http_loopback_prepare", ok and not errors, True, {"ok": ok, "errors": errors})
++        manager.run({"participant_id": "QA007", "session_id": "TASK0017", "trial_number": 70})
++        await updates(app, 40)
++        world_before = {
++            "ego": z_m(stage, "/World/WizardVehicle1/Vehicle", manager.meters_per_unit),
++            "front": z_m(stage, "/World/DrivingDemo/CenterFrontVehicle", manager.meters_per_unit),
++        }
++        manager.perception.update(0.001, manager.simulation_time)
++        expected_perception = copy.deepcopy(manager.perception.snapshot())
++        expected_automation = {
++            "active": bool(manager.ego_authority.automation_active),
++            "authority_source": "automation" if manager.ego_authority.automation_active else "manual",
++            "authority_epoch": manager.ego_authority.epoch,
++            "runtime_mode": manager.runtime_mode.value,
++        }
++        world_after = {
++            "ego": z_m(stage, "/World/WizardVehicle1/Vehicle", manager.meters_per_unit),
++            "front": z_m(stage, "/World/DrivingDemo/CenterFrontVehicle", manager.meters_per_unit),
++        }
++        record(
++            evidence, "http_loopback_expected_snapshot_ready",
++            expected_perception is not None and expected_perception.get("primary_front_hazard") is not None,
++            "populated independent perception snapshot", expected_perception,
++        )
++        record(evidence, "http_loopback_perception_read_only", world_before == world_after, world_before, world_after)
++
++        trigger_start = time.perf_counter()
++        manager.trigger_tor(manager.simulation_time, release_automation=True, reason="qa_http_loopback_tor")
++        trigger_elapsed = time.perf_counter() - trigger_start
++        request_started = await wait_for(app, lambda: gateway.started.is_set(), updates_limit=120, sleep_s=0.002)
++        record(
++            evidence, "http_loopback_begin_nonblocking",
++            request_started and trigger_elapsed < 0.2,
++            "HTTP worker starts and TOR returns under 0.2s",
++            {"started": request_started, "elapsed_s": trigger_elapsed},
++        )
++        request = gateway.requests[-1]
++        expected_sources = {"sim.ego.v1", "sim.front_vehicle.v1", "sim.automation.v1", "sim.takeover.v1"}
++        expected_fields = {
++            "sim.ego.v1": {"lane", "speed_mps", "motion_valid"},
++            "sim.front_vehicle.v1": {"available", "gap_m", "closing_speed_mps", "ttc_s"},
++            "sim.automation.v1": {"active", "authority_source", "authority_epoch", "runtime_mode"},
++            "sim.takeover.v1": {"trial_state", "last_event", "events_fired"},
++        }
++        observed_fields = {sid: set(sample["values"]) for sid, sample in request["observations"].items()}
++        separated = set(request) == {"schema", "metadata", "decision_context", "observations"}
++        record(
++            evidence, "http_loopback_schema_and_exact_selection",
++            request["schema"] == contracts.REQUEST_SCHEMA and separated
++            and set(request["observations"]) == expected_sources and observed_fields == expected_fields,
++            {"sources": sorted(expected_sources), "fields": {k: sorted(v) for k, v in expected_fields.items()}},
++            {"top_keys": sorted(request), "sources": sorted(request["observations"]), "fields": {k: sorted(v) for k, v in observed_fields.items()}},
++        )
++        serialized_request = json.dumps(request, sort_keys=True)
++        authorization = gateway.headers[-1].get("Authorization", "")
++        record(
++            evidence, "http_loopback_secret_header_boundary",
++            authorization == "Bearer " + CANARY
++            and all(token not in serialized_request for token in ("QA007", "TASK0017", CANARY, "credential", "endpoint")),
++            "canary only in Authorization header; no participant/session/config secret in body",
++            {"authorization_present": bool(authorization), "request_bytes": len(serialized_request)},
++        )
++
++        req_ego = request["observations"]["sim.ego.v1"]["values"]
++        req_front = request["observations"]["sim.front_vehicle.v1"]["values"]
++        req_auto = request["observations"]["sim.automation.v1"]["values"]
++        req_tor = request["observations"]["sim.takeover.v1"]["values"]
++        expected_ego = expected_perception["ego"]
++        expected_front = expected_perception["primary_front_hazard"]
++
++        def optional_close(actual, expected):
++            if expected is None:
++                return actual is None
++            return actual is not None and abs(float(actual) - float(expected)) < 1e-6
++
++        current_match = (
++            req_ego["lane"] == expected_ego["lane"]
++            and req_ego["motion_valid"] is expected_ego["motion_valid"]
++            and optional_close(req_ego["speed_mps"], expected_ego["speed_mps"])
++            and req_front["available"] is True
++            and optional_close(req_front["gap_m"], expected_front["gap_m"])
++            and optional_close(req_front["closing_speed_mps"], expected_front["closing_speed_mps"])
++            and optional_close(req_front["ttc_s"], expected_front["ttc_s"])
++            and req_auto == expected_automation
++            and req_tor["events_fired"] == []
++            and req_tor["last_event"] == "qa_http_loopback_tor"
++            and req_tor["trial_state"] == "TOR"
++        )
++        record(
++            evidence, "http_loopback_current_tor_frame_values", current_match,
++            "independently captured current ego/front/automation plus TOR state",
++            {"ego": req_ego, "front": req_front, "automation": req_auto, "takeover": req_tor},
++        )
++        delayed_start_time = float(manager.timeline.get_current_time())
++        await updates(app, 15)
++        delayed_end_time = float(manager.timeline.get_current_time())
++        record(
++            evidence, "http_loopback_delayed_response_does_not_stall_kit",
++            delayed_end_time > delayed_start_time and len(manager.hmi.history) == 0,
++            "timeline advances and no HMI while localhost response is gated",
++            {"start": delayed_start_time, "end": delayed_end_time, "hmi_count": len(manager.hmi.history)},
++        )
++        gateway.release.set()
++        delivered = await wait_for(
++            app, lambda: provider._pending is None and len(manager.hmi.history) == 1,
++            updates_limit=300, sleep_s=0.002,
++        )
++        await updates(app, 5)
++        plan = manager.hmi.history[-1]["warning_plan"] if manager.hmi.history else {}
++        record(
++            evidence, "http_loopback_exactly_one_plan_hmi",
++            delivered and len(gateway.requests) == 1 and len(manager.hmi.history) == 1
++            and plan.get("message", {}).get("text") == "EXTERNAL VALIDATED"
++            and plan.get("provenance", {}).get("message_source") == "external.qa"
++            and plan.get("provenance", {}).get("delivery_source") == "fixed",
++            "one HTTP request and exactly one authorized message-only plan/HMI",
++            {"request_count": len(gateway.requests), "history_count": len(manager.hmi.history), "plan": plan},
++        )
++        manager.complete_trial(stop_timeline=False, reason="qa_http_loopback_complete")
++        await updates(app, 3)
++        manager.timeline.stop()
++        await updates(app, 3)
++        saved_files.extend([manager.logger.last_saved_csv, manager.logger.last_saved_events])
++        event_payload = json.loads(Path(manager.logger.last_saved_events).read_text(encoding="utf-8"))
++        event_types = [item.get("event_type") for item in event_payload.get("events", [])]
++        record(
++            evidence, "http_loopback_plan_and_events_logged",
++            "warning_plan" in event_types and "external_llm_accept" in event_types and "external_llm_plan" in event_types,
++            ["warning_plan", "external_llm_accept", "external_llm_plan"], event_types,
++        )
++        diagnostic = provider.diagnostic_path
++        scan_paths = [Path(item) for item in saved_files if item] + ([Path(diagnostic)] if diagnostic else [])
++        leaked = []
++        for path in scan_paths:
++            if path.is_file() and CANARY in path.read_text(encoding="utf-8", errors="ignore"):
++                leaked.append(str(path))
++        zip_path = root / "dist" / "llm_pda.simulator-0.8.0.zip"
++        with zipfile.ZipFile(zip_path) as archive:
++            for name in archive.namelist():
++                if CANARY.encode("utf-8") in archive.read(name):
++                    leaked.append(f"zip:{name}")
++        record(
++            evidence, "http_loopback_canary_artifact_scan",
++            not leaked and CANARY not in repr(provider.config)
++            and CANARY not in json.dumps(provider.config.redacted_dict()) and CANARY not in json.dumps(plan),
++            "no canary in participant/diagnostic/config/plan/ZIP artifacts", leaked,
++        )
++    finally:
++        gateway.release.set()
++        if manager._subscription is not None:
++            manager.shutdown()
++        timeline.stop()
++        await updates(app, 8)
++        close_start = time.perf_counter()
++        gateway.close()
++        close_elapsed = time.perf_counter() - close_start
++        remaining_workers = [t.name for t in threading.enumerate() if t.name == "LLM-PDA External Transport"]
++        record(
++            evidence, "http_loopback_bounded_cleanup",
++            not provider.worker_alive and not remaining_workers and not gateway.thread.is_alive()
++            and provider._diagnostic._stream is None and manager._subscription is None
++            and not manager.logger.active and close_elapsed <= 2.0,
++            "zero provider/server workers, writer, or subscription leaks",
++            {
++                "provider_worker_alive": provider.worker_alive,
++                "provider_workers": remaining_workers,
++                "server_thread_alive": gateway.thread.is_alive(),
++                "diagnostic_stream": str(provider._diagnostic._stream),
++                "subscription": str(manager._subscription),
++                "logger_active": manager.logger.active,
++                "server_close_elapsed_s": close_elapsed,
++            },
++        )
++
++
+ async def run():
+     settings = carb.settings.get_settings()
+     app = omni.kit.app.get_app()
+@@ -850,6 +1259,7 @@ async def run():
+     scene_path = Path(settings.get_as_string("/llmPdaQa/scenePath"))
+     root = Path(settings.get_as_string("/llmPdaQa/repoRoot"))
+     tier = int(settings.get_as_int("/llmPdaQa/taskTier"))
++    probe_mode = settings.get_as_string("/llmPdaQa/probeMode") or "default"
+     evidence = {
+         "schema": SCHEMA,
+         "run_id": run_id,
+@@ -876,10 +1286,12 @@ async def run():
+         from llm_pda_simulator import external_llm_contracts as contracts
+         from llm_pda_simulator import external_llm_connector as connector_module
+         modules = {"ScenarioManager": ScenarioManager, "contracts": contracts, "connector": connector_module}
+-        if tier == 3:
++        if tier == 3 and probe_mode == "http_loopback":
++            await run_http_loopback(app, stage, root, evidence, modules)
++        elif tier == 3:
+             await run_tier3(app, stage, root, evidence, modules)
+         elif tier == 4:
+-            await run_tier4(app, stage, root, evidence, modules)
++            await run_tier4_remainder(app, stage, root, evidence, modules)
+         else:
+             raise ProbeFailure(f"Unsupported tier: {tier}")
+         evidence["status"] = "PASS"

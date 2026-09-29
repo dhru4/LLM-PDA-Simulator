@@ -1,3 +1,4 @@
+import copy
 import csv
 import json
 from datetime import datetime, timezone
@@ -16,6 +17,7 @@ _DEVICE_FORBIDDEN_KEYS = frozenset({
 
 from .paths import EXPERIMENT_DIR
 from .scenario_model import TRAFFIC_PATHS, safe_filename
+from .external_llm_contracts import LLMEventRecord
 
 
 SOFTWARE_VERSION = "0.8.0"
@@ -247,6 +249,8 @@ class ExperimentLogger:
         runtime_mode=None,
         device_bindings=None,
         device_plan=None,
+        personalization_context=None,
+        scenario_preparation=None,
     ):
         if self.active:
             self.finalize(
@@ -327,6 +331,10 @@ class ExperimentLogger:
             "condition_snapshot": condition,
             "input_detection_thresholds": dict(self._thresholds),
         }
+        if personalization_context is not None:
+            self._trial_metadata["personalization_context"] = copy.deepcopy(personalization_context)
+        if scenario_preparation is not None:
+            self._trial_metadata["scenario_preparation"] = copy.deepcopy(scenario_preparation)
         if runtime_mode is not None:
             self._trial_metadata["runtime_mode"] = getattr(
                 runtime_mode, "value", str(runtime_mode)
@@ -369,6 +377,25 @@ class ExperimentLogger:
                 "warning_plan": warning_plan or {},
                 "hmi_execution": hmi_record or {},
             },
+        )
+
+    def record_external_llm_event(self, record):
+        """Record one typed, allowlisted event; raw payloads are never accepted."""
+        if not self.active:
+            return None
+        if not isinstance(record, LLMEventRecord):
+            raise ValueError("External LLM logging requires a typed redacted event record.")
+        payload = record.to_dict()
+        for forbidden in (
+            "participant_id", "session_id", "endpoint", "credential", "authorization",
+            "api_key", "request_body", "response_body", "raw_payload", "exception",
+        ):
+            if forbidden in payload:
+                raise ValueError("External LLM event contains a forbidden field.")
+        return self._record_event(
+            "external_llm_" + record.event_type,
+            record.simulation_time_s,
+            payload,
         )
 
     def record_control_authority_provenance(self, record):

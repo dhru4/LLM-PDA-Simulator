@@ -1,0 +1,1235 @@
+{
+  "checks": [
+    {
+      "expected": true,
+      "name": "scene_open",
+      "observed": "(True, '')",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:17.328724+00:00"
+    },
+    {
+      "expected": true,
+      "name": "stage_available",
+      "observed": "Usd.Stage.Open(rootLayer=Sdf.Find('D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda'), sessionLayer=Sdf.Find('anon:000002EB280F1700'), pathResolverContext=<invalid repr>)",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:17.466842+00:00"
+    },
+    {
+      "expected": true,
+      "name": "repository_extension_enabled",
+      "observed": "llm_pda.simulator-0.8.0",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:17.466842+00:00"
+    },
+    {
+      "expected": true,
+      "name": "malformed_prepare",
+      "observed": {
+        "errors": [],
+        "ok": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:17.545419+00:00"
+    },
+    {
+      "expected": "drained, zero HMI/world mutation, exactly one request; malformed is validation reject, not timeout",
+      "name": "malformed_rejected_no_hmi_world_mutation",
+      "observed": {
+        "call_delta": 1,
+        "correlation_id": "4cb860f2d2844ff5a407e29ca26a8bb4",
+        "drained": true,
+        "hmi_count": 0,
+        "malformed_validation_rejection": true,
+        "provider_events": [
+          {
+            "condition_digest": "7ba09132415fc12263c42314beb8feecd39c33850cb926d8dbaeae72e8d9fb31",
+            "config_digest": "833022e21440787c4f22196d07325cdc263b0a534aa04b8724748a2e4388ef9a",
+            "correlation_id": "4cb860f2d2844ff5a407e29ca26a8bb4",
+            "epoch": 4,
+            "event_type": "submit",
+            "request_bytes": 1828,
+            "schema": "llm_pda_llm_event_v1",
+            "selection_digest": "44fc52932438350c72478eab14c487cfd49f830175d531f8872b96e0798f0fbb",
+            "simulation_time_s": 0.38576,
+            "source_fields": [
+              "sim.automation.v1.active",
+              "sim.automation.v1.authority_epoch",
+              "sim.automation.v1.authority_source",
+              "sim.automation.v1.runtime_mode",
+              "sim.ego.v1.lane",
+              "sim.ego.v1.motion_valid",
+              "sim.ego.v1.speed_mps",
+              "sim.front_vehicle.v1.available",
+              "sim.front_vehicle.v1.closing_speed_mps",
+              "sim.front_vehicle.v1.gap_m",
+              "sim.front_vehicle.v1.ttc_s",
+              "sim.takeover.v1.events_fired",
+              "sim.takeover.v1.last_event",
+              "sim.takeover.v1.trial_state"
+            ]
+          },
+          {
+            "condition_digest": "7ba09132415fc12263c42314beb8feecd39c33850cb926d8dbaeae72e8d9fb31",
+            "config_digest": "833022e21440787c4f22196d07325cdc263b0a534aa04b8724748a2e4388ef9a",
+            "correlation_id": "4cb860f2d2844ff5a407e29ca26a8bb4",
+            "epoch": 4,
+            "event_type": "receive",
+            "latency_ms": 15.0,
+            "response_bytes": 1,
+            "schema": "llm_pda_llm_event_v1",
+            "selection_digest": "44fc52932438350c72478eab14c487cfd49f830175d531f8872b96e0798f0fbb",
+            "simulation_time_s": 0.38576,
+            "source_fields": [
+              "sim.automation.v1.active",
+              "sim.automation.v1.authority_epoch",
+              "sim.automation.v1.authority_source",
+              "sim.automation.v1.runtime_mode",
+              "sim.ego.v1.lane",
+              "sim.ego.v1.motion_valid",
+              "sim.ego.v1.speed_mps",
+              "sim.front_vehicle.v1.available",
+              "sim.front_vehicle.v1.closing_speed_mps",
+              "sim.front_vehicle.v1.gap_m",
+              "sim.front_vehicle.v1.ttc_s",
+              "sim.takeover.v1.events_fired",
+              "sim.takeover.v1.last_event",
+              "sim.takeover.v1.trial_state"
+            ]
+          },
+          {
+            "condition_digest": "7ba09132415fc12263c42314beb8feecd39c33850cb926d8dbaeae72e8d9fb31",
+            "config_digest": "833022e21440787c4f22196d07325cdc263b0a534aa04b8724748a2e4388ef9a",
+            "correlation_id": "4cb860f2d2844ff5a407e29ca26a8bb4",
+            "epoch": 4,
+            "event_type": "reject",
+            "latency_ms": 15.0,
+            "response_bytes": 1,
+            "schema": "llm_pda_llm_event_v1",
+            "selection_digest": "44fc52932438350c72478eab14c487cfd49f830175d531f8872b96e0798f0fbb",
+            "simulation_time_s": 0.38576,
+            "source_fields": [
+              "sim.automation.v1.active",
+              "sim.automation.v1.authority_epoch",
+              "sim.automation.v1.authority_source",
+              "sim.automation.v1.runtime_mode",
+              "sim.ego.v1.lane",
+              "sim.ego.v1.motion_valid",
+              "sim.ego.v1.speed_mps",
+              "sim.front_vehicle.v1.available",
+              "sim.front_vehicle.v1.closing_speed_mps",
+              "sim.front_vehicle.v1.gap_m",
+              "sim.front_vehicle.v1.ttc_s",
+              "sim.takeover.v1.events_fired",
+              "sim.takeover.v1.last_event",
+              "sim.takeover.v1.trial_state"
+            ],
+            "validation_code": "Response is not strict UTF-8 JSON."
+          }
+        ],
+        "world_after": {
+          "ego": 0.0,
+          "front": 48.0576
+        },
+        "world_before": {
+          "ego": 0.0,
+          "front": 48.0576
+        }
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:17.922149+00:00"
+    },
+    {
+      "expected": true,
+      "name": "oversize_prepare",
+      "observed": {
+        "errors": [],
+        "ok": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:18.072715+00:00"
+    },
+    {
+      "expected": "drained, zero HMI/world mutation, exactly one request; malformed is validation reject, not timeout",
+      "name": "oversize_rejected_no_hmi_world_mutation",
+      "observed": {
+        "call_delta": 1,
+        "correlation_id": "b7c7682225324f709e3cfafac1e82b82",
+        "drained": true,
+        "hmi_count": 0,
+        "malformed_validation_rejection": true,
+        "provider_events": [
+          {
+            "condition_digest": "7ba09132415fc12263c42314beb8feecd39c33850cb926d8dbaeae72e8d9fb31",
+            "config_digest": "833022e21440787c4f22196d07325cdc263b0a534aa04b8724748a2e4388ef9a",
+            "correlation_id": "b7c7682225324f709e3cfafac1e82b82",
+            "epoch": 8,
+            "event_type": "submit",
+            "request_bytes": 1887,
+            "schema": "llm_pda_llm_event_v1",
+            "selection_digest": "44fc52932438350c72478eab14c487cfd49f830175d531f8872b96e0798f0fbb",
+            "simulation_time_s": 0.491154,
+            "source_fields": [
+              "sim.automation.v1.active",
+              "sim.automation.v1.authority_epoch",
+              "sim.automation.v1.authority_source",
+              "sim.automation.v1.runtime_mode",
+              "sim.ego.v1.lane",
+              "sim.ego.v1.motion_valid",
+              "sim.ego.v1.speed_mps",
+              "sim.front_vehicle.v1.available",
+              "sim.front_vehicle.v1.closing_speed_mps",
+              "sim.front_vehicle.v1.gap_m",
+              "sim.front_vehicle.v1.ttc_s",
+              "sim.takeover.v1.events_fired",
+              "sim.takeover.v1.last_event",
+              "sim.takeover.v1.trial_state"
+            ]
+          },
+          {
+            "condition_digest": "7ba09132415fc12263c42314beb8feecd39c33850cb926d8dbaeae72e8d9fb31",
+            "config_digest": "833022e21440787c4f22196d07325cdc263b0a534aa04b8724748a2e4388ef9a",
+            "correlation_id": "b7c7682225324f709e3cfafac1e82b82",
+            "epoch": 8,
+            "error_category": "response_too_large",
+            "event_type": "error",
+            "latency_ms": 16.0,
+            "response_bytes": 0,
+            "schema": "llm_pda_llm_event_v1",
+            "selection_digest": "44fc52932438350c72478eab14c487cfd49f830175d531f8872b96e0798f0fbb",
+            "simulation_time_s": 0.491154,
+            "source_fields": [
+              "sim.automation.v1.active",
+              "sim.automation.v1.authority_epoch",
+              "sim.automation.v1.authority_source",
+              "sim.automation.v1.runtime_mode",
+              "sim.ego.v1.lane",
+              "sim.ego.v1.motion_valid",
+              "sim.ego.v1.speed_mps",
+              "sim.front_vehicle.v1.available",
+              "sim.front_vehicle.v1.closing_speed_mps",
+              "sim.front_vehicle.v1.gap_m",
+              "sim.front_vehicle.v1.ttc_s",
+              "sim.takeover.v1.events_fired",
+              "sim.takeover.v1.last_event",
+              "sim.takeover.v1.trial_state"
+            ]
+          }
+        ],
+        "world_after": {
+          "ego": 0.0,
+          "front": 49.111540000000005
+        },
+        "world_before": {
+          "ego": 0.0,
+          "front": 49.111540000000005
+        }
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:18.892269+00:00"
+    },
+    {
+      "expected": true,
+      "name": "wrong_correlation_prepare",
+      "observed": {
+        "errors": [],
+        "ok": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:19.089429+00:00"
+    },
+    {
+      "expected": "drained, zero HMI/world mutation, exactly one request; malformed is validation reject, not timeout",
+      "name": "wrong_correlation_rejected_no_hmi_world_mutation",
+      "observed": {
+        "call_delta": 1,
+        "correlation_id": "6b10a4722ef445a4b3bd866190a193f7",
+        "drained": true,
+        "hmi_count": 0,
+        "malformed_validation_rejection": true,
+        "provider_events": [
+          {
+            "condition_digest": "7ba09132415fc12263c42314beb8feecd39c33850cb926d8dbaeae72e8d9fb31",
+            "config_digest": "833022e21440787c4f22196d07325cdc263b0a534aa04b8724748a2e4388ef9a",
+            "correlation_id": "6b10a4722ef445a4b3bd866190a193f7",
+            "epoch": 12,
+            "event_type": "submit",
+            "request_bytes": 1839,
+            "schema": "llm_pda_llm_event_v1",
+            "selection_digest": "44fc52932438350c72478eab14c487cfd49f830175d531f8872b96e0798f0fbb",
+            "simulation_time_s": 0.661458,
+            "source_fields": [
+              "sim.automation.v1.active",
+              "sim.automation.v1.authority_epoch",
+              "sim.automation.v1.authority_source",
+              "sim.automation.v1.runtime_mode",
+              "sim.ego.v1.lane",
+              "sim.ego.v1.motion_valid",
+              "sim.ego.v1.speed_mps",
+              "sim.front_vehicle.v1.available",
+              "sim.front_vehicle.v1.closing_speed_mps",
+              "sim.front_vehicle.v1.gap_m",
+              "sim.front_vehicle.v1.ttc_s",
+              "sim.takeover.v1.events_fired",
+              "sim.takeover.v1.last_event",
+              "sim.takeover.v1.trial_state"
+            ]
+          },
+          {
+            "condition_digest": "7ba09132415fc12263c42314beb8feecd39c33850cb926d8dbaeae72e8d9fb31",
+            "config_digest": "833022e21440787c4f22196d07325cdc263b0a534aa04b8724748a2e4388ef9a",
+            "correlation_id": "6b10a4722ef445a4b3bd866190a193f7",
+            "epoch": 12,
+            "event_type": "receive",
+            "latency_ms": 16.0,
+            "response_bytes": 706,
+            "schema": "llm_pda_llm_event_v1",
+            "selection_digest": "44fc52932438350c72478eab14c487cfd49f830175d531f8872b96e0798f0fbb",
+            "simulation_time_s": 0.661458,
+            "source_fields": [
+              "sim.automation.v1.active",
+              "sim.automation.v1.authority_epoch",
+              "sim.automation.v1.authority_source",
+              "sim.automation.v1.runtime_mode",
+              "sim.ego.v1.lane",
+              "sim.ego.v1.motion_valid",
+              "sim.ego.v1.speed_mps",
+              "sim.front_vehicle.v1.available",
+              "sim.front_vehicle.v1.closing_speed_mps",
+              "sim.front_vehicle.v1.gap_m",
+              "sim.front_vehicle.v1.ttc_s",
+              "sim.takeover.v1.events_fired",
+              "sim.takeover.v1.last_event",
+              "sim.takeover.v1.trial_state"
+            ]
+          },
+          {
+            "condition_digest": "7ba09132415fc12263c42314beb8feecd39c33850cb926d8dbaeae72e8d9fb31",
+            "config_digest": "833022e21440787c4f22196d07325cdc263b0a534aa04b8724748a2e4388ef9a",
+            "correlation_id": "6b10a4722ef445a4b3bd866190a193f7",
+            "epoch": 12,
+            "event_type": "reject",
+            "latency_ms": 16.0,
+            "response_bytes": 706,
+            "schema": "llm_pda_llm_event_v1",
+            "selection_digest": "44fc52932438350c72478eab14c487cfd49f830175d531f8872b96e0798f0fbb",
+            "simulation_time_s": 0.661458,
+            "source_fields": [
+              "sim.automation.v1.active",
+              "sim.automation.v1.authority_epoch",
+              "sim.automation.v1.authority_source",
+              "sim.automation.v1.runtime_mode",
+              "sim.ego.v1.lane",
+              "sim.ego.v1.motion_valid",
+              "sim.ego.v1.speed_mps",
+              "sim.front_vehicle.v1.available",
+              "sim.front_vehicle.v1.closing_speed_mps",
+              "sim.front_vehicle.v1.gap_m",
+              "sim.front_vehicle.v1.ttc_s",
+              "sim.takeover.v1.events_fired",
+              "sim.takeover.v1.last_event",
+              "sim.takeover.v1.trial_state"
+            ],
+            "validation_code": "response_correlation"
+          }
+        ],
+        "world_after": {
+          "ego": 0.0,
+          "front": 50.81458
+        },
+        "world_before": {
+          "ego": 0.0,
+          "front": 50.81458
+        }
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:19.651833+00:00"
+    },
+    {
+      "expected": true,
+      "name": "wrong_id_prepare",
+      "observed": {
+        "errors": [],
+        "ok": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:19.859485+00:00"
+    },
+    {
+      "expected": "drained, zero HMI/world mutation, exactly one request; malformed is validation reject, not timeout",
+      "name": "wrong_id_rejected_no_hmi_world_mutation",
+      "observed": {
+        "call_delta": 1,
+        "correlation_id": "1b2b15ed984b4df691ef4a6cefe2748f",
+        "drained": true,
+        "hmi_count": 0,
+        "malformed_validation_rejection": true,
+        "provider_events": [
+          {
+            "condition_digest": "7ba09132415fc12263c42314beb8feecd39c33850cb926d8dbaeae72e8d9fb31",
+            "config_digest": "833022e21440787c4f22196d07325cdc263b0a534aa04b8724748a2e4388ef9a",
+            "correlation_id": "1b2b15ed984b4df691ef4a6cefe2748f",
+            "epoch": 16,
+            "event_type": "submit",
+            "request_bytes": 1833,
+            "schema": "llm_pda_llm_event_v1",
+            "selection_digest": "44fc52932438350c72478eab14c487cfd49f830175d531f8872b96e0798f0fbb",
+            "simulation_time_s": 0.669863,
+            "source_fields": [
+              "sim.automation.v1.active",
+              "sim.automation.v1.authority_epoch",
+              "sim.automation.v1.authority_source",
+              "sim.automation.v1.runtime_mode",
+              "sim.ego.v1.lane",
+              "sim.ego.v1.motion_valid",
+              "sim.ego.v1.speed_mps",
+              "sim.front_vehicle.v1.available",
+              "sim.front_vehicle.v1.closing_speed_mps",
+              "sim.front_vehicle.v1.gap_m",
+              "sim.front_vehicle.v1.ttc_s",
+              "sim.takeover.v1.events_fired",
+              "sim.takeover.v1.last_event",
+              "sim.takeover.v1.trial_state"
+            ]
+          },
+          {
+            "condition_digest": "7ba09132415fc12263c42314beb8feecd39c33850cb926d8dbaeae72e8d9fb31",
+            "config_digest": "833022e21440787c4f22196d07325cdc263b0a534aa04b8724748a2e4388ef9a",
+            "correlation_id": "1b2b15ed984b4df691ef4a6cefe2748f",
+            "epoch": 16,
+            "event_type": "receive",
+            "latency_ms": 16.0,
+            "response_bytes": 705,
+            "schema": "llm_pda_llm_event_v1",
+            "selection_digest": "44fc52932438350c72478eab14c487cfd49f830175d531f8872b96e0798f0fbb",
+            "simulation_time_s": 0.669863,
+            "source_fields": [
+              "sim.automation.v1.active",
+              "sim.automation.v1.authority_epoch",
+              "sim.automation.v1.authority_source",
+              "sim.automation.v1.runtime_mode",
+              "sim.ego.v1.lane",
+              "sim.ego.v1.motion_valid",
+              "sim.ego.v1.speed_mps",
+              "sim.front_vehicle.v1.available",
+              "sim.front_vehicle.v1.closing_speed_mps",
+              "sim.front_vehicle.v1.gap_m",
+              "sim.front_vehicle.v1.ttc_s",
+              "sim.takeover.v1.events_fired",
+              "sim.takeover.v1.last_event",
+              "sim.takeover.v1.trial_state"
+            ]
+          },
+          {
+            "condition_digest": "7ba09132415fc12263c42314beb8feecd39c33850cb926d8dbaeae72e8d9fb31",
+            "config_digest": "833022e21440787c4f22196d07325cdc263b0a534aa04b8724748a2e4388ef9a",
+            "correlation_id": "1b2b15ed984b4df691ef4a6cefe2748f",
+            "epoch": 16,
+            "event_type": "reject",
+            "latency_ms": 16.0,
+            "response_bytes": 705,
+            "schema": "llm_pda_llm_event_v1",
+            "selection_digest": "44fc52932438350c72478eab14c487cfd49f830175d531f8872b96e0798f0fbb",
+            "simulation_time_s": 0.669863,
+            "source_fields": [
+              "sim.automation.v1.active",
+              "sim.automation.v1.authority_epoch",
+              "sim.automation.v1.authority_source",
+              "sim.automation.v1.runtime_mode",
+              "sim.ego.v1.lane",
+              "sim.ego.v1.motion_valid",
+              "sim.ego.v1.speed_mps",
+              "sim.front_vehicle.v1.available",
+              "sim.front_vehicle.v1.closing_speed_mps",
+              "sim.front_vehicle.v1.gap_m",
+              "sim.front_vehicle.v1.ttc_s",
+              "sim.takeover.v1.events_fired",
+              "sim.takeover.v1.last_event",
+              "sim.takeover.v1.trial_state"
+            ],
+            "validation_code": "response_correlation"
+          }
+        ],
+        "world_after": {
+          "ego": 0.0,
+          "front": 50.898630000000004
+        },
+        "world_before": {
+          "ego": 0.0,
+          "front": 50.898630000000004
+        }
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:20.423420+00:00"
+    },
+    {
+      "expected": true,
+      "name": "unauthorized_prepare",
+      "observed": {
+        "errors": [],
+        "ok": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:20.636601+00:00"
+    },
+    {
+      "expected": "drained, zero HMI/world mutation, exactly one request; malformed is validation reject, not timeout",
+      "name": "unauthorized_rejected_no_hmi_world_mutation",
+      "observed": {
+        "call_delta": 1,
+        "correlation_id": "9f90b7bdf0124abb9a51b8b2b96ab9db",
+        "drained": true,
+        "hmi_count": 0,
+        "malformed_validation_rejection": true,
+        "provider_events": [
+          {
+            "condition_digest": "7ba09132415fc12263c42314beb8feecd39c33850cb926d8dbaeae72e8d9fb31",
+            "config_digest": "833022e21440787c4f22196d07325cdc263b0a534aa04b8724748a2e4388ef9a",
+            "correlation_id": "9f90b7bdf0124abb9a51b8b2b96ab9db",
+            "epoch": 20,
+            "event_type": "submit",
+            "request_bytes": 1837,
+            "schema": "llm_pda_llm_event_v1",
+            "selection_digest": "44fc52932438350c72478eab14c487cfd49f830175d531f8872b96e0798f0fbb",
+            "simulation_time_s": 0.690408,
+            "source_fields": [
+              "sim.automation.v1.active",
+              "sim.automation.v1.authority_epoch",
+              "sim.automation.v1.authority_source",
+              "sim.automation.v1.runtime_mode",
+              "sim.ego.v1.lane",
+              "sim.ego.v1.motion_valid",
+              "sim.ego.v1.speed_mps",
+              "sim.front_vehicle.v1.available",
+              "sim.front_vehicle.v1.closing_speed_mps",
+              "sim.front_vehicle.v1.gap_m",
+              "sim.front_vehicle.v1.ttc_s",
+              "sim.takeover.v1.events_fired",
+              "sim.takeover.v1.last_event",
+              "sim.takeover.v1.trial_state"
+            ]
+          },
+          {
+            "condition_digest": "7ba09132415fc12263c42314beb8feecd39c33850cb926d8dbaeae72e8d9fb31",
+            "config_digest": "833022e21440787c4f22196d07325cdc263b0a534aa04b8724748a2e4388ef9a",
+            "correlation_id": "9f90b7bdf0124abb9a51b8b2b96ab9db",
+            "epoch": 20,
+            "event_type": "receive",
+            "latency_ms": 16.0,
+            "response_bytes": 767,
+            "schema": "llm_pda_llm_event_v1",
+            "selection_digest": "44fc52932438350c72478eab14c487cfd49f830175d531f8872b96e0798f0fbb",
+            "simulation_time_s": 0.690408,
+            "source_fields": [
+              "sim.automation.v1.active",
+              "sim.automation.v1.authority_epoch",
+              "sim.automation.v1.authority_source",
+              "sim.automation.v1.runtime_mode",
+              "sim.ego.v1.lane",
+              "sim.ego.v1.motion_valid",
+              "sim.ego.v1.speed_mps",
+              "sim.front_vehicle.v1.available",
+              "sim.front_vehicle.v1.closing_speed_mps",
+              "sim.front_vehicle.v1.gap_m",
+              "sim.front_vehicle.v1.ttc_s",
+              "sim.takeover.v1.events_fired",
+              "sim.takeover.v1.last_event",
+              "sim.takeover.v1.trial_state"
+            ]
+          },
+          {
+            "condition_digest": "7ba09132415fc12263c42314beb8feecd39c33850cb926d8dbaeae72e8d9fb31",
+            "config_digest": "833022e21440787c4f22196d07325cdc263b0a534aa04b8724748a2e4388ef9a",
+            "correlation_id": "9f90b7bdf0124abb9a51b8b2b96ab9db",
+            "epoch": 20,
+            "event_type": "reject",
+            "latency_ms": 16.0,
+            "response_bytes": 767,
+            "schema": "llm_pda_llm_event_v1",
+            "selection_digest": "44fc52932438350c72478eab14c487cfd49f830175d531f8872b96e0798f0fbb",
+            "simulation_time_s": 0.690408,
+            "source_fields": [
+              "sim.automation.v1.active",
+              "sim.automation.v1.authority_epoch",
+              "sim.automation.v1.authority_source",
+              "sim.automation.v1.runtime_mode",
+              "sim.ego.v1.lane",
+              "sim.ego.v1.motion_valid",
+              "sim.ego.v1.speed_mps",
+              "sim.front_vehicle.v1.available",
+              "sim.front_vehicle.v1.closing_speed_mps",
+              "sim.front_vehicle.v1.gap_m",
+              "sim.front_vehicle.v1.ttc_s",
+              "sim.takeover.v1.events_fired",
+              "sim.takeover.v1.last_event",
+              "sim.takeover.v1.trial_state"
+            ],
+            "validation_code": "unauthorized_delivery_scope"
+          }
+        ],
+        "world_after": {
+          "ego": 0.0,
+          "front": 51.10408
+        },
+        "world_before": {
+          "ego": 0.0,
+          "front": 51.10408
+        }
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:21.218512+00:00"
+    },
+    {
+      "expected": true,
+      "name": "world_command_prepare",
+      "observed": {
+        "errors": [],
+        "ok": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:21.435674+00:00"
+    },
+    {
+      "expected": "drained, zero HMI/world mutation, exactly one request; malformed is validation reject, not timeout",
+      "name": "world_command_rejected_no_hmi_world_mutation",
+      "observed": {
+        "call_delta": 1,
+        "correlation_id": "b80e4081111d4ed2a4208dd1c44bbde1",
+        "drained": true,
+        "hmi_count": 0,
+        "malformed_validation_rejection": true,
+        "provider_events": [
+          {
+            "condition_digest": "7ba09132415fc12263c42314beb8feecd39c33850cb926d8dbaeae72e8d9fb31",
+            "config_digest": "833022e21440787c4f22196d07325cdc263b0a534aa04b8724748a2e4388ef9a",
+            "correlation_id": "b80e4081111d4ed2a4208dd1c44bbde1",
+            "epoch": 24,
+            "event_type": "submit",
+            "request_bytes": 1885,
+            "schema": "llm_pda_llm_event_v1",
+            "selection_digest": "44fc52932438350c72478eab14c487cfd49f830175d531f8872b96e0798f0fbb",
+            "simulation_time_s": 0.662289,
+            "source_fields": [
+              "sim.automation.v1.active",
+              "sim.automation.v1.authority_epoch",
+              "sim.automation.v1.authority_source",
+              "sim.automation.v1.runtime_mode",
+              "sim.ego.v1.lane",
+              "sim.ego.v1.motion_valid",
+              "sim.ego.v1.speed_mps",
+              "sim.front_vehicle.v1.available",
+              "sim.front_vehicle.v1.closing_speed_mps",
+              "sim.front_vehicle.v1.gap_m",
+              "sim.front_vehicle.v1.ttc_s",
+              "sim.takeover.v1.events_fired",
+              "sim.takeover.v1.last_event",
+              "sim.takeover.v1.trial_state"
+            ]
+          },
+          {
+            "condition_digest": "7ba09132415fc12263c42314beb8feecd39c33850cb926d8dbaeae72e8d9fb31",
+            "config_digest": "833022e21440787c4f22196d07325cdc263b0a534aa04b8724748a2e4388ef9a",
+            "correlation_id": "b80e4081111d4ed2a4208dd1c44bbde1",
+            "epoch": 24,
+            "event_type": "receive",
+            "latency_ms": 16.0,
+            "response_bytes": 754,
+            "schema": "llm_pda_llm_event_v1",
+            "selection_digest": "44fc52932438350c72478eab14c487cfd49f830175d531f8872b96e0798f0fbb",
+            "simulation_time_s": 0.662289,
+            "source_fields": [
+              "sim.automation.v1.active",
+              "sim.automation.v1.authority_epoch",
+              "sim.automation.v1.authority_source",
+              "sim.automation.v1.runtime_mode",
+              "sim.ego.v1.lane",
+              "sim.ego.v1.motion_valid",
+              "sim.ego.v1.speed_mps",
+              "sim.front_vehicle.v1.available",
+              "sim.front_vehicle.v1.closing_speed_mps",
+              "sim.front_vehicle.v1.gap_m",
+              "sim.front_vehicle.v1.ttc_s",
+              "sim.takeover.v1.events_fired",
+              "sim.takeover.v1.last_event",
+              "sim.takeover.v1.trial_state"
+            ]
+          },
+          {
+            "condition_digest": "7ba09132415fc12263c42314beb8feecd39c33850cb926d8dbaeae72e8d9fb31",
+            "config_digest": "833022e21440787c4f22196d07325cdc263b0a534aa04b8724748a2e4388ef9a",
+            "correlation_id": "b80e4081111d4ed2a4208dd1c44bbde1",
+            "epoch": 24,
+            "event_type": "reject",
+            "latency_ms": 16.0,
+            "response_bytes": 754,
+            "schema": "llm_pda_llm_event_v1",
+            "selection_digest": "44fc52932438350c72478eab14c487cfd49f830175d531f8872b96e0798f0fbb",
+            "simulation_time_s": 0.662289,
+            "source_fields": [
+              "sim.automation.v1.active",
+              "sim.automation.v1.authority_epoch",
+              "sim.automation.v1.authority_source",
+              "sim.automation.v1.runtime_mode",
+              "sim.ego.v1.lane",
+              "sim.ego.v1.motion_valid",
+              "sim.ego.v1.speed_mps",
+              "sim.front_vehicle.v1.available",
+              "sim.front_vehicle.v1.closing_speed_mps",
+              "sim.front_vehicle.v1.gap_m",
+              "sim.front_vehicle.v1.ttc_s",
+              "sim.takeover.v1.events_fired",
+              "sim.takeover.v1.last_event",
+              "sim.takeover.v1.trial_state"
+            ],
+            "validation_code": "proposal_fields"
+          }
+        ],
+        "world_after": {
+          "ego": 0.0,
+          "front": 50.82289000000001
+        },
+        "world_before": {
+          "ego": 0.0,
+          "front": 50.82289000000001
+        }
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:21.983559+00:00"
+    },
+    {
+      "expected": true,
+      "name": "secret_echo_prepare",
+      "observed": {
+        "errors": [],
+        "ok": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:22.203722+00:00"
+    },
+    {
+      "expected": "drained, zero HMI/world mutation, exactly one request; malformed is validation reject, not timeout",
+      "name": "secret_echo_rejected_no_hmi_world_mutation",
+      "observed": {
+        "call_delta": 1,
+        "correlation_id": "56ade4202b004fecbe6582ea8ed22cfc",
+        "drained": true,
+        "hmi_count": 0,
+        "malformed_validation_rejection": true,
+        "provider_events": [
+          {
+            "condition_digest": "7ba09132415fc12263c42314beb8feecd39c33850cb926d8dbaeae72e8d9fb31",
+            "config_digest": "833022e21440787c4f22196d07325cdc263b0a534aa04b8724748a2e4388ef9a",
+            "correlation_id": "56ade4202b004fecbe6582ea8ed22cfc",
+            "epoch": 28,
+            "event_type": "submit",
+            "request_bytes": 1886,
+            "schema": "llm_pda_llm_event_v1",
+            "selection_digest": "44fc52932438350c72478eab14c487cfd49f830175d531f8872b96e0798f0fbb",
+            "simulation_time_s": 0.700101,
+            "source_fields": [
+              "sim.automation.v1.active",
+              "sim.automation.v1.authority_epoch",
+              "sim.automation.v1.authority_source",
+              "sim.automation.v1.runtime_mode",
+              "sim.ego.v1.lane",
+              "sim.ego.v1.motion_valid",
+              "sim.ego.v1.speed_mps",
+              "sim.front_vehicle.v1.available",
+              "sim.front_vehicle.v1.closing_speed_mps",
+              "sim.front_vehicle.v1.gap_m",
+              "sim.front_vehicle.v1.ttc_s",
+              "sim.takeover.v1.events_fired",
+              "sim.takeover.v1.last_event",
+              "sim.takeover.v1.trial_state"
+            ]
+          },
+          {
+            "condition_digest": "7ba09132415fc12263c42314beb8feecd39c33850cb926d8dbaeae72e8d9fb31",
+            "config_digest": "833022e21440787c4f22196d07325cdc263b0a534aa04b8724748a2e4388ef9a",
+            "correlation_id": "56ade4202b004fecbe6582ea8ed22cfc",
+            "epoch": 28,
+            "error_category": "secret_echo",
+            "event_type": "error",
+            "latency_ms": 15.0,
+            "response_bytes": 0,
+            "schema": "llm_pda_llm_event_v1",
+            "selection_digest": "44fc52932438350c72478eab14c487cfd49f830175d531f8872b96e0798f0fbb",
+            "simulation_time_s": 0.700101,
+            "source_fields": [
+              "sim.automation.v1.active",
+              "sim.automation.v1.authority_epoch",
+              "sim.automation.v1.authority_source",
+              "sim.automation.v1.runtime_mode",
+              "sim.ego.v1.lane",
+              "sim.ego.v1.motion_valid",
+              "sim.ego.v1.speed_mps",
+              "sim.front_vehicle.v1.available",
+              "sim.front_vehicle.v1.closing_speed_mps",
+              "sim.front_vehicle.v1.gap_m",
+              "sim.front_vehicle.v1.ttc_s",
+              "sim.takeover.v1.events_fired",
+              "sim.takeover.v1.last_event",
+              "sim.takeover.v1.trial_state"
+            ]
+          }
+        ],
+        "world_after": {
+          "ego": 0.0,
+          "front": 51.201010000000004
+        },
+        "world_before": {
+          "ego": 0.0,
+          "front": 51.201010000000004
+        }
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:22.783173+00:00"
+    },
+    {
+      "expected": true,
+      "name": "transport_error_prepare",
+      "observed": {
+        "errors": [],
+        "ok": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:22.983821+00:00"
+    },
+    {
+      "expected": "drained, zero HMI/world mutation, exactly one request; malformed is validation reject, not timeout",
+      "name": "transport_error_rejected_no_hmi_world_mutation",
+      "observed": {
+        "call_delta": 1,
+        "correlation_id": "6cf6da93b28e4d7992c047aae41a5b11",
+        "drained": true,
+        "hmi_count": 0,
+        "malformed_validation_rejection": true,
+        "provider_events": [
+          {
+            "condition_digest": "7ba09132415fc12263c42314beb8feecd39c33850cb926d8dbaeae72e8d9fb31",
+            "config_digest": "833022e21440787c4f22196d07325cdc263b0a534aa04b8724748a2e4388ef9a",
+            "correlation_id": "6cf6da93b28e4d7992c047aae41a5b11",
+            "epoch": 32,
+            "event_type": "submit",
+            "request_bytes": 1890,
+            "schema": "llm_pda_llm_event_v1",
+            "selection_digest": "44fc52932438350c72478eab14c487cfd49f830175d531f8872b96e0798f0fbb",
+            "simulation_time_s": 0.706477,
+            "source_fields": [
+              "sim.automation.v1.active",
+              "sim.automation.v1.authority_epoch",
+              "sim.automation.v1.authority_source",
+              "sim.automation.v1.runtime_mode",
+              "sim.ego.v1.lane",
+              "sim.ego.v1.motion_valid",
+              "sim.ego.v1.speed_mps",
+              "sim.front_vehicle.v1.available",
+              "sim.front_vehicle.v1.closing_speed_mps",
+              "sim.front_vehicle.v1.gap_m",
+              "sim.front_vehicle.v1.ttc_s",
+              "sim.takeover.v1.events_fired",
+              "sim.takeover.v1.last_event",
+              "sim.takeover.v1.trial_state"
+            ]
+          },
+          {
+            "condition_digest": "7ba09132415fc12263c42314beb8feecd39c33850cb926d8dbaeae72e8d9fb31",
+            "config_digest": "833022e21440787c4f22196d07325cdc263b0a534aa04b8724748a2e4388ef9a",
+            "correlation_id": "6cf6da93b28e4d7992c047aae41a5b11",
+            "epoch": 32,
+            "error_category": "transport_error",
+            "event_type": "error",
+            "latency_ms": 16.0,
+            "response_bytes": 0,
+            "schema": "llm_pda_llm_event_v1",
+            "selection_digest": "44fc52932438350c72478eab14c487cfd49f830175d531f8872b96e0798f0fbb",
+            "simulation_time_s": 0.706477,
+            "source_fields": [
+              "sim.automation.v1.active",
+              "sim.automation.v1.authority_epoch",
+              "sim.automation.v1.authority_source",
+              "sim.automation.v1.runtime_mode",
+              "sim.ego.v1.lane",
+              "sim.ego.v1.motion_valid",
+              "sim.ego.v1.speed_mps",
+              "sim.front_vehicle.v1.available",
+              "sim.front_vehicle.v1.closing_speed_mps",
+              "sim.front_vehicle.v1.gap_m",
+              "sim.front_vehicle.v1.ttc_s",
+              "sim.takeover.v1.events_fired",
+              "sim.takeover.v1.last_event",
+              "sim.takeover.v1.trial_state"
+            ]
+          }
+        ],
+        "world_after": {
+          "ego": 0.0,
+          "front": 51.26477
+        },
+        "world_before": {
+          "ego": 0.0,
+          "front": 51.26477
+        }
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:23.606801+00:00"
+    },
+    {
+      "expected": true,
+      "name": "timeout_prepare",
+      "observed": {
+        "errors": [],
+        "ok": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:23.818956+00:00"
+    },
+    {
+      "expected": "drained, zero HMI/world mutation, exactly one request; malformed is validation reject, not timeout",
+      "name": "timeout_rejected_no_hmi_world_mutation",
+      "observed": {
+        "call_delta": 1,
+        "correlation_id": "6d3c4da9412f4bf19187eabc429027c9",
+        "drained": true,
+        "hmi_count": 0,
+        "malformed_validation_rejection": true,
+        "provider_events": [
+          {
+            "condition_digest": "7ba09132415fc12263c42314beb8feecd39c33850cb926d8dbaeae72e8d9fb31",
+            "config_digest": "833022e21440787c4f22196d07325cdc263b0a534aa04b8724748a2e4388ef9a",
+            "correlation_id": "6d3c4da9412f4bf19187eabc429027c9",
+            "epoch": 36,
+            "event_type": "submit",
+            "request_bytes": 1882,
+            "schema": "llm_pda_llm_event_v1",
+            "selection_digest": "44fc52932438350c72478eab14c487cfd49f830175d531f8872b96e0798f0fbb",
+            "simulation_time_s": 0.686206,
+            "source_fields": [
+              "sim.automation.v1.active",
+              "sim.automation.v1.authority_epoch",
+              "sim.automation.v1.authority_source",
+              "sim.automation.v1.runtime_mode",
+              "sim.ego.v1.lane",
+              "sim.ego.v1.motion_valid",
+              "sim.ego.v1.speed_mps",
+              "sim.front_vehicle.v1.available",
+              "sim.front_vehicle.v1.closing_speed_mps",
+              "sim.front_vehicle.v1.gap_m",
+              "sim.front_vehicle.v1.ttc_s",
+              "sim.takeover.v1.events_fired",
+              "sim.takeover.v1.last_event",
+              "sim.takeover.v1.trial_state"
+            ]
+          },
+          {
+            "condition_digest": "7ba09132415fc12263c42314beb8feecd39c33850cb926d8dbaeae72e8d9fb31",
+            "config_digest": "833022e21440787c4f22196d07325cdc263b0a534aa04b8724748a2e4388ef9a",
+            "correlation_id": "6d3c4da9412f4bf19187eabc429027c9",
+            "epoch": 36,
+            "event_type": "timeout",
+            "latency_ms": 157.0,
+            "schema": "llm_pda_llm_event_v1",
+            "selection_digest": "44fc52932438350c72478eab14c487cfd49f830175d531f8872b96e0798f0fbb",
+            "simulation_time_s": 0.686206,
+            "source_fields": [
+              "sim.automation.v1.active",
+              "sim.automation.v1.authority_epoch",
+              "sim.automation.v1.authority_source",
+              "sim.automation.v1.runtime_mode",
+              "sim.ego.v1.lane",
+              "sim.ego.v1.motion_valid",
+              "sim.ego.v1.speed_mps",
+              "sim.front_vehicle.v1.available",
+              "sim.front_vehicle.v1.closing_speed_mps",
+              "sim.front_vehicle.v1.gap_m",
+              "sim.front_vehicle.v1.ttc_s",
+              "sim.takeover.v1.events_fired",
+              "sim.takeover.v1.last_event",
+              "sim.takeover.v1.trial_state"
+            ],
+            "validation_code": "deadline_exceeded"
+          },
+          {
+            "condition_digest": "7ba09132415fc12263c42314beb8feecd39c33850cb926d8dbaeae72e8d9fb31",
+            "config_digest": "833022e21440787c4f22196d07325cdc263b0a534aa04b8724748a2e4388ef9a",
+            "correlation_id": "6d3c4da9412f4bf19187eabc429027c9",
+            "epoch": 36,
+            "event_type": "stale",
+            "latency_ms": 438.0,
+            "response_bytes": 721,
+            "schema": "llm_pda_llm_event_v1",
+            "selection_digest": "44fc52932438350c72478eab14c487cfd49f830175d531f8872b96e0798f0fbb",
+            "simulation_time_s": 0.686206,
+            "source_fields": [
+              "sim.automation.v1.active",
+              "sim.automation.v1.authority_epoch",
+              "sim.automation.v1.authority_source",
+              "sim.automation.v1.runtime_mode",
+              "sim.ego.v1.lane",
+              "sim.ego.v1.motion_valid",
+              "sim.ego.v1.speed_mps",
+              "sim.front_vehicle.v1.available",
+              "sim.front_vehicle.v1.closing_speed_mps",
+              "sim.front_vehicle.v1.gap_m",
+              "sim.front_vehicle.v1.ttc_s",
+              "sim.takeover.v1.events_fired",
+              "sim.takeover.v1.last_event",
+              "sim.takeover.v1.trial_state"
+            ],
+            "validation_code": "deadline_exceeded"
+          }
+        ],
+        "world_after": {
+          "ego": 0.0,
+          "front": 51.06206
+        },
+        "world_before": {
+          "ego": 0.0,
+          "front": 51.06206
+        }
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:24.797096+00:00"
+    },
+    {
+      "expected": true,
+      "name": "lifecycle_1_reset_prepare",
+      "observed": {
+        "errors": [],
+        "ok": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:24.956662+00:00"
+    },
+    {
+      "expected": "late result rejected, no HMI, writer finalized, one owned worker remains",
+      "name": "lifecycle_1_reset_late_rejected",
+      "observed": {
+        "drained": true,
+        "hmi_count": 0,
+        "logger_active": false,
+        "worker_alive": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:25.605931+00:00"
+    },
+    {
+      "expected": true,
+      "name": "lifecycle_1_abort_prepare",
+      "observed": {
+        "errors": [],
+        "ok": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:25.609932+00:00"
+    },
+    {
+      "expected": "late result rejected, no HMI, writer finalized, one owned worker remains",
+      "name": "lifecycle_1_abort_late_rejected",
+      "observed": {
+        "drained": true,
+        "hmi_count": 0,
+        "logger_active": false,
+        "worker_alive": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:26.129170+00:00"
+    },
+    {
+      "expected": true,
+      "name": "lifecycle_1_complete_prepare",
+      "observed": {
+        "errors": [],
+        "ok": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:26.136174+00:00"
+    },
+    {
+      "expected": "late result rejected, no HMI, writer finalized, one owned worker remains",
+      "name": "lifecycle_1_complete_late_rejected",
+      "observed": {
+        "drained": true,
+        "hmi_count": 0,
+        "logger_active": false,
+        "worker_alive": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:26.723021+00:00"
+    },
+    {
+      "expected": true,
+      "name": "lifecycle_2_reset_prepare",
+      "observed": {
+        "errors": [],
+        "ok": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:26.729024+00:00"
+    },
+    {
+      "expected": "late result rejected, no HMI, writer finalized, one owned worker remains",
+      "name": "lifecycle_2_reset_late_rejected",
+      "observed": {
+        "drained": true,
+        "hmi_count": 0,
+        "logger_active": false,
+        "worker_alive": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:27.235775+00:00"
+    },
+    {
+      "expected": true,
+      "name": "lifecycle_2_abort_prepare",
+      "observed": {
+        "errors": [],
+        "ok": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:27.239775+00:00"
+    },
+    {
+      "expected": "late result rejected, no HMI, writer finalized, one owned worker remains",
+      "name": "lifecycle_2_abort_late_rejected",
+      "observed": {
+        "drained": true,
+        "hmi_count": 0,
+        "logger_active": false,
+        "worker_alive": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:27.764005+00:00"
+    },
+    {
+      "expected": true,
+      "name": "lifecycle_2_complete_prepare",
+      "observed": {
+        "errors": [],
+        "ok": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:27.769507+00:00"
+    },
+    {
+      "expected": "late result rejected, no HMI, writer finalized, one owned worker remains",
+      "name": "lifecycle_2_complete_late_rejected",
+      "observed": {
+        "drained": true,
+        "hmi_count": 0,
+        "logger_active": false,
+        "worker_alive": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:28.352758+00:00"
+    },
+    {
+      "expected": true,
+      "name": "lifecycle_3_reset_prepare",
+      "observed": {
+        "errors": [],
+        "ok": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:28.358264+00:00"
+    },
+    {
+      "expected": "late result rejected, no HMI, writer finalized, one owned worker remains",
+      "name": "lifecycle_3_reset_late_rejected",
+      "observed": {
+        "drained": true,
+        "hmi_count": 0,
+        "logger_active": false,
+        "worker_alive": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:28.878485+00:00"
+    },
+    {
+      "expected": true,
+      "name": "lifecycle_3_abort_prepare",
+      "observed": {
+        "errors": [],
+        "ok": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:28.881985+00:00"
+    },
+    {
+      "expected": "late result rejected, no HMI, writer finalized, one owned worker remains",
+      "name": "lifecycle_3_abort_late_rejected",
+      "observed": {
+        "drained": true,
+        "hmi_count": 0,
+        "logger_active": false,
+        "worker_alive": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:29.412142+00:00"
+    },
+    {
+      "expected": true,
+      "name": "lifecycle_3_complete_prepare",
+      "observed": {
+        "errors": [],
+        "ok": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:29.417648+00:00"
+    },
+    {
+      "expected": "late result rejected, no HMI, writer finalized, one owned worker remains",
+      "name": "lifecycle_3_complete_late_rejected",
+      "observed": {
+        "drained": true,
+        "hmi_count": 0,
+        "logger_active": false,
+        "worker_alive": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:30.003901+00:00"
+    },
+    {
+      "expected": true,
+      "name": "throttle_prepare",
+      "observed": {
+        "errors": [],
+        "ok": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:30.009906+00:00"
+    },
+    {
+      "expected": "second submission rejected without queue growth",
+      "name": "single_inflight_throttle",
+      "observed": {
+        "calls_after": 19,
+        "calls_before": 19,
+        "job_queue_size": 0,
+        "second_result": false
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:30.482647+00:00"
+    },
+    {
+      "expected": "zero worker/writer/subscription leaks after repeated cycles",
+      "name": "repeated_lifecycle_zero_resource_leaks",
+      "observed": {
+        "diagnostic_stream": "None",
+        "logger_active": false,
+        "shutdown_elapsed_s": 0.0013901000002078945,
+        "subscription": "None",
+        "workers": []
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:24:30.641232+00:00"
+    }
+  ],
+  "evidence_path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0020\\qa_cycle_0\\tier4_kit\\20260929T182411263Z-4bed4cef8fbe40d78f0a12a3debc62a0\\task_0017_evidence.json",
+  "exception": null,
+  "finished_utc": "2026-09-29T18:24:30.910924+00:00",
+  "run_id": "20260929T182411263Z-4bed4cef8fbe40d78f0a12a3debc62a0",
+  "schema": "llm_pda_task_0017_kit_probe_cycle_9_v1",
+  "started_utc": "2026-09-29T18:24:16.620752+00:00",
+  "status": "PASS",
+  "tier": 4
+}

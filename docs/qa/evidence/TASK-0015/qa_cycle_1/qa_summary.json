@@ -1,0 +1,83 @@
+{
+  "schema": "llm_pda_task_qa_summary_v1",
+  "task_id": "TASK-0015",
+  "qa_cycle": 1,
+  "verdict": "FAIL",
+  "classification_recommendation": "TEST_ERROR",
+  "strict_stop_tier": 4,
+  "pre_qa": {
+    "result": "PRE_QA_READY",
+    "anchor_digest_expected": "9a3b17f18096650f34f8d5f9effae1dc8d2d4aa2f20c8bdcda08422927ac529b",
+    "anchor_digest_actual": "9a3b17f18096650f34f8d5f9effae1dc8d2d4aa2f20c8bdcda08422927ac529b",
+    "candidate_obligation_digest": "190801ff4d4254fdcedb1d2a59ca427c8e33c5b5f8ca78ef9905f3be17dbe87c",
+    "required_obligations_passed": 48,
+    "candidate_fingerprint_aggregate": "a6c583da099a7b67be86191015c02d202f8af7fe8700aa36ada2c11efabe41f4",
+    "scope_exact_match": true,
+    "protected_diff": [],
+    "evidence": "independent_reuse_verification.json"
+  },
+  "tier_1": {
+    "status": "PASS_REUSED",
+    "source_cycle": 0,
+    "source_commit": "d38f29ae01b1c670eeb8e90c6ed005a7ba93ff23",
+    "release_blocking_commands": 4,
+    "unit_tests": 221,
+    "scope_diff_integrity": "PASS",
+    "reason": "Researcher-directed reuse after independent exact candidate, scope, anchor, obligation, and protected-diff verification; Tier 1 was not rerun."
+  },
+  "tier_2": {
+    "status": "PASS_REUSED",
+    "source_cycle": 0,
+    "source_commit": "d38f29ae01b1c670eeb8e90c6ed005a7ba93ff23",
+    "run_id": "20260919T195254744Z-24de53abb6824fc98ab02047aa889b22",
+    "probe_checks": 10,
+    "process_exit_code": 0,
+    "forced_termination": false,
+    "reason": "Researcher-directed reuse because the exact runtime candidate and Kit/experience paths were unchanged; Tier 2 was not rerun."
+  },
+  "corrected_failure": {
+    "status": "PASS",
+    "run_id": "20260919T201900815Z-43fbe14af39249819fd4f7c694a2f585",
+    "checks": 3,
+    "corrected_check": "reset_during_hmi_deterministic_cleanup",
+    "process_exit_code": 0,
+    "forced_termination": false
+  },
+  "tier_3": {
+    "status": "PASS",
+    "run_id": "20260919T201919786Z-f5a3399076114f6ab9685944ded81b93",
+    "task_checks": 26,
+    "baseline_regression_checks": 10,
+    "process_exit_code": 0,
+    "forced_termination": false,
+    "unexpected_error_count": 0
+  },
+  "tier_4": {
+    "status": "FAIL",
+    "run_id": "20260919T202118661Z-78f0739271084dfa96bd484fed8b73ea",
+    "checks_passed_before_stop": 14,
+    "failed_check": "reenable_no_duplicate_ui_or_callback",
+    "expected": "one new ScenarioEditor, one visible window, and one update subscription",
+    "observed": {
+      "enable": true,
+      "editors": 0,
+      "windows": 1
+    },
+    "failure": "The QA probe retained the pre-disable scenario_editor module/class reference and used isinstance after extension unload/re-import. Kit logged successful extension startup and one visible window existed, but the stale class identity could not discover the new editor instance. The independently executed Tier 3 baseline disable/re-enable ownership check passed in the same QA cycle.",
+    "process_exit_code": 1,
+    "forced_termination": false,
+    "remaining_check": {
+      "name": "repeated_reenable_single_owner",
+      "status": "NOT_EXECUTED",
+      "reason": "Strict stop at first new Tier 4 failure"
+    }
+  },
+  "final_confidence_smoke": {
+    "status": "OMITTED_BY_RESEARCHER_DIRECTION",
+    "reason": "A final smoke would rerun Tier 2, which the researcher explicitly directed QA not to rerun for the unchanged candidate."
+  },
+  "post_run_integrity": {
+    "status": "PASS",
+    "evidence": "post_run_integrity.json"
+  }
+}

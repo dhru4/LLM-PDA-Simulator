@@ -1,0 +1,49 @@
+{
+  "schema": "llm_pda_qa_summary_v1",
+  "task_id": "TASK-0017",
+  "qa_cycle": 2,
+  "run_id": "TASK-0017-QA2-20260919T172417-07:00",
+  "verdict": "FAIL",
+  "classification_recommendation": "TEST_ERROR",
+  "failed_tier": 3,
+  "gate": {
+    "status": "PRE_QA_READY",
+    "anchor_sha256": "0cc504e99b21b9683be2697dcb6b721a3539523bd98dd6c25f0efc80426f8d14",
+    "candidate_obligation_digest": "e073f185af1698d1152c707ae2156f198f46a99d9b1a539f1e3a8a76547b0aad",
+    "obligations_passed": 23
+  },
+  "tiers": {
+    "tier_1": {
+      "status": "PASS",
+      "full_unittest_count": 234,
+      "zip_sha256": "8ca8a9cd6fe516a6c1d79f141dc9ee1a686f3d8d66aabdeec737a7e3cca33060"
+    },
+    "tier_2": {
+      "status": "PASS",
+      "runtime_run_id": "20260920T002612824Z-6235b715d2df404da87568d4321aefe5"
+    },
+    "tier_3": {
+      "status": "FAIL",
+      "runtime_run_id": "20260920T003433065Z-3952878316224dc78532aaf1584ecbaf",
+      "failed_check": "baseline_ttc_event_sequence",
+      "expected": "AUTO -> HAZARD/TOR -> MANUAL -> COMPLETE",
+      "observed": {
+        "state": "HAZARD",
+        "fired_event_ids": ["lead_brake"],
+        "simulation_time_s": 40.043881,
+        "final_front_gap_m": 62.78,
+        "final_front_closing_speed_mps": -0.32
+      },
+      "cause": "The QA-only probe moved the lead-brake event from 6.0 s to 0.25 s. The front vehicle decelerated while the ego was still nearly stationary, then remained faster and pulled away, so the probe setup made the TTC trigger unreachable. Candidate implementation was not implicated."
+    },
+    "tier_4": {
+      "status": "NOT_EXECUTED",
+      "reason": "Strict tier ordering stopped cycle 2 at the Tier 3 QA-test failure."
+    }
+  },
+  "raw_evidence": {
+    "root": "docs/qa/evidence/TASK-0017/qa_cycle_2/",
+    "tier_2": "docs/qa/evidence/TASK-0017/qa_cycle_2/tier2_smoke/20260920T002612824Z-6235b715d2df404da87568d4321aefe5/",
+    "tier_3": "docs/qa/evidence/TASK-0017/qa_cycle_2/tier3_kit/20260920T003433065Z-3952878316224dc78532aaf1584ecbaf/"
+  }
+}

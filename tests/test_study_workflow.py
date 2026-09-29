@@ -221,16 +221,19 @@ class WorkflowTests(unittest.TestCase):
         if report["checks"]["saved_scene"]["status"] == "unavailable":
             self.assertFalse(report["ok"])
 
-    def test_gui_has_real_visibility_and_guarded_legacy_callbacks(self):
+    def test_gui_no_longer_constructs_programmatic_workflow_surface(self):
         tree = ast.parse((MODULE_DIR/"scenario_editor.py").read_text())
         methods = {n.name:n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
-        role_source = ast.unparse(methods["set_application_role"])
-        self.assertIn("researcher_frame.visible", role_source)
-        self.assertIn("readonly_frame.visible", role_source)
-        for name in ("_on_start","_on_save","_on_load","_on_save_condition","_on_load_condition",
-            "_on_preview_condition","_on_clear_hmi","_on_next_trial"):
-            self.assertIn("_require_legacy_authoring", ast.unparse(methods[name]))
-        self.assertIn("StudyWorkflow", ast.unparse(methods["_ensure_manager"]))
+        imported = {
+            (node.module, alias.name)
+            for node in ast.walk(tree)
+            if isinstance(node, ast.ImportFrom)
+            for alias in node.names
+        }
+        self.assertNotIn(("study_workflow", "StudyWorkflow"), imported)
+        self.assertNotIn("set_application_role", methods)
+        self.assertNotIn("_study_action", methods)
+        self.assertIn("StudyService.for_stage", ast.unparse(methods["_ensure_manager"]))
 
 if __name__ == "__main__":
     unittest.main()

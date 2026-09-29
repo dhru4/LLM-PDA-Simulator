@@ -342,6 +342,10 @@ class PlatformRuntime:
             self._accept("compatibility_prepare", RuntimeState.ARMED)
         return result
 
+    def compatibility_load_personalization_context(self, raw_context: Any) -> str:
+        self._require_state("load_personalization_context", (RuntimeState.ARMED, RuntimeState.FINALIZED, RuntimeState.ABORTED))
+        return self._require_manager().load_personalization_context(raw_context)
+
     def compatibility_start(self, experiment_context: Optional[dict[str, Any]] = None) -> Any:
         self._require_state("start", (RuntimeState.ARMED,))
         manager = self._require_manager()

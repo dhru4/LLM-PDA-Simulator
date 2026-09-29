@@ -1,8 +1,10 @@
 import unittest
+from types import SimpleNamespace
 from _bootstrap import import_pure
 
 cm = import_pure("condition_model")
 wd = import_pure("warning_decision")
+contracts = import_pure("external_llm_contracts")
 
 
 class DummyProvider:
@@ -15,6 +17,13 @@ class DummyProvider:
             },
             "provider_metadata": {"test": True},
         }
+
+
+class DummyAsyncProvider:
+    def begin(self, **_kwargs):
+        return True
+    def poll(self, **_kwargs):
+        return None
 
 
 class WarningDecisionTests(unittest.TestCase):
@@ -60,6 +69,44 @@ class WarningDecisionTests(unittest.TestCase):
         self.assertEqual(plan["message"]["text"], "PERSONALIZED")
         self.assertEqual(plan["modalities"]["tactile"]["intensity"], original)
         self.assertEqual(plan["provenance"]["message_source"], "dummy")
+
+    def test_typed_external_completion_is_rechecked_and_creates_one_plan(self):
+        condition = cm.deep_copy_default_condition()
+        condition["condition_id"] = "external"
+        condition["decision"].update({
+            "provider_id": "external.test", "personalize_delivery": False,
+            "personalize_message": True,
+        })
+        condition = cm.normalize_condition(condition)
+        mgr = wd.WarningDecisionManager()
+        mgr.register_provider("external.test", DummyAsyncProvider())
+        base = mgr._base_plan(condition, 2.0, "tor")
+        base["provenance"].update({"personalize_message": True})
+        completion = SimpleNamespace(
+            provider_id="external.test", base_plan=base, condition=condition,
+            scopes={"delivery": False, "message": True},
+            proposal=contracts.DecisionProposalV1.create(message={"text": "VALIDATED"}),
+            correlation_id="corr", epoch=2,
+            condition_digest=contracts.canonical_digest(condition),
+        )
+        plan = mgr.complete_external(completion, condition)
+        self.assertEqual(plan["message"]["text"], "VALIDATED")
+        self.assertEqual(plan["provenance"]["decision_provider"], "external.test")
+        self.assertEqual(mgr.last_plan, plan)
+
+    def test_external_completion_cannot_bypass_typed_gate(self):
+        condition = cm.deep_copy_default_condition()
+        condition["condition_id"] = "external"
+        condition["decision"].update({"provider_id": "external.test", "personalize_message": True})
+        condition = cm.normalize_condition(condition)
+        mgr = wd.WarningDecisionManager()
+        mgr.register_provider("external.test", DummyAsyncProvider())
+        completion = SimpleNamespace(
+            provider_id="external.test", proposal={"message": {"text": "BAD"}},
+            condition_digest=contracts.canonical_digest(condition), scopes={"delivery": False, "message": True},
+        )
+        with self.assertRaises(RuntimeError):
+            mgr.complete_external(completion, condition)
 
 
 if __name__ == "__main__":

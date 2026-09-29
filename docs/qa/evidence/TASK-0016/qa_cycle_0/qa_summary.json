@@ -1,0 +1,67 @@
+{
+  "schema": "llm_pda_task_0016_qa_summary_v1",
+  "task_id": "TASK-0016",
+  "qa_cycle": 0,
+  "verdict": "PASS",
+  "classification": "NONE",
+  "completed_utc": "2026-09-19T22:02:01.6086654Z",
+  "pre_qa": {
+    "result": "PRE_QA_READY",
+    "anchor_canonical_sha256": "e62f9d90b1f9a92babfe03ab1debd5d44ac238c6da7b45b61c39790c0cbf1e4e",
+    "approval_tuple": {
+      "task_id": "TASK-0016",
+      "task_revision": "TASK-0016-R1",
+      "trust_design_revision": "TASK-0016-DESIGN-V1",
+      "source_commit": "e05d3e72acc33318dba1b81f0978cc27b1430031",
+      "researcher_approval_reference": "TASK-0016-RESEARCHER-APPROVAL-2026-09-19"
+    },
+    "required_obligations": 51,
+    "evidence": "pre_qa_independent.log"
+  },
+  "tier1": {
+    "status": "PASS",
+    "validate_project": 0,
+    "validate_usd_paths": 0,
+    "unit_tests": 234,
+    "focused_tests": 29,
+    "build_extension": 0,
+    "scope_pass": true,
+    "protected_paths_unchanged": 30
+  },
+  "tier2": {
+    "status": "PASS",
+    "run_id": "20260919T214347298Z-b0078415871b405ab6e0dfa3a64df184",
+    "kit_version": "110.2.0+feature.342835.698af100.gl",
+    "evidence": "tier2_smoke/20260919T214347298Z-b0078415871b405ab6e0dfa3a64df184"
+  },
+  "tier3": {
+    "status": "PASS",
+    "run_id": "20260919T215446425Z-fe05f4bb96674443b4abb678b27c3488",
+    "checks": 46,
+    "failed_checks": 0,
+    "unexpected_errors": 0,
+    "evidence": "tier3_kit/20260919T215446425Z-fe05f4bb96674443b4abb678b27c3488"
+  },
+  "tier4": {
+    "status": "PASS",
+    "run_id": "20260919T220032268Z-47118a05cb894dec93ce80a61cdd6946",
+    "checks": 27,
+    "failed_checks": 0,
+    "unexpected_errors": 0,
+    "evidence": "tier4_kit/20260919T220032268Z-47118a05cb894dec93ce80a61cdd6946",
+    "expanded_from_run": "20260919T215623140Z-dce2051f2a384e218cba2479692ff852"
+  },
+  "superseded_qa_probe_attempts": [
+    {
+      "run_id": "20260919T215151876Z-9673ed59439c4d5b80ed832580d8a8cf",
+      "classification": "TEST_ERROR",
+      "reason": "QA-only probe referenced nonexistent logger inspection attribute; no candidate assertion failed"
+    },
+    {
+      "run_id": "20260919T215329393Z-67878b16ce2d4addb1f16cb764d4999d",
+      "classification": "TEST_ERROR",
+      "reason": "Imported Task 15 helper auto-started a background main task; 46 candidate checks passed and no candidate assertion failed"
+    }
+  ],
+  "raw_evidence_root": "docs/qa/evidence/TASK-0016/qa_cycle_0"
+}

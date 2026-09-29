@@ -9,6 +9,11 @@
 | Scenarios | JSON parses; old schema normalization does not silently enable events |
 | Conditions | JSON parses and validates under fixed provider |
 | WarningPlan | Fixed provenance and provider-scope isolation |
+| External LLM contracts | Canonical bounded request, strict response, correlation/epoch/deadline/scope gate |
+| External sources | Deterministic selection/adapters; future-source registration without core changes |
+| External transport | HTTPS/loopback policy, timeout/size/content failures, no retry, secret redaction |
+| External lifecycle | One in-flight worker; reset/abort/complete/shutdown stale rejection and bounded join |
+| External logging | Typed redacted events, no raw payload/endpoint/credential, non-overwriting diagnostics |
 | TTC/event timing | TOR and after-event timing deterministic |
 | State machine | READY -> AUTO -> HAZARD -> TOR -> MANUAL -> COMPLETE |
 | USD interface | Required prim names/paths present in saved USDA |
@@ -58,6 +63,12 @@ At minimum for an affected full release verify:
 10. disabling/re-enabling the extension leaves no active old callbacks;
 11. every task-specific acceptance criterion is tested;
 12. relevant edge/adversarial scenarios are tested.
+
+For an affected external-provider candidate also verify that fixed/no-warning Conditions submit zero network
+requests; outgoing TOR-frame observations contain exactly selected fields; Kit updates continue during a
+delayed request; delivery-only and message-only responses each produce exactly one authorized WarningPlan;
+malformed/large/wrong-ID/late/scope/world-command/secret-echo responses produce no HMI or world mutation; and
+three reset/abort/disable cycles release all workers, connections, writers, and stale completions.
 
 A required runtime test marked `NOT_EXECUTED` blocks QA PASS.
 

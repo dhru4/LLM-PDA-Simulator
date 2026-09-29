@@ -1,0 +1,28 @@
+{
+  "schema": "llm_pda_pre_qa_anchor_v1",
+  "task_id": "TASK-0019",
+  "task_revision": "TASK-0019-R1",
+  "trust_design_revision": "PRE_QA_TRUST_V1",
+  "source_commit": "47a1938cd719f9b86b09698d5bf2d873ea9fdf66",
+  "researcher_approval_reference": "TASK-0019-RESEARCHER-REQUEST-2026-09-29",
+  "obligations": [
+    {"requirement_id":"PREQA-001","description":"Pure versioned personalization and scenario preparation contracts exist","verification_type":"file_exists","target":"extension/llm_pda.simulator/llm_pda_simulator/personalization_context.py","required":true},
+    {"requirement_id":"PREQA-002","description":"Personalization and scenario preparation deterministic tests pass","verification_type":"test_passes","target":"discover:tests/test_personalization_context.py","required":true},
+    {"requirement_id":"PREQA-003","description":"External source selection and request minimization regression passes","verification_type":"test_passes","target":"discover:tests/test_external_llm_sources.py","required":true},
+    {"requirement_id":"PREQA-004","description":"External provider lifecycle and selected-source rejection regression passes","verification_type":"test_passes","target":"discover:tests/test_external_llm_provider.py","required":true},
+    {"requirement_id":"PREQA-005","description":"Scenario manager preparation and lifecycle seam regression passes","verification_type":"test_passes","target":"tests.test_scenario_manager_seams","required":true},
+    {"requirement_id":"PREQA-006","description":"Study service preparation facade regression passes","verification_type":"test_passes","target":"tests.test_study_service","required":true},
+    {"requirement_id":"PREQA-007","description":"Trial logger provenance and non-overwrite regression passes","verification_type":"test_passes","target":"tests.test_experiment_logger","required":true},
+    {"requirement_id":"PREQA-008","description":"Researcher external selection binding regression passes","verification_type":"test_passes","target":"discover:tests/test_researcher_external_llm.py","required":true},
+    {"requirement_id":"PREQA-009","description":"Saved experiment configuration selection regression passes","verification_type":"test_passes","target":"tests.test_experiment_configuration","required":true},
+    {"requirement_id":"PREQA-010","description":"Condition authorization and warning safety boundary remain unchanged","verification_type":"path_unchanged","target":"extension/llm_pda.simulator/llm_pda_simulator/warning_decision.py","required":true,"reference":"47a1938cd719f9b86b09698d5bf2d873ea9fdf66"},
+    {"requirement_id":"PREQA-011","description":"Scenario scientific schema remains unchanged","verification_type":"path_unchanged","target":"extension/llm_pda.simulator/llm_pda_simulator/scenario_model.py","required":true,"reference":"47a1938cd719f9b86b09698d5bf2d873ea9fdf66"},
+    {"requirement_id":"PREQA-012","description":"Read-only perception remains unchanged","verification_type":"path_unchanged","target":"extension/llm_pda.simulator/llm_pda_simulator/perception.py","required":true,"reference":"47a1938cd719f9b86b09698d5bf2d873ea9fdf66"},
+    {"requirement_id":"PREQA-013","description":"PhysX ego controller remains unchanged","verification_type":"path_unchanged","target":"extension/llm_pda.simulator/llm_pda_simulator/ego_controller.py","required":true,"reference":"47a1938cd719f9b86b09698d5bf2d873ea9fdf66"},
+    {"requirement_id":"PREQA-014","description":"Deterministic traffic provider remains unchanged","verification_type":"path_unchanged","target":"extension/llm_pda.simulator/llm_pda_simulator/traffic_provider.py","required":true,"reference":"47a1938cd719f9b86b09698d5bf2d873ea9fdf66"},
+    {"requirement_id":"PREQA-015","description":"HMI execution backend remains unchanged","verification_type":"path_unchanged","target":"extension/llm_pda.simulator/llm_pda_simulator/hmi.py","required":true,"reference":"47a1938cd719f9b86b09698d5bf2d873ea9fdf66"},
+    {"requirement_id":"PREQA-016","description":"Saved USD scene remains unchanged","verification_type":"path_unchanged","target":"scenes/highway_v4_physics.usda","required":true,"reference":"47a1938cd719f9b86b09698d5bf2d873ea9fdf66"},
+    {"requirement_id":"PREQA-017","description":"External transport and credential boundary remain unchanged","verification_type":"path_unchanged","target":"extension/llm_pda.simulator/llm_pda_simulator/external_llm_connector.py","required":true,"reference":"47a1938cd719f9b86b09698d5bf2d873ea9fdf66"},
+    {"requirement_id":"PREQA-018","description":"Pre-QA trust harness remains unchanged","verification_type":"path_unchanged","target":"tools/qa/qa_harness.py","required":true,"reference":"47a1938cd719f9b86b09698d5bf2d873ea9fdf66"}
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "schema": "llm_pda_task_0017_cycle10_coverage_provenance_v1",
+  "candidate_aggregate_sha256": "8ed3ab53b9370b04edffb586f3ae6345b5c7ac1ddb193b78c20b346a6758023d",
+  "candidate_file_count": 131,
+  "candidate_pre_post_exact": true,
+  "sources": {
+    "tier_1": {
+      "status": "PASS_REUSED",
+      "cycle": 4,
+      "unit_tests": 234,
+      "release_blockers": 4
+    },
+    "tier_2": {
+      "status": "PASS_REUSED",
+      "cycle": 4,
+      "run_id": "20260920T005517276Z-31efb002e57947e7ae3ebf89735413b7",
+      "checks": 10
+    },
+    "tier_3_baseline_feature": {
+      "status": "PASS_REUSED",
+      "cycle": 8,
+      "run_id": "20260920T023419801Z-d753aa9bbf754381a4c14e5c904ffc64",
+      "checks": 44
+    },
+    "tier_3_actual_http": {
+      "status": "PASS",
+      "cycle": 10,
+      "run_id": "20260920T031706136Z-d265bd70d82a4dcbb60d691fe8cfb9a5",
+      "checks": 16,
+      "connector": "JsonHttpConnector",
+      "endpoint": "literal 127.0.0.1 ephemeral-port deterministic gateway"
+    },
+    "tier_4_checkpoint": {
+      "status": "PASS_REUSED_CHECKPOINT",
+      "cycle": 9,
+      "run_id": "20260920T024211558Z-2742fed222af44b5afe2d1ad7d163dca",
+      "recorded_pass_checks": 42,
+      "wrapper_status": "FAIL after checkpoint due QA setup exception",
+      "candidate_assertion_failures": 0
+    },
+    "tier_4_remainder": {
+      "status": "PASS",
+      "cycle": 10,
+      "run_id": "20260920T031125181Z-823bd2a17cb440cab87fe97761fcf3bf",
+      "checks": 9
+    }
+  },
+  "coverage": {
+    "minimal_real_kit_smoke_stage_play_stop_reopen_lifecycle": "tier_2",
+    "physx_traffic_perception_ttc_tor_manual_complete_hmi_logger_reset_nonoverwrite": "tier_3_baseline_feature",
+    "fixed_disabled_zero_network": "tier_3_baseline_feature",
+    "actual_http_current_tor_frame_schema_nonblocking_exactly_one_hmi_logging": "tier_3_actual_http",
+    "malformed_oversize_wrong_ids_scope_world_command_secret_echo_transport_timeout": "tier_4_checkpoint",
+    "reset_abort_complete_stale_rejection_three_rounds": "tier_4_checkpoint",
+    "single_inflight_and_repeated_resource_cleanup": "tier_4_checkpoint",
+    "minimum_interval_rate_throttle_and_isolated_cleanup": "tier_4_remainder",
+    "disable_reenable_inflight_stale_and_three_clean_cycles": "tier_4_remainder",
+    "credential_canary_logs_config_plan_zip": ["tier_3_baseline_feature", "tier_3_actual_http"],
+    "bounded_provider_http_server_worker_writer_subscription_shutdown": ["tier_3_baseline_feature", "tier_3_actual_http", "tier_4_remainder"]
+  },
+  "not_executed_required_checks": [],
+  "all_required_coverage_complete": true
+}

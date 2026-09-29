@@ -1,0 +1,27 @@
+{
+  "schema": "llm_pda_task_0017_cycle_4_fixture_design_v1",
+  "run_id": "TASK-0017-QA4-20260919T175428-07:00",
+  "state_sequence": {
+    "mechanism": "actual EventScheduler time triggers -> ScenarioManager mark_hazard/trigger_tor/complete_trial",
+    "lead_brake_time_s": 0.5,
+    "tor_time_s": 1.5,
+    "completion_after_tor_s": 1.0,
+    "expected_states": [
+      "READY",
+      "AUTOMATED_DRIVING",
+      "HAZARD",
+      "TOR",
+      "MANUAL_DRIVING",
+      "COMPLETE"
+    ]
+  },
+  "ttc": {
+    "mechanism": "real target-Kit PhysX ego plus deterministic kinematic stationary CenterFrontVehicle and read-only PerceptionManager",
+    "initial_bumper_gap_m": 8.0,
+    "front_speed_mps": 0.0,
+    "threshold_s": 5.0,
+    "analytic_crossing_condition": "ego longitudinal speed > gap / threshold = 1.6 m/s, with positive gap and closing speed",
+    "events": []
+  },
+  "repository_files_modified": false
+}

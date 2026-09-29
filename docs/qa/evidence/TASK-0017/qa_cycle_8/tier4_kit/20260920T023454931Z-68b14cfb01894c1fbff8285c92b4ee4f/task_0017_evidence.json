@@ -1,0 +1,66 @@
+{
+  "checks": [
+    {
+      "expected": true,
+      "name": "scene_open",
+      "observed": "(True, '')",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-20T02:35:01.011913+00:00"
+    },
+    {
+      "expected": true,
+      "name": "stage_available",
+      "observed": "Usd.Stage.Open(rootLayer=Sdf.Find('D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda'), sessionLayer=Sdf.Find('anon:000005816C0F0D00'), pathResolverContext=<invalid repr>)",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-20T02:35:01.122498+00:00"
+    },
+    {
+      "expected": true,
+      "name": "repository_extension_enabled",
+      "observed": "llm_pda.simulator-0.8.0",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-20T02:35:01.122498+00:00"
+    },
+    {
+      "expected": true,
+      "name": "malformed_prepare",
+      "observed": {
+        "errors": [],
+        "ok": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-20T02:35:01.211073+00:00"
+    },
+    {
+      "expected": "drained, zero HMI/world mutation, exactly one request",
+      "name": "malformed_rejected_no_hmi_world_mutation",
+      "observed": {
+        "call_delta": 1,
+        "drained": true,
+        "hmi_count": 0,
+        "world_after": {
+          "ego": 0.0,
+          "front": 47.72055
+        },
+        "world_before": {
+          "ego": 0.01816870927810669,
+          "front": 47.72055
+        }
+      },
+      "status": "FAIL",
+      "timestamp_utc": "2026-09-20T02:35:01.513846+00:00"
+    }
+  ],
+  "evidence_path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0017\\qa_cycle_8\\tier4_kit\\20260920T023454931Z-68b14cfb01894c1fbff8285c92b4ee4f\\task_0017_evidence.json",
+  "exception": {
+    "message": "malformed_rejected_no_hmi_world_mutation failed: observed={'drained': True, 'hmi_count': 0, 'world_before': {'ego': 0.01816870927810669, 'front': 47.72055}, 'world_after': {'ego': 0.0, 'front': 47.72055}, 'call_delta': 1}",
+    "traceback": "Traceback (most recent call last):\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0017/qa_cycle_8/task_0017_kit_probe.py\", line 845, in run\n    await run_tier4(app, stage, root, evidence, modules)\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0017/qa_cycle_8/task_0017_kit_probe.py\", line 638, in run_tier4\n    await run_rejection_case(app, manager, fixture, scenario, condition, mode, evidence)\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0017/qa_cycle_8/task_0017_kit_probe.py\", line 621, in run_rejection_case\n    record(evidence, f\"{mode}_rejected_no_hmi_world_mutation\", drained and len(manager.hmi.history) == 0 and world_before == world_after and fixture.calls == calls_before + 1, \"drained, zero HMI/world mutation, exactly one request\", {\"drained\": drained, \"hmi_count\": len(manager.hmi.history), \"world_before\": world_before, \"world_after\": world_after, \"call_delta\": fixture.calls-calls_before})\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0017/qa_cycle_8/task_0017_kit_probe.py\", line 52, in record\n    raise ProbeFailure(f\"{name} failed: observed={observed!r}\")\nProbeFailure: malformed_rejected_no_hmi_world_mutation failed: observed={'drained': True, 'hmi_count': 0, 'world_before': {'ego': 0.01816870927810669, 'front': 47.72055}, 'world_after': {'ego': 0.0, 'front': 47.72055}, 'call_delta': 1}\n",
+    "type": "ProbeFailure"
+  },
+  "finished_utc": "2026-09-20T02:35:01.773571+00:00",
+  "run_id": "20260920T023454931Z-68b14cfb01894c1fbff8285c92b4ee4f",
+  "schema": "llm_pda_task_0017_kit_probe_cycle_8_v1",
+  "started_utc": "2026-09-20T02:35:00.322350+00:00",
+  "status": "FAIL",
+  "tier": 4
+}

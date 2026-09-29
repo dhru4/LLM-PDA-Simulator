@@ -1,0 +1,73 @@
+{
+  "schema": "llm_pda_qa_summary_v1",
+  "task_id": "TASK-0017",
+  "qa_cycle": 8,
+  "continuation": "human-reviewed continuation 4",
+  "verdict": "FAIL",
+  "classification_recommendation": "TEST_ERROR",
+  "failed_tier": 4,
+  "candidate_fingerprint": {
+    "aggregate_sha256": "8ed3ab53b9370b04edffb586f3ae6345b5c7ac1ddb193b78c20b346a6758023d",
+    "file_count": 131,
+    "matches_cycle_7": true,
+    "pre_post_match": true
+  },
+  "gate": {
+    "reused_initial_status": "PRE_QA_READY",
+    "final_status": "PRE_QA_READY",
+    "anchor_sha256": "0cc504e99b21b9683be2697dcb6b721a3539523bd98dd6c25f0efc80426f8d14",
+    "candidate_obligation_digest": "e073f185af1698d1152c707ae2156f198f46a99d9b1a539f1e3a8a76547b0aad",
+    "obligations_passed": 23
+  },
+  "tiers": {
+    "tier_1": {
+      "status": "PASS_REUSED",
+      "provenance": "qa_cycle_4",
+      "full_unittest_count": 234,
+      "zip_sha256": "8ca8a9cd6fe516a6c1d79f141dc9ee1a686f3d8d66aabdeec737a7e3cca33060"
+    },
+    "tier_2": {
+      "status": "PASS_REUSED",
+      "provenance": "qa_cycle_4",
+      "runtime_run_id": "20260920T005517276Z-31efb002e57947e7ae3ebf89735413b7"
+    },
+    "tier_3": {
+      "status": "PASS",
+      "runtime_run_id": "20260920T023419801Z-d753aa9bbf754381a4c14e5c904ffc64",
+      "passed_check_count": 44,
+      "failed_check_count": 0,
+      "corrected_tor_releases_to_manual": "PASS"
+    },
+    "tier_4": {
+      "status": "FAIL",
+      "runtime_run_id": "20260920T023454931Z-68b14cfb01894c1fbff8285c92b4ee4f",
+      "passed_check_count": 4,
+      "failed_check_count": 1,
+      "failed_check": "malformed_rejected_no_hmi_world_mutation",
+      "observed": {
+        "drained": true,
+        "hmi_count": 0,
+        "request_call_delta": 1,
+        "ego_z_before_m": 0.01816870927810669,
+        "ego_z_after_m": 0.0,
+        "front_z_before_m": 47.72055,
+        "front_z_after_m": 47.72055
+      },
+      "candidate_failure_established": false,
+      "assessment_basis": "The comparison spans a playing-to-stopped timeline transition, so the 0.0181687 m ego delta cannot be attributed to malformed-response handling. Rejection drain, zero HMI, and exactly one request passed.",
+      "remaining_required_checks": "NOT_EXECUTED",
+      "timeout_rejection_runtime_status": "NOT_EXECUTED",
+      "timeout_rejection_configuration_timeout_s": 0.15
+    }
+  },
+  "qa_probe": {
+    "authorized_fix": "Assert canonical MANUAL_DRIVING after TOR instead of MANUAL.",
+    "exact_patch": "qa_probe_exact_patch.diff",
+    "unrelated_world_motion_assertion_repaired": false
+  },
+  "raw_evidence": {
+    "root": "docs/qa/evidence/TASK-0017/qa_cycle_8/",
+    "tier_3": "docs/qa/evidence/TASK-0017/qa_cycle_8/tier3_kit/20260920T023419801Z-d753aa9bbf754381a4c14e5c904ffc64/",
+    "tier_4": "docs/qa/evidence/TASK-0017/qa_cycle_8/tier4_kit/20260920T023454931Z-68b14cfb01894c1fbff8285c92b4ee4f/"
+  }
+}

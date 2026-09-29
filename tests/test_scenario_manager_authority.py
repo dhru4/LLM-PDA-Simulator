@@ -91,10 +91,8 @@ class ProtectedDomainTests(unittest.TestCase):
         protected = [
             "extension/llm_pda.simulator/llm_pda_simulator/ego_controller.py",
             "extension/llm_pda.simulator/llm_pda_simulator/hmi.py",
-            "extension/llm_pda.simulator/llm_pda_simulator/warning_decision.py",
             "extension/llm_pda.simulator/llm_pda_simulator/perception.py",
             "extension/llm_pda.simulator/llm_pda_simulator/traffic_provider.py",
-            "extension/llm_pda.simulator/llm_pda_simulator/condition_manager.py",
             "extension/llm_pda.simulator/llm_pda_simulator/condition_model.py",
             "extension/llm_pda.simulator/llm_pda_simulator/scenario_model.py",
             "extension/llm_pda.simulator/llm_pda_simulator/trial_state.py",

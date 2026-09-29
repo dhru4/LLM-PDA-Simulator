@@ -1,0 +1,155 @@
+# External LLM Pipeline
+
+## Scope and ownership
+
+The external LLM path is an opt-in, on-demand warning-decision provider. It is used only when an active
+Condition both requests personalization and names an explicitly configured external provider. With no
+operator configuration, no external provider is registered, no transport worker exists, and fixed/no-warning
+Conditions remain synchronous and network-free.
+
+The Kit thread captures one post-TOR read-only `ObservationContext`. Source adapters copy selected values from
+that snapshot. The single transport worker receives canonical bytes and performs only secret resolution and
+one finite-timeout request. It never accesses Kit, USD, physics, traffic, HMI, UI, the experiment logger, or
+runtime ownership. ScenarioManager drains results on the Kit thread, including while the timeline is stopped.
+A response reaches HMI only through:
+
+```text
+DataSourceRegistry -> LLMRequestV1 -> LLMConnector -> strict response gate
+  -> DecisionProposalV1 -> WarningDecisionManager -> WarningPlan -> HMI
+```
+
+There is no periodic streaming, prefetch, retry, cache, replay, silent fixed fallback, RAG, provider SDK, or
+external world-control path.
+
+## Condition disclosure selection
+
+Selection is the only external-LLM value stored in a Condition. It uses the existing additive `extensions`
+object; the top-level Condition schema is unchanged.
+
+```json
+{
+  "extensions": {
+    "llm_pda.external_context_v1": {
+      "schema": "llm_pda_external_context_v1",
+      "sources": [
+        {"source_id": "sim.ego.v1", "fields": ["lane", "speed_mps"]}
+      ]
+    }
+  }
+}
+```
+
+Source IDs and fields must be explicit, unique, and known. Entries and fields are normalized to deterministic
+sorted order and frozen by a selection digest. Wildcards, JSONPath, and raw live-state forwarding are not
+supported. A selected unavailable or malformed source rejects the request.
+
+Initial source IDs are:
+
+- `sim.ego.v1`: lane, X/Z, heading, speed, longitudinal/lateral motion, validity;
+- `sim.front_vehicle.v1`: availability, identity/lane, relative position, gap, speed, closing speed, TTC,
+  validity;
+- `sim.automation.v1`: active state, authority source/epoch, runtime mode;
+- `sim.takeover.v1`: current trial state, last event, and fired event IDs captured after TOR transition;
+- `sim.road.v1`: road status and distance to end;
+- `sim.lane_context.v1`: explicit flattened front/rear gap, closing-speed, and TTC fields for each lane.
+- `prep.personalization.v1`: the approved fields of an optional, frozen pretrial
+  `llm_pda_personalization_context_v1`, including schema and digest;
+- `prep.scenario.v1`: approved fields of the frozen
+  `llm_pda_scenario_preparation_v1`, including schema, scenario digest, and
+  preparation digest.
+
+Preparation sources are available only through the same explicit Condition source/field
+selection. They are copied from the pretrial snapshot into `ObservationContext`; adapters
+do not query a mutable profile or Scenario at TOR. Their sample time and sequence are
+`0.0` and `0`, meaning pretrial origin. Live `sim.*` samples retain TOR time and sequence.
+Selecting a missing profile or absent optional/unsafe field rejects the request. No
+profile source is selected by default. Selected values may appear in the in-memory
+researcher monitor until the existing reset/invalidation lifecycle clears it. The
+trial event log keeps the full validated local preparation audit even when the external
+selection discloses only a subset. Participant/session IDs never enter either source.
+
+Future sensor/device sources implement `DataSource`, declare a stable descriptor, and register with
+`DataSourceRegistry`; the request builder and connector do not change.
+
+## Operator configuration and secrets
+
+Operational binding is injected explicitly through `StudyService.configure_external_llm(...)` or the live
+ScenarioManager equivalent. It is not loaded from participant, study, scenario, or Condition JSON. The exact
+`llm_pda_llm_provider_config_v1` keys are:
+
+```text
+schema, provider_id, connector_id, endpoint, model, timeout_s,
+minimum_interval_s, max_request_bytes, max_response_bytes, credential_ref
+```
+
+The endpoint must be HTTPS. Literal `localhost`, `127.0.0.1`, and `::1` may use HTTP for deterministic QA.
+User-info, query strings, fragments, redirects, remote HTTP, invalid bounds, extra keys, and embedded secret
+fields are rejected. Configuration is immutable while active. Only a redacted configuration digest enters
+requests, status, diagnostics, or experiment events; endpoint and credential reference do not.
+
+`credential_ref` is resolved just in time through an injected `SecretProvider`. The default resolver reads an
+explicit environment variable reference. The credential value is used only for the authorization header and
+is omitted from configuration snapshots, Conditions, plans, repr/error text, diagnostics, experiment logs,
+and response validation output. Missing credentials make readiness fail and submission produces only a
+sanitized connector category.
+
+No prompt, policy, provider/model authorization, study timeout/rate choice, participant wording, fallback
+policy, or raw-payload retention is supplied by this feature. Those remain researcher-controlled.
+
+## Request and response contracts
+
+Requests are canonical UTF-8 JSON (`sort_keys=True`, compact separators, non-finite values forbidden) with
+schema `llm_pda_llm_request_v1`:
+
+```text
+schema
+metadata
+  request_id, correlation_id, epoch, trial_token, sequence
+  provider_id, connector_id, model
+  config_digest, condition_digest, selection_digest
+  simulation_time_s, live_state_sequence, timeout_s
+decision_context
+  base_warning
+  authorized_scopes {delivery, message}
+observations
+  source_id -> {schema, simulation_time_s, source_sequence, values}
+```
+
+Metadata, decision context, and observations are separate. Requests exclude participant/session IDs, wall
+time, full Condition/extensions, endpoint, credential/header, device identity, and every unselected field.
+
+Responses must use exact schema `llm_pda_llm_response_v1`, echo every correlation/provider/model/config/
+condition/selection/epoch/trial field, and contain only a `proposal`. A proposal may contain `message`,
+`modalities`, and allowlisted string metadata. A requested authorization scope must have its corresponding
+output; a disabled scope must be absent. Unknown fields, duplicate JSON keys, non-finite/deep/oversized values,
+unknown modalities/nested keys, invalid numeric bounds, stale ownership, late deadlines, secret echoes, and
+world/HMI/plan commands are rejected. Raw bodies and arbitrary exception text are never logged.
+
+## Lifecycle and audit
+
+Exactly one non-daemon worker and one in-flight request are allowed. Minimum interval throttling is explicit.
+Each request uses a fresh connection, finite socket timeout, response byte limit, and no retry. Reset changes
+the provider epoch without waiting; late output is stale. Condition change, abort, completion, shutdown, and
+disable also invalidate ownership. Shutdown rejects new work, closes transport, signals the worker, and joins
+within configured timeout plus a small margin. Failure to join is a `DESIGN_BLOCKER`; detaching the worker or
+starting an unapproved sidecar is forbidden.
+
+Typed redacted events cover submit, reject, throttle, receive, timeout, sanitized error category, stale,
+cancel, accept, plan, and shutdown. Events include correlation/epoch, source-field manifest, digests, byte
+counts, and latency where applicable. They are mirrored to the active experiment event log and a unique,
+non-overwriting operational NDJSON under the existing diagnostics directory. WarningPlan/HMI logging remains
+the authoritative record of what was actually delivered. Neither audit path retains request/response bodies,
+endpoint/header, credentials/references, arbitrary exceptions, or participant/session IDs.
+
+## Researcher readiness and monitor
+
+The collapsed researcher section keeps operational enablement, registry-derived readable fields, and the two
+existing Condition influence scopes separate. Its **Test Connection** action is a no-network configuration,
+credential, and worker preflight. `Ready` means the endpoint is contacted only on the first authorized TOR;
+it is not a wire-level endpoint health claim.
+
+The monitor retains at most one selected-only redacted request view and one typed/sanitized result view in
+memory. These defensive snapshots omit credentials/references, headers, endpoint, provider/connector
+implementation IDs, digests, epochs/tokens, and participant/session identifiers. They are never
+automatically logged and are cleared on new-trial activation, reset, Condition change, abort, completion,
+disable, and shutdown. Late stale completions remain auditable events but cannot repopulate a cleared view.

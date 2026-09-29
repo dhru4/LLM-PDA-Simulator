@@ -1,0 +1,73 @@
+{
+  "schema": "llm_pda_qa_summary_v1",
+  "task_id": "TASK-0017",
+  "qa_cycle": 7,
+  "continuation": "human-reviewed continuation 3",
+  "verdict": "FAIL",
+  "classification_recommendation": "TEST_ERROR",
+  "failed_tier": 3,
+  "candidate_fingerprint": {
+    "aggregate_sha256": "8ed3ab53b9370b04edffb586f3ae6345b5c7ac1ddb193b78c20b346a6758023d",
+    "file_count": 131,
+    "matches_cycle_6": true,
+    "pre_post_match": true
+  },
+  "gate": {
+    "reused_initial_status": "PRE_QA_READY",
+    "final_status": "PRE_QA_READY",
+    "anchor_sha256": "0cc504e99b21b9683be2697dcb6b721a3539523bd98dd6c25f0efc80426f8d14",
+    "candidate_obligation_digest": "e073f185af1698d1152c707ae2156f198f46a99d9b1a539f1e3a8a76547b0aad",
+    "obligations_passed": 23
+  },
+  "tiers": {
+    "tier_1": {
+      "status": "PASS_REUSED",
+      "provenance": "qa_cycle_4",
+      "full_unittest_count": 234,
+      "zip_sha256": "8ca8a9cd6fe516a6c1d79f141dc9ee1a686f3d8d66aabdeec737a7e3cca33060"
+    },
+    "tier_2": {
+      "status": "PASS_REUSED",
+      "provenance": "qa_cycle_4",
+      "runtime_run_id": "20260920T005517276Z-31efb002e57947e7ae3ebf89735413b7"
+    },
+    "tier_3": {
+      "status": "FAIL",
+      "runtime_run_id": "20260920T021758812Z-baac83a7f50f4d7eb20291af1aa6031f",
+      "passed_check_count": 35,
+      "failed_check_count": 1,
+      "authorized_delayed_success": {
+        "status": "PASS",
+        "qa_only_timeout_s": 3.0,
+        "focused_latency_ms": 656.0,
+        "full_path_latency_ms": 594.0,
+        "exactly_one_plan_hmi": true
+      },
+      "failed_check": "tor_releases_to_manual",
+      "expected_by_probe": "automation inactive and state literal MANUAL",
+      "observed": {
+        "automation_active": false,
+        "trial_state": "MANUAL_DRIVING"
+      },
+      "candidate_implicated": false
+    },
+    "tier_4": {
+      "status": "NOT_EXECUTED",
+      "reason": "Strict tier ordering stopped cycle 7 at the unrelated Tier-3 QA assertion defect.",
+      "timeout_rejection_fixture": {
+        "configuration_timeout_s": 0.15,
+        "unchanged_from_cycle_6": true,
+        "runtime_status": "NOT_EXECUTED"
+      }
+    }
+  },
+  "qa_probe": {
+    "authorized_fix": "Use an explicit 3.0-second QA-only timeout for valid delayed-success Tier-3 paths; preserve the 0.15-second independent rejection configuration.",
+    "exact_patch": "qa_probe_exact_patch.diff",
+    "unrelated_manual_state_assertion_repaired": false
+  },
+  "raw_evidence": {
+    "root": "docs/qa/evidence/TASK-0017/qa_cycle_7/",
+    "tier_3": "docs/qa/evidence/TASK-0017/qa_cycle_7/tier3_kit/20260920T021758812Z-baac83a7f50f4d7eb20291af1aa6031f/"
+  }
+}

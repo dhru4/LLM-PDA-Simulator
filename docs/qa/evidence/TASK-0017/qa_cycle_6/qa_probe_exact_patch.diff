@@ -1,0 +1,167 @@
+diff --git a/docs/qa/evidence/TASK-0017/qa_cycle_5/task_0017_kit_probe.py b/docs/qa/evidence/TASK-0017/qa_cycle_6/task_0017_kit_probe.py
+index 9e7509c..5efb93a 100644
+--- a/docs/qa/evidence/TASK-0017/qa_cycle_5/task_0017_kit_probe.py
++++ b/docs/qa/evidence/TASK-0017/qa_cycle_6/task_0017_kit_probe.py
+@@ -1,4 +1,4 @@
+-"""Independent real-Kit runtime acceptance probe for TASK-0017 QA cycle 5."""
++"""Independent real-Kit runtime acceptance probe for TASK-0017 QA cycle 6."""
+ from __future__ import annotations
+ 
+ import asyncio
+@@ -21,7 +21,7 @@ from pxr import Usd, UsdGeom
+ 
+ EXTENSION_ID = "llm_pda.simulator-0.8.0"
+ CANARY = "TASK0017-CANARY-SECRET"
+-SCHEMA = "llm_pda_task_0017_kit_probe_cycle_5_v1"
++SCHEMA = "llm_pda_task_0017_kit_probe_cycle_6_v1"
+ 
+ 
+ class ProbeFailure(RuntimeError):
+@@ -230,6 +230,118 @@ async def run_tier3(app, stage, root, evidence, modules):
+     pre_threads = [t.name for t in threading.enumerate() if t.name == "LLM-PDA External Transport"]
+     record(evidence, "pipeline_absent_has_zero_workers", len(pre_threads) == 0, 0, pre_threads)
+ 
++    # Human-reviewed continuation 2: replay the previously failed selected
++    # current-frame comparison first, with an independent expected snapshot
++    # captured after the explicit read-only perception update and immediately
++    # before synchronous trigger_tor. No Kit update/await occurs between them.
++    focused_manager = ScenarioManager(stage)
++    focused_fixture = FixtureConnector(contracts)
++    focused_manager.configure_external_llm(
++        provider_config(connector_module), connector=focused_fixture,
++        secret_provider=CanarySecretProvider(), diagnostic_dir=Path(evidence["evidence_path"]).parent,
++    )
++    try:
++        focused_condition = external_condition(
++            fixed, contracts, delivery=False, message=True, suffix="current_frame_first",
++        )
++        ok, errors, _warnings, _resolved = focused_manager.prepare_trial(no_events, focused_condition)
++        record(evidence, "current_frame_first_prepare", ok and not errors, True, {"ok": ok, "errors": errors})
++        focused_fixture.arm("valid_message", delayed=True)
++        focused_manager.run({"participant_id": "QA001", "session_id": "TASK0017", "trial_number": 200})
++        await updates(app, 40)
++        focused_world_before = {
++            "ego": z_m(stage, "/World/WizardVehicle1/Vehicle", focused_manager.meters_per_unit),
++            "front": z_m(stage, "/World/DrivingDemo/CenterFrontVehicle", focused_manager.meters_per_unit),
++        }
++        focused_manager.perception.update(0.001, focused_manager.simulation_time)
++        expected_perception = copy.deepcopy(focused_manager.perception.snapshot())
++        expected_automation = {
++            "active": bool(focused_manager.ego_authority.automation_active),
++            "authority_source": "automation" if focused_manager.ego_authority.automation_active else "manual",
++            "authority_epoch": focused_manager.ego_authority.epoch,
++            "runtime_mode": focused_manager.runtime_mode.value,
++        }
++        focused_world_after = {
++            "ego": z_m(stage, "/World/WizardVehicle1/Vehicle", focused_manager.meters_per_unit),
++            "front": z_m(stage, "/World/DrivingDemo/CenterFrontVehicle", focused_manager.meters_per_unit),
++        }
++        record(
++            evidence, "current_frame_expected_snapshot_ready",
++            expected_perception is not None and expected_perception.get("primary_front_hazard") is not None,
++            "populated independent perception snapshot", expected_perception,
++        )
++        record(
++            evidence, "current_frame_perception_read_only",
++            focused_world_before == focused_world_after, focused_world_before, focused_world_after,
++        )
++        focused_trigger_start = time.perf_counter()
++        focused_manager.trigger_tor(
++            focused_manager.simulation_time, release_automation=True, reason="qa_external_current_frame_first",
++        )
++        focused_trigger_elapsed = time.perf_counter() - focused_trigger_start
++        focused_started = await wait_for(app, lambda: focused_fixture.started.is_set(), updates_limit=60)
++        record(
++            evidence, "current_frame_begin_nonblocking",
++            focused_started and focused_trigger_elapsed < 0.2,
++            "worker starts and TOR returns under 0.2s",
++            {"started": focused_started, "elapsed_s": focused_trigger_elapsed},
++        )
++        focused_request = focused_fixture.requests[-1]
++        focused_ego = focused_request["observations"]["sim.ego.v1"]["values"]
++        focused_front = focused_request["observations"]["sim.front_vehicle.v1"]["values"]
++        focused_auto = focused_request["observations"]["sim.automation.v1"]["values"]
++        focused_tor = focused_request["observations"]["sim.takeover.v1"]["values"]
++        expected_ego = expected_perception["ego"]
++        expected_front = expected_perception["primary_front_hazard"]
++
++        def optional_close(actual, expected):
++            if expected is None:
++                return actual is None
++            return actual is not None and abs(float(actual) - float(expected)) < 1e-6
++
++        focused_match = (
++            focused_ego["lane"] == expected_ego["lane"]
++            and focused_ego["motion_valid"] is expected_ego["motion_valid"]
++            and optional_close(focused_ego["speed_mps"], expected_ego["speed_mps"])
++            and focused_front["available"] is True
++            and optional_close(focused_front["gap_m"], expected_front["gap_m"])
++            and optional_close(focused_front["closing_speed_mps"], expected_front["closing_speed_mps"])
++            and optional_close(focused_front["ttc_s"], expected_front["ttc_s"])
++            and focused_auto == expected_automation
++            and focused_tor["events_fired"] == []
++            and focused_tor["last_event"] == "qa_external_current_frame_first"
++            and focused_tor["trial_state"] == "TOR"
++        )
++        record(
++            evidence, "current_tor_frame_values", focused_match,
++            {
++                "ego": {
++                    "lane": expected_ego["lane"], "motion_valid": expected_ego["motion_valid"],
++                    "speed_mps": expected_ego["speed_mps"],
++                },
++                "front": {
++                    "available": True, "gap_m": expected_front["gap_m"],
++                    "closing_speed_mps": expected_front["closing_speed_mps"],
++                    "ttc_s": expected_front["ttc_s"],
++                },
++                "automation": expected_automation,
++                "takeover": {
++                    "events_fired": [], "last_event": "qa_external_current_frame_first",
++                    "trial_state": "TOR",
++                },
++            },
++            {"ego": focused_ego, "front": focused_front, "automation": focused_auto, "takeover": focused_tor},
++        )
++        focused_fixture.release.set()
++        await wait_for(app, lambda: len(focused_manager.hmi.history) == 1, updates_limit=240)
++        focused_manager.abort_trial()
++    finally:
++        focused_fixture.release.set()
++        focused_manager.shutdown()
++    # Timeline stop is applied on Kit update; settle the isolated replay's
++    # teardown before configuring the remaining acceptance manager.
++    await updates(app, 3)
++
+     manager = ScenarioManager(stage)
+     fixture = FixtureConnector(contracts)
+     manager.configure_external_llm(
+@@ -334,12 +446,12 @@ async def run_tier3(app, stage, root, evidence, modules):
+         fixture.arm("valid_message", delayed=True)
+         manager.run({"participant_id": "QA001", "session_id": "TASK0017", "trial_number": 3})
+         await updates(app, 40)
+-        perception_before = manager.perception.snapshot()
+         world_before = {
+             "ego": z_m(stage, "/World/WizardVehicle1/Vehicle", manager.meters_per_unit),
+             "front": z_m(stage, "/World/DrivingDemo/CenterFrontVehicle", manager.meters_per_unit),
+         }
+         manager.perception.update(0.001, manager.simulation_time)
++        expected_current_perception = copy.deepcopy(manager.perception.snapshot())
+         world_after_perception = {
+             "ego": z_m(stage, "/World/WizardVehicle1/Vehicle", manager.meters_per_unit),
+             "front": z_m(stage, "/World/DrivingDemo/CenterFrontVehicle", manager.meters_per_unit),
+@@ -369,11 +481,11 @@ async def run_tier3(app, stage, root, evidence, modules):
+         req_auto = request["observations"]["sim.automation.v1"]["values"]
+         req_tor = request["observations"]["sim.takeover.v1"]["values"]
+         current_match = (
+-            abs(float(req_ego["speed_mps"]) - float(perception_before["ego"]["speed_mps"])) < 1e-6
+-            and abs(float(req_front["gap_m"]) - float(perception_before["primary_front_hazard"]["gap_m"])) < 1e-6
++            abs(float(req_ego["speed_mps"]) - float(expected_current_perception["ego"]["speed_mps"])) < 1e-6
++            and abs(float(req_front["gap_m"]) - float(expected_current_perception["primary_front_hazard"]["gap_m"])) < 1e-6
+             and req_auto["active"] is True and str(req_tor["trial_state"]) == "TOR"
+         )
+-        record(evidence, "current_tor_frame_values", current_match, "current ego/front plus pre-release AUTO and TOR state", {"ego": req_ego, "front": req_front, "automation": req_auto, "takeover": req_tor})
++        record(evidence, "current_tor_frame_values_full_path", current_match, "current ego/front plus pre-release AUTO and TOR state", {"ego": req_ego, "front": req_front, "automation": req_auto, "takeover": req_tor})
+         delayed_start_time = float(manager.timeline.get_current_time())
+         await updates(app, 15)
+         delayed_end_time = float(manager.timeline.get_current_time())

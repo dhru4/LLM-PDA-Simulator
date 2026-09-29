@@ -1,0 +1,61 @@
+{
+  "schema": "llm_pda_task_0015_cycle2_reuse_verification_v1",
+  "result": "PASS",
+  "anchor": {
+    "expected_canonical_sha256": "9a3b17f18096650f34f8d5f9effae1dc8d2d4aa2f20c8bdcda08422927ac529b",
+    "actual_canonical_sha256": "9a3b17f18096650f34f8d5f9effae1dc8d2d4aa2f20c8bdcda08422927ac529b",
+    "task_revision": "TASK-0015-R2",
+    "approval_tuple_exact": true,
+    "candidate_obligation_digest": "190801ff4d4254fdcedb1d2a59ca427c8e33c5b5f8ca78ef9905f3be17dbe87c",
+    "obligation_count": 48,
+    "required_evidence_ids_and_pass_state_exact": true,
+    "preserved_readiness": "PRE_QA_READY"
+  },
+  "candidate": {
+    "approved_scope_count": 7,
+    "scope_exact_match": true,
+    "candidate_fingerprint_aggregate": "a6c583da099a7b67be86191015c02d202f8af7fe8700aa36ada2c11efabe41f4",
+    "fingerprint_mismatches": [],
+    "protected_tracked_diff": []
+  },
+  "tier_1_checkpoint": {
+    "state": "PASS_REUSED",
+    "source_cycle": 0,
+    "source_commit": "d38f29ae01b1c670eeb8e90c6ed005a7ba93ff23",
+    "source_summary_sha256": "552eb8a06d37aa0bee1551cf3731d2196e0efc9da6a482bbedacc26fcdea6dbd",
+    "release_blocking_commands": 4,
+    "unit_tests": 221,
+    "scope_diff_integrity": "PASS",
+    "reason": "Researcher-directed reuse after exact anchor, candidate fingerprint, scope, and protected-diff verification; not rerun."
+  },
+  "tier_2_checkpoint": {
+    "state": "PASS_REUSED",
+    "source_cycle": 0,
+    "source_commit": "d38f29ae01b1c670eeb8e90c6ed005a7ba93ff23",
+    "run_id": "20260919T195254744Z-24de53abb6824fc98ab02047aa889b22",
+    "probe_evidence_sha256": "05d841d0d8b332fbd04b71ae6814cb5b66043fe36402f5cc46e4704bec4df3d5",
+    "wrapper_evidence_sha256": "11f0ec9f00ffe7727c728c70bfcbbab819a4961dbc43c86f4a447b852b6c6c94",
+    "probe_checks": 10,
+    "process_exit_code": 0,
+    "forced_termination": false,
+    "reason": "Researcher-directed reuse for the unchanged candidate and same Kit/experience provenance; not rerun."
+  },
+  "tier_3_checkpoint": {
+    "state": "PASS_REUSED",
+    "source_cycle": 1,
+    "run_id": "20260919T201919786Z-f5a3399076114f6ab9685944ded81b93",
+    "task_evidence_sha256": "390924789b993b92429430ac20db591b1fce1f0bf4152aca068efab152d0f729",
+    "baseline_evidence_sha256": "b02658d929859f0a6c690e0ccc4d4945ab16410f8e0f93845ce0be2fe3b761ff",
+    "task_checks": 26,
+    "baseline_checks": 10,
+    "reason": "Full cycle-1 Tier 3 is unaffected by the QA-only post-reenable class-identity correction."
+  },
+  "tier_4_checkpoint": {
+    "state": "PASS_REUSED",
+    "source_cycle": 1,
+    "run_id": "20260919T202118661Z-78f0739271084dfa96bd484fed8b73ea",
+    "task_evidence_sha256": "3c39f2a8e84701bad9c6458548b35948b8bfb2235909547b9157c6e48224738a",
+    "unaffected_checks_passed": 14,
+    "reason": "The first 14 Tier-4 checks precede and are unaffected by the post-reenable inventory oracle."
+  }
+}

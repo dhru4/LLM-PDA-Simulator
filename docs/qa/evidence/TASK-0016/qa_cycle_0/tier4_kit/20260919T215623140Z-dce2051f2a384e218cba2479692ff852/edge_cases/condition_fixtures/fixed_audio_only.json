@@ -1,0 +1,19 @@
+{
+  "schema": "llm_pda_condition_v1",
+  "software_version": "0.8.0",
+  "condition_id": "fixed_audio_only",
+  "label": "Fixed auditory warning",
+  "description": "Example auditory-only condition.",
+  "factors": {"delivery": "audio", "message": "none"},
+  "extensions": {},
+  "decision": {"provider_id": "fixed", "personalize_delivery": false, "personalize_message": false},
+  "warning": {
+    "enabled": true,
+    "message": {"enabled": false, "text": ""},
+    "modalities": {
+      "visual_text": {"enabled": false, "duration_s": 4.0},
+      "auditory_tone": {"enabled": true, "frequency_hz": 1000.0, "duration_ms": 500, "intensity": 1.0},
+      "tactile": {"enabled": false, "intensity": 1.0, "duration_ms": 500, "pattern": "single"}
+    }
+  }
+}

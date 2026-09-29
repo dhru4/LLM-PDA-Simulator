@@ -31,6 +31,18 @@ class ConditionModelTests(unittest.TestCase):
         errors, _, _ = m.validate_condition(c, {"fixed"})
         self.assertTrue(any("frequency" in e.lower() for e in errors))
 
+    def test_namespaced_external_selection_and_unrelated_extensions_are_preserved(self):
+        c = m.deep_copy_default_condition()
+        c["extensions"] = {
+            "unrelated.study.value": {"preserve": [1, 2]},
+            "llm_pda.external_context_v1": {
+                "schema": "llm_pda_external_context_v1",
+                "sources": [{"source_id": "sim.ego.v1", "fields": ["speed_mps"]}],
+            },
+        }
+        normalized = m.normalize_condition(c)
+        self.assertEqual(normalized["extensions"], c["extensions"])
+
 
 if __name__ == "__main__":
     unittest.main()

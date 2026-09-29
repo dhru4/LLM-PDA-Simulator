@@ -1,6 +1,7 @@
 """Application facade for pure study resolution and current runtime compatibility."""
 from __future__ import annotations
 
+import copy
 from dataclasses import dataclass
 from typing import Any, ClassVar, Optional
 
@@ -264,6 +265,59 @@ class StudyService:
         from .paths import EXPERIMENT_DIR
         return EXPERIMENT_DIR
 
+    def configure_external_llm(self, provider_config, **injected_dependencies):
+        """Inject operator configuration into the live owner; never from study JSON."""
+        manager = self._runtime._manager
+        if manager is None or self.status().closed:
+            raise RuntimeError("A live runtime is required for external LLM configuration.")
+        configure = getattr(manager, "configure_external_llm", None)
+        if not callable(configure):
+            raise RuntimeError("Live runtime does not support external LLM configuration.")
+        return configure(provider_config, **injected_dependencies)
+
+    def external_llm_descriptors(self):
+        manager = self._runtime._manager
+        if manager is None or self.status().closed:
+            from .external_llm_sources import default_registry
+            return default_registry().descriptors()
+        describe = getattr(manager, "external_llm_descriptors", None)
+        if not callable(describe):
+            raise RuntimeError("Live runtime does not expose external LLM data sources.")
+        return describe()
+
+    def disable_external_llm(self):
+        manager = self._runtime._manager
+        if manager is None or self.status().closed:
+            raise RuntimeError("A live runtime is required for external LLM configuration.")
+        disable = getattr(manager, "disable_external_llm", None)
+        if not callable(disable):
+            raise RuntimeError("Live runtime does not support external LLM disablement.")
+        return disable()
+
+    def external_llm_readiness(self):
+        manager = self._runtime._manager
+        if manager is None or self.status().closed:
+            return {"status": "not_configured"}
+        readiness = getattr(manager, "external_llm_readiness", None)
+        if not callable(readiness):
+            return {"status": "failed", "reason": "provider_unavailable"}
+        return readiness()
+
+    def external_llm_monitor(self):
+        manager = self._runtime._manager
+        if manager is None or self.status().closed:
+            return {
+                "enabled": False, "readiness": {"status": "not_configured"},
+                "last_request": None, "last_result": None,
+            }
+        monitor = getattr(manager, "external_llm_monitor", None)
+        if not callable(monitor):
+            return {
+                "enabled": False, "readiness": {"status": "unavailable"},
+                "last_request": None, "last_result": None,
+            }
+        return copy.deepcopy(monitor())
+
     def observe_readiness(self, definitions=None) -> dict[str, dict[str, Any]]:
         """Read-only observations; definition preflight does not imply live readiness."""
         manager = self._runtime._manager
@@ -294,10 +348,17 @@ class StudyService:
                         result["scene"] = {"status": "failed", "missing": missing}
                 except (AttributeError, RuntimeError):
                     result["scene"] = dict(unavailable)
-            providers = getattr(getattr(manager, "condition_manager", None), "available_provider_ids", None)
+            condition_manager = getattr(manager, "condition_manager", None)
+            providers = getattr(condition_manager, "available_provider_ids", None)
             if providers is not None:
                 provider_id = condition.to_dict().get("decision", {}).get("provider_id", "fixed")
-                result["provider"] = {"status": "ready" if provider_id in providers else "failed"}
+                readiness = getattr(condition_manager, "provider_readiness", None)
+                if provider_id not in providers:
+                    result["provider"] = {"status": "failed", "reason": "provider_unavailable"}
+                elif callable(readiness):
+                    result["provider"] = dict(readiness(provider_id))
+                else:
+                    result["provider"] = {"status": "ready" if provider_id == "fixed" else "failed"}
             # Existing device configuration/health has no generic run-ready observation.
             # Required devices remain unavailable here rather than guessed healthy.
             has_devices = bool(study.required_capabilities)
@@ -326,6 +387,10 @@ class StudyService:
 
     def run(self, experiment_context: Optional[dict[str, Any]] = None) -> Any:
         return self._runtime.compatibility_start(experiment_context)
+
+    def load_personalization_context(self, raw_context: Any) -> str:
+        """Assign an approved category mapping to the prepared, idle trial."""
+        return self._runtime.compatibility_load_personalization_context(raw_context)
 
     def reset_trial(self) -> Any:
         return self._runtime.compatibility_reset()

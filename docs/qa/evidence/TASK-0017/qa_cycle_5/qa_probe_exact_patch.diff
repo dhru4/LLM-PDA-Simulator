@@ -1,0 +1,98 @@
+diff --git a/docs/qa/evidence/TASK-0017/qa_cycle_4/task_0017_kit_probe.py b/docs/qa/evidence/TASK-0017/qa_cycle_5/task_0017_kit_probe.py
+index 58fbabe..9e7509c 100644
+--- a/docs/qa/evidence/TASK-0017/qa_cycle_4/task_0017_kit_probe.py
++++ b/docs/qa/evidence/TASK-0017/qa_cycle_5/task_0017_kit_probe.py
+@@ -1,4 +1,4 @@
+-"""Independent real-Kit runtime acceptance probe for TASK-0017 QA cycle 4."""
++"""Independent real-Kit runtime acceptance probe for TASK-0017 QA cycle 5."""
+ from __future__ import annotations
+ 
+ import asyncio
+@@ -21,7 +21,7 @@ from pxr import Usd, UsdGeom
+ 
+ EXTENSION_ID = "llm_pda.simulator-0.8.0"
+ CANARY = "TASK0017-CANARY-SECRET"
+-SCHEMA = "llm_pda_task_0017_kit_probe_cycle_4_v1"
++SCHEMA = "llm_pda_task_0017_kit_probe_cycle_5_v1"
+ 
+ 
+ class ProbeFailure(RuntimeError):
+@@ -239,28 +239,9 @@ async def run_tier3(app, stage, root, evidence, modules):
+     provider = manager.condition_manager.decision_manager.provider("external.qa")
+     saved_files = []
+     try:
+-        ok, errors, _warnings, _resolved = manager.prepare_trial(baseline, fixed)
+-        record(evidence, "baseline_prepare", ok and not errors, True, {"ok": ok, "errors": errors})
+-        start_front = z_m(stage, "/World/DrivingDemo/CenterFrontVehicle", manager.meters_per_unit)
+-        manager.run({"participant_id": "QA001", "session_id": "TASK0017", "trial_number": 1})
+-        completed = await wait_for(
+-            app, lambda: (not manager.logger.active and str(manager.trial_state.state) == "COMPLETE"),
+-            updates_limit=300,
+-        )
+-        end_front = z_m(stage, "/World/DrivingDemo/CenterFrontVehicle", manager.meters_per_unit)
+-        states = [item["state"] for item in manager.trial_state.history]
+-        expected_states = ["READY", "AUTOMATED_DRIVING", "HAZARD", "TOR", "MANUAL_DRIVING", "COMPLETE"]
+-        record(evidence, "baseline_ttc_event_sequence", completed and states == expected_states and sorted(manager.event_scheduler.fired_ids) == ["lead_brake", "tor", "trial_end"], expected_states, {
+-            "state": str(manager.trial_state.state), "last_event": manager.trial_state.last_event,
+-            "states": states, "fired_ids": sorted(manager.event_scheduler.fired_ids),
+-            "event_history": manager.event_scheduler.history, "simulation_time_s": manager.simulation_time,
+-        })
+-        record(evidence, "baseline_traffic_kinematic_movement", end_front > start_front, "front traffic moves +Z", {"start_z_m": start_front, "end_z_m": end_front})
+-        record(evidence, "baseline_fixed_hmi_exactly_once", len(manager.hmi.history) == 1 and manager.hmi.history[0]["presented"], 1, manager.hmi.history)
+-        record(evidence, "fixed_condition_zero_network", fixture.calls == 0, 0, fixture.calls)
+-        record(evidence, "baseline_logger_finalized", manager.logger.last_saved_events is not None and Path(manager.logger.last_saved_events).is_file(), True, str(manager.logger.last_saved_events))
+-        saved_files.extend([manager.logger.last_saved_csv, manager.logger.last_saved_events])
+-
++        # Human-reviewed continuation: replay the exact failed TTC observation
++        # first. An empty pre-first-frame snapshot means "not ready"; wait for
++        # the first populated perception sample.
+         ok, errors, _warnings, _resolved = manager.prepare_trial(ttc_scenario, fixed)
+         record(evidence, "reachable_ttc_prepare", ok and not errors, True, {"ok": ok, "errors": errors})
+         ttc_start_front = z_m(stage, "/World/DrivingDemo/CenterFrontVehicle", manager.meters_per_unit)
+@@ -269,6 +250,8 @@ async def run_tier3(app, stage, root, evidence, modules):
+ 
+         def ttc_reached():
+             snapshot = manager.perception.snapshot()
++            if snapshot is None:
++                return False
+             hazard = snapshot.get("primary_front_hazard") or {}
+             ego = snapshot.get("ego") or {}
+             return (
+@@ -282,7 +265,7 @@ async def run_tier3(app, stage, root, evidence, modules):
+             )
+ 
+         ttc_crossed = await wait_for(app, ttc_reached, updates_limit=360)
+-        ttc_snapshot = manager.perception.snapshot()
++        ttc_snapshot = manager.perception.snapshot() or {}
+         ttc_hazard = ttc_snapshot.get("primary_front_hazard") or {}
+         ttc_end_front = z_m(stage, "/World/DrivingDemo/CenterFrontVehicle", manager.meters_per_unit)
+         record(evidence, "real_kit_perception_ttc_crossing", ttc_crossed, "valid motion, positive gap/closing speed, 0 < TTC <= 5 s", {
+@@ -308,6 +291,28 @@ async def run_tier3(app, stage, root, evidence, modules):
+         })
+         saved_files.extend([manager.logger.last_saved_csv, manager.logger.last_saved_events])
+ 
++        ok, errors, _warnings, _resolved = manager.prepare_trial(baseline, fixed)
++        record(evidence, "baseline_prepare", ok and not errors, True, {"ok": ok, "errors": errors})
++        start_front = z_m(stage, "/World/DrivingDemo/CenterFrontVehicle", manager.meters_per_unit)
++        manager.run({"participant_id": "QA001", "session_id": "TASK0017", "trial_number": 1})
++        completed = await wait_for(
++            app, lambda: (not manager.logger.active and str(manager.trial_state.state) == "COMPLETE"),
++            updates_limit=300,
++        )
++        end_front = z_m(stage, "/World/DrivingDemo/CenterFrontVehicle", manager.meters_per_unit)
++        states = [item["state"] for item in manager.trial_state.history]
++        expected_states = ["READY", "AUTOMATED_DRIVING", "HAZARD", "TOR", "MANUAL_DRIVING", "COMPLETE"]
++        record(evidence, "baseline_ttc_event_sequence", completed and states == expected_states and sorted(manager.event_scheduler.fired_ids) == ["lead_brake", "tor", "trial_end"], expected_states, {
++            "state": str(manager.trial_state.state), "last_event": manager.trial_state.last_event,
++            "states": states, "fired_ids": sorted(manager.event_scheduler.fired_ids),
++            "event_history": manager.event_scheduler.history, "simulation_time_s": manager.simulation_time,
++        })
++        record(evidence, "baseline_traffic_kinematic_movement", end_front > start_front, "front traffic moves +Z", {"start_z_m": start_front, "end_z_m": end_front})
++        record(evidence, "baseline_fixed_hmi_exactly_once", len(manager.hmi.history) == 1 and manager.hmi.history[0]["presented"], 1, manager.hmi.history)
++        record(evidence, "fixed_condition_zero_network", fixture.calls == 0, 0, fixture.calls)
++        record(evidence, "baseline_logger_finalized", manager.logger.last_saved_events is not None and Path(manager.logger.last_saved_events).is_file(), True, str(manager.logger.last_saved_events))
++        saved_files.extend([manager.logger.last_saved_csv, manager.logger.last_saved_events])
++
+         no_warning_paths = []
+         for repeat in range(2):
+             ok, errors, _warnings, _resolved = manager.prepare_trial(no_events, disabled)

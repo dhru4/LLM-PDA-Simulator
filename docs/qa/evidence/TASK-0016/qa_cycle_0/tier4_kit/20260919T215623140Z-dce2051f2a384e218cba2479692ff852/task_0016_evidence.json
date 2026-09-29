@@ -1,0 +1,937 @@
+{
+  "checks": [
+    {
+      "expected": "D:\\ov\\LLM-PDA-Simulator\\scenes\\highway_v4_physics.usda",
+      "name": "edge_scene_open",
+      "observed": [
+        true,
+        ""
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-19T21:56:29.367144+00:00"
+    },
+    {
+      "expected": 1,
+      "name": "edge_single_editor",
+      "observed": 1,
+      "status": "PASS",
+      "timestamp_utc": "2026-09-19T21:56:29.437698+00:00"
+    },
+    {
+      "expected": "visual+tactile, audio+tactile and all-three all block",
+      "name": "all_unsupported_signatures_block",
+      "observed": [
+        "START TRIAL failed: Unsupported warning-modality selection: Visual + Tactile. No exact installed saved Condition exists.",
+        "START TRIAL failed: Unsupported warning-modality selection: Audio + Tactile. No exact installed saved Condition exists.",
+        "START TRIAL failed: Unsupported warning-modality selection: Visual + Audio + Tactile. No exact installed saved Condition exists."
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-19T21:56:29.539762+00:00"
+    },
+    {
+      "expected": "missing/mismatched saved files block with no partial run",
+      "name": "missing_and_mismatched_condition_block",
+      "observed": {
+        "mismatched": "START TRIAL failed: Saved Condition ID mismatch in fixed_visual_only.json: expected 'fixed_visual_only'.",
+        "missing": "START TRIAL failed: Saved Condition file is missing: D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0016\\qa_cycle_0\\tier4_kit\\20260919T215623140Z-dce2051f2a384e218cba2479692ff852\\condition_fixtures\\fixed_visual_only.json"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-19T21:56:29.577787+00:00"
+    },
+    {
+      "expected": "blank identities and trial<1 block before logging",
+      "name": "invalid_identity_blocks_transactionally",
+      "observed": {
+        "participant": "START TRIAL failed: Enter a Participant ID before starting the trial.",
+        "session": "START TRIAL failed: Enter a Session ID before starting the trial.",
+        "trial": "START TRIAL failed: Trial number must be 1 or greater."
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-19T21:56:29.629311+00:00"
+    },
+    {
+      "expected": "negative speed validation blocks without partial runtime",
+      "name": "invalid_numeric_blocks_no_partial_run",
+      "observed": "Cannot start trial:\n- CenterFrontVehicle: speed cannot be negative.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-19T21:56:29.654823+00:00"
+    },
+    {
+      "expected": "impossible TTC placement blocks explicitly",
+      "name": "nonclosing_ttc_placement_blocks",
+      "observed": "Cannot start trial:\n- CenterFrontVehicle: Requested TTC is impossible because the vehicles are not closing.\n- LeftFrontVehicle: Requested TTC is impossible because the vehicles are not closing.\n- RightFrontVehicle: Requested TTC is impossible because the vehicles are not closing.\n\nWarnings:\n- LeftRearVehicle: initial Z=-164.2 m is outside -100 to +500 m.\n- RightRearVehicle: initial Z=-284.2 m is outside -100 to +500 m.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-19T21:56:29.680335+00:00"
+    },
+    {
+      "expected": "reset-before-start prepares once and repeated reset is deterministic",
+      "name": "reset_before_start_and_repeated_reset",
+      "observed": {
+        "epoch": 3,
+        "epoch0": 1,
+        "status": {
+          "automation_active": false,
+          "condition": {
+            "active_condition": {
+              "condition_id": "fixed_visual_audio",
+              "decision": {
+                "personalize_delivery": false,
+                "personalize_message": false,
+                "provider_id": "fixed"
+              },
+              "description": "Example fixed multimodal condition for validating M8 scenario/condition separation.",
+              "extensions": {},
+              "factors": {
+                "delivery": "visual_audio",
+                "message": "fixed",
+                "personalization": "none"
+              },
+              "label": "Fixed visual + auditory warning",
+              "schema": "llm_pda_condition_v1",
+              "software_version": "0.8.0",
+              "warning": {
+                "enabled": true,
+                "message": {
+                  "enabled": true,
+                  "text": "TAKE OVER NOW"
+                },
+                "modalities": {
+                  "auditory_tone": {
+                    "duration_ms": 500,
+                    "enabled": true,
+                    "frequency_hz": 1000.0,
+                    "intensity": 1.0
+                  },
+                  "tactile": {
+                    "duration_ms": 500,
+                    "enabled": false,
+                    "intensity": 1.0,
+                    "pattern": "single"
+                  },
+                  "visual_text": {
+                    "duration_s": 4.0,
+                    "enabled": true
+                  }
+                }
+              }
+            },
+            "available_provider_ids": [
+              "fixed"
+            ],
+            "last_warning_plan": null
+          },
+          "condition_id": "fixed_visual_audio",
+          "condition_label": "Fixed visual + auditory warning",
+          "decision_provider": "fixed",
+          "ego_authority_epoch": 3,
+          "ego_authority_source": null,
+          "ego_lane": null,
+          "ego_speed_mps": null,
+          "events_fired": [],
+          "front_gap_m": null,
+          "front_ttc_s": null,
+          "hmi": {
+            "audio_last_error": null,
+            "history_count": 0,
+            "last_warning": null,
+            "tactile_backend_connected": false
+          },
+          "last_event": "trial_reset",
+          "logger": {
+            "active": false,
+            "csv_path": null,
+            "first_driver_input_time_s": null,
+            "last_saved_csv": null,
+            "last_saved_events": null,
+            "sample_count": 0,
+            "tor_time_s": null
+          },
+          "participant_id": "P001",
+          "runtime_mode": "PARTICIPANT",
+          "scenario_name": "baseline_highway",
+          "session_id": "S01",
+          "state": "READY",
+          "time_s": 0.0,
+          "trial_number": 1
+        }
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-19T21:56:29.738857+00:00"
+    },
+    {
+      "expected": "running/reset applied snapshot immutable; next START samples draft",
+      "name": "draft_edits_apply_only_next_start",
+      "observed": {
+        "applied": 12.0,
+        "next": 21.0,
+        "reset": 12.0,
+        "running": 12.0
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-19T21:56:30.061509+00:00"
+    },
+    {
+      "expected": "repeated ABORT safe and ABORT->START produces new non-overwriting log",
+      "name": "repeated_abort_and_abort_then_start",
+      "observed": {
+        "first": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0016\\qa_cycle_0\\tier4_kit\\20260919T215623140Z-dce2051f2a384e218cba2479692ff852\\trial_data\\QA_TASK0015\\runtime\\trial_1630_fixed_visual_audio_baseline_highway_run02_events.json",
+        "second": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0016\\qa_cycle_0\\tier4_kit\\20260919T215623140Z-dce2051f2a384e218cba2479692ff852\\trial_data\\QA_TASK0015\\runtime\\trial_1630_fixed_visual_audio_baseline_highway_run03_events.json"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-19T21:56:30.989655+00:00"
+    },
+    {
+      "expected": "stage close releases old manager and reports no stage",
+      "name": "stage_close_releases_manager",
+      "observed": {
+        "monitor": "Stage: NOT OPEN\nExpected fixed scene: highway_v4_physics.usda",
+        "subscription": null
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-19T21:56:37.271058+00:00"
+    },
+    {
+      "expected": "wrong/missing-prim stage blocks without run",
+      "name": "wrong_stage_missing_prims_blocks",
+      "observed": "START TRIAL failed: Required scene interface resolution failed:\nroot layer mismatch: expected 'highway_v4_physics.usda', got 'anon:000005A0680C1D00:World1.usd'\nrequired role 'ego' was not found at /World/WizardVehicle1/Vehicle\nrequired role 'ego.camera' was not found at /World/WizardVehicle1/Vehicle/DriverCamera\nrequired role 'ego.cabin' was not found at /World/WizardVehicle1/Vehicle/SimulatorCabin\nrequired role 'ego.collision' was not found at /World/WizardVehicle1/Vehicle/ChassisCollision\nrequired role 'CenterFrontVehicle' was not found at /World/DrivingDemo/CenterFrontVehicle\nrequired role 'CenterRearVehicle' was not found at /World/DrivingDemo/CenterRearVehicle\nrequired role 'LeftFrontVehicle' was not found at /World/DrivingDemo/LeftFrontVehicle\nrequired role 'LeftRearVehicle' was not found at /World/DrivingDemo/LeftRearVehicle\nrequired role 'RightFrontVehicle' was not found at /World/DrivingDemo/RightFrontVehicle\nrequired role 'RightRearVehicle' was not found at /World/DrivingDemo/RightRearVehicle\n\nOpen the saved simulator scene before preparing a trial.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-19T21:56:37.503715+00:00"
+    },
+    {
+      "expected": "one fresh manager after stage reopen",
+      "name": "stage_reopen_single_reconnect",
+      "observed": {
+        "new_manager": 2456532826976,
+        "old_manager": 2456119574496
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-19T21:56:38.081480+00:00"
+    },
+    {
+      "expected": "disable releases UI/manager ownership, stops outputs/timeline, finalizes log",
+      "name": "disable_during_run_full_shutdown",
+      "observed": {
+        "disable": true,
+        "manager_subscription": null,
+        "payload": {
+          "condition_id": "fixed_visual_only",
+          "condition_snapshot": {
+            "condition_id": "fixed_visual_only",
+            "decision": {
+              "personalize_delivery": false,
+              "personalize_message": false,
+              "provider_id": "fixed"
+            },
+            "description": "Example visual-only condition.",
+            "extensions": {},
+            "factors": {
+              "delivery": "visual",
+              "message": "fixed"
+            },
+            "label": "Fixed visual warning",
+            "schema": "llm_pda_condition_v1",
+            "software_version": "0.8.0",
+            "warning": {
+              "enabled": true,
+              "message": {
+                "enabled": true,
+                "text": "TAKE OVER NOW"
+              },
+              "modalities": {
+                "auditory_tone": {
+                  "duration_ms": 500,
+                  "enabled": false,
+                  "frequency_hz": 1000.0,
+                  "intensity": 1.0
+                },
+                "tactile": {
+                  "duration_ms": 500,
+                  "enabled": false,
+                  "intensity": 1.0,
+                  "pattern": "single"
+                },
+                "visual_text": {
+                  "duration_s": 4.0,
+                  "enabled": true
+                }
+              }
+            }
+          },
+          "csv_file": "trial_1640_fixed_visual_only_baseline_highway.csv",
+          "device_bindings": [],
+          "duration_s": 0.3238,
+          "ended_utc": "2026-09-19T21:56:38.436+00:00",
+          "events": [
+            {
+              "details": {
+                "reason": "trial_reset",
+                "state": "READY"
+              },
+              "event_type": "state_transition",
+              "trial_time_s": 0.0,
+              "wall_time_utc": "2026-09-19T21:56:38.094+00:00"
+            },
+            {
+              "details": {
+                "reason": "trial_started",
+                "state": "AUTOMATED_DRIVING"
+              },
+              "event_type": "state_transition",
+              "trial_time_s": 0.0,
+              "wall_time_utc": "2026-09-19T21:56:38.094+00:00"
+            },
+            {
+              "details": {
+                "csv_file": "trial_1640_fixed_visual_only_baseline_highway.csv"
+              },
+              "event_type": "logging_started",
+              "trial_time_s": 0.0,
+              "wall_time_utc": "2026-09-19T21:56:38.094+00:00"
+            },
+            {
+              "details": {
+                "details": {
+                  "operation": "reset"
+                },
+                "epoch": 0,
+                "fact": "control_applied",
+                "runtime_mode": "PARTICIPANT",
+                "schema": "llm_pda_ego_control_provenance_v1",
+                "sequence": 1,
+                "source_id": "ego-control-authority",
+                "time_s": 0.0
+              },
+              "event_type": "control_applied",
+              "trial_time_s": 0.0,
+              "wall_time_utc": "2026-09-19T21:56:38.094+00:00"
+            },
+            {
+              "details": {
+                "details": {
+                  "operation": "reset"
+                },
+                "epoch": 1,
+                "fact": "control_applied",
+                "runtime_mode": "PARTICIPANT",
+                "schema": "llm_pda_ego_control_provenance_v1",
+                "sequence": 2,
+                "source_id": "ego-control-authority",
+                "time_s": 0.0
+              },
+              "event_type": "control_applied",
+              "trial_time_s": 0.0,
+              "wall_time_utc": "2026-09-19T21:56:38.094+00:00"
+            },
+            {
+              "details": {
+                "details": {
+                  "previous_source_id": "",
+                  "reason": "automation_start"
+                },
+                "epoch": 1,
+                "fact": "authority_transition",
+                "runtime_mode": "PARTICIPANT",
+                "schema": "llm_pda_ego_control_provenance_v1",
+                "sequence": 3,
+                "source_id": "automation",
+                "time_s": 0.0
+              },
+              "event_type": "authority_transition",
+              "trial_time_s": 0.0,
+              "wall_time_utc": "2026-09-19T21:56:38.094+00:00"
+            },
+            {
+              "details": {
+                "details": {
+                  "operation": "start_automation"
+                },
+                "epoch": 1,
+                "fact": "control_applied",
+                "runtime_mode": "PARTICIPANT",
+                "schema": "llm_pda_ego_control_provenance_v1",
+                "sequence": 4,
+                "source_id": "automation",
+                "time_s": 0.0
+              },
+              "event_type": "control_applied",
+              "trial_time_s": 0.0,
+              "wall_time_utc": "2026-09-19T21:56:38.094+00:00"
+            },
+            {
+              "details": {
+                "details": {
+                  "operation": "update"
+                },
+                "epoch": 1,
+                "fact": "control_applied",
+                "runtime_mode": "PARTICIPANT",
+                "schema": "llm_pda_ego_control_provenance_v1",
+                "sequence": 5,
+                "source_id": "automation",
+                "time_s": 0.024638
+              },
+              "event_type": "control_applied",
+              "trial_time_s": 0.0246,
+              "wall_time_utc": "2026-09-19T21:56:38.162+00:00"
+            },
+            {
+              "details": {
+                "details": {
+                  "operation": "update"
+                },
+                "epoch": 1,
+                "fact": "control_applied",
+                "runtime_mode": "PARTICIPANT",
+                "schema": "llm_pda_ego_control_provenance_v1",
+                "sequence": 6,
+                "source_id": "automation",
+                "time_s": 0.09664700000000001
+              },
+              "event_type": "control_applied",
+              "trial_time_s": 0.0966,
+              "wall_time_utc": "2026-09-19T21:56:38.200+00:00"
+            },
+            {
+              "details": {
+                "details": {
+                  "reason": "event:tor:tor",
+                  "requested_source_id": "keyboard-manual"
+                },
+                "epoch": 1,
+                "fact": "takeover_request_issued",
+                "runtime_mode": "PARTICIPANT",
+                "schema": "llm_pda_ego_control_provenance_v1",
+                "sequence": 7,
+                "source_id": "automation",
+                "time_s": 0.05
+              },
+              "event_type": "takeover_request_issued",
+              "trial_time_s": 0.05,
+              "wall_time_utc": "2026-09-19T21:56:38.200+00:00"
+            },
+            {
+              "details": {
+                "hmi_execution": {
+                  "backend_status": {
+                    "visual_text": true
+                  },
+                  "condition_id": "fixed_visual_only",
+                  "message": "TAKE OVER NOW",
+                  "modalities": [
+                    "visual_text"
+                  ],
+                  "presented": true,
+                  "source": "tor",
+                  "time_s": 0.05,
+                  "warning_plan": {
+                    "condition_id": "fixed_visual_only",
+                    "created_utc": "2026-09-19T21:56:38.201+00:00",
+                    "enabled": true,
+                    "message": {
+                      "enabled": true,
+                      "text": "TAKE OVER NOW"
+                    },
+                    "modalities": {
+                      "auditory_tone": {
+                        "duration_ms": 500,
+                        "enabled": false,
+                        "frequency_hz": 1000.0,
+                        "intensity": 1.0
+                      },
+                      "tactile": {
+                        "duration_ms": 500,
+                        "enabled": false,
+                        "intensity": 1.0,
+                        "pattern": "single"
+                      },
+                      "visual_text": {
+                        "duration_s": 4.0,
+                        "enabled": true
+                      }
+                    },
+                    "provenance": {
+                      "decision_provider": "fixed",
+                      "delivery_source": "fixed",
+                      "message_source": "fixed",
+                      "personalize_delivery": false,
+                      "personalize_message": false
+                    },
+                    "schema": "llm_pda_warning_plan_v1",
+                    "simulation_time_s": 0.05,
+                    "source": "tor"
+                  }
+                },
+                "warning_plan": {
+                  "condition_id": "fixed_visual_only",
+                  "created_utc": "2026-09-19T21:56:38.201+00:00",
+                  "enabled": true,
+                  "message": {
+                    "enabled": true,
+                    "text": "TAKE OVER NOW"
+                  },
+                  "modalities": {
+                    "auditory_tone": {
+                      "duration_ms": 500,
+                      "enabled": false,
+                      "frequency_hz": 1000.0,
+                      "intensity": 1.0
+                    },
+                    "tactile": {
+                      "duration_ms": 500,
+                      "enabled": false,
+                      "intensity": 1.0,
+                      "pattern": "single"
+                    },
+                    "visual_text": {
+                      "duration_s": 4.0,
+                      "enabled": true
+                    }
+                  },
+                  "provenance": {
+                    "decision_provider": "fixed",
+                    "delivery_source": "fixed",
+                    "message_source": "fixed",
+                    "personalize_delivery": false,
+                    "personalize_message": false
+                  },
+                  "schema": "llm_pda_warning_plan_v1",
+                  "simulation_time_s": 0.05,
+                  "source": "tor"
+                }
+              },
+              "event_type": "warning_plan",
+              "trial_time_s": 0.05,
+              "wall_time_utc": "2026-09-19T21:56:38.202+00:00"
+            },
+            {
+              "details": {
+                "details": {
+                  "previous_source_id": "automation",
+                  "reason": "tor_release"
+                },
+                "epoch": 1,
+                "fact": "authority_transition",
+                "runtime_mode": "PARTICIPANT",
+                "schema": "llm_pda_ego_control_provenance_v1",
+                "sequence": 8,
+                "source_id": "keyboard-manual",
+                "time_s": 0.05
+              },
+              "event_type": "authority_transition",
+              "trial_time_s": 0.05,
+              "wall_time_utc": "2026-09-19T21:56:38.202+00:00"
+            },
+            {
+              "details": {
+                "details": {
+                  "operation": "release_to_manual"
+                },
+                "epoch": 1,
+                "fact": "control_applied",
+                "runtime_mode": "PARTICIPANT",
+                "schema": "llm_pda_ego_control_provenance_v1",
+                "sequence": 9,
+                "source_id": "keyboard-manual",
+                "time_s": 0.05
+              },
+              "event_type": "control_applied",
+              "trial_time_s": 0.05,
+              "wall_time_utc": "2026-09-19T21:56:38.202+00:00"
+            },
+            {
+              "details": {
+                "reason": "event:tor:tor",
+                "state": "TOR"
+              },
+              "event_type": "state_transition",
+              "trial_time_s": 0.05,
+              "wall_time_utc": "2026-09-19T21:56:38.203+00:00"
+            },
+            {
+              "details": {
+                "action_type": "tor",
+                "event_id": "tor"
+              },
+              "event_type": "scheduler_event",
+              "trial_time_s": 0.05,
+              "wall_time_utc": "2026-09-19T21:56:38.203+00:00"
+            },
+            {
+              "details": {
+                "reason": "automation_released_after_tor",
+                "state": "MANUAL_DRIVING"
+              },
+              "event_type": "state_transition",
+              "trial_time_s": 0.0966,
+              "wall_time_utc": "2026-09-19T21:56:38.239+00:00"
+            },
+            {
+              "details": {
+                "final_state": "ABORTED",
+                "reason": "extension_shutdown"
+              },
+              "event_type": "logging_stopped",
+              "trial_time_s": 0.3238,
+              "wall_time_utc": "2026-09-19T21:56:38.436+00:00"
+            }
+          ],
+          "events_file": "trial_1640_fixed_visual_only_baseline_highway_events.json",
+          "final_reason": "extension_shutdown",
+          "final_state": "ABORTED",
+          "input_detection_thresholds": {
+            "accelerator": 0.1,
+            "brake": 0.05,
+            "steer": 0.05
+          },
+          "participant_id": "QA_TASK0015",
+          "run_index": 1,
+          "runtime_mode": "PARTICIPANT",
+          "sample_count": 9,
+          "scenario_name": "baseline_highway",
+          "scenario_snapshot": {
+            "ego": {
+              "automated_on_run": true,
+              "heading_kp": 0.75,
+              "lane_hold_enabled": true,
+              "lane_kp": 0.12,
+              "max_brake": 0.6,
+              "max_steer": 0.22,
+              "max_throttle": 0.65,
+              "positive_steer_world_x_sign": 1.0,
+              "speed_deadband_mps": 0.2,
+              "speed_feedforward": 0.12,
+              "speed_kp_brake": 0.12,
+              "speed_kp_throttle": 0.06,
+              "start_z_m": 0.0,
+              "target_lane": "center",
+              "target_speed_mps": 20.0
+            },
+            "ego_reference_speed_mps": 20.0,
+            "events": [
+              {
+                "action": {
+                  "rate_mps2": 5.0,
+                  "target": "CenterFrontVehicle",
+                  "target_speed_mps": 3.0,
+                  "type": "traffic_speed_change"
+                },
+                "enabled": false,
+                "id": "lead_brake",
+                "trigger": {
+                  "type": "time",
+                  "value": 0.05
+                }
+              },
+              {
+                "action": {
+                  "release_automation": true,
+                  "type": "tor"
+                },
+                "enabled": true,
+                "id": "tor",
+                "trigger": {
+                  "type": "time",
+                  "value": 0.05
+                }
+              },
+              {
+                "action": {
+                  "stop_timeline": true,
+                  "type": "end_trial"
+                },
+                "enabled": false,
+                "id": "trial_end",
+                "trigger": {
+                  "event_id": "tor",
+                  "type": "after_event",
+                  "value": 0.3
+                }
+              }
+            ],
+            "random_seed": 1001,
+            "scenario_name": "baseline_highway",
+            "schema": "llm_pda_scenario_v2",
+            "software_version": "0.8.0",
+            "traffic": {
+              "CenterFrontVehicle": {
+                "enabled": true,
+                "lane": "center",
+                "placement_mode": "Absolute Z",
+                "placement_value": 60.0,
+                "relation": "front",
+                "speed_mps": 12.0
+              },
+              "CenterRearVehicle": {
+                "enabled": true,
+                "lane": "center",
+                "placement_mode": "Absolute Z",
+                "placement_value": -25.0,
+                "relation": "rear",
+                "speed_mps": 13.0
+              },
+              "LeftFrontVehicle": {
+                "enabled": true,
+                "lane": "left",
+                "placement_mode": "Absolute Z",
+                "placement_value": 80.0,
+                "relation": "front",
+                "speed_mps": 14.0
+              },
+              "LeftRearVehicle": {
+                "enabled": true,
+                "lane": "left",
+                "placement_mode": "Absolute Z",
+                "placement_value": -30.0,
+                "relation": "rear",
+                "speed_mps": 15.0
+              },
+              "RightFrontVehicle": {
+                "enabled": true,
+                "lane": "right",
+                "placement_mode": "Absolute Z",
+                "placement_value": 100.0,
+                "relation": "front",
+                "speed_mps": 16.0
+              },
+              "RightRearVehicle": {
+                "enabled": true,
+                "lane": "right",
+                "placement_mode": "Absolute Z",
+                "placement_value": -35.0,
+                "relation": "rear",
+                "speed_mps": 17.0
+              }
+            },
+            "vehicle_length_m": 4.2
+          },
+          "schema": "llmpda_trial_events_v1",
+          "session_id": "runtime",
+          "software_version": "0.8.0",
+          "stage_url": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+          "started_utc": "2026-09-19T21:56:38.094+00:00",
+          "summary": {
+            "first_driver_input_channel": null,
+            "first_driver_input_time_s": null,
+            "first_driver_input_value": null,
+            "takeover_response_time_s": null,
+            "tor_time_s": 0.05
+          },
+          "trial_number": 1640
+        }
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-19T21:56:39.193986+00:00"
+    },
+    {
+      "expected": "one new editor, one visible window, one update subscription",
+      "name": "reenable_no_duplicate_ui_or_callback",
+      "observed": {
+        "editors": 1,
+        "enable": true,
+        "windows": 1
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-19T21:56:39.508149+00:00"
+    },
+    {
+      "expected": "repeated enable/disable leaves one UI/callback owner",
+      "name": "repeated_reenable_single_owner",
+      "observed": {
+        "editors": 1,
+        "windows": 1
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-19T21:56:41.312433+00:00"
+    },
+    {
+      "expected": 1,
+      "name": "task16_edge_single_editor",
+      "observed": 1,
+      "status": "PASS",
+      "timestamp_utc": "2026-09-19T21:56:41.992248+00:00"
+    },
+    {
+      "expected": "missing/malformed/duplicate/BOM/deep/huge/future/unknown/range/TTC/actors/modalities/Condition/seed/dormant failures preserve draft/path and never prepare/run/reset/abort/log",
+      "name": "invalid_configuration_matrix_fails_closed_without_runtime_calls",
+      "observed": {
+        "calls": {
+          "abort_trial": 0,
+          "prepare_trial": 0,
+          "reset_trial": 0,
+          "run": 0
+        },
+        "results": [
+          {
+            "name": "future.json",
+            "status": "Load Configuration failed: Unsupported experiment configuration schema/version.",
+            "unchanged": true
+          },
+          {
+            "name": "unknown.json",
+            "status": "Load Configuration failed: configuration has invalid keys (unknown unexpected).",
+            "unchanged": true
+          },
+          {
+            "name": "bad_range.json",
+            "status": "Load Configuration failed: Hazard change rate must be greater than zero.",
+            "unchanged": true
+          },
+          {
+            "name": "impossible_ttc.json",
+            "status": "Load Configuration failed: CenterFrontVehicle TTC is impossible because the vehicles are not closing.",
+            "unchanged": true
+          },
+          {
+            "name": "actor_set.json",
+            "status": "Load Configuration failed: scenario.traffic must contain the fixed six actors (missing CenterRearVehicle).",
+            "unchanged": true
+          },
+          {
+            "name": "unsupported_modality.json",
+            "status": "Load Configuration failed: Unsupported warning-modality selection: Visual + Tactile. No exact installed saved Condition exists.",
+            "unchanged": true
+          },
+          {
+            "name": "condition_mismatch.json",
+            "status": "Load Configuration failed: Condition snapshot does not exactly match the currently installed validated saved Condition.",
+            "unchanged": true
+          },
+          {
+            "name": "seed_bool.json",
+            "status": "Load Configuration failed: scenario.random_seed must be a JSON integer.",
+            "unchanged": true
+          },
+          {
+            "name": "dormant_invalid.json",
+            "status": "Load Configuration failed: CenterRearVehicle speed must be at least 0.",
+            "unchanged": true
+          },
+          {
+            "name": "malformed.json",
+            "status": "Load Configuration failed: Experiment configuration JSON is malformed: Expecting property name enclosed in double quotes: line 1 column 2 (char 1).",
+            "unchanged": true
+          },
+          {
+            "name": "duplicate.json",
+            "status": "Load Configuration failed: Duplicate JSON key: 'schema'.",
+            "unchanged": true
+          },
+          {
+            "name": "bom.json",
+            "status": "Load Configuration failed: Experiment configuration must be UTF-8 without a BOM.",
+            "unchanged": true
+          },
+          {
+            "name": "deep.json",
+            "status": "Load Configuration failed: Experiment configuration root must be a JSON object.",
+            "unchanged": true
+          },
+          {
+            "name": "huge.json",
+            "status": "Load Configuration failed: Experiment configuration file is too large.",
+            "unchanged": true
+          },
+          {
+            "name": "missing.json",
+            "status": "Load Configuration failed: Experiment configuration file is missing: D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0016\\qa_cycle_0\\tier4_kit\\20260919T215623140Z-dce2051f2a384e218cba2479692ff852\\edge_cases\\missing.json",
+            "unchanged": true
+          }
+        ]
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-19T21:56:42.251858+00:00"
+    },
+    {
+      "expected": "installed Condition disappearance blocks load with no mutation/runtime action",
+      "name": "missing_installed_condition_load_fails_closed",
+      "observed": "Load Configuration failed: Saved Condition file is missing: D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0016\\qa_cycle_0\\tier4_kit\\20260919T215623140Z-dce2051f2a384e218cba2479692ff852\\edge_cases\\condition_fixtures\\fixed_visual_audio.json",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-19T21:56:42.260868+00:00"
+    },
+    {
+      "expected": "injected native-model setter exception restores every model/scenario/Condition/path",
+      "name": "real_kit_transactional_hydration_setter_failure_rolls_back",
+      "observed": {
+        "error": "RuntimeError: injected setter failure",
+        "unchanged": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-19T21:56:42.268372+00:00"
+    },
+    {
+      "expected": "Save without association opens picker; empty/slashed/conflicting/remote/directory/existing selections fail without overwrite/association",
+      "name": "picker_invalid_selection_and_existing_destination_fail_closed",
+      "observed": {
+        "cases": [
+          "Save As failed: Choose a configuration file name and folder.",
+          "Save As failed: Choose a file name without folder separators.",
+          "Save As failed: Experiment configuration files must use the .json extension.",
+          "Save As failed: Only local configuration files are supported.",
+          "Load Configuration failed: Choose a JSON configuration file, not a directory."
+        ],
+        "existing": "Save As failed: Configuration already exists; choose a new name: D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0016\\qa_cycle_0\\tier4_kit\\20260919T215623140Z-dce2051f2a384e218cba2479692ff852\\edge_cases\\valid.json",
+        "no_assoc_picker": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-19T21:56:42.333401+00:00"
+    },
+    {
+      "expected": "mixed-case .JSON accepted and missing extension appended",
+      "name": "picker_mixed_case_and_missing_extension_semantics",
+      "observed": {
+        "appended": true,
+        "association": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0016\\qa_cycle_0\\tier4_kit\\20260919T215623140Z-dce2051f2a384e218cba2479692ff852\\edge_cases\\no_extension.json",
+        "mixed": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-19T21:56:42.378928+00:00"
+    },
+    {
+      "expected": "Save recreates only exact associated deleted file; missing parent fails without false reassociation",
+      "name": "deleted_source_and_missing_parent_save_semantics",
+      "observed": {
+        "association": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0016\\qa_cycle_0\\tier4_kit\\20260919T215623140Z-dce2051f2a384e218cba2479692ff852\\edge_cases\\vanishing\\source.json",
+        "missing_parent_status": "Save failed: Configuration folder does not exist: D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0016\\qa_cycle_0\\tier4_kit\\20260919T215623140Z-dce2051f2a384e218cba2479692ff852\\edge_cases\\vanishing",
+        "recreated": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-19T21:56:42.469466+00:00"
+    },
+    {
+      "expected": "replace/permission and interrupted write preserve original, clean own temp/partial, retain unrelated stale temp",
+      "name": "atomic_io_failure_preserves_target_cleans_only_owned_partial",
+      "observed": {
+        "owned_temps": [],
+        "partial_error": "Experiment configuration could not be created: D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0016\\qa_cycle_0\\tier4_kit\\20260919T215623140Z-dce2051f2a384e218cba2479692ff852\\edge_cases\\partial.json: disk full",
+        "replace_error": "Experiment configuration could not be saved: D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0016\\qa_cycle_0\\tier4_kit\\20260919T215623140Z-dce2051f2a384e218cba2479692ff852\\edge_cases\\atomic.json: blocked",
+        "stale": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-19T21:56:42.528987+00:00"
+    },
+    {
+      "expected": "all traffic/target disabled, negative Absolute-Z, zero hazard/TOR, auto-end with TOR disabled and seed endpoints validate canonically",
+      "name": "valid_edge_semantics_and_seed_endpoints",
+      "observed": {
+        "bytes_stable": true,
+        "seeds": [
+          0,
+          9223372036854775807
+        ]
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-19T21:56:42.576006+00:00"
+    }
+  ],
+  "cleanup": {
+    "stage_closed": true,
+    "timeline_stopped": true
+  },
+  "exception": null,
+  "finished_utc": "2026-09-19T21:56:42.977679+00:00",
+  "run_id": "20260919T215623140Z-dce2051f2a384e218cba2479692ff852",
+  "schema": "llm_pda_task_0016_kit_probe_v1",
+  "started_utc": "2026-09-19T21:56:28.500456+00:00",
+  "status": "PASS",
+  "tier": 4
+}

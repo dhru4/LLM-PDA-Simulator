@@ -24,24 +24,105 @@ class ConditionManager:
         self.decision_manager.register_provider(provider_id, provider)
 
     def unregister_provider(self, provider_id):
+        provider = self.decision_manager.provider(provider_id)
+        if provider is not None and callable(getattr(provider, "shutdown", None)):
+            provider.shutdown()
         self.decision_manager.unregister_provider(provider_id)
 
     def validate(self, raw_condition):
-        return validate_condition(
+        errors, warnings, condition = validate_condition(
             raw_condition,
             available_provider_ids=self.available_provider_ids,
         )
+        decision = condition.get("decision", {})
+        provider_id = str(decision.get("provider_id", "fixed")).strip() or "fixed"
+        if bool(decision.get("personalize_delivery")) or bool(decision.get("personalize_message")):
+            provider = self.decision_manager.provider(provider_id)
+            if provider is not None and callable(getattr(provider, "validate_condition", None)):
+                errors.extend(provider.validate_condition(condition))
+        return errors, warnings, condition
 
     def set_active(self, raw_condition):
         errors, warnings, condition = self.validate(raw_condition)
         if errors:
             return False, errors, warnings, condition
+        if condition != self.active_condition:
+            self.invalidate_external("condition_change")
         self.active_condition = copy.deepcopy(condition)
         self.last_warning_plan = None
         return True, [], warnings, copy.deepcopy(condition)
 
     def reset(self):
+        self.invalidate_external("reset")
         self.last_warning_plan = None
+
+    def activate_external_trial(self):
+        provider_id = str(self.active_condition.get("decision", {}).get("provider_id", "fixed"))
+        provider = self.decision_manager.provider(provider_id)
+        if provider is not None and callable(getattr(provider, "activate_trial", None)):
+            return provider.activate_trial()
+        return None
+
+    def invalidate_external(self, reason, simulation_time_s=0.0):
+        for provider_id in sorted(self.available_provider_ids.difference({"fixed"})):
+            provider = self.decision_manager.provider(provider_id)
+            if provider is not None and callable(getattr(provider, "invalidate", None)):
+                provider.invalidate(reason, simulation_time_s)
+
+    def external_context_identity(self):
+        provider_id = str(self.active_condition.get("decision", {}).get("provider_id", "fixed"))
+        provider = self.decision_manager.provider(provider_id)
+        if provider is None or not hasattr(provider, "epoch"):
+            return None
+        return int(provider.epoch), provider.trial_token
+
+    def poll_external(self, simulation_time_s):
+        provider_id = str(self.active_condition.get("decision", {}).get("provider_id", "fixed"))
+        provider = self.decision_manager.provider(provider_id)
+        identity = self.external_context_identity()
+        if provider is None or identity is None or not callable(getattr(provider, "poll", None)):
+            return None
+        epoch, token = identity
+        return provider.poll(
+            current_condition=copy.deepcopy(self.active_condition), current_epoch=epoch,
+            current_trial_token=token, simulation_time_s=float(simulation_time_s),
+        )
+
+    def complete_external(self, completion):
+        plan = self.decision_manager.complete_external(completion, self.active_condition)
+        self.last_warning_plan = copy.deepcopy(plan)
+        provider = self.decision_manager.provider(completion.provider_id)
+        if provider is not None and callable(getattr(provider, "mark_plan", None)):
+            provider.mark_plan(completion, plan.get("simulation_time_s", 0.0))
+        return plan
+
+    def drain_external_events(self):
+        records = []
+        for provider_id in sorted(self.available_provider_ids.difference({"fixed"})):
+            provider = self.decision_manager.provider(provider_id)
+            if provider is not None and callable(getattr(provider, "drain_events", None)):
+                records.extend(provider.drain_events())
+        return tuple(records)
+
+    def provider_readiness(self, provider_id):
+        if str(provider_id) == "fixed":
+            return {"status": "ready"}
+        provider = self.decision_manager.provider(provider_id)
+        if provider is None or not callable(getattr(provider, "readiness", None)):
+            return {"status": "failed", "reason": "provider_unavailable"}
+        return provider.readiness()
+
+    def provider_monitor(self, provider_id):
+        provider = self.decision_manager.provider(provider_id)
+        if provider is None or not callable(getattr(provider, "monitor_snapshot", None)):
+            return None
+        return provider.monitor_snapshot()
+
+    def shutdown(self, simulation_time_s=0.0):
+        for provider_id in sorted(self.available_provider_ids.difference({"fixed"})):
+            provider = self.decision_manager.provider(provider_id)
+            if provider is not None and callable(getattr(provider, "shutdown", None)):
+                provider.shutdown(simulation_time_s)
 
     def build_warning_plan(self, live_state, simulation_time_s, source="tor"):
         plan = self.decision_manager.build_plan(
@@ -57,6 +138,10 @@ class ConditionManager:
         errors, _warnings, condition = self.validate(raw_condition)
         if errors:
             raise ValueError("; ".join(errors))
+        provider_id = str(condition.get("decision", {}).get("provider_id", "fixed"))
+        provider = self.decision_manager.provider(provider_id)
+        if provider is not None and callable(getattr(provider, "begin", None)):
+            raise RuntimeError("External decisions can only be requested by an active trial TOR.")
         return self.decision_manager.build_plan(
             condition,
             live_state=live_state,

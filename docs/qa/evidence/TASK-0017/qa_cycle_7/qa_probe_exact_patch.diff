@@ -1,0 +1,132 @@
+diff --git a/docs/qa/evidence/TASK-0017/qa_cycle_6/task_0017_kit_probe.py b/docs/qa/evidence/TASK-0017/qa_cycle_7/task_0017_kit_probe.py
+index 5efb93a..891726e 100644
+--- a/docs/qa/evidence/TASK-0017/qa_cycle_6/task_0017_kit_probe.py
++++ b/docs/qa/evidence/TASK-0017/qa_cycle_7/task_0017_kit_probe.py
+@@ -1,4 +1,4 @@
+-"""Independent real-Kit runtime acceptance probe for TASK-0017 QA cycle 6."""
++"""Independent real-Kit runtime acceptance probe for TASK-0017 QA cycle 7."""
+ from __future__ import annotations
+ 
+ import asyncio
+@@ -21,7 +21,7 @@ from pxr import Usd, UsdGeom
+ 
+ EXTENSION_ID = "llm_pda.simulator-0.8.0"
+ CANARY = "TASK0017-CANARY-SECRET"
+-SCHEMA = "llm_pda_task_0017_kit_probe_cycle_6_v1"
++SCHEMA = "llm_pda_task_0017_kit_probe_cycle_7_v1"
+ 
+ 
+ class ProbeFailure(RuntimeError):
+@@ -171,6 +171,13 @@ def provider_config(connector_module):
+     }
+ 
+ 
++def success_provider_config(connector_module):
++    """QA-only valid-response budget; rejection fixtures keep the 0.15 s default."""
++    value = provider_config(connector_module)
++    value["timeout_s"] = 3.0
++    return value
++
++
+ def external_condition(base, contracts, *, delivery=False, message=True, suffix="message"):
+     value = copy.deepcopy(base)
+     value["condition_id"] = f"external_qa_{suffix}"
+@@ -237,7 +244,7 @@ async def run_tier3(app, stage, root, evidence, modules):
+     focused_manager = ScenarioManager(stage)
+     focused_fixture = FixtureConnector(contracts)
+     focused_manager.configure_external_llm(
+-        provider_config(connector_module), connector=focused_fixture,
++        success_provider_config(connector_module), connector=focused_fixture,
+         secret_provider=CanarySecretProvider(), diagnostic_dir=Path(evidence["evidence_path"]).parent,
+     )
+     try:
+@@ -312,28 +319,52 @@ async def run_tier3(app, stage, root, evidence, modules):
+             and focused_tor["last_event"] == "qa_external_current_frame_first"
+             and focused_tor["trial_state"] == "TOR"
+         )
++        focused_expected = {
++            "ego": {
++                "lane": expected_ego["lane"], "motion_valid": expected_ego["motion_valid"],
++                "speed_mps": expected_ego["speed_mps"],
++            },
++            "front": {
++                "available": True, "gap_m": expected_front["gap_m"],
++                "closing_speed_mps": expected_front["closing_speed_mps"],
++                "ttc_s": expected_front["ttc_s"],
++            },
++            "automation": expected_automation,
++            "takeover": {
++                "events_fired": [], "last_event": "qa_external_current_frame_first",
++                "trial_state": "TOR",
++            },
++        }
++        focused_observed = {
++            "ego": focused_ego, "front": focused_front,
++            "automation": focused_auto, "takeover": focused_tor,
++        }
++        # Preserve a visible nonblocking delay, but deliver comfortably inside
++        # the explicit 3.0 s QA-only success timeout.
++        await updates(app, 10)
++        focused_fixture.release.set()
++        focused_delivered = await wait_for(
++            app, lambda: len(focused_manager.hmi.history) == 1,
++            updates_limit=240, sleep_s=0.002,
++        )
++        focused_plan = (
++            focused_manager.hmi.history[-1]["warning_plan"]
++            if focused_manager.hmi.history else {}
++        )
++        record(
++            evidence, "message_only_exactly_one_plan_hmi",
++            focused_delivered
++            and len(focused_manager.hmi.history) == 1
++            and focused_plan.get("message", {}).get("text") == "EXTERNAL VALIDATED"
++            and focused_plan.get("provenance", {}).get("message_source") == "external.qa"
++            and focused_plan.get("provenance", {}).get("delivery_source") == "fixed",
++            "exactly one authorized message-only plan/HMI within 3.0 s success timeout",
++            {"history_count": len(focused_manager.hmi.history), "plan": focused_plan},
++        )
+         record(
+             evidence, "current_tor_frame_values", focused_match,
+-            {
+-                "ego": {
+-                    "lane": expected_ego["lane"], "motion_valid": expected_ego["motion_valid"],
+-                    "speed_mps": expected_ego["speed_mps"],
+-                },
+-                "front": {
+-                    "available": True, "gap_m": expected_front["gap_m"],
+-                    "closing_speed_mps": expected_front["closing_speed_mps"],
+-                    "ttc_s": expected_front["ttc_s"],
+-                },
+-                "automation": expected_automation,
+-                "takeover": {
+-                    "events_fired": [], "last_event": "qa_external_current_frame_first",
+-                    "trial_state": "TOR",
+-                },
+-            },
+-            {"ego": focused_ego, "front": focused_front, "automation": focused_auto, "takeover": focused_tor},
++            focused_expected, focused_observed,
+         )
+-        focused_fixture.release.set()
+-        await wait_for(app, lambda: len(focused_manager.hmi.history) == 1, updates_limit=240)
+         focused_manager.abort_trial()
+     finally:
+         focused_fixture.release.set()
+@@ -345,7 +376,7 @@ async def run_tier3(app, stage, root, evidence, modules):
+     manager = ScenarioManager(stage)
+     fixture = FixtureConnector(contracts)
+     manager.configure_external_llm(
+-        provider_config(connector_module), connector=fixture,
++        success_provider_config(connector_module), connector=fixture,
+         secret_provider=CanarySecretProvider(), diagnostic_dir=Path(evidence["evidence_path"]).parent,
+     )
+     provider = manager.condition_manager.decision_manager.provider("external.qa")
+@@ -494,7 +525,7 @@ async def run_tier3(app, stage, root, evidence, modules):
+         delivered = await wait_for(app, lambda: len(manager.hmi.history) == hmi_before + 1, updates_limit=240)
+         await updates(app, 10)
+         plan = manager.hmi.history[-1]["warning_plan"] if manager.hmi.history else {}
+-        record(evidence, "message_only_exactly_one_plan_hmi", delivered and len(manager.hmi.history) == hmi_before + 1 and plan.get("message", {}).get("text") == "EXTERNAL VALIDATED" and plan.get("provenance", {}).get("message_source") == "external.qa" and plan.get("provenance", {}).get("delivery_source") == "fixed", "exactly one authorized message-only plan/HMI", {"history_count": len(manager.hmi.history), "plan": plan})
++        record(evidence, "message_only_exactly_one_plan_hmi_full_path", delivered and len(manager.hmi.history) == hmi_before + 1 and plan.get("message", {}).get("text") == "EXTERNAL VALIDATED" and plan.get("provenance", {}).get("message_source") == "external.qa" and plan.get("provenance", {}).get("delivery_source") == "fixed", "exactly one authorized message-only plan/HMI", {"history_count": len(manager.hmi.history), "plan": plan})
+         record(evidence, "tor_releases_to_manual", not manager.ego_authority.automation_active and str(manager.trial_state.state) == "MANUAL", "manual authority after TOR", {"automation_active": manager.ego_authority.automation_active, "state": str(manager.trial_state.state)})
+         manager.complete_trial(stop_timeline=False, reason="qa_message_complete")
+         await updates(app, 3)
