@@ -1,6 +1,6 @@
 # TASK-0018 - Researcher External LLM Integration UI
 
-**Status:** READY_FOR_USER
+**Status:** USER_ACCEPTED
 **Created:** 2026-09-19
 **Owner:** Orchestrator
 **Baseline version:** v0.8.0 plus researcher-accepted TASK-0015, TASK-0016, and TASK-0017 branch lineage
@@ -470,7 +470,7 @@ protected paths and candidate scope remained clean. Evidence:
 
 Release-candidate artifact:
 
-`dist/llm_pda.simulator-0.8.0.zip`
+`dist/llm_pda.simulator-TASK-0018.zip` (byte-identical copy of the deterministic `0.8.0` build)
 
 SHA-256: `9aae54337ab63e65ea41c456edf6b329f3b0163c9a160bf39c40d95750cc5326`.
 
@@ -500,14 +500,18 @@ Manual acceptance steps:
 
 ## 13. Researcher decision
 
-`PENDING`
+`USER_ACCEPTED`
 
 Notes:
 
-TASK-0018-R1 implementation and independent QA are complete. Awaiting researcher manual acceptance; no merge,
-tag, or validated release is authorized yet.
+TASK-0018-R1 implementation and independent QA are complete. The researcher explicitly directed
+`USER_ACCEPTED` for TASK-0018 in this conversation on 2026-09-29. No new lab/Omniverse manual-test
+evidence was provided with that direction, and this record does not claim a new manual test run.
+No merge or validated tag is performed by this acceptance-record update.
 
 On 2026-09-19, the researcher authorized committing and pushing the completed TASK-0018 work on
-`codex/task-0018-external-llm-ui`. This source-control authorization does not constitute manual
-`USER_ACCEPTED`; merge, release tagging, and validated-release claims remain prohibited pending the acceptance
-steps above.
+`codex/task-0018-external-llm-ui`. That earlier source-control authorization did not constitute
+`USER_ACCEPTED`; the separate 2026-09-29 acceptance decision is recorded above.
+
+The original TASK-0018 release-candidate SHA-256 was reproduced from this branch on 2026-09-29 and
+preserved under the task-specific filename above so later builds cannot overwrite it.
