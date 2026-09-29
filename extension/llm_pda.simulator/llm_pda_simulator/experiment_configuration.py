@@ -265,6 +265,7 @@ def _validate_scenario_controls(raw: Any) -> dict[str, Any]:
 
 
 def _validate_v1_configuration(raw: Any, *, condition_dir: str | Path) -> dict[str, Any]:
+    """Return a detached, strict v1 envelope or fail without mutation."""
     root = _exact_keys(raw, ROOT_KEYS, "configuration")
     if (
         root["schema"] != SCHEMA

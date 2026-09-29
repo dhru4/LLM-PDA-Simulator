@@ -1,0 +1,72 @@
+{
+  "schema": "llm_pda_task_qa_summary_v1",
+  "task_id": "TASK-0015",
+  "qa_cycle": 2,
+  "verdict": "PASS",
+  "classification_recommendation": null,
+  "strict_stop_tier": null,
+  "pre_qa": {
+    "result": "PRE_QA_READY",
+    "anchor_digest_expected": "9a3b17f18096650f34f8d5f9effae1dc8d2d4aa2f20c8bdcda08422927ac529b",
+    "anchor_digest_actual": "9a3b17f18096650f34f8d5f9effae1dc8d2d4aa2f20c8bdcda08422927ac529b",
+    "candidate_obligation_digest": "190801ff4d4254fdcedb1d2a59ca427c8e33c5b5f8ca78ef9905f3be17dbe87c",
+    "required_obligations_passed": 48,
+    "candidate_fingerprint_aggregate": "a6c583da099a7b67be86191015c02d202f8af7fe8700aa36ada2c11efabe41f4",
+    "scope_exact_match": true,
+    "protected_diff": [],
+    "evidence": "independent_reuse_verification.json"
+  },
+  "tier_1": {
+    "status": "PASS_REUSED",
+    "source_cycle": 0,
+    "source_commit": "d38f29ae01b1c670eeb8e90c6ed005a7ba93ff23",
+    "release_blocking_commands": 4,
+    "unit_tests": 221,
+    "scope_diff_integrity": "PASS",
+    "reason": "Researcher-directed reuse after independent exact candidate, scope, anchor, obligation, and protected-diff verification; Tier 1 was not rerun."
+  },
+  "tier_2": {
+    "status": "PASS_REUSED",
+    "source_cycle": 0,
+    "source_commit": "d38f29ae01b1c670eeb8e90c6ed005a7ba93ff23",
+    "run_id": "20260919T195254744Z-24de53abb6824fc98ab02047aa889b22",
+    "probe_checks": 10,
+    "process_exit_code": 0,
+    "forced_termination": false,
+    "reason": "Researcher-directed reuse because the exact runtime candidate and Kit/experience paths were unchanged; Tier 2 was not rerun."
+  },
+  "tier_3": {
+    "status": "PASS_REUSED",
+    "source_cycle": 1,
+    "run_id": "20260919T201919786Z-f5a3399076114f6ab9685944ded81b93",
+    "task_checks": 26,
+    "baseline_regression_checks": 10,
+    "process_exit_code": 0,
+    "forced_termination": false,
+    "unexpected_error_count": 0,
+    "reason": "Full Tier 3 was unaffected by the QA-only post-reenable class-identity correction."
+  },
+  "tier_4": {
+    "status": "PASS",
+    "source_cycle_1_unaffected_checkpoints": 14,
+    "source_cycle_1_run_id": "20260919T202118661Z-78f0739271084dfa96bd484fed8b73ea",
+    "run_id": "20260919T203200048Z-9bf2a524a9d14aff8ffafd182c79a2c9",
+    "checks": 16,
+    "corrected_check": "reenable_no_duplicate_ui_or_callback",
+    "remaining_check": "repeated_reenable_single_owner",
+    "process_exit_code": 0,
+    "forced_termination": false,
+    "unexpected_error_count": 0,
+    "task_evidence_sha256": "397a40db3b7d04808106db02ae79c17198b38ee33a9e4cfa661f6b0a9626bfb7",
+    "wrapper_evidence_sha256": "8dc4faee93695af1d0a8e3f070ff5c68fdeab57ca375754f4c05d2e61df1e60a"
+  },
+  "final_confidence_smoke": {
+    "status": "OMITTED_BY_RESEARCHER_DIRECTION",
+    "reason": "A final smoke would rerun Tier 2, which the researcher explicitly directed QA not to rerun for the unchanged candidate."
+  },
+  "required_not_executed": [],
+  "post_run_integrity": {
+    "status": "PASS",
+    "evidence": "post_run_integrity.json"
+  }
+}

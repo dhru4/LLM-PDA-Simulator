@@ -6,6 +6,8 @@ import omni.ui as ui
 import omni.usd
 
 from .experiment_configuration import (
+    SCHEMA,
+    SCHEMA_V2,
     build_configuration,
     configuration_external_settings,
     load_configuration,
@@ -65,6 +67,7 @@ class ScenarioEditor:
         self._loaded_scenario = normalize_scenario(DEFAULTS)
         self._verified_condition_id = None
         self._associated_configuration_path = None
+        self._configuration_schema = SCHEMA
         self._configuration_picker = None
         self._configuration_picker_mode = None
         self._external_binding = ResearcherExternalLLMBinding(
@@ -522,6 +525,7 @@ class ScenarioEditor:
                 payload,
                 condition_dir=CONDITION_DIR,
             )
+            self._configuration_schema = payload["schema"]
             self._set_status(f"Configuration saved: {saved_path}")
             self._refresh_configuration_status()
         except Exception as exc:
@@ -530,17 +534,30 @@ class ScenarioEditor:
     def _current_configuration_payload(self):
         scenario = self._read_scenario_draft()
         condition = self._resolve_condition_draft()
+        settings = self._external_settings_draft()
+        authorization = self._external_authorization()
+        external_intent = (
+            settings["enabled"] or settings["endpoint"] or settings["model"]
+            or settings["timeout_s"] != 5.0
+            or settings["minimum_interval_s"] != 1.0
+            or bool(self._selected_external_fields())
+            or any(authorization.values())
+        )
         return build_configuration(
             scenario,
             condition,
             condition_dir=CONDITION_DIR,
-            external_llm=self._external_settings_draft(),
+            external_llm=(
+                settings if getattr(self, "_configuration_schema", SCHEMA) == SCHEMA_V2
+                or external_intent else None
+            ),
         )
 
     def _save_configuration_as_path(self, path):
         payload = self._current_configuration_payload()
         saved_path = save_configuration_as(path, payload, condition_dir=CONDITION_DIR)
         self._associated_configuration_path = saved_path
+        self._configuration_schema = payload["schema"]
         self._set_status(f"New configuration saved and associated: {saved_path}")
         self._refresh_configuration_status()
 
@@ -581,6 +598,7 @@ class ScenarioEditor:
             "loaded_scenario": copy.deepcopy(self._loaded_scenario),
             "verified_condition_id": self._verified_condition_id,
             "associated_path": self._associated_configuration_path,
+            "configuration_schema": self._configuration_schema,
         }
         if getattr(self, "external_enabled_model", None) is not None:
             state["external_llm"] = self._external_settings_draft()
@@ -655,6 +673,7 @@ class ScenarioEditor:
             self._loaded_scenario = scenario
             self._verified_condition_id = payload["condition"]["condition_id"]
             self._associated_configuration_path = local_json_path(path)
+            self._configuration_schema = payload["schema"]
         except Exception:
             try:
                 self._apply_configuration_models(
@@ -666,6 +685,7 @@ class ScenarioEditor:
                 self._loaded_scenario = before["loaded_scenario"]
                 self._verified_condition_id = before["verified_condition_id"]
                 self._associated_configuration_path = before["associated_path"]
+                self._configuration_schema = before["configuration_schema"]
             raise
         self._refresh_condition_status()
         self._refresh_placement_labels()

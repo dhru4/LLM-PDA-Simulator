@@ -228,7 +228,6 @@ class RoundTripTests(unittest.TestCase):
                 },
             )
 
-
 class StrictValidationTests(unittest.TestCase):
     def assertInvalid(self, mutate, pattern=None):
         value = copy.deepcopy(payload_for())

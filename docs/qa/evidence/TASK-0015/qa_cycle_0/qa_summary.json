@@ -1,0 +1,40 @@
+{
+  "schema": "llm_pda_task_qa_summary_v1",
+  "task_id": "TASK-0015",
+  "qa_cycle": 0,
+  "verdict": "FAIL",
+  "classification_recommendation": "TEST_ERROR",
+  "strict_stop_tier": 3,
+  "pre_qa": {
+    "result": "PRE_QA_READY",
+    "anchor_digest": "9a3b17f18096650f34f8d5f9effae1dc8d2d4aa2f20c8bdcda08422927ac529b",
+    "required_obligations_passed": 48,
+    "log": "pre_qa_independent.log"
+  },
+  "tier_1": {
+    "status": "PASS",
+    "release_blocking_commands": 4,
+    "unit_tests": 221,
+    "scope_diff_integrity": "PASS"
+  },
+  "tier_2": {
+    "status": "PASS",
+    "run_id": "20260919T195254744Z-24de53abb6824fc98ab02047aa889b22",
+    "probe_checks": 10,
+    "process_exit_code": 0,
+    "forced_termination": false
+  },
+  "tier_3": {
+    "status": "FAIL",
+    "run_id": "20260919T201108493Z-f859bf8b7a7f46d5b822d9a1ae752c7d",
+    "checks_passed_before_stop": 23,
+    "failed_check": "reset_during_hmi_deterministic_cleanup",
+    "failure": "QA probe sampled its comparison baseline after traffic had moved, then incorrectly compared deterministic reset positions against those moved positions. Observed runtime reset to the configured applied start coordinates and otherwise showed READY state, cleared HMI, preserved fixed_visual_audio, inactive logger, and ABORTED/researcher_reset_trial finalization.",
+    "process_exit_code": 1,
+    "forced_termination": false
+  },
+  "tier_4": {
+    "status": "NOT_EXECUTED",
+    "reason": "Strict tier stop after Tier 3 failure"
+  }
+}
