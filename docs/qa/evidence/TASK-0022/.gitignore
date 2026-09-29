@@ -2,3 +2,19 @@
 # run IDs, outcomes, and paths; copied Kit packages and synthetic trial files
 # are omitted from Git. The frozen readiness result is committed separately.
 qa_cycle_*/
+
+# Premerge Kit logs, extracted packages, and synthetic trial files remain local.
+# Preserve only the approved QA probe and concise verdict/provenance files in Git.
+premerge_integration/*
+!premerge_integration/task_0015_reset_frame_ready_probe.py
+!premerge_integration/run_task_0015_reset_frame_ready.ps1
+!premerge_integration/premerge_verdict.json
+!premerge_integration/cycle1/
+!premerge_integration/cycle2/
+premerge_integration/cycle1/*
+!premerge_integration/cycle1/premerge_verdict.json
+premerge_integration/cycle2/*
+!premerge_integration/cycle2/harness_prep.json
+!premerge_integration/cycle2/preflight_reuse_audit.json
+!premerge_integration/cycle2/post_run_reuse_audit.json
+!premerge_integration/cycle2/premerge_verdict.json
