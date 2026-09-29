@@ -1,9 +1,9 @@
 # TASK-0019 - Versioned personalization and preparation context
 
-**Status:** READY_FOR_USER
+**Status:** USER_ACCEPTED
 **Created:** 2026-09-29
 **Owner:** Orchestrator
-**Baseline version:** v0.8.0 plus task 18 branch lineage (`47a1938`); task 18 records `READY_FOR_USER`, not a validated tag
+**Baseline version:** v0.8.0 plus task 18 branch lineage (`47a1938`); task 18 was separately marked `USER_ACCEPTED` on 2026-09-29, with no validated tag
 
 ## 1. Researcher request
 
@@ -402,10 +402,10 @@ Reason/evidence: Orchestrator ran the frozen gate with the independently held ca
 
 **Ready for researcher:** YES - independent QA cycle 0 PASS
 
-Release-candidate artifact: `dist/llm_pda.simulator-0.8.0.zip`
+Release-candidate artifact: `dist/llm_pda.simulator-TASK-0019.zip` (byte-identical copy of the QA-approved `0.8.0` build)
 SHA-256: `b16796955cc7a3f66a8920b141c51b2a92747fb0d5e75ff20312656d367e3c83`
 
-This is a TASK-0019 release candidate for researcher acceptance, not a validated release or tag. The package includes the task 18 branch lineage; task 18's manifest records `READY_FOR_USER` and should not be represented as separately validated by this task.
+This QA-approved TASK-0019 artifact was separately accepted by the researcher on 2026-09-29; it is not a validated release or tag. The package includes the task 18 branch lineage, whose acceptance is recorded in its own completed manifest.
 
 Manual acceptance steps:
 
@@ -418,6 +418,6 @@ Manual acceptance steps:
 
 ## 13. Researcher decision
 
-`PENDING`
+`USER_ACCEPTED`
 
-Notes: No validated release tag is authorized without researcher acceptance.
+Notes: The researcher explicitly directed `USER_ACCEPTED` for TASK-0019 in this conversation on 2026-09-29. No new lab/Omniverse manual-test evidence was provided with that direction, and this record does not claim a new manual test run. The independent QA PASS and artifact SHA-256 above remain the tested evidence. No merge to `main` or validated release tag is performed by this acceptance-record update.
