@@ -1,0 +1,154 @@
+{
+  "schema": "llm_pda_pre_qa_anchor_v1",
+  "task_id": "TASK-0021",
+  "task_revision": "TASK-0021-R2",
+  "trust_design_revision": "PRE_QA_TRUST_V1",
+  "source_commit": "564aac86d1cab14efac368964c74d5e43270b3de",
+  "researcher_approval_reference": "TASK-0021-RESEARCHER-AUDIO-QA-CLARIFICATION-2026-09-29",
+  "obligations": [
+    {
+      "requirement_id": "PREQA-001",
+      "description": "Stimulus library contract and resolver module exists",
+      "verification_type": "file_exists",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/warning_stimuli.py",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-002",
+      "description": "Stimulus library schema, canonical digest, resolver and asset tests pass",
+      "verification_type": "test_passes",
+      "target": "discover:tests/test_warning_stimuli.py",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-003",
+      "description": "Existing WarningPlan and provider-scope regression passes",
+      "verification_type": "test_passes",
+      "target": "tests.test_warning_decision",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-004",
+      "description": "Existing Condition semantic regression passes",
+      "verification_type": "test_passes",
+      "target": "tests.test_condition_model",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-005",
+      "description": "Existing external provider protocol and lifecycle regression passes",
+      "verification_type": "test_passes",
+      "target": "discover:tests/test_external_llm_provider.py",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-006",
+      "description": "Existing logger and non-overwrite regression passes",
+      "verification_type": "test_passes",
+      "target": "tests.test_experiment_logger",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-007",
+      "description": "Existing ScenarioManager and TOR seam regression passes",
+      "verification_type": "test_passes",
+      "target": "tests.test_scenario_manager_seams",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-008",
+      "description": "Stimulus library developer and researcher use documentation exists",
+      "verification_type": "file_exists",
+      "target": "docs/WARNING_STIMULI.md",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-009",
+      "description": "External provider contract is unchanged",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/external_llm_provider.py",
+      "required": true,
+      "reference": "564aac86d1cab14efac368964c74d5e43270b3de"
+    },
+    {
+      "requirement_id": "PREQA-010",
+      "description": "External typed contract is unchanged",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/external_llm_contracts.py",
+      "required": true,
+      "reference": "564aac86d1cab14efac368964c74d5e43270b3de"
+    },
+    {
+      "requirement_id": "PREQA-011",
+      "description": "External source/request mapping is unchanged",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/external_llm_sources.py",
+      "required": true,
+      "reference": "564aac86d1cab14efac368964c74d5e43270b3de"
+    },
+    {
+      "requirement_id": "PREQA-012",
+      "description": "Condition normalization and validation are unchanged",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/condition_model.py",
+      "required": true,
+      "reference": "564aac86d1cab14efac368964c74d5e43270b3de"
+    },
+    {
+      "requirement_id": "PREQA-013",
+      "description": "Automatic TOR and external completion routing are unchanged",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/scenario_manager.py",
+      "required": true,
+      "reference": "564aac86d1cab14efac368964c74d5e43270b3de"
+    },
+    {
+      "requirement_id": "PREQA-014",
+      "description": "Scenario scientific schema is unchanged",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/scenario_model.py",
+      "required": true,
+      "reference": "564aac86d1cab14efac368964c74d5e43270b3de"
+    },
+    {
+      "requirement_id": "PREQA-015",
+      "description": "Read-only perception is unchanged",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/perception.py",
+      "required": true,
+      "reference": "564aac86d1cab14efac368964c74d5e43270b3de"
+    },
+    {
+      "requirement_id": "PREQA-016",
+      "description": "PhysX ego behavior is unchanged",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/ego_controller.py",
+      "required": true,
+      "reference": "564aac86d1cab14efac368964c74d5e43270b3de"
+    },
+    {
+      "requirement_id": "PREQA-017",
+      "description": "Deterministic traffic behavior is unchanged",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/traffic_provider.py",
+      "required": true,
+      "reference": "564aac86d1cab14efac368964c74d5e43270b3de"
+    },
+    {
+      "requirement_id": "PREQA-018",
+      "description": "Saved USD scene is unchanged",
+      "verification_type": "path_unchanged",
+      "target": "scenes/highway_v4_physics.usda",
+      "required": true,
+      "reference": "564aac86d1cab14efac368964c74d5e43270b3de"
+    },
+    {
+      "requirement_id": "PREQA-019",
+      "description": "Pre-QA trust harness is unchanged",
+      "verification_type": "path_unchanged",
+      "target": "tools/qa/qa_harness.py",
+      "required": true,
+      "reference": "564aac86d1cab14efac368964c74d5e43270b3de"
+    }
+  ]
+}
