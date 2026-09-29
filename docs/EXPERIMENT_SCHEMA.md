@@ -74,6 +74,16 @@ Generated at warning/TOR time from the selected Condition plus optional decision
 provider output. It records provenance and contains the exact message/modalities to be
 executed by HMI.
 
+An explicitly loaded `llm_pda_warning_stimulus_library_v1` can also resolve
+caller-supplied message and delivery IDs into a fresh WarningPlan v1. That
+standalone API preserves the base plan's unrelated identity/provenance and adds
+library ID/version/digest, both selected IDs and independent selection sources.
+Approved audio is an additive `approved_audio` modality naming one hashed,
+packaged PCM WAV; the resolved plan disables legacy generated tone playback.
+Current TOR and external provider v1 routing do not call this resolver. Saved
+Scenario and Condition schemas and semantics remain unchanged. See
+`docs/WARNING_STIMULI.md`.
+
 ## Logging principle
 
 Record both the selected Condition snapshot and the actual WarningPlan/HMI execution

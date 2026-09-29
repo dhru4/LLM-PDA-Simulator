@@ -1,6 +1,9 @@
 import unittest
 from types import SimpleNamespace
-from _bootstrap import import_pure
+try:
+    from _bootstrap import import_pure
+except ModuleNotFoundError:
+    from tests._bootstrap import import_pure
 
 cm = import_pure("condition_model")
 wd = import_pure("warning_decision")

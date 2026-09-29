@@ -90,7 +90,8 @@ class ProtectedDomainTests(unittest.TestCase):
     def test_protected_runtime_domains_are_unchanged(self):
         protected = [
             "extension/llm_pda.simulator/llm_pda_simulator/ego_controller.py",
-            "extension/llm_pda.simulator/llm_pda_simulator/hmi.py",
+            # TASK-0021-R1 explicitly extends HMI audio execution; its focused
+            # tests now guard the approved and legacy HMI paths.
             "extension/llm_pda.simulator/llm_pda_simulator/perception.py",
             "extension/llm_pda.simulator/llm_pda_simulator/traffic_provider.py",
             "extension/llm_pda.simulator/llm_pda_simulator/condition_model.py",

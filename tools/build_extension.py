@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import argparse
+import importlib
 import json
 import shutil
+import sys
 import tempfile
 import tomllib
+import types
 import zipfile
 from pathlib import Path
 
@@ -17,6 +20,26 @@ SCENARIO_SOURCE = ROOT / "scenarios"
 CONDITION_SOURCE = ROOT / "conditions"
 SCENE_INTERFACE_SOURCE = ROOT / "scenes" / "highway_v4_interface.json"
 DIST = ROOT / "dist"
+
+
+def validate_stimulus_libraries(source: Path) -> None:
+    """Reject invalid packaged libraries before building or reporting check-only."""
+    package_name = "llm_pda_simulator"
+    if package_name not in sys.modules:
+        pkg = types.ModuleType(package_name)
+        pkg.__path__ = [str(EXTENSION_SOURCE / package_name)]
+        sys.modules[package_name] = pkg
+    stimuli = importlib.import_module(package_name + ".warning_stimuli")
+    root = source / "stimuli"
+    if not root.exists():
+        raise SystemExit("Missing packaged stimuli directory")
+    for directory in sorted(root.iterdir()):
+        if directory.is_symlink() or not directory.is_dir():
+            raise SystemExit(f"Invalid stimuli entry: {directory.name}")
+        try:
+            stimuli._load_library_from_root(directory.name, root)
+        except (stimuli.StimulusError, OSError) as exc:
+            raise SystemExit(f"Invalid stimulus library {directory.name}: {exc}") from exc
 
 
 def version() -> str:
@@ -75,6 +98,11 @@ def write_deterministic_zip(source: Path, output: Path) -> None:
 def validate_zip_layout(path: Path) -> None:
     with zipfile.ZipFile(path) as zf:
         names = set(zf.namelist())
+        for source in (EXTENSION_SOURCE / "stimuli").rglob("*"):
+            if source.is_file():
+                arc = source.relative_to(EXTENSION_SOURCE).as_posix()
+                if arc not in names or zf.read(arc) != source.read_bytes():
+                    raise SystemExit(f"Missing or modified stimulus asset in ZIP: {arc}")
     required = {
         "config/extension.toml",
         "llm_pda_simulator/__init__.py",
@@ -94,6 +122,7 @@ def main() -> None:
     args = parser.parse_args()
 
     ver = validate_version()
+    validate_stimulus_libraries(EXTENSION_SOURCE)
     if args.check_only:
         print(f"Build configuration valid for v{ver}.")
         return

@@ -6,6 +6,7 @@ import wave
 import omni.ui as ui
 
 from .paths import HMI_DIR
+from .warning_stimuli import StimulusError, verify_packaged_audio
 
 
 class VisualTextModality:
@@ -109,6 +110,24 @@ class AuditoryToneModality:
             print(f"[LLM-PDA M8] Auditory tone unavailable: {exc}")
             return False
 
+    def present_approved(self, path, sha256):
+        """Execute one already resolved packaged waveform; no sound fallback."""
+        try:
+            verify_packaged_audio(path, sha256)
+        except (StimulusError, OSError, ValueError) as exc:
+            self.last_error = str(exc)
+            return False, "asset_verification_failed"
+        try:
+            import winsound
+            winsound.PlaySound(
+                path, winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT
+            )
+        except Exception as exc:
+            self.last_error = str(exc)
+            return False, "playback_call_failed"
+        self.last_error = None
+        return True, None
+
     def clear(self):
         try:
             import winsound
@@ -184,19 +203,45 @@ class HMIManager:
 
         modalities = []
         backend_status = {}
+        message_text_rendered = False
+        approved_audio_playback_call_succeeded = None
+        audio_failure_category = None
+        selected_audio_sha256 = None
+        intended_audio_components = None
+        approved_cfg = modalities_cfg.get("approved_audio", {})
+        approved_requested = isinstance(approved_cfg, dict) and bool(approved_cfg.get("enabled", False))
 
         if enabled:
             visual_cfg = modalities_cfg.get("visual_text", {})
             if bool(visual_cfg.get("enabled", False)) and message_enabled:
                 modalities.append("visual_text")
-                backend_status["visual_text"] = self.visual.present(
-                    message,
-                    time_s,
-                    float(visual_cfg.get("duration_s", 4.0)),
-                )
+                if approved_requested:
+                    try:
+                        backend_status["visual_text"] = self.visual.present(
+                            message, time_s, float(visual_cfg.get("duration_s", 4.0))
+                        )
+                    except Exception:
+                        backend_status["visual_text"] = False
+                else:
+                    backend_status["visual_text"] = self.visual.present(
+                        message, time_s, float(visual_cfg.get("duration_s", 4.0))
+                    )
+                message_text_rendered = bool(backend_status["visual_text"])
 
             audio_cfg = modalities_cfg.get("auditory_tone", {})
-            if bool(audio_cfg.get("enabled", False)):
+            if approved_requested:
+                modalities.append("approved_audio")
+                selected_audio_sha256 = approved_cfg.get("sha256")
+                intended_audio_components = copy.deepcopy(approved_cfg.get("components"))
+                if bool(audio_cfg.get("enabled", False)):
+                    approved_audio_playback_call_succeeded = False
+                    audio_failure_category = "conflicting_audio_channels"
+                else:
+                    approved_audio_playback_call_succeeded, audio_failure_category = self.audio.present_approved(
+                        approved_cfg.get("path"), selected_audio_sha256
+                    )
+                backend_status["approved_audio"] = approved_audio_playback_call_succeeded
+            elif bool(audio_cfg.get("enabled", False)):
                 modalities.append("auditory_tone")
                 backend_status["auditory_tone"] = self.audio.present(
                     float(audio_cfg.get("frequency_hz", 1000.0)),
@@ -217,9 +262,14 @@ class HMIManager:
             "time_s": round(time_s, 4),
             "source": str(plan.get("source", "warning_plan")),
             "condition_id": plan.get("condition_id"),
-            "presented": bool(enabled and modalities),
+            "presented": bool(enabled and modalities and (not approved_requested or all(backend_status.values()))),
             "modalities": list(modalities),
             "message": message,
+            "message_text_rendered": message_text_rendered,
+            "approved_audio_playback_call_succeeded": approved_audio_playback_call_succeeded,
+            "selected_audio_sha256": selected_audio_sha256,
+            "intended_audio_components": intended_audio_components,
+            "audio_failure_category": audio_failure_category,
             "backend_status": backend_status,
             "warning_plan": copy.deepcopy(plan),
         }

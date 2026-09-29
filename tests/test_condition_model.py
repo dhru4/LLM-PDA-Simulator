@@ -1,5 +1,8 @@
 import unittest
-from _bootstrap import import_pure
+try:
+    from _bootstrap import import_pure
+except ModuleNotFoundError:
+    from tests._bootstrap import import_pure
 
 m = import_pure("condition_model")
 
