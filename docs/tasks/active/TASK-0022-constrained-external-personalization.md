@@ -1,6 +1,6 @@
 # TASK-0022 - Constrained External Personalization Selection
 
-**Status:** HUMAN_REVIEW_REQUIRED
+**Status:** QA_PASSED
 **Created:** 2026-09-29
 **Owner:** Orchestrator
 **Baseline version:** v0.8.0 validated baseline plus unmerged TASK-0021 stimulus-library branch at `0c38ee022e98fbec932745acd917ef5ce0bdbeeb`
@@ -55,13 +55,13 @@ Make the external system a bounded selector for prepared research personalizatio
 
 ## 6. Acceptance criteria
 
-- [ ] AC-1. The constrained path uses a distinct versioned typed request/response contract and opt-in preparation boundary; existing v1 development behavior and Conditions remain semantically unchanged.
-- [ ] AC-2. The request contains only explicitly selected, validated context fields plus stable preparation, personalization-kind, approved catalog/choice identity, and bounded reproducibility metadata; no participant/session ID, credential, header, hidden reasoning, or unselected field is sent.
-- [ ] AC-3. The response accepts only validated approved message/delivery stimulus IDs and allowlisted bounded provenance. Arbitrary message text, HMI parameters, unknown fields, stale/mismatched catalog or correlation, and oversized/malformed data fail closed.
-- [ ] AC-4. Accepted IDs resolve against the prepared immutable stimulus-library snapshot into a WarningPlan before HMI. The plan and actual outcome retain selected IDs, library version/digest, independent selection sources, and sanitized research provenance.
-- [ ] AC-5. Existing asynchronous transport, finite bounds, stale-response/condition-digest gate, lifecycle invalidation, and no-silent-fallback behavior are preserved for both paths.
-- [ ] AC-6. A typed local trial event records the exact bounded selected-only values queued for disclosure, with source schema/time/sequence and canonical digest, before submission; sanitized operational audit records the field manifest/digests, provider/model/policy/RAG/prompt provenance, validation decision, selected IDs, and actual plan/HMI outcome without raw bodies or secrets.
-- [ ] AC-7. Required offline checks and independent Omniverse feature, regression, edge, and lifecycle QA pass before researcher handoff.
+- [x] AC-1. The constrained path uses a distinct versioned typed request/response contract and opt-in preparation boundary; existing v1 development behavior and Conditions remain semantically unchanged.
+- [x] AC-2. The request contains only explicitly selected, validated context fields plus stable preparation, personalization-kind, approved catalog/choice identity, and bounded reproducibility metadata; no participant/session ID, credential, header, hidden reasoning, or unselected field is sent.
+- [x] AC-3. The response accepts only validated approved message/delivery stimulus IDs and allowlisted bounded provenance. Arbitrary message text, HMI parameters, unknown fields, stale/mismatched catalog or correlation, and oversized/malformed data fail closed.
+- [x] AC-4. Accepted IDs resolve against the prepared immutable stimulus-library snapshot into a WarningPlan before HMI. The plan and actual outcome retain selected IDs, library version/digest, independent selection sources, and sanitized research provenance.
+- [x] AC-5. Existing asynchronous transport, finite bounds, stale-response/condition-digest gate, lifecycle invalidation, and no-silent-fallback behavior are preserved for both paths.
+- [x] AC-6. A typed local trial event records the exact bounded selected-only values queued for disclosure, with source schema/time/sequence and canonical digest, before submission; sanitized operational audit records the field manifest/digests, provider/model/policy/RAG/prompt provenance, validation decision, selected IDs, and actual plan/HMI outcome without raw bodies or secrets.
+- [x] AC-7. Required offline checks and independent Omniverse feature, regression, edge, and lifecycle QA pass before researcher handoff.
 
 ### Frozen Pre-QA obligations
 
@@ -399,9 +399,9 @@ None. The approved anchor was not edited or used to derive its expected digest. 
 
 ## 10. QA record
 
-**QA Agent status:** FAIL
-**QA cycle:** 3
-**Overall verdict:** FAIL
+**QA Agent status:** PASS
+**QA cycle:** 4
+**Overall verdict:** PASS
 
 Append a new QA-cycle subsection for each rerun. Preserve prior cycles and their evidence.
 
@@ -484,13 +484,23 @@ Tier 3 test harness failed after valid candidate behavior; no production-code re
 
 **Evidence and verdict:** Full Kit logs, probes/wrappers, anchor replay, fingerprints, PASS_REUSED records, confidence results and the failed supplemental wrapper are under `docs/qa/evidence/TASK-0022/qa_cycle_3/`, with cycles 0–2 retained. No production code or frozen anchor was changed. Classification recommendation to Orchestrator: `TEST_ERROR`; cycle 3 overall verdict: **FAIL**. This final automatic retry exhausts the 3/3 QA-triggered counter; Orchestrator owns circuit-breaker and human-review routing. Researcher manual Omniverse acceptance was not reached.
 
+### Cycle 4 — 2026-09-29 — PASS (researcher-authorized additional QA-only cycle)
+
+**Independent trust and checkpoint audit:** Replayed frozen `TASK-0022-v1.json` using the independently supplied expected canonical SHA-256 `1f8c0317a45c8555f27ae9a671386c87a7c9b8d332e36eecc5a1b4ff8a1483d3`; `PRE_QA_READY`, 26/26. All 15 candidate/prior-harness hashes match the earlier candidate, all three scene/Kit/experience hashes match, and 8/9 current QA-only probe/runner hashes match cycle 3. The sole difference is the authorized supplemental localhost probe correction, SHA-256 `461683ad50504c2889d51ee51d5d711c9b40d2e35e72dcea838a6ea76423a4df` -> `e8d7bb2c1ca64580cd332d5bf61e25bb7020b9c71f257556dd78b975c0cf638c`. It catches Windows `ConnectionAbortedError` alongside other closed-socket errors only while the deliberately late response is armed; unrelated socket exceptions remain visible. The wrapper's unexpected-error gate was unchanged. Eleven unaffected Tier-1/smoke/Tier-3/Tier-4 PASS checkpoints are `PASS_REUSED` with per-check source run, fingerprint, dependency and digest provenance in `qa_cycle_4/pass_reused_checkpoints.json`; none is described as newly executed in cycle 4.
+
+**Exact failed Tier-4 probe rerun:** Official supplemental Kit run `20260929T221756567Z-00b2ab5182c34aa287aab6884cd4a07f` **PASS**, all 12 Python assertions, clean Kit exit 0, zero unexpected log errors and no residual Kit process. It verified changed local Condition rejects before START/request, same-version changed library digest rejects before START/request, and a response after deadline logs `external_llm_timeout` then `external_llm_stale` with no HMI. The local disclosure preceded the controlled loopback request and the typed audit excluded secrets/identity. Cycle-3 wrapper FAIL remains preserved and is not relabeled.
+
+**Final simulator-side confidence:** QA synthetic library bytes were restored exactly after the mutation test. Controlled-loopback TASK-0022 research feature probe `20260929T221903353Z-0451a32c30f74639886620cef17865e3` **PASS**, 32 checks, clean Kit exit 0 and zero unexpected errors. Message-only, delivery-only and both scopes resolved approved IDs locally, retained exact library/WAV digests, presented HMI and wrote unique trial logs. Delivery-only and both participant events record `approved_audio_playback_call_succeeded=true`, backend `approved_audio=true`, null failure category and selected WAV SHA-256 `963059a6682d16659402204d207e458a5be4adf44f49a3d6d827fdaa066b9296`. This verifies software playback-call success, not physical audibility. Earlier adversarial and three-cycle provider lifecycle gates remain valid under the unchanged fingerprints. Per researcher instruction, no live external-provider integration was attempted; the controlled localhost responder covers simulator-side request/response behavior.
+
+**Evidence and verdict:** Full current Kit logs, probe and wrapper JSON, independent anchor replay, candidate/runtime/QA-probe comparisons and checkpoint reuse evidence are under `docs/qa/evidence/TASK-0022/qa_cycle_4/`. Cycles 0–3, including all FAIL logs, remain intact. No production code or frozen anchor was edited. All applicable scoped QA tiers and the post-supplemental confidence gate pass; cycle 4 overall verdict: **PASS**. Researcher manual Omniverse acceptance remains a separate release gate.
+
 ## 11. Orchestrator routing decision
 
-**Route:** Implementation `READY_FOR_PRE_QA` -> independently anchored `PRE_QA_READY` -> QA cycle 0 `FAIL / TEST_ERROR` -> QA-only cycle 1 `FAIL / FLAKY_BEHAVIOR` -> QA-only cycle 2 `FAIL / TEST_ERROR` -> QA-only cycle 3 `FAIL / TEST_ERROR` -> `HUMAN_REVIEW_REQUIRED`
+**Route:** Implementation `READY_FOR_PRE_QA` -> independently anchored `PRE_QA_READY` -> QA cycle 0 `FAIL / TEST_ERROR` -> QA-only cycle 1 `FAIL / FLAKY_BEHAVIOR` -> QA-only cycle 2 `FAIL / TEST_ERROR` -> QA-only cycle 3 `FAIL / TEST_ERROR` -> `HUMAN_REVIEW_REQUIRED` -> researcher-authorized QA-only cycle 4 `PASS` -> `QA_PASSED`
 
-**QA-triggered repair/retry cycles used:** 3 / 3
+**QA-triggered repair/retry cycles used:** 4 / 4 (three automatic; one additional cycle explicitly authorized by the researcher on 2026-09-29)
 
-**Retry circuit breaker:** TRIPPED
+**Retry circuit breaker:** TRIPPED for automatic dispatch; explicit researcher authorization permits cycle 4 only
 
 Reason/evidence:
 
@@ -504,6 +514,12 @@ Cycle 2 repeated the exact TASK-0015 reset regression with a clean Kit exit, pas
 
 Cycle 3's corrected reload probe and confidence repeats passed, and the added research edge probe passed all 12 in-simulator assertions for changed Condition/library before START and a late response. Its official wrapper nevertheless failed because the QA-only localhost server emitted an uncaught Windows `ConnectionAbortedError [WinError 10053]` while the deliberately late response was being abandoned. Kit itself exited 0. QA correctly issued `FAIL / TEST_ERROR`, preserved the official run under `docs/qa/evidence/TASK-0022/qa_cycle_3/`, and stopped before subsequent confidence checks. No candidate implementation defect was established. With 3/3 QA-triggered retries used, I trip the circuit breaker and set `HUMAN_REVIEW_REQUIRED`. No further Research, Implementation, or QA dispatch is authorized automatically. The researcher may explicitly authorize another QA-only run after correcting the loopback exception handling, or give another direction; the failed wrapper cannot be reclassified as PASS.
 
+Researcher override on 2026-09-29: the researcher explicitly authorized **one more repair cycle for this same task**, after diagnosis and role-appropriate routing. I inspected the official cycle-3 supplemental probe and wrapper before dispatch. Its QA-only `Gateway.Handler.do_POST` catches `BrokenPipeError` and `ConnectionResetError` around a deliberately delayed response, but Windows raised `ConnectionAbortedError [WinError 10053]` from `wfile.write`, which escaped to Kit stderr and caused the strict wrapper FAIL. The 12/12 in-simulator assertions, late-response rejection/no-HMI checks, `RUN_END status=PASS`, and Kit exit 0 support `TEST_ERROR`; no production or approved-anchor change is indicated. This authorization permits exactly cycle 4 and does not reset or erase the earlier counter/failures. I dispatch Omniverse QA alone to make a narrowly scoped QA-harness correction, preserve the strict unexpected-error gate, independently verify candidate/checkpoint fingerprints and frozen anchor, rerun the failed supplemental check officially, and complete remaining confidence checks only if earlier tiers pass. A cycle-4 FAIL returns to `HUMAN_REVIEW_REQUIRED` without another automatic dispatch.
+
+The researcher also clarified that no live external personalization system currently exists and authorized skipping or reducing tests that depend on one. Cycle 4 therefore uses the synthetic localhost provider solely to verify the simulator-side contract and may reuse independently fingerprinted earlier PASS checkpoints. No live-provider integration claim or extra broad external-system testing is required; the failed official wrapper still needs a clean corrected rerun, and required simulator/runtime gates remain in force.
+
+Cycle 4 PASS: independent frozen-anchor replay returned `PRE_QA_READY` 26/26; all candidate and runtime dependency hashes matched prior checkpoints. QA corrected only the synthetic loopback responder for the expected Windows closed-socket exception, retained the strict wrapper error gate, and reran the exact failed supplemental probe officially: 12/12 assertions, clean Kit exit, no unexpected stderr. The controlled-loopback research feature confidence run also passed 32/32 checks. Earlier relevant Tier 1–4 PASS checkpoints were reused only with recorded fingerprint/dependency provenance. Full cycle-4 evidence remains on disk under `docs/qa/evidence/TASK-0022/qa_cycle_4/`; cycles 0–3 FAIL evidence remains intact. I accept the independent QA PASS and move the task to `QA_PASSED`. No live provider, actual participant stimuli, or physical audio audibility was tested or claimed. Researcher manual acceptance remains pending, and the automatic retry breaker does not authorize any further cycle.
+
 Count the initial QA failure as zero. Increment once when dispatching the first specialist for each
 QA-triggered rework; all Research/Implementation/QA handoffs within that rework are one cycle. If cycle 3
 also ends in QA FAIL, set status to `HUMAN_REVIEW_REQUIRED`, set the breaker to `TRIPPED`, stop automatic
@@ -511,11 +527,15 @@ specialist dispatches, and wait for researcher direction.
 
 ## 12. Researcher handoff
 
-**Ready for researcher:** NO — QA has not issued a final PASS. Human review is required by the three-retry circuit breaker.
+**Ready for researcher:** YES — simulator-side feature review and controlled testing may begin after independent QA PASS. Live-provider integration and researcher acceptance are pending.
 
-Release-candidate artifact: none. The development package built successfully at `dist/llm_pda.simulator-0.8.0.zip`; it is not a validated release candidate.
+Release-candidate artifact: none assembled in this task. The tested development package is `dist/llm_pda.simulator-0.8.0.zip` (SHA-256 `c84dbc70f1f44c569c87e8a82c8c1b88016aebcdd4c1d2b9eb23cabbc6eab334`); it is not a validated release.
 
-Manual review decision: authorize a further bounded QA-only retry with corrected loopback exception handling, or direct another investigation. After any eventual QA PASS, researcher acceptance in Omniverse remains required before a validated release or tag.
+Manual acceptance steps:
+
+1. Review the opt-in research binding and selected-only request/response contract in `docs/EXTERNAL_LLM_PIPELINE.md` and `docs/WARNING_STIMULI.md` against the intended study workflow.
+2. When a live personalization provider and researcher-approved message/delivery library exist, prepare a trial, bind the approved catalog, and run the intended Omniverse/lab acceptance trials. Verify locally resolved IDs, library digest, disclosure, provider provenance, and recorded HMI outcome.
+3. Accept or reject the behavior after those manual trials. Only a separately assembled release candidate that passes the release process may be merged or tagged as a validated release.
 
 ## 13. Researcher decision
 
