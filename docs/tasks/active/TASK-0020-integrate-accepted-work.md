@@ -1,6 +1,6 @@
 # TASK-0020 - Integrate accepted task 15-19 lines
 
-**Status:** READY_FOR_PRE_QA
+**Status:** READY_FOR_USER
 **Created:** 2026-09-29
 **Owner:** Orchestrator
 **Baseline version:** v0.8.0 / task 14 `main`, with separately accepted task 15-16 and task 17-19 branches
@@ -451,61 +451,107 @@ combined build.
 
 ## 10. QA record
 
-**QA Agent status:** PENDING
+**QA Agent status:** COMPLETE
 **QA cycle:** 0
-**Overall verdict:** PENDING
+**Overall verdict:** PASS
 
 ### Automated/offline validation
 
-Pending QA.
+- Independently replayed the frozen Pre-QA gate with approved read-only anchor `docs/qa/pre_qa_anchors/TASK-0020-v1.json` and caller-supplied expected canonical digest `0af797bada7099d7759ab3598db3d4d9b296ab2983a8c8755480e896b670849e`: `PRE_QA_READY`, 29/29 required obligations. Evidence: `docs/qa/evidence/TASK-0020/qa_cycle_0/pre_qa_replay.json`.
+- Candidate HEAD `9272579de10325a3fbcea3a4a704e90d5e7d7d87`; real merge `70e5445b3c9c9bf691ab563b5702537c23d88686`. Both accepted tips are ancestors; no unmerged index entries. Built ZIP contains 54 entries including extension manifest and personalization module; SHA-256 `1b7b0223ffa9ea4013a2a19779f6332c443a1855a38c5d5ff99e1b2aab67eb43` (`zip_identity.json`).
+- Tier 1 PASS: `python tools/validate_project.py`; `python tools/validate_usd_paths.py scenes/highway_v4_physics.usda`; `python -m unittest discover -s tests -v` (285 tests); `python tools/build_extension.py`. All exit 0. Raw output: `validate_project.log`, `validate_usd_paths.log`, `unittest.log`, `build_extension.log` in the cycle evidence directory.
 
 ### Omniverse/runtime environment
 
-- application/build: pending
+- application/build: `D:\ov\kit-app-template\_build\windows-x86_64\release\kit\kit.exe` with `llmpda.sim.kit`, extension `llm_pda.simulator-0.8.0` loaded from this repository's source path
 - scene: `scenes/highway_v4_physics.usda`
-- runtime test status: `PENDING`
+- runtime test status: Tier 2 PASS, Tier 3 PASS, Tier 4 PASS; 12 final PASS Kit runs, 330 passing probe assertions, natural process exits, full copied Kit logs, no remaining Kit process. Tier 2 run `20260929T181118477Z-d18a56a8a1ab4bfebc0ad8d20bc7da49` passed 10/10 smoke checks.
 
 ### Regression tests
 
-Pending QA.
+- TASK-0015 fixed panel, all six actors, PhysX ego, time/TTC TOR, five saved Conditions/HMI, monitor, deterministic reset and logging: Tier 3 run `20260929T181407597Z-4214af6b99aa4df1b4d2a0830a8a3fa0`; focused active-HMI reset run `20260929T182201176Z-c2763172e02341fe966562af73540da7`.
+- TASK-0016 native picker, five canonical v1 signatures, atomic load, Save/Save As, associated path, draft-only START/RESET behavior, participant identity separation: Tier 3 run `20260929T181448352Z-5aa72c683aa14e519c3f3c44a6cc89d3`.
+- TASK-0017/19 combined runtime, live TOR sources, frozen selected preparation, request/audit digests, fixed zero network, plan/HMI, read-only perception, deterministic traffic, unique logger and shutdown: Tier 3 run `20260929T182103553Z-30a434c779004bf7811c92b802e674ab`; actual loopback HTTP/secret-header run `20260929T181850524Z-b6f2f25c9a6348bab02bf80cade75cd8`.
 
 ### Feature tests
 
-Pending QA.
+- TASK-0018 operational/read/influence controls, registry and future fields, v1/v2 persistence, no-network readiness, redacted monitor through reset/abort/complete and re-enable: Tier 3 run `20260929T181702128Z-a6a8e09f0fc14d5889419da3d6c9fac0`.
+- Same-process integration explicitly exercised v1 Load -> edit -> Save As -> associated Save with unchanged source and excluded local identity, then v2 selection of live plus `prep.*`, selected-only frozen request values at preparation origin `0.0/0`, TOR-time live values, and matching local audit in run `20260929T182103553Z-30a434c779004bf7811c92b802e674ab`.
+- Per-task TASK-0015–0019 acceptance groups, baseline, and interactions are individually mapped to raw PASS assertions in `docs/qa/evidence/TASK-0020/qa_cycle_0/coverage_ledger.json`: 33 PASS case groups, zero required `NOT_EXECUTED` or FAIL.
 
 ### Edge/adversarial tests
 
-Pending QA.
+- TASK-0015 Tier 4 run `20260929T182225558Z-d3ba4e84f8d7475f82fd4fe4001e53f6`: unsupported modalities, invalid controls, reset/abort, stage close/reopen, repeated extension re-enable and one owner.
+- TASK-0016 Tier 4 run `20260929T182251889Z-21fc22a9312d4680ad44852ba4765dfe`: malformed/oversize/drift/missing Condition, transactional setter and atomic I/O failures, picker dismissal and extension/path cases, active-HMI draft isolation.
+- TASK-0017/19 Tier 4 run `20260929T182334862Z-1cddfc4d61774c76b9a33859e4f88c0b`: malformed, oversized, wrong-correlation/ID, unauthorized, world-command and secret-echo responses; timeout, delayed replies after reset/abort/complete, throttle, worker cleanup, selected unavailable profile, stale Scenario, frozen digest reset/rerun, new preparation clearing, repeated re-enable.
+- TASK-0018 adversarial Tier 4 run `20260929T182411263Z-4bed4cef8fbe40d78f0a12a3debc62a0`; UI/readiness Tier 4 run `20260929T182439502Z-299cea76d3ff4d7eb4f1126119af362c`; all PASS.
 
 ### Evidence/logs
 
-- Full raw logs/evidence path on disk: pending
-- Concise handoff excerpt/run ID: pending
+- Full raw logs, probe JSON, wrapper JSON, QA-only fixture copies and ledger: `docs/qa/evidence/TASK-0020/qa_cycle_0/`.
+- Each run directory retains its complete `kit_run.log`; `coverage_ledger.json` gives per-case run ID, assertion names, probe path and package identity.
 
 ### Failure details
 
-Pending QA.
+- Three initial Kit attempts failed because of QA-only fixture setup, with raw evidence retained: TASK-0015 historical helper called `prepare_trial` while the timeline was active (`20260929T181239905Z-18bebcafeb214059b9bd0e3b18626726`); TASK-0018 fixture sent a second request inside the configured minimum interval (`20260929T181606203Z-60b430c5ed8e42439c9e10c0cb2d8863`); new integrated QA assertion omitted the required `condition_dir` argument (`20260929T182041383Z-f7c454f52adb4c92a82d88bdfab5b948`). Only QA evidence fixtures were corrected, without weakening assertions or editing production/tests; each corrected run passed. No unresolved production assertion or runtime blocker.
 
 ### Failure classification recommendation
 
-`NONE`
+`NONE` (resolved QA-only fixture setup issues: `TEST_ERROR`)
 
 ## 11. Orchestrator routing decision
 
-**Route:** PENDING
+**Route:** READY_FOR_USER after independent QA cycle 0 PASS
 
 **QA-triggered repair/retry cycles used:** 0 / 3
 **Retry circuit breaker:** OPEN
 
-Reason/evidence: Pending QA.
+Reason/evidence: On 2026-09-29, the Orchestrator independently ran the frozen
+TASK-0020-R1 Pre-QA gate against the approved read-only anchor using the
+handoff SHA-256 `0af797bada7099d7759ab3598db3d4d9b296ab2983a8c8755480e896b670849e`.
+Result: `PRE_QA_READY`; all 29 required obligations passed, with no failed IDs.
+The candidate obligation digest matched the frozen value
+`5d6c97ec291be7aeee9c943d711a7eb8d062a900184298fc2905078e72320be0`.
+Evidence: `docs/qa/evidence/TASK-0020/pre_qa_readiness.json`.
+Candidate HEAD: `9272579de10325a3fbcea3a4a704e90d5e7d7d87`; merge commit:
+`70e5445b3c9c9bf691ab563b5702537c23d88686`. Both accepted tips are
+ancestors. Independent QA verified the exact merged artifact and completed
+the frozen task 15–19 coverage ledger: 33 PASS case groups, 12 passing real
+Kit runs, 330 passing assertions, zero required NOT_EXECUTED or FAIL entries.
+All four offline commands passed, including 285 unit tests. Three initial
+QA-only fixture setup errors were preserved and corrected with no production
+edits; no QA-triggered repair cycle was consumed. See section 10 and
+`docs/qa/evidence/TASK-0020/qa_cycle_0/coverage_ledger.json`.
 
 ## 12. Researcher handoff
 
-**Ready for researcher:** NO
+**Ready for researcher:** YES - independent QA cycle 0 PASS
 
-Integrated artifact: none.
+Integrated artifact: `dist/llm_pda.simulator-TASK-0020.zip`, a byte-identical
+copy of the QA-approved `dist/llm_pda.simulator-0.8.0.zip` build. SHA-256:
+`1b7b0223ffa9ea4013a2a19779f6332c443a1855a38c5d5ff99e1b2aab67eb43`.
+Integration branch: `codex/task-0020-integrate-accepted-work`.
+The five source tasks were previously `USER_ACCEPTED`; this integrated build
+has not yet received a separate researcher acceptance decision. No merge to
+`main` or validated release tag was performed.
 
-Manual acceptance steps: pending QA PASS.
+Manual acceptance steps:
+
+1. Load this exact ZIP in the intended lab Kit setup with
+   `scenes/highway_v4_physics.usda`; ensure no legacy Script Editor controllers
+   are running. Confirm one researcher panel and the six existing traffic controls.
+2. Run the five supported saved Conditions. Verify the expected fixed/no-warning
+   HMI outcomes, TOR/manual transition, deterministic RESET, and unique trial logs.
+3. Load a v1 experiment configuration, edit it, Save As, then Save to its associated
+   path. Confirm v1 schema and participant/session separation. Load a v2 file and
+   confirm its external controls, source selection, and authorization persist.
+4. Before a trial, load a category-only personalization context and select approved
+   `prep.*` plus desired live `sim.*` fields. At TOR, confirm the outgoing request
+   contains only those fields and the local audit records matching frozen digests,
+   with no participant/session identity or secret content sent.
+5. Repeat RESET, abort, and extension disable/re-enable. Confirm no stale warning,
+   callback, worker, profile carryover, or overwritten log. Record a separate
+   `USER_ACCEPTED` or `USER_REJECTED` decision for TASK-0020 after the lab check.
 
 ## 13. Researcher decision
 

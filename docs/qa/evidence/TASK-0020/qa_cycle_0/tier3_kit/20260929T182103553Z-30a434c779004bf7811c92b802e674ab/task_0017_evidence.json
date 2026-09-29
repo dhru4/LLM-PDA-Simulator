@@ -1,0 +1,1484 @@
+{
+  "checks": [
+    {
+      "expected": true,
+      "name": "scene_open",
+      "observed": "(True, '')",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:09.464758+00:00"
+    },
+    {
+      "expected": true,
+      "name": "stage_available",
+      "observed": "Usd.Stage.Open(rootLayer=Sdf.Find('D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda'), sessionLayer=Sdf.Find('anon:00000417BE0F1700'), pathResolverContext=<invalid repr>)",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:09.593362+00:00"
+    },
+    {
+      "expected": true,
+      "name": "repository_extension_enabled",
+      "observed": "llm_pda.simulator-0.8.0",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:09.593362+00:00"
+    },
+    {
+      "expected": [
+        "prep.personalization.v1.profile_category_id",
+        "prep.scenario.v1.scenario_digest"
+      ],
+      "name": "prep_descriptor_fields_visible_in_researcher_ui",
+      "observed": [
+        "prep.personalization.v1.auditory_availability",
+        "prep.personalization.v1.automation_familiarity",
+        "prep.personalization.v1.digest",
+        "prep.personalization.v1.driving_familiarity",
+        "prep.personalization.v1.personalization_rule_version",
+        "prep.personalization.v1.preferred_modality",
+        "prep.personalization.v1.profile_category_id",
+        "prep.personalization.v1.schema",
+        "prep.personalization.v1.visual_availability",
+        "prep.personalization.v1.workload_category",
+        "prep.scenario.v1.digest",
+        "prep.scenario.v1.planned_hazards",
+        "prep.scenario.v1.random_seed",
+        "prep.scenario.v1.scenario_digest",
+        "prep.scenario.v1.scenario_name",
+        "prep.scenario.v1.scenario_schema",
+        "prep.scenario.v1.schema"
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:09.689490+00:00"
+    },
+    {
+      "expected": "v1 source unchanged; v1 associated fork changes on Save; local run identity excluded",
+      "name": "integrated_v1_load_edit_save_as_then_associated_save",
+      "observed": {
+        "associated": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0020\\qa_cycle_0\\tier3_kit\\20260929T182103553Z-30a434c779004bf7811c92b802e674ab\\integrated_v1_fork.json",
+        "fork_changed": true,
+        "schemas": [
+          "llm_pda_experiment_configuration_v1",
+          "llm_pda_experiment_configuration_v1"
+        ],
+        "source_stable": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:09.776044+00:00"
+    },
+    {
+      "expected": [
+        "prep.personalization.v1.profile_category_id",
+        "prep.scenario.v1.scenario_digest"
+      ],
+      "name": "prep_selection_saved_configuration_roundtrip",
+      "observed": [
+        "prep.personalization.v1.profile_category_id",
+        "prep.scenario.v1.scenario_digest"
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:09.819072+00:00"
+    },
+    {
+      "expected": 0,
+      "name": "pipeline_absent_has_zero_workers",
+      "observed": [],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:09.819072+00:00"
+    },
+    {
+      "expected": true,
+      "name": "current_frame_first_prepare",
+      "observed": {
+        "errors": [],
+        "ok": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:09.842087+00:00"
+    },
+    {
+      "expected": "populated independent perception snapshot",
+      "name": "current_frame_expected_snapshot_ready",
+      "observed": {
+        "ego": {
+          "heading_deg": 0.01,
+          "lane": "center",
+          "lateral_speed_mps": 0.0,
+          "longitudinal_speed_mps": 0.0,
+          "motion_valid": true,
+          "position_m": {
+            "x": 0.0,
+            "z": 0.37
+          },
+          "speed_mph": 0.0,
+          "speed_mps": 0.0
+        },
+        "lane_context": {
+          "center": {
+            "front": {
+              "closing_speed_mps": 0.0,
+              "id": "CenterFrontVehicle",
+              "lane": "center",
+              "lateral_speed_mps": 0.0,
+              "longitudinal_gap_m": 54.14,
+              "longitudinal_speed_mps": 0.0,
+              "motion_valid": true,
+              "position_m": {
+                "x": 0.0,
+                "z": 58.71
+              },
+              "relation": "ahead",
+              "relative_longitudinal_position_m": 58.34,
+              "same_lane_as_ego": true,
+              "speed_mph": 0.0,
+              "speed_mps": 0.0,
+              "ttc_s": null
+            },
+            "front_closing_speed_mps": 0.0,
+            "front_gap_m": 54.14,
+            "front_ttc_s": null,
+            "rear": null,
+            "rear_closing_speed_mps": null,
+            "rear_gap_m": null,
+            "rear_ttc_s": null
+          },
+          "left": {
+            "front": {
+              "closing_speed_mps": 0.0,
+              "id": "LeftFrontVehicle",
+              "lane": "left",
+              "lateral_speed_mps": 0.0,
+              "longitudinal_gap_m": 50.6,
+              "longitudinal_speed_mps": 0.0,
+              "motion_valid": true,
+              "position_m": {
+                "x": -3.5,
+                "z": 55.16
+              },
+              "relation": "ahead",
+              "relative_longitudinal_position_m": 54.8,
+              "same_lane_as_ego": false,
+              "speed_mph": 0.0,
+              "speed_mps": 0.0,
+              "ttc_s": null
+            },
+            "front_closing_speed_mps": 0.0,
+            "front_gap_m": 50.6,
+            "front_ttc_s": null,
+            "rear": {
+              "closing_speed_mps": 0.0,
+              "id": "LeftRearVehicle",
+              "lane": "left",
+              "lateral_speed_mps": 0.0,
+              "longitudinal_gap_m": 19.4,
+              "longitudinal_speed_mps": 0.0,
+              "motion_valid": true,
+              "position_m": {
+                "x": -3.5,
+                "z": -23.24
+              },
+              "relation": "behind",
+              "relative_longitudinal_position_m": -23.6,
+              "same_lane_as_ego": false,
+              "speed_mph": 0.0,
+              "speed_mps": 0.0,
+              "ttc_s": null
+            },
+            "rear_closing_speed_mps": 0.0,
+            "rear_gap_m": 19.4,
+            "rear_ttc_s": null
+          },
+          "right": {
+            "front": {
+              "closing_speed_mps": 0.0,
+              "id": "RightFrontVehicle",
+              "lane": "right",
+              "lateral_speed_mps": 0.0,
+              "longitudinal_gap_m": 57.6,
+              "longitudinal_speed_mps": 0.0,
+              "motion_valid": true,
+              "position_m": {
+                "x": 3.5,
+                "z": 62.16
+              },
+              "relation": "ahead",
+              "relative_longitudinal_position_m": 61.8,
+              "same_lane_as_ego": false,
+              "speed_mph": 0.0,
+              "speed_mps": 0.0,
+              "ttc_s": null
+            },
+            "front_closing_speed_mps": 0.0,
+            "front_gap_m": 57.6,
+            "front_ttc_s": null,
+            "rear": {
+              "closing_speed_mps": 0.0,
+              "id": "RightRearVehicle",
+              "lane": "right",
+              "lateral_speed_mps": 0.0,
+              "longitudinal_gap_m": 22.4,
+              "longitudinal_speed_mps": 0.0,
+              "motion_valid": true,
+              "position_m": {
+                "x": 3.5,
+                "z": -26.24
+              },
+              "relation": "behind",
+              "relative_longitudinal_position_m": -26.6,
+              "same_lane_as_ego": false,
+              "speed_mph": 0.0,
+              "speed_mps": 0.0,
+              "ttc_s": null
+            },
+            "rear_closing_speed_mps": 0.0,
+            "rear_gap_m": 22.4,
+            "rear_ttc_s": null
+          }
+        },
+        "nearest_front": {
+          "center": {
+            "closing_speed_mps": 0.0,
+            "id": "CenterFrontVehicle",
+            "lane": "center",
+            "lateral_speed_mps": 0.0,
+            "longitudinal_gap_m": 54.14,
+            "longitudinal_speed_mps": 0.0,
+            "motion_valid": true,
+            "position_m": {
+              "x": 0.0,
+              "z": 58.71
+            },
+            "relation": "ahead",
+            "relative_longitudinal_position_m": 58.34,
+            "same_lane_as_ego": true,
+            "speed_mph": 0.0,
+            "speed_mps": 0.0,
+            "ttc_s": null
+          },
+          "left": {
+            "closing_speed_mps": 0.0,
+            "id": "LeftFrontVehicle",
+            "lane": "left",
+            "lateral_speed_mps": 0.0,
+            "longitudinal_gap_m": 50.6,
+            "longitudinal_speed_mps": 0.0,
+            "motion_valid": true,
+            "position_m": {
+              "x": -3.5,
+              "z": 55.16
+            },
+            "relation": "ahead",
+            "relative_longitudinal_position_m": 54.8,
+            "same_lane_as_ego": false,
+            "speed_mph": 0.0,
+            "speed_mps": 0.0,
+            "ttc_s": null
+          },
+          "right": {
+            "closing_speed_mps": 0.0,
+            "id": "RightFrontVehicle",
+            "lane": "right",
+            "lateral_speed_mps": 0.0,
+            "longitudinal_gap_m": 57.6,
+            "longitudinal_speed_mps": 0.0,
+            "motion_valid": true,
+            "position_m": {
+              "x": 3.5,
+              "z": 62.16
+            },
+            "relation": "ahead",
+            "relative_longitudinal_position_m": 61.8,
+            "same_lane_as_ego": false,
+            "speed_mph": 0.0,
+            "speed_mps": 0.0,
+            "ttc_s": null
+          }
+        },
+        "nearest_rear": {
+          "center": null,
+          "left": {
+            "closing_speed_mps": 0.0,
+            "id": "LeftRearVehicle",
+            "lane": "left",
+            "lateral_speed_mps": 0.0,
+            "longitudinal_gap_m": 19.4,
+            "longitudinal_speed_mps": 0.0,
+            "motion_valid": true,
+            "position_m": {
+              "x": -3.5,
+              "z": -23.24
+            },
+            "relation": "behind",
+            "relative_longitudinal_position_m": -23.6,
+            "same_lane_as_ego": false,
+            "speed_mph": 0.0,
+            "speed_mps": 0.0,
+            "ttc_s": null
+          },
+          "right": {
+            "closing_speed_mps": 0.0,
+            "id": "RightRearVehicle",
+            "lane": "right",
+            "lateral_speed_mps": 0.0,
+            "longitudinal_gap_m": 22.4,
+            "longitudinal_speed_mps": 0.0,
+            "motion_valid": true,
+            "position_m": {
+              "x": 3.5,
+              "z": -26.24
+            },
+            "relation": "behind",
+            "relative_longitudinal_position_m": -26.6,
+            "same_lane_as_ego": false,
+            "speed_mph": 0.0,
+            "speed_mps": 0.0,
+            "ttc_s": null
+          }
+        },
+        "primary_front_hazard": {
+          "closing_speed_mps": 0.0,
+          "gap_m": 54.14,
+          "lane": "center",
+          "ttc_s": null,
+          "vehicle_id": "CenterFrontVehicle"
+        },
+        "road": {
+          "distance_to_end_m": 499.63,
+          "end_z_m": 500.0,
+          "start_z_m": -100.0,
+          "status": "on_road"
+        },
+        "schema": "llmpda_perception_v4",
+        "simulation_time_s": 1.451,
+        "source": "integrated_from_perception_v3",
+        "traffic": [
+          {
+            "closing_speed_mps": 0.0,
+            "id": "CenterFrontVehicle",
+            "lane": "center",
+            "lateral_speed_mps": 0.0,
+            "longitudinal_gap_m": 54.14,
+            "longitudinal_speed_mps": 0.0,
+            "motion_valid": true,
+            "position_m": {
+              "x": 0.0,
+              "z": 58.71
+            },
+            "relation": "ahead",
+            "relative_longitudinal_position_m": 58.34,
+            "same_lane_as_ego": true,
+            "speed_mph": 0.0,
+            "speed_mps": 0.0,
+            "ttc_s": null
+          },
+          {
+            "closing_speed_mps": 0.0,
+            "id": "LeftFrontVehicle",
+            "lane": "left",
+            "lateral_speed_mps": 0.0,
+            "longitudinal_gap_m": 50.6,
+            "longitudinal_speed_mps": 0.0,
+            "motion_valid": true,
+            "position_m": {
+              "x": -3.5,
+              "z": 55.16
+            },
+            "relation": "ahead",
+            "relative_longitudinal_position_m": 54.8,
+            "same_lane_as_ego": false,
+            "speed_mph": 0.0,
+            "speed_mps": 0.0,
+            "ttc_s": null
+          },
+          {
+            "closing_speed_mps": 0.0,
+            "id": "LeftRearVehicle",
+            "lane": "left",
+            "lateral_speed_mps": 0.0,
+            "longitudinal_gap_m": 19.4,
+            "longitudinal_speed_mps": 0.0,
+            "motion_valid": true,
+            "position_m": {
+              "x": -3.5,
+              "z": -23.24
+            },
+            "relation": "behind",
+            "relative_longitudinal_position_m": -23.6,
+            "same_lane_as_ego": false,
+            "speed_mph": 0.0,
+            "speed_mps": 0.0,
+            "ttc_s": null
+          },
+          {
+            "closing_speed_mps": 0.0,
+            "id": "RightFrontVehicle",
+            "lane": "right",
+            "lateral_speed_mps": 0.0,
+            "longitudinal_gap_m": 57.6,
+            "longitudinal_speed_mps": 0.0,
+            "motion_valid": true,
+            "position_m": {
+              "x": 3.5,
+              "z": 62.16
+            },
+            "relation": "ahead",
+            "relative_longitudinal_position_m": 61.8,
+            "same_lane_as_ego": false,
+            "speed_mph": 0.0,
+            "speed_mps": 0.0,
+            "ttc_s": null
+          },
+          {
+            "closing_speed_mps": 0.0,
+            "id": "RightRearVehicle",
+            "lane": "right",
+            "lateral_speed_mps": 0.0,
+            "longitudinal_gap_m": 22.4,
+            "longitudinal_speed_mps": 0.0,
+            "motion_valid": true,
+            "position_m": {
+              "x": 3.5,
+              "z": -26.24
+            },
+            "relation": "behind",
+            "relative_longitudinal_position_m": -26.6,
+            "same_lane_as_ego": false,
+            "speed_mph": 0.0,
+            "speed_mps": 0.0,
+            "ttc_s": null
+          }
+        ]
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:11.162418+00:00"
+    },
+    {
+      "expected": {
+        "ego": 0.3659521484375,
+        "front": 58.70996
+      },
+      "name": "current_frame_perception_read_only",
+      "observed": {
+        "ego": 0.3659521484375,
+        "front": 58.70996
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:11.162418+00:00"
+    },
+    {
+      "expected": "worker starts and TOR returns under 0.2s",
+      "name": "current_frame_begin_nonblocking",
+      "observed": {
+        "elapsed_s": 0.025419800000236137,
+        "started": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:11.187933+00:00"
+    },
+    {
+      "expected": {
+        "origin": "0.0/0",
+        "profile": {
+          "digest": "b898a3b18d45036500a5a1f7d454e3ab171de2983e49b979a172dbd6278f1e10",
+          "profile_category_id": "category_A"
+        },
+        "scenario": {
+          "digest": "80cc707420a4a76948248a73c2e024c852ffa8f9b93b795be607be8a5e6f64d2",
+          "planned_hazards": [],
+          "scenario_digest": "ddab2184ccb70f7a1e8e187793afc41bd9b2ba6126f6d5c2b709f0d32b53121a"
+        }
+      },
+      "name": "selected_frozen_preparation_exact_fields_and_origin",
+      "observed": {
+        "profile": {
+          "schema": "llm_pda_personalization_context_v1",
+          "simulation_time_s": 0.0,
+          "source_sequence": 0,
+          "values": {
+            "digest": "b898a3b18d45036500a5a1f7d454e3ab171de2983e49b979a172dbd6278f1e10",
+            "profile_category_id": "category_A"
+          }
+        },
+        "scenario": {
+          "schema": "llm_pda_scenario_preparation_v1",
+          "simulation_time_s": 0.0,
+          "source_sequence": 0,
+          "values": {
+            "digest": "80cc707420a4a76948248a73c2e024c852ffa8f9b93b795be607be8a5e6f64d2",
+            "planned_hazards": [],
+            "scenario_digest": "ddab2184ccb70f7a1e8e187793afc41bd9b2ba6126f6d5c2b709f0d32b53121a"
+          }
+        }
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:11.187933+00:00"
+    },
+    {
+      "expected": "identity and unselected profile values absent",
+      "name": "preparation_request_excludes_identity_and_unselected_profile",
+      "observed": {
+        "request_bytes": 2544
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:11.187933+00:00"
+    },
+    {
+      "expected": "manual authority after TOR",
+      "name": "tor_releases_to_manual",
+      "observed": {
+        "automation_active": false,
+        "state": "MANUAL_DRIVING"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:11.458625+00:00"
+    },
+    {
+      "expected": "exactly one authorized message-only plan/HMI within 3.0 s success timeout",
+      "name": "message_only_exactly_one_plan_hmi",
+      "observed": {
+        "history_count": 1,
+        "plan": {
+          "condition_id": "external_qa_current_frame_first",
+          "created_utc": "2026-09-29T18:21:11.167+00:00",
+          "enabled": true,
+          "message": {
+            "enabled": true,
+            "text": "EXTERNAL VALIDATED"
+          },
+          "modalities": {
+            "auditory_tone": {
+              "duration_ms": 500,
+              "enabled": false,
+              "frequency_hz": 1000.0,
+              "intensity": 1.0
+            },
+            "tactile": {
+              "duration_ms": 500,
+              "enabled": false,
+              "intensity": 1.0,
+              "pattern": "single"
+            },
+            "visual_text": {
+              "duration_s": 4.0,
+              "enabled": true
+            }
+          },
+          "provenance": {
+            "condition_digest": "67fe6a1f2364f35b9fc2edb048f554110a05c9fbfd9f517137a5547ca64f473d",
+            "correlation_id": "3e06ae0eb77a4dcfa16c861d54f67da4",
+            "decision_provider": "external.qa",
+            "delivery_source": "fixed",
+            "epoch": 4,
+            "message_source": "external.qa",
+            "personalize_delivery": false,
+            "personalize_message": true,
+            "provider_metadata": {
+              "finish_reason": "fixture",
+              "response_id": "qa-response"
+            }
+          },
+          "schema": "llm_pda_warning_plan_v1",
+          "simulation_time_s": 1.450996,
+          "source": "tor"
+        }
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:11.458625+00:00"
+    },
+    {
+      "expected": {
+        "automation": {
+          "active": true,
+          "authority_epoch": 1,
+          "authority_source": "automation",
+          "runtime_mode": "PARTICIPANT"
+        },
+        "ego": {
+          "lane": "center",
+          "motion_valid": true,
+          "speed_mps": 0.0
+        },
+        "front": {
+          "available": true,
+          "closing_speed_mps": 0.0,
+          "gap_m": 54.14,
+          "ttc_s": null
+        },
+        "takeover": {
+          "events_fired": [],
+          "last_event": "qa_external_current_frame_first",
+          "trial_state": "TOR"
+        }
+      },
+      "name": "current_tor_frame_values",
+      "observed": {
+        "automation": {
+          "active": true,
+          "authority_epoch": 1,
+          "authority_source": "automation",
+          "runtime_mode": "PARTICIPANT"
+        },
+        "ego": {
+          "lane": "center",
+          "motion_valid": true,
+          "speed_mps": 0.0
+        },
+        "front": {
+          "available": true,
+          "closing_speed_mps": 0.0,
+          "gap_m": 54.14,
+          "ttc_s": null
+        },
+        "takeover": {
+          "events_fired": [],
+          "last_event": "qa_external_current_frame_first",
+          "trial_state": "TOR"
+        }
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:11.458625+00:00"
+    },
+    {
+      "expected": {
+        "profile": {
+          "digest": "b898a3b18d45036500a5a1f7d454e3ab171de2983e49b979a172dbd6278f1e10",
+          "values": {
+            "personalization_rule_version": "rules.v1",
+            "preferred_modality": "auditory",
+            "profile_category_id": "category_A",
+            "schema": "llm_pda_personalization_context_v1",
+            "visual_availability": "limited"
+          }
+        },
+        "scenario": {
+          "digest": "80cc707420a4a76948248a73c2e024c852ffa8f9b93b795be607be8a5e6f64d2",
+          "values": {
+            "planned_hazards": [],
+            "random_seed": 8001,
+            "scenario_digest": "ddab2184ccb70f7a1e8e187793afc41bd9b2ba6126f6d5c2b709f0d32b53121a",
+            "scenario_name": "task0017_qa_no_events",
+            "scenario_schema": "llm_pda_scenario_v2",
+            "schema": "llm_pda_scenario_preparation_v1"
+          }
+        }
+      },
+      "name": "trial_log_exact_separate_preparation_audit",
+      "observed": {
+        "profile": {
+          "digest": "b898a3b18d45036500a5a1f7d454e3ab171de2983e49b979a172dbd6278f1e10",
+          "values": {
+            "personalization_rule_version": "rules.v1",
+            "preferred_modality": "auditory",
+            "profile_category_id": "category_A",
+            "schema": "llm_pda_personalization_context_v1",
+            "visual_availability": "limited"
+          }
+        },
+        "scenario": {
+          "digest": "80cc707420a4a76948248a73c2e024c852ffa8f9b93b795be607be8a5e6f64d2",
+          "values": {
+            "planned_hazards": [],
+            "random_seed": 8001,
+            "scenario_digest": "ddab2184ccb70f7a1e8e187793afc41bd9b2ba6126f6d5c2b709f0d32b53121a",
+            "scenario_name": "task0017_qa_no_events",
+            "scenario_schema": "llm_pda_scenario_v2",
+            "schema": "llm_pda_scenario_preparation_v1"
+          }
+        }
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:11.829369+00:00"
+    },
+    {
+      "expected": true,
+      "name": "reachable_ttc_prepare",
+      "observed": {
+        "errors": [],
+        "ok": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:11.914429+00:00"
+    },
+    {
+      "expected": "valid motion, positive gap/closing speed, 0 < TTC <= 5 s",
+      "name": "real_kit_perception_ttc_crossing",
+      "observed": {
+        "ego": {
+          "heading_deg": 0.01,
+          "lane": "center",
+          "lateral_speed_mps": 0.0,
+          "longitudinal_speed_mps": 1.56,
+          "motion_valid": true,
+          "position_m": {
+            "x": 0.0,
+            "z": 0.77
+          },
+          "speed_mph": 3.5,
+          "speed_mps": 1.56
+        },
+        "front_end_z_m": 12.200000000000001,
+        "front_start_z_m": 12.200000000000001,
+        "hazard": {
+          "closing_speed_mps": 1.56,
+          "gap_m": 7.23,
+          "lane": "center",
+          "ttc_s": 4.62,
+          "vehicle_id": "CenterFrontVehicle"
+        },
+        "simulation_time_s": 1.5108620000000004
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:13.405043+00:00"
+    },
+    {
+      "expected": "zero requests and zero HMI before TOR",
+      "name": "reachable_ttc_fixed_zero_network_hmi",
+      "observed": {
+        "hmi_history": [],
+        "network_calls": 0
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:13.405043+00:00"
+    },
+    {
+      "expected": "READY, initial ego/front transforms, empty HMI/events, finalized logger",
+      "name": "baseline_reset_deterministic",
+      "observed": {
+        "expected_world": {
+          "ego_z_m": 0.0,
+          "front_z_m": 12.200000000000001
+        },
+        "fired_ids": [],
+        "hmi_history": [],
+        "logger_active": false,
+        "observed_world": {
+          "ego_z_m": 0.0,
+          "front_z_m": 12.200000000000001
+        },
+        "reset_ok": true,
+        "state": "READY"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:13.746790+00:00"
+    },
+    {
+      "expected": true,
+      "name": "baseline_prepare",
+      "observed": {
+        "errors": [],
+        "ok": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:13.756295+00:00"
+    },
+    {
+      "expected": "one approved hazard projected before START",
+      "name": "pretrial_projection_of_enabled_hazard",
+      "observed": [
+        {
+          "action_type": "traffic_speed_change",
+          "target": "CenterFrontVehicle",
+          "target_speed_mps": 3.0,
+          "trigger_type": "time",
+          "trigger_value": 0.5
+        }
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:13.756295+00:00"
+    },
+    {
+      "expected": [
+        "READY",
+        "AUTOMATED_DRIVING",
+        "HAZARD",
+        "TOR",
+        "MANUAL_DRIVING",
+        "COMPLETE"
+      ],
+      "name": "baseline_ttc_event_sequence",
+      "observed": {
+        "event_history": [
+          {
+            "action_type": "traffic_speed_change",
+            "id": "lead_brake",
+            "time_s": 0.5
+          },
+          {
+            "action_type": "tor",
+            "id": "tor",
+            "time_s": 1.5
+          },
+          {
+            "action_type": "end_trial",
+            "id": "trial_end",
+            "time_s": 2.5
+          }
+        ],
+        "fired_ids": [
+          "lead_brake",
+          "tor",
+          "trial_end"
+        ],
+        "last_event": "event:trial_end:end_trial",
+        "simulation_time_s": 2.5182369999999996,
+        "state": "COMPLETE",
+        "states": [
+          "READY",
+          "AUTOMATED_DRIVING",
+          "HAZARD",
+          "TOR",
+          "MANUAL_DRIVING",
+          "COMPLETE"
+        ]
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:16.619876+00:00"
+    },
+    {
+      "expected": "front traffic moves +Z",
+      "name": "baseline_traffic_kinematic_movement",
+      "observed": {
+        "end_z_m": 62.254711,
+        "start_z_m": 44.2
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:16.619876+00:00"
+    },
+    {
+      "expected": 1,
+      "name": "baseline_fixed_hmi_exactly_once",
+      "observed": [
+        {
+          "backend_status": {
+            "visual_text": true
+          },
+          "condition_id": "fixed_visual_only",
+          "message": "TAKE OVER NOW",
+          "modalities": [
+            "visual_text"
+          ],
+          "presented": true,
+          "source": "tor",
+          "time_s": 1.5,
+          "warning_plan": {
+            "condition_id": "fixed_visual_only",
+            "created_utc": "2026-09-29T18:21:15.265+00:00",
+            "enabled": true,
+            "message": {
+              "enabled": true,
+              "text": "TAKE OVER NOW"
+            },
+            "modalities": {
+              "auditory_tone": {
+                "duration_ms": 500,
+                "enabled": false,
+                "frequency_hz": 1000.0,
+                "intensity": 1.0
+              },
+              "tactile": {
+                "duration_ms": 500,
+                "enabled": false,
+                "intensity": 1.0,
+                "pattern": "single"
+              },
+              "visual_text": {
+                "duration_s": 4.0,
+                "enabled": true
+              }
+            },
+            "provenance": {
+              "decision_provider": "fixed",
+              "delivery_source": "fixed",
+              "message_source": "fixed",
+              "personalize_delivery": false,
+              "personalize_message": false
+            },
+            "schema": "llm_pda_warning_plan_v1",
+            "simulation_time_s": 1.5,
+            "source": "tor"
+          }
+        }
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:16.619876+00:00"
+    },
+    {
+      "expected": 0,
+      "name": "fixed_condition_zero_network",
+      "observed": 0,
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:16.619876+00:00"
+    },
+    {
+      "expected": true,
+      "name": "baseline_logger_finalized",
+      "observed": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA001\\TASK0017\\trial_001_fixed_visual_only_task0017_qa_controlled_sequence_run14_events.json",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:16.620376+00:00"
+    },
+    {
+      "expected": true,
+      "name": "disabled_prepare_1",
+      "observed": {
+        "errors": [],
+        "ok": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:16.686912+00:00"
+    },
+    {
+      "expected": 0,
+      "name": "disabled_zero_network_1",
+      "observed": 0,
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:17.503320+00:00"
+    },
+    {
+      "expected": "one explicit non-presented HMI record",
+      "name": "disabled_zero_hmi_1",
+      "observed": [
+        {
+          "backend_status": {},
+          "condition_id": "no_warning_control",
+          "message": "TAKE OVER NOW",
+          "modalities": [],
+          "presented": false,
+          "source": "tor",
+          "time_s": 0.6404,
+          "warning_plan": {
+            "condition_id": "no_warning_control",
+            "created_utc": "2026-09-29T18:21:17.354+00:00",
+            "enabled": false,
+            "message": {
+              "enabled": true,
+              "text": "TAKE OVER NOW"
+            },
+            "modalities": {
+              "auditory_tone": {
+                "duration_ms": 500,
+                "enabled": false,
+                "frequency_hz": 1000.0,
+                "intensity": 1.0
+              },
+              "tactile": {
+                "duration_ms": 500,
+                "enabled": false,
+                "intensity": 1.0,
+                "pattern": "single"
+              },
+              "visual_text": {
+                "duration_s": 4.0,
+                "enabled": false
+              }
+            },
+            "provenance": {
+              "decision_provider": "fixed",
+              "delivery_source": "fixed",
+              "message_source": "fixed",
+              "personalize_delivery": false,
+              "personalize_message": false
+            },
+            "schema": "llm_pda_warning_plan_v1",
+            "simulation_time_s": 0.640388,
+            "source": "tor"
+          }
+        }
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:17.503320+00:00"
+    },
+    {
+      "expected": true,
+      "name": "disabled_prepare_2",
+      "observed": {
+        "errors": [],
+        "ok": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:17.740454+00:00"
+    },
+    {
+      "expected": 0,
+      "name": "disabled_zero_network_2",
+      "observed": 0,
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:18.695407+00:00"
+    },
+    {
+      "expected": "one explicit non-presented HMI record",
+      "name": "disabled_zero_hmi_2",
+      "observed": [
+        {
+          "backend_status": {},
+          "condition_id": "no_warning_control",
+          "message": "TAKE OVER NOW",
+          "modalities": [],
+          "presented": false,
+          "source": "tor",
+          "time_s": 0.7819,
+          "warning_plan": {
+            "condition_id": "no_warning_control",
+            "created_utc": "2026-09-29T18:21:18.549+00:00",
+            "enabled": false,
+            "message": {
+              "enabled": true,
+              "text": "TAKE OVER NOW"
+            },
+            "modalities": {
+              "auditory_tone": {
+                "duration_ms": 500,
+                "enabled": false,
+                "frequency_hz": 1000.0,
+                "intensity": 1.0
+              },
+              "tactile": {
+                "duration_ms": 500,
+                "enabled": false,
+                "intensity": 1.0,
+                "pattern": "single"
+              },
+              "visual_text": {
+                "duration_s": 4.0,
+                "enabled": false
+              }
+            },
+            "provenance": {
+              "decision_provider": "fixed",
+              "delivery_source": "fixed",
+              "message_source": "fixed",
+              "personalize_delivery": false,
+              "personalize_message": false
+            },
+            "schema": "llm_pda_warning_plan_v1",
+            "simulation_time_s": 0.781934,
+            "source": "tor"
+          }
+        }
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:18.695407+00:00"
+    },
+    {
+      "expected": "two distinct paths",
+      "name": "logger_non_overwrite",
+      "observed": [
+        "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA001\\TASK0017\\trial_002_no_warning_control_task0017_qa_no_events_run22.csv",
+        "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA001\\TASK0017\\trial_002_no_warning_control_task0017_qa_no_events_run23.csv"
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:18.903000+00:00"
+    },
+    {
+      "expected": true,
+      "name": "external_message_prepare",
+      "observed": {
+        "errors": [],
+        "ok": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:18.938526+00:00"
+    },
+    {
+      "expected": {
+        "ego": 0.3659521484375,
+        "front": 59.44491
+      },
+      "name": "perception_read_only",
+      "observed": {
+        "ego": 0.3659521484375,
+        "front": 59.44491
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:20.490325+00:00"
+    },
+    {
+      "expected": "worker starts and TOR returns under 0.2s",
+      "name": "external_begin_nonblocking",
+      "observed": {
+        "elapsed_s": 0.015563899999506248,
+        "started": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:20.505788+00:00"
+    },
+    {
+      "expected": {
+        "fields": {
+          "sim.automation.v1": [
+            "active",
+            "authority_epoch",
+            "authority_source",
+            "runtime_mode"
+          ],
+          "sim.ego.v1": [
+            "lane",
+            "motion_valid",
+            "speed_mps"
+          ],
+          "sim.front_vehicle.v1": [
+            "available",
+            "closing_speed_mps",
+            "gap_m",
+            "ttc_s"
+          ],
+          "sim.takeover.v1": [
+            "events_fired",
+            "last_event",
+            "trial_state"
+          ]
+        },
+        "sources": [
+          "sim.automation.v1",
+          "sim.ego.v1",
+          "sim.front_vehicle.v1",
+          "sim.takeover.v1"
+        ]
+      },
+      "name": "request_schema_and_exact_selection",
+      "observed": {
+        "fields": {
+          "sim.automation.v1": [
+            "active",
+            "authority_epoch",
+            "authority_source",
+            "runtime_mode"
+          ],
+          "sim.ego.v1": [
+            "lane",
+            "motion_valid",
+            "speed_mps"
+          ],
+          "sim.front_vehicle.v1": [
+            "available",
+            "closing_speed_mps",
+            "gap_m",
+            "ttc_s"
+          ],
+          "sim.takeover.v1": [
+            "events_fired",
+            "last_event",
+            "trial_state"
+          ]
+        },
+        "sources": [
+          "sim.automation.v1",
+          "sim.ego.v1",
+          "sim.front_vehicle.v1",
+          "sim.takeover.v1"
+        ],
+        "top_keys": [
+          "decision_context",
+          "metadata",
+          "observations",
+          "schema"
+        ]
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:20.505788+00:00"
+    },
+    {
+      "expected": "no participant/session/secret/credential/endpoint",
+      "name": "request_excludes_sensitive_unselected_data",
+      "observed": {
+        "bytes": 2012
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:20.505788+00:00"
+    },
+    {
+      "expected": "current ego/front plus pre-release AUTO and TOR state",
+      "name": "current_tor_frame_values_full_path",
+      "observed": {
+        "automation": {
+          "active": true,
+          "authority_epoch": 6,
+          "authority_source": "automation",
+          "runtime_mode": "PARTICIPANT"
+        },
+        "ego": {
+          "lane": "center",
+          "motion_valid": true,
+          "speed_mps": 0.0
+        },
+        "front": {
+          "available": true,
+          "closing_speed_mps": 0.0,
+          "gap_m": 54.88,
+          "ttc_s": null
+        },
+        "takeover": {
+          "events_fired": [],
+          "last_event": "qa_external_tor",
+          "trial_state": "TOR"
+        }
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:20.505788+00:00"
+    },
+    {
+      "expected": "timeline advances and no HMI while pending",
+      "name": "delayed_response_does_not_stall_kit",
+      "observed": {
+        "end": 0.9166666666666679,
+        "hmi_count": 0,
+        "start": 0.6666666666666671
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:21.032565+00:00"
+    },
+    {
+      "expected": "exactly one authorized message-only plan/HMI",
+      "name": "message_only_exactly_one_plan_hmi_full_path",
+      "observed": {
+        "history_count": 1,
+        "plan": {
+          "condition_id": "external_qa_message",
+          "created_utc": "2026-09-29T18:21:20.495+00:00",
+          "enabled": true,
+          "message": {
+            "enabled": true,
+            "text": "EXTERNAL VALIDATED"
+          },
+          "modalities": {
+            "auditory_tone": {
+              "duration_ms": 500,
+              "enabled": false,
+              "frequency_hz": 1000.0,
+              "intensity": 1.0
+            },
+            "tactile": {
+              "duration_ms": 500,
+              "enabled": false,
+              "intensity": 1.0,
+              "pattern": "single"
+            },
+            "visual_text": {
+              "duration_s": 4.0,
+              "enabled": true
+            }
+          },
+          "provenance": {
+            "condition_digest": "fcfc68a05364afeb3732d4ff49606cd1706c8989aa63b7d57b96001044beca84",
+            "correlation_id": "5f3777937dcc40bdbeeb861f00858f4c",
+            "decision_provider": "external.qa",
+            "delivery_source": "fixed",
+            "epoch": 18,
+            "message_source": "external.qa",
+            "personalize_delivery": false,
+            "personalize_message": true,
+            "provider_metadata": {
+              "finish_reason": "fixture",
+              "response_id": "qa-response"
+            }
+          },
+          "schema": "llm_pda_warning_plan_v1",
+          "simulation_time_s": 1.524491,
+          "source": "tor"
+        }
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:21.436769+00:00"
+    },
+    {
+      "expected": "manual authority after TOR",
+      "name": "tor_releases_to_manual_full_path",
+      "observed": {
+        "automation_active": false,
+        "state": "MANUAL_DRIVING"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:21.436769+00:00"
+    },
+    {
+      "expected": [
+        "warning_plan",
+        "external_llm_accept",
+        "external_llm_plan"
+      ],
+      "name": "actual_plan_and_external_events_logged",
+      "observed": [
+        "state_transition",
+        "state_transition",
+        "logging_started",
+        "control_applied",
+        "control_applied",
+        "authority_transition",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "control_applied",
+        "takeover_request_issued",
+        "external_llm_submit",
+        "authority_transition",
+        "control_applied",
+        "state_transition",
+        "state_transition",
+        "warning_plan",
+        "external_llm_receive",
+        "external_llm_accept",
+        "external_llm_plan",
+        "control_applied",
+        "state_transition",
+        "logging_stopped"
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:21.805445+00:00"
+    },
+    {
+      "expected": true,
+      "name": "external_delivery_prepare",
+      "observed": {
+        "errors": [],
+        "ok": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:21.841466+00:00"
+    },
+    {
+      "expected": "exactly one authorized delivery-only plan/HMI",
+      "name": "delivery_only_exactly_one_plan_hmi",
+      "observed": {
+        "history": [
+          {
+            "backend_status": {
+              "tactile": false,
+              "visual_text": true
+            },
+            "condition_id": "external_qa_delivery",
+            "message": "TAKE OVER NOW",
+            "modalities": [
+              "visual_text",
+              "tactile"
+            ],
+            "presented": true,
+            "source": "tor",
+            "time_s": 0.9744,
+            "warning_plan": {
+              "condition_id": "external_qa_delivery",
+              "created_utc": "2026-09-29T18:21:22.847+00:00",
+              "enabled": true,
+              "message": {
+                "enabled": true,
+                "text": "TAKE OVER NOW"
+              },
+              "modalities": {
+                "auditory_tone": {
+                  "duration_ms": 500,
+                  "enabled": false,
+                  "frequency_hz": 1000.0,
+                  "intensity": 1.0
+                },
+                "tactile": {
+                  "duration_ms": 500,
+                  "enabled": true,
+                  "intensity": 0.25,
+                  "pattern": "single"
+                },
+                "visual_text": {
+                  "duration_s": 4.0,
+                  "enabled": true
+                }
+              },
+              "provenance": {
+                "condition_digest": "5d7350afc78a334f0f0e555b06a6c1f27e225128b34c7a69b2acdfcd60838db5",
+                "correlation_id": "4bc2034174784dc3a62c9f5e8552203d",
+                "decision_provider": "external.qa",
+                "delivery_source": "external.qa",
+                "epoch": 23,
+                "message_source": "fixed",
+                "personalize_delivery": true,
+                "personalize_message": false
+              },
+              "schema": "llm_pda_warning_plan_v1",
+              "simulation_time_s": 0.974441,
+              "source": "tor"
+            }
+          }
+        ]
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:23.164774+00:00"
+    },
+    {
+      "expected": true,
+      "name": "shutdown_trial_prepare",
+      "observed": {
+        "errors": [],
+        "ok": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:23.429394+00:00"
+    },
+    {
+      "expected": "join <= 1.0s, worker stopped, connector closed",
+      "name": "bounded_worker_join_target_kit",
+      "observed": {
+        "connector_closed": 1,
+        "elapsed_s": 0.18220190000010916,
+        "worker_alive": false
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:24.151795+00:00"
+    },
+    {
+      "expected": "subscription None and logger inactive",
+      "name": "manager_resources_released",
+      "observed": {
+        "logger_active": false,
+        "subscription": "None"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:24.151795+00:00"
+    },
+    {
+      "expected": "no canary in participant/diagnostic/config/plan/ZIP artifacts",
+      "name": "canary_secret_artifact_scan",
+      "observed": [],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T18:21:24.165298+00:00"
+    }
+  ],
+  "evidence_path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0020\\qa_cycle_0\\tier3_kit\\20260929T182103553Z-30a434c779004bf7811c92b802e674ab\\task_0017_evidence.json",
+  "exception": null,
+  "finished_utc": "2026-09-29T18:21:24.459915+00:00",
+  "run_id": "20260929T182103553Z-30a434c779004bf7811c92b802e674ab",
+  "schema": "llm_pda_task_0017_kit_probe_cycle_10_v1",
+  "started_utc": "2026-09-29T18:21:08.759285+00:00",
+  "status": "PASS",
+  "tier": 3
+}
