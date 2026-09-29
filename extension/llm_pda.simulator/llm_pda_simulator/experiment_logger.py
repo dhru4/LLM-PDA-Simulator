@@ -1,3 +1,4 @@
+import copy
 import csv
 import json
 from datetime import datetime, timezone
@@ -248,6 +249,8 @@ class ExperimentLogger:
         runtime_mode=None,
         device_bindings=None,
         device_plan=None,
+        personalization_context=None,
+        scenario_preparation=None,
     ):
         if self.active:
             self.finalize(
@@ -328,6 +331,10 @@ class ExperimentLogger:
             "condition_snapshot": condition,
             "input_detection_thresholds": dict(self._thresholds),
         }
+        if personalization_context is not None:
+            self._trial_metadata["personalization_context"] = copy.deepcopy(personalization_context)
+        if scenario_preparation is not None:
+            self._trial_metadata["scenario_preparation"] = copy.deepcopy(scenario_preparation)
         if runtime_mode is not None:
             self._trial_metadata["runtime_mode"] = getattr(
                 runtime_mode, "value", str(runtime_mode)

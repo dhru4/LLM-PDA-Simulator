@@ -388,6 +388,10 @@ class StudyService:
     def run(self, experiment_context: Optional[dict[str, Any]] = None) -> Any:
         return self._runtime.compatibility_start(experiment_context)
 
+    def load_personalization_context(self, raw_context: Any) -> str:
+        """Assign an approved category mapping to the prepared, idle trial."""
+        return self._runtime.compatibility_load_personalization_context(raw_context)
+
     def reset_trial(self) -> Any:
         return self._runtime.compatibility_reset()
 

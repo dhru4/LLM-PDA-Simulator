@@ -120,6 +120,22 @@ def observation(provider):
 
 
 class ExternalLLMProviderTests(unittest.TestCase):
+    def test_selected_missing_profile_rejects_without_transport(self):
+        transport = EchoConnector()
+        provider = self.make(transport)
+        active = condition()
+        active["extensions"]["llm_pda.external_context_v1"]["sources"] = [
+            {"source_id": "prep.personalization.v1", "fields": ["profile_category_id"]}
+        ]
+        self.assertFalse(provider.begin(
+            base_plan=base_plan(), live_state=observation(provider), condition=active,
+            scopes={"delivery": False, "message": True},
+        ))
+        self.assertEqual(transport.calls, 0)
+        self.assertTrue(any(record.event_type == "reject" and
+                            record.validation_code == "selection_or_source"
+                            for record in provider.drain_events()))
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.providers = []

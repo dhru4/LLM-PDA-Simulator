@@ -1,0 +1,202 @@
+{
+  "checks": [
+    {
+      "expected": true,
+      "name": "scene_open",
+      "observed": "(True, '')",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T17:11:19.080069+00:00"
+    },
+    {
+      "expected": true,
+      "name": "stage_available",
+      "observed": "Usd.Stage.Open(rootLayer=Sdf.Find('D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda'), sessionLayer=Sdf.Find('anon:0000034C620C1780'), pathResolverContext=<invalid repr>)",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T17:11:19.189151+00:00"
+    },
+    {
+      "expected": true,
+      "name": "repository_extension_enabled",
+      "observed": "llm_pda.simulator-0.8.0",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T17:11:19.189652+00:00"
+    },
+    {
+      "expected": true,
+      "name": "rate_throttle_prepare",
+      "observed": {
+        "errors": [],
+        "ok": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T17:11:19.332270+00:00"
+    },
+    {
+      "expected": "first delivered; second rejected inside 60 s interval with no transport call",
+      "name": "minimum_interval_rate_throttle",
+      "observed": {
+        "calls_after": 1,
+        "calls_before": 1,
+        "first_delivered": true,
+        "second_result": false
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T17:11:19.601174+00:00"
+    },
+    {
+      "expected": "zero worker/writer/subscription leaks",
+      "name": "rate_throttle_manager_cleanup",
+      "observed": {
+        "diagnostic_stream": "None",
+        "logger_active": false,
+        "subscription": "None",
+        "workers": []
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T17:11:19.778178+00:00"
+    },
+    {
+      "expected": true,
+      "name": "disable_stale_prepare",
+      "observed": {
+        "errors": [],
+        "ok": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T17:11:19.792695+00:00"
+    },
+    {
+      "expected": "in-flight response invalidated; zero HMI/worker/writer/subscription; bounded shutdown",
+      "name": "disable_reenable_inflight_late_rejected",
+      "observed": {
+        "connector_closed": 1,
+        "hmi_count": 0,
+        "logger_active": false,
+        "shutdown_elapsed_s": 0.09668059999967227,
+        "started": true,
+        "subscription": "None",
+        "worker_alive": false
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T17:11:23.823593+00:00"
+    },
+    {
+      "expected": "three clean disable/re-enable cycles and zero external workers",
+      "name": "extension_disable_reenable_three_cycles",
+      "observed": [
+        {
+          "disabled": true,
+          "enabled": true,
+          "external_workers": [],
+          "repeat": 1
+        },
+        {
+          "disabled": true,
+          "enabled": true,
+          "external_workers": [],
+          "repeat": 2
+        },
+        {
+          "disabled": true,
+          "enabled": true,
+          "external_workers": [],
+          "repeat": 3
+        }
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T17:11:23.823593+00:00"
+    },
+    {
+      "expected": true,
+      "name": "prep_edge_prepare",
+      "observed": {
+        "errors": [],
+        "ok": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T17:11:23.932671+00:00"
+    },
+    {
+      "expected": "stale digest rejected; logger inactive; timeline stopped",
+      "name": "stale_preparation_rejected_before_start_effects",
+      "observed": {
+        "logger_active": false,
+        "rejected": true,
+        "timeline_playing": false
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T17:11:23.934170+00:00"
+    },
+    {
+      "expected": true,
+      "name": "active_profile_replacement_rejected",
+      "observed": true,
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T17:11:24.205362+00:00"
+    },
+    {
+      "expected": "69d9baf33ba1707a644bb123ef1c0f6cfb755acf4942d6b2a5173cfaac6bc488",
+      "name": "reset_retains_frozen_context_digest",
+      "observed": {
+        "logged": "69d9baf33ba1707a644bb123ef1c0f6cfb755acf4942d6b2a5173cfaac6bc488",
+        "prepared": "69d9baf33ba1707a644bb123ef1c0f6cfb755acf4942d6b2a5173cfaac6bc488"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T17:11:24.296928+00:00"
+    },
+    {
+      "expected": {
+        "digest": "69d9baf33ba1707a644bb123ef1c0f6cfb755acf4942d6b2a5173cfaac6bc488",
+        "profile_category_id": "category_reset"
+      },
+      "name": "rerun_uses_original_profile_digest",
+      "observed": {
+        "digest": "69d9baf33ba1707a644bb123ef1c0f6cfb755acf4942d6b2a5173cfaac6bc488",
+        "profile_category_id": "category_reset"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T17:11:24.699245+00:00"
+    },
+    {
+      "expected": "distinct event paths and identical profile audit",
+      "name": "rerun_audit_nonoverwrite",
+      "observed": {
+        "digest": "69d9baf33ba1707a644bb123ef1c0f6cfb755acf4942d6b2a5173cfaac6bc488",
+        "first": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA019A\\PREP\\trial_019_external_qa_prep_edge_task0017_qa_no_events_run03_events.json",
+        "second": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA019A\\PREP\\trial_019_external_qa_prep_edge_task0017_qa_no_events_run04_events.json"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T17:11:24.811816+00:00"
+    },
+    {
+      "expected": "new preparation without inherited profile",
+      "name": "new_preparation_clears_prior_profile",
+      "observed": {
+        "errors": [],
+        "ok": true,
+        "profile": "None"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T17:11:24.887371+00:00"
+    },
+    {
+      "expected": "zero transport calls and zero HMI",
+      "name": "selected_missing_profile_rejects_without_fallback",
+      "observed": {
+        "calls_after": 1,
+        "calls_before": 1,
+        "hmi_history": []
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-29T17:11:25.403230+00:00"
+    }
+  ],
+  "evidence_path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0019\\qa_cycle_0\\tier4_kit\\20260929T171113209Z-a466123c1d9841daaaf6a357198cd28a\\task_0017_evidence.json",
+  "exception": null,
+  "finished_utc": "2026-09-29T17:11:26.737958+00:00",
+  "run_id": "20260929T171113209Z-a466123c1d9841daaaf6a357198cd28a",
+  "schema": "llm_pda_task_0017_kit_probe_cycle_10_v1",
+  "started_utc": "2026-09-29T17:11:18.407142+00:00",
+  "status": "PASS",
+  "tier": 4
+}

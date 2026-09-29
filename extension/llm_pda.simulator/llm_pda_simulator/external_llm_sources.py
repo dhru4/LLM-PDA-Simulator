@@ -13,6 +13,10 @@ from .external_llm_contracts import (
     SELECTION_SCHEMA,
     canonical_digest,
 )
+from .personalization_context import (
+    PERSONALIZATION_FIELDS, PERSONALIZATION_SCHEMA,
+    SCENARIO_PREPARATION_FIELDS, SCENARIO_PREPARATION_SCHEMA,
+)
 
 
 SELECTION_EXTENSION_KEY = "llm_pda.external_context_v1"
@@ -120,6 +124,30 @@ class _SnapshotSource:
         return ObservationSample.create(
             descriptor, context.simulation_time_s, context.live_state_sequence, values
         )
+
+
+class PersonalizationSource:
+    descriptor = DataSourceDescriptor(
+        "prep.personalization.v1", PERSONALIZATION_SCHEMA, PERSONALIZATION_FIELDS
+    )
+
+    def collect(self, context):
+        values = context.personalization
+        if values is None:
+            raise ValueError("Selected personalization source is unavailable.")
+        return ObservationSample.create(self.descriptor, 0.0, 0, values)
+
+
+class ScenarioPreparationSource:
+    descriptor = DataSourceDescriptor(
+        "prep.scenario.v1", SCENARIO_PREPARATION_SCHEMA, SCENARIO_PREPARATION_FIELDS
+    )
+
+    def collect(self, context):
+        values = context.scenario_preparation
+        if values is None:
+            raise ValueError("Selected scenario preparation source is unavailable.")
+        return ObservationSample.create(self.descriptor, 0.0, 0, values)
 
 
 class EgoSource(_SnapshotSource):
@@ -267,6 +295,7 @@ def default_registry() -> DataSourceRegistry:
     for source in (
         EgoSource(), FrontVehicleSource(), AutomationSource(), TakeoverSource(),
         RoadSource(), LaneContextSource(),
+        PersonalizationSource(), ScenarioPreparationSource(),
     ):
         registry.register(source)
     return registry
@@ -295,7 +324,8 @@ def build_request(
 
 __all__ = [
     "AutomationSource", "DataSourceRegistry", "EgoSource", "FrontVehicleSource",
-    "LaneContextSource", "RoadSource", "SELECTION_EXTENSION_KEY", "SourceSelection",
+    "LaneContextSource", "PersonalizationSource", "RoadSource",
+    "ScenarioPreparationSource", "SELECTION_EXTENSION_KEY", "SourceSelection",
     "TakeoverSource", "build_request", "default_registry", "parse_selection",
     "selection_digest", "selection_to_dict",
 ]

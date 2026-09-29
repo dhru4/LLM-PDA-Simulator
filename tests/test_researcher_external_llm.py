@@ -38,6 +38,8 @@ class RegistryBindingTests(unittest.TestCase):
             field["key"] for group in groups for field in group["fields"]
         ]
         self.assertIn("sim.front_vehicle.v1.ttc_s", keys)
+        self.assertIn("prep.personalization.v1.profile_category_id", keys)
+        self.assertIn("prep.scenario.v1.scenario_digest", keys)
         self.assertTrue(all(field["label"] for group in groups for field in group["fields"]))
 
     def test_future_descriptor_appears_without_inventory_changes_and_uses_fallback(self):

@@ -65,6 +65,10 @@ class FakeManager:
     def run(self, experiment_context=None):
         self.trace.append(("start", experiment_context))
 
+    def load_personalization_context(self, raw_context):
+        self.trace.append(("load_profile", dict(raw_context)))
+        return "digest"
+
     def reset_trial(self):
         self.trace.append(("reset",))
         return True
@@ -98,6 +102,19 @@ class FakeManager:
 
 
 class StudyServiceContractTests(unittest.TestCase):
+    def test_preparation_facade_requires_armed_and_dispatches_explicit_mapping(self):
+        manager = FakeManager(object())
+        service = m.StudyService(runtime_module.PlatformRuntime.for_stage(
+            object(), manager_factory=lambda stage: manager))
+        with self.assertRaises(runtime_module.CommandRejectedError):
+            service.load_personalization_context({"profile_category_id": "category_A"})
+        service.prepare_trial({"scenario_name": "safe"}, {"condition_id": "fixed"})
+        self.assertEqual(service.load_personalization_context({"profile_category_id": "category_A"}), "digest")
+        self.assertEqual(manager.trace[-1][0], "load_profile")
+        service.run()
+        with self.assertRaises(runtime_module.CommandRejectedError):
+            service.load_personalization_context({"profile_category_id": "category_B"})
+
     def test_device_profile_resolves_v3_and_configures_exact_binding(self):
         study, scenario, condition, _, manifest = definitions()
         channel = dc.ChannelDescriptor("gaze.x", "normalized")

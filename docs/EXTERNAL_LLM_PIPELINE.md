@@ -52,6 +52,21 @@ Initial source IDs are:
 - `sim.takeover.v1`: current trial state, last event, and fired event IDs captured after TOR transition;
 - `sim.road.v1`: road status and distance to end;
 - `sim.lane_context.v1`: explicit flattened front/rear gap, closing-speed, and TTC fields for each lane.
+- `prep.personalization.v1`: the approved fields of an optional, frozen pretrial
+  `llm_pda_personalization_context_v1`, including schema and digest;
+- `prep.scenario.v1`: approved fields of the frozen
+  `llm_pda_scenario_preparation_v1`, including schema, scenario digest, and
+  preparation digest.
+
+Preparation sources are available only through the same explicit Condition source/field
+selection. They are copied from the pretrial snapshot into `ObservationContext`; adapters
+do not query a mutable profile or Scenario at TOR. Their sample time and sequence are
+`0.0` and `0`, meaning pretrial origin. Live `sim.*` samples retain TOR time and sequence.
+Selecting a missing profile or absent optional/unsafe field rejects the request. No
+profile source is selected by default. Selected values may appear in the in-memory
+researcher monitor until the existing reset/invalidation lifecycle clears it. The
+trial event log keeps the full validated local preparation audit even when the external
+selection discloses only a subset. Participant/session IDs never enter either source.
 
 Future sensor/device sources implement `DataSource`, declare a stable descriptor, and register with
 `DataSourceRegistry`; the request builder and connector do not change.

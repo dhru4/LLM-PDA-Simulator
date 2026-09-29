@@ -33,6 +33,7 @@ from .external_llm_contracts import ObservationContext
 from .external_llm_connector import ProviderConfig, parse_provider_config
 from .external_llm_provider import ExternalLLMProvider
 from .external_llm_sources import default_registry
+from .personalization_context import load_personalization_context, project_scenario_preparation
 from .paths import DIAGNOSTIC_DIR
 
 
@@ -108,6 +109,8 @@ class ScenarioManager:
         self.is_applied = False
         self._pending_manual_after_tor = False
         self._device_plan_snapshot = None
+        self._personalization_snapshot = None
+        self._scenario_preparation_snapshot = None
 
         cleanup_legacy_controllers()
         self.actor_ownership = ActorOwnershipRegistry(run_id="scenario-manager", epoch=0)
@@ -183,6 +186,8 @@ class ScenarioManager:
         # Join the finite-timeout transport before logger finalization so all
         # shutdown/stale facts can still be mirrored into the active trial.
         self.condition_manager.shutdown(self.simulation_time)
+        self._personalization_snapshot = None
+        self._scenario_preparation_snapshot = None
         self._flush_external_events()
         try:
             if self.logger.active:
@@ -462,8 +467,16 @@ class ScenarioManager:
 
     def prepare_trial(
         self, raw_scenario, raw_condition=None, *, runtime_mode=RuntimeMode.PARTICIPANT,
-        device_plan=None,
+        device_plan=None, personalization_context=None,
     ):
+        if self.timeline.is_playing() or self.logger.active:
+            raise RuntimeError("Cannot prepare a new trial while a trial is active.")
+        self._personalization_snapshot = None
+        self._scenario_preparation_snapshot = None
+        profile = (
+            load_personalization_context(personalization_context)
+            if personalization_context is not None else None
+        )
         mode = RuntimeMode.parse(runtime_mode)
         if (
             (self.timeline.is_playing() or self.logger.active)
@@ -488,11 +501,23 @@ class ScenarioManager:
         if not c_ok:
             return False, c_errors, warnings + c_warnings, resolved
 
+        self._scenario_preparation_snapshot = project_scenario_preparation(self.active_scenario)
+        self._personalization_snapshot = profile
+
         self.experiment_context["condition_id"] = normalized_condition["condition_id"]
         self._device_plan_snapshot = (
             json.loads(json.dumps(device_plan)) if device_plan is not None else None
         )
         return True, [], warnings + c_warnings, resolved
+
+    def load_personalization_context(self, raw_context):
+        """Explicitly assign a profile to the currently prepared, idle trial."""
+        if not self.is_applied or self.active_scenario is None:
+            raise RuntimeError("Prepare a trial before assigning personalization context.")
+        if self.timeline.is_playing() or self.logger.active:
+            raise RuntimeError("Cannot replace personalization context during a trial.")
+        self._personalization_snapshot = load_personalization_context(raw_context)
+        return self._personalization_snapshot.digest
 
     def reset_traffic(self):
         if not self.is_applied:
@@ -586,6 +611,11 @@ class ScenarioManager:
     def run(self, experiment_context=None):
         if not self.is_applied or self.active_scenario is None:
             raise RuntimeError("Prepare a trial before starting it.")
+        if self._scenario_preparation_snapshot is None or (
+            project_scenario_preparation(self.active_scenario).digest
+            != self._scenario_preparation_snapshot.digest
+        ):
+            raise RuntimeError("Prepared scenario context is missing or stale.")
         if experiment_context is not None:
             self.set_experiment_context(experiment_context)
         # The loaded Condition is authoritative; do not allow a free-text
@@ -621,6 +651,11 @@ class ScenarioManager:
             runtime_mode=self.runtime_mode,
             device_bindings=self.device_hub.binding_provenance(),
             device_plan=self._device_plan_snapshot,
+            personalization_context=(
+                self._personalization_snapshot.audit()
+                if self._personalization_snapshot is not None else None
+            ),
+            scenario_preparation=self._scenario_preparation_snapshot.audit(),
         )
         try:
             self.device_hub.connect()
@@ -667,6 +702,11 @@ class ScenarioManager:
                     "events_fired": sorted(self.event_scheduler.fired_ids),
                 },
                 runtime={"runtime_mode": self.runtime_mode.value},
+                personalization=(
+                    self._personalization_snapshot.source_values()
+                    if self._personalization_snapshot is not None else None
+                ),
+                scenario_preparation=self._scenario_preparation_snapshot.source_values(),
             )
 
         plan = self.condition_manager.build_warning_plan(

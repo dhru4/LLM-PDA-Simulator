@@ -156,6 +156,8 @@ class RoundTripTests(unittest.TestCase):
                 "sim.ego.v1.speed_mps",
                 "sim.automation.v1.active",
                 "sim.ego.v1.lane",
+                "prep.personalization.v1.profile_category_id",
+                "prep.scenario.v1.scenario_digest",
             ),
             personalize_message=True,
             personalize_delivery=False,
@@ -180,6 +182,12 @@ class RoundTripTests(unittest.TestCase):
         self.assertEqual(payload["external_llm"], settings)
         selected = external_sources.parse_selection(materialized["extensions"])
         self.assertEqual(selected, (
+            external_sources.SourceSelection(
+                "prep.personalization.v1", ("profile_category_id",)
+            ),
+            external_sources.SourceSelection(
+                "prep.scenario.v1", ("scenario_digest",)
+            ),
             external_sources.SourceSelection("sim.automation.v1", ("active",)),
             external_sources.SourceSelection(
                 "sim.ego.v1", ("lane", "speed_mps")

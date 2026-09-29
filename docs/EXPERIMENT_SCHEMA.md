@@ -68,3 +68,41 @@ V2 does not persist credential values or references, authorization headers, conn
 IDs, configuration/selection digests, runtime epochs/tokens, or participant/session identifiers. Enabling the
 external pipeline without selecting at least one warning-authorization scope is invalid rather than receiving
 a scientific default.
+
+## Pretrial preparation context
+
+The optional `llm_pda_personalization_context_v1` is an operator-assigned category object,
+independent of participant/session identity. Assign it after preparing a trial with
+`StudyService.load_personalization_context(mapping)`, or pass `personalization_context`
+to the ScenarioManager preparation seam. Assignment is rejected during an active trial.
+Every fresh preparation clears the prior profile; RESET and rerun of the same prepared
+trial retain its frozen identity. A profile is not required for fixed trials.
+
+The exact required keys are `schema` and `profile_category_id`. Optional keys are
+`visual_availability`, `auditory_availability`, `preferred_modality`,
+`workload_category`, `driving_familiarity`, `automation_familiarity`, and
+`personalization_rule_version`. Category and rule IDs are 1–64 ASCII characters,
+start with a letter, and then use only letters, digits, underscore, period, or dash.
+The profile category must describe a group, never a person. Availability values are
+`available`, `limited`, `unavailable`, `unspecified`; modality values are `visual`,
+`auditory`, `tactile`, `none`, `unspecified`; workload values are `low`, `medium`,
+`high`, `unspecified`; familiarity values are `none`, `basic`, `experienced`,
+`unspecified`. These are assigned labels without simulator decision semantics. Missing
+optional keys stay missing; `unspecified` is an explicit value. Extra keys, free text,
+nested values, and identity keys are rejected.
+
+The simulator also projects `llm_pda_scenario_preparation_v1` from the validated loaded
+Scenario. It contains the scenario schema, SHA-256 of the full normalized Scenario,
+the random seed when it is an integer, and bounded summaries of enabled traffic speed change events:
+approved target, trigger type/value, and target speed. A scenario name appears only if
+it meets the same safe token rule. Unsafe names remain in the local Scenario but are
+unavailable from the external preparation source. No arbitrary event text, Condition,
+or TOR measurements enter the projection.
+
+Both preparation objects are copied and frozen. Their digest is SHA-256 of canonical
+UTF-8 JSON over the exact versioned values, with sorted keys and compact separators.
+The trial event file stores a separate `personalization_context` and
+`scenario_preparation` audit object, each with `digest` and exact `values` used. The
+local participant/session metadata remains separate. Neither ID is copied into a
+preparation object or automatically sent externally. Future changes in category meaning
+require a new context/source version rather than reinterpretation of old trials.

@@ -107,12 +107,16 @@ class ObservationContext:
     _automation: tuple[tuple[str, Any], ...] = field(repr=False)
     _trial: tuple[tuple[str, Any], ...] = field(repr=False)
     _runtime: tuple[tuple[str, Any], ...] = field(repr=False)
+    _personalization: tuple[tuple[str, Any], ...] | None = field(default=None, repr=False)
+    _scenario_preparation: tuple[tuple[str, Any], ...] | None = field(default=None, repr=False)
 
     @classmethod
     def create(
         cls, *, simulation_time_s: float, live_state_sequence: int, epoch: int,
         trial_token: str, perception: Mapping[str, Any], automation: Mapping[str, Any],
         trial: Mapping[str, Any], runtime: Mapping[str, Any],
+        personalization: Mapping[str, Any] | None = None,
+        scenario_preparation: Mapping[str, Any] | None = None,
     ) -> "ObservationContext":
         sim_time = float(simulation_time_s)
         if not math.isfinite(sim_time) or sim_time < 0.0:
@@ -126,6 +130,8 @@ class ObservationContext:
             sim_time, int(live_state_sequence), int(epoch), token,
             _freeze_mapping(perception), _freeze_mapping(automation),
             _freeze_mapping(trial), _freeze_mapping(runtime),
+            _freeze_mapping(personalization) if personalization is not None else None,
+            _freeze_mapping(scenario_preparation) if scenario_preparation is not None else None,
         )
 
     @property
@@ -143,6 +149,14 @@ class ObservationContext:
     @property
     def runtime(self) -> Mapping[str, Any]:
         return MappingProxyType(_thaw_mapping(self._runtime))
+
+    @property
+    def personalization(self) -> Mapping[str, Any] | None:
+        return MappingProxyType(_thaw_mapping(self._personalization)) if self._personalization is not None else None
+
+    @property
+    def scenario_preparation(self) -> Mapping[str, Any] | None:
+        return MappingProxyType(_thaw_mapping(self._scenario_preparation)) if self._scenario_preparation is not None else None
 
 
 @dataclass(frozen=True)

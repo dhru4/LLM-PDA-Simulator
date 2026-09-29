@@ -14,6 +14,29 @@ llm_contracts = import_pure("external_llm_contracts")
 
 
 class ExperimentLoggerTests(unittest.TestCase):
+    def test_preparation_audit_is_local_frozen_and_non_overwriting(self):
+        profile = {"digest": "a" * 64, "values": {
+            "schema": "llm_pda_personalization_context_v1",
+            "profile_category_id": "category_A"}}
+        scenario_prep = {"digest": "b" * 64, "values": {
+            "schema": "llm_pda_scenario_preparation_v1", "scenario_digest": "c" * 64}}
+        paths = []
+        for _ in range(2):
+            logger = m.ExperimentLogger()
+            logger.start_trial(self._context(), self._scenario(), self._condition(),
+                               "stage", personalization_context=profile,
+                               scenario_preparation=scenario_prep)
+            profile["values"]["profile_category_id"] = "category_B"
+            result = logger.finalize("COMPLETE", "test", 1.0)
+            paths.append(result["events_path"])
+            payload = json.loads(paths[-1].read_text(encoding="utf-8"))
+            self.assertEqual(payload["personalization_context"]["digest"], "a" * 64)
+            self.assertEqual(payload["scenario_preparation"]["digest"], "b" * 64)
+            self.assertEqual(tuple(logger.fieldnames), tuple(m.ExperimentLogger().fieldnames))
+        self.assertNotEqual(paths[0], paths[1])
+        self.assertEqual(json.loads(paths[0].read_text(encoding="utf-8"))
+                         ["personalization_context"]["values"]["profile_category_id"], "category_A")
+
     def test_external_llm_event_is_typed_redacted_and_csv_compatible(self):
         logger = m.ExperimentLogger()
         original_fields = tuple(logger.fieldnames)

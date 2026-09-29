@@ -5,6 +5,7 @@ from _bootstrap import import_pure
 
 c = import_pure("external_llm_contracts")
 s = import_pure("external_llm_sources")
+prep = import_pure("personalization_context")
 
 
 def context():
@@ -45,6 +46,37 @@ class FutureSource:
 
 
 class ExternalLLMSourceTests(unittest.TestCase):
+    def test_preparation_sources_are_explicit_selected_and_pretrial_origin(self):
+        profile = prep.load_personalization_context({
+            "schema": prep.PERSONALIZATION_SCHEMA,
+            "profile_category_id": "category_A", "preferred_modality": "visual",
+        })
+        scenario = import_pure("scenario_model").deep_copy_defaults()
+        projected = prep.project_scenario_preparation(scenario)
+        profile_input = profile.source_values()
+        observation = c.ObservationContext.create(
+            simulation_time_s=9.0, live_state_sequence=42, epoch=1,
+            trial_token="opaque", perception={}, automation={}, trial={}, runtime={},
+            personalization=profile_input, scenario_preparation=projected.source_values(),
+        )
+        profile_input["profile_category_id"] = "category_B"
+        selection = (
+            s.SourceSelection("prep.personalization.v1", ("profile_category_id", "digest")),
+            s.SourceSelection("prep.scenario.v1", ("scenario_digest",)),
+        )
+        samples = s.default_registry().collect(observation, selection)
+        self.assertEqual(samples["prep.personalization.v1"].simulation_time_s, 0.0)
+        self.assertEqual(samples["prep.personalization.v1"].source_sequence, 0)
+        request = s.build_request(metadata={"request_id": "opaque"}, base_plan={},
+                                  scopes={}, samples=samples).to_dict()
+        self.assertEqual(request["observations"]["prep.personalization.v1"]["values"],
+                         {"profile_category_id": "category_A", "digest": profile.digest})
+        self.assertNotIn("preferred_modality", str(request))
+        self.assertNotIn("participant_id", str(request))
+        self.assertNotIn("session_id", str(request))
+        with self.assertRaises(ValueError):
+            s.default_registry().collect(context(), (selection[0],))
+
     def test_selection_normalizes_and_rejects_unknown_or_duplicate(self):
         raw = {s.SELECTION_EXTENSION_KEY: {
             "schema": c.SELECTION_SCHEMA,

@@ -17,6 +17,22 @@ PERCEPTION = MODULE_DIR / "perception.py"
 
 
 class ScenarioManagerWiringTests(unittest.TestCase):
+    def test_preparation_freezes_before_start_and_tor_reuses_snapshot(self):
+        source = SCENARIO_MANAGER.read_text(encoding="utf-8")
+        prepare = source[source.index("    def prepare_trial("):source.index("    def reset_traffic(")]
+        self.assertLess(prepare.index("self._personalization_snapshot = None"),
+                        prepare.index("self.apply_scenario(raw_scenario)"))
+        run = source[source.index("    def run("):source.index("    def mark_hazard(")]
+        self.assertLess(run.index("project_scenario_preparation(self.active_scenario).digest"),
+                        run.index("self.condition_manager.activate_external_trial()"))
+        self.assertLess(run.index("project_scenario_preparation(self.active_scenario).digest"),
+                        run.index("self.timeline.play()"))
+        reset = source[source.index("    def reset_all("):source.index("    def reset_trial(")]
+        self.assertNotIn("self._personalization_snapshot = None", reset)
+        tor = source[source.index("    def trigger_tor("):source.index("    def manual_handoff(")]
+        self.assertIn("self._personalization_snapshot.source_values()", tor)
+        self.assertIn("self._scenario_preparation_snapshot.source_values()", tor)
+
     def test_manager_wires_single_world_ownership_and_traffic_seam(self):
         source = SCENARIO_MANAGER.read_text(encoding="utf-8")
         self.assertEqual(source.count("OmniverseWorldAdapter(stage, self.actor_ownership)"), 1)

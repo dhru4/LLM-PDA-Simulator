@@ -1,0 +1,159 @@
+{
+  "condition": {
+    "base_snapshot": {
+      "condition_id": "fixed_visual_only",
+      "description": "Example visual-only condition.",
+      "factors": {
+        "delivery": "visual",
+        "message": "fixed"
+      },
+      "label": "Fixed visual warning",
+      "schema": "llm_pda_condition_v1",
+      "software_version": "0.8.0",
+      "warning": {
+        "enabled": true,
+        "message": {
+          "enabled": true,
+          "text": "TAKE OVER NOW"
+        },
+        "modalities": {
+          "auditory_tone": {
+            "duration_ms": 500,
+            "enabled": false,
+            "frequency_hz": 1000.0,
+            "intensity": 1.0
+          },
+          "tactile": {
+            "duration_ms": 500,
+            "enabled": false,
+            "intensity": 1.0,
+            "pattern": "single"
+          },
+          "visual_text": {
+            "duration_s": 4.0,
+            "enabled": true
+          }
+        }
+      }
+    },
+    "condition_id": "fixed_visual_only",
+    "extensions": {
+      "llm_pda.external_context_v1": {
+        "schema": "llm_pda_external_context_v1",
+        "sources": [
+          {
+            "fields": [
+              "profile_category_id"
+            ],
+            "source_id": "prep.personalization.v1"
+          },
+          {
+            "fields": [
+              "scenario_digest"
+            ],
+            "source_id": "prep.scenario.v1"
+          }
+        ]
+      }
+    },
+    "selection": {
+      "audio": false,
+      "tactile": false,
+      "visual": true
+    },
+    "warning_authorization": {
+      "personalize_delivery": false,
+      "personalize_message": true
+    }
+  },
+  "external_llm": {
+    "enabled": true,
+    "endpoint": "http://127.0.0.1:1/decision",
+    "minimum_interval_s": 1.0,
+    "model": "qa-deployment",
+    "timeout_s": 5.0
+  },
+  "fixed_scene": "highway_v4_physics.usda",
+  "scenario": {
+    "ego": {
+      "automated_on_run": true,
+      "lane_hold_enabled": true,
+      "start_z_m": 0.0,
+      "target_lane": "center",
+      "target_speed_mps": 12.0
+    },
+    "hazard": {
+      "enabled": true,
+      "rate_mps2": 4.0,
+      "target": "CenterFrontVehicle",
+      "target_speed_mps": 1.0,
+      "trigger_type": "time",
+      "trigger_value": 8.0
+    },
+    "random_seed": 1001,
+    "schema": "llm_pda_researcher_scenario_controls_v1",
+    "tor": {
+      "enabled": true,
+      "release_automation": true,
+      "trigger_type": "front_ttc_below",
+      "trigger_value": 5.0
+    },
+    "traffic": {
+      "CenterFrontVehicle": {
+        "enabled": true,
+        "lane": "center",
+        "placement_mode": "Gap",
+        "placement_value": 19.8,
+        "relation": "front",
+        "speed_mps": 8.0
+      },
+      "CenterRearVehicle": {
+        "enabled": true,
+        "lane": "center",
+        "placement_mode": "Gap",
+        "placement_value": 19.8,
+        "relation": "rear",
+        "speed_mps": 8.0
+      },
+      "LeftFrontVehicle": {
+        "enabled": true,
+        "lane": "left",
+        "placement_mode": "Gap",
+        "placement_value": 29.8,
+        "relation": "front",
+        "speed_mps": 10.0
+      },
+      "LeftRearVehicle": {
+        "enabled": true,
+        "lane": "left",
+        "placement_mode": "Gap",
+        "placement_value": 29.8,
+        "relation": "rear",
+        "speed_mps": 10.0
+      },
+      "RightFrontVehicle": {
+        "enabled": true,
+        "lane": "right",
+        "placement_mode": "Gap",
+        "placement_value": 33.8,
+        "relation": "front",
+        "speed_mps": 10.0
+      },
+      "RightRearVehicle": {
+        "enabled": true,
+        "lane": "right",
+        "placement_mode": "Gap",
+        "placement_value": 35.8,
+        "relation": "rear",
+        "speed_mps": 10.0
+      }
+    },
+    "trial_end": {
+      "delay_s": 12.0,
+      "enabled": true
+    }
+  },
+  "schema": "llm_pda_experiment_configuration_v2",
+  "simulator_version": "0.8.0",
+  "version": 2
+}
