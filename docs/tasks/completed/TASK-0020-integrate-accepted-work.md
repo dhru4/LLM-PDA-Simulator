@@ -1,6 +1,6 @@
 # TASK-0020 - Integrate accepted task 15-19 lines
 
-**Status:** READY_FOR_USER
+**Status:** USER_ACCEPTED
 **Created:** 2026-09-29
 **Owner:** Orchestrator
 **Baseline version:** v0.8.0 / task 14 `main`, with separately accepted task 15-16 and task 17-19 branches
@@ -501,7 +501,7 @@ combined build.
 
 ## 11. Orchestrator routing decision
 
-**Route:** READY_FOR_USER after independent QA cycle 0 PASS
+**Route:** USER_ACCEPTED; researcher directed merge to `main` after independent QA cycle 0 PASS
 
 **QA-triggered repair/retry cycles used:** 0 / 3
 **Retry circuit breaker:** OPEN
@@ -531,9 +531,11 @@ Integrated artifact: `dist/llm_pda.simulator-TASK-0020.zip`, a byte-identical
 copy of the QA-approved `dist/llm_pda.simulator-0.8.0.zip` build. SHA-256:
 `1b7b0223ffa9ea4013a2a19779f6332c443a1855a38c5d5ff99e1b2aab67eb43`.
 Integration branch: `codex/task-0020-integrate-accepted-work`.
-The five source tasks were previously `USER_ACCEPTED`; this integrated build
-has not yet received a separate researcher acceptance decision. No merge to
-`main` or validated release tag was performed.
+The five source tasks were previously `USER_ACCEPTED`. On 2026-09-29, the
+researcher explicitly directed merging this QA-approved integrated build to
+`main`. That direction is recorded as acceptance of TASK-0020 for merging;
+no separate manual lab test evidence accompanied it. This record does not
+claim a new researcher-run Omniverse test or authorize a validated release tag.
 
 Manual acceptance steps:
 
@@ -555,6 +557,11 @@ Manual acceptance steps:
 
 ## 13. Researcher decision
 
-`PENDING`
+`USER_ACCEPTED`
 
-Notes: The integration itself has not been accepted or merged to `main`.
+Notes: The researcher explicitly requested "merge it to main" in this
+conversation on 2026-09-29 after receiving the integrated QA PASS report.
+This is the acceptance and merge authorization for TASK-0020. The prior
+instruction not to merge applied to the earlier QA/integration stage and is
+superseded by this request. No new manual lab/Omniverse acceptance evidence
+was supplied; do not label or tag this as a validated release on that basis.
