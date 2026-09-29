@@ -89,11 +89,19 @@ class ConditionManager:
         )
 
     def complete_external(self, completion):
-        plan = self.decision_manager.complete_external(completion, self.active_condition)
-        self.last_warning_plan = copy.deepcopy(plan)
         provider = self.decision_manager.provider(completion.provider_id)
+        try:
+            plan = self.decision_manager.complete_external(completion, self.active_condition)
+        except (RuntimeError, ValueError):
+            if provider is not None and callable(getattr(provider, "mark_resolution_rejected", None)):
+                provider.mark_resolution_rejected(completion, completion.base_plan.get("simulation_time_s", 0.0))
+            raise
+        self.last_warning_plan = copy.deepcopy(plan)
         if provider is not None and callable(getattr(provider, "mark_plan", None)):
-            provider.mark_plan(completion, plan.get("simulation_time_s", 0.0))
+            if getattr(completion, "research_binding", None) is not None:
+                provider.mark_plan(completion, plan.get("simulation_time_s", 0.0), plan)
+            else:
+                provider.mark_plan(completion, plan.get("simulation_time_s", 0.0))
         return plan
 
     def drain_external_events(self):
@@ -103,6 +111,11 @@ class ConditionManager:
             if provider is not None and callable(getattr(provider, "drain_events", None)):
                 records.extend(provider.drain_events())
         return tuple(records)
+
+    def mark_external_hmi_execution(self, completion, hmi_record, plan, simulation_time_s):
+        provider = self.decision_manager.provider(completion.provider_id)
+        if provider is not None and callable(getattr(provider, "mark_hmi_execution", None)):
+            provider.mark_hmi_execution(completion, simulation_time_s, hmi_record, plan)
 
     def provider_readiness(self, provider_id):
         if str(provider_id) == "fixed":

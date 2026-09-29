@@ -1,11 +1,12 @@
 # Warning stimulus libraries
 
-This is a standalone, explicit preparation and resolution boundary. The current
-TOR and external v1 provider paths do not select stimulus IDs. An integration
-task must supply an existing WarningPlan v1 base envelope, both IDs, independent
-source strings, and the expected digest to `resolve_stimuli_to_plan`, then pass
-the returned plan through the existing HMI/logger seam. No Condition or external
-wire schema changes are implied.
+This is a standalone, explicit preparation and resolution boundary. The
+development TOR and external v1 provider paths do not select stimulus IDs. An
+opt-in constrained research binding can now supply selected IDs to
+`resolve_stimuli_to_plan` on the Kit thread, using the frozen library digest and
+independent selection sources, then pass the plan through the existing
+HMI/logger seam. Saved Condition semantics and the development v1 wire schema
+remain unchanged. See `docs/EXTERNAL_LLM_PIPELINE.md`.
 
 Install each library at
 `extension/llm_pda.simulator/stimuli/<library_id>/library.json`, with referenced

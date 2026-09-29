@@ -33,6 +33,10 @@ from .external_llm_sources import (
     parse_selection,
     selection_digest,
 )
+from .research_selection import (
+    ResearchBinding, ResearchSelectionProposal, build_research_request,
+    create_research_disclosure, validate_research_response,
+)
 
 
 _SENTINEL = object()
@@ -56,13 +60,17 @@ class ExternalDecisionCompletion:
     base_plan: dict[str, Any]
     condition: dict[str, Any]
     scopes: dict[str, bool]
-    proposal: DecisionProposalV1
+    proposal: DecisionProposalV1 | ResearchSelectionProposal
     correlation_id: str
     epoch: int
     trial_token: str
     condition_digest: str
     selection_digest: str
     source_fields: tuple[str, ...]
+    research_binding: ResearchBinding | None = None
+    request_digest: str | None = None
+    disclosure_digest: str | None = None
+    sample_digests: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass
@@ -81,6 +89,11 @@ class _Pending:
     deadline: float
     request_size: int
     timed_out: bool = False
+    research_binding: ResearchBinding | None = None
+    request_metadata: dict[str, Any] | None = None
+    request_digest: str | None = None
+    disclosure_digest: str | None = None
+    sample_digests: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -133,7 +146,7 @@ class ExternalLLMProvider:
         self, raw_config: Mapping[str, Any] | ProviderConfig, *,
         registry: DataSourceRegistry | None = None, connector=None, secret_provider=None,
         monotonic=None, id_factory=None, diagnostic_dir: Path | None = None,
-        shutdown_margin_s: float = 0.5,
+        shutdown_margin_s: float = 0.5, disclosure_sink=None,
     ) -> None:
         self.config = raw_config if isinstance(raw_config, ProviderConfig) else parse_provider_config(raw_config)
         self.provider_id = self.config.provider_id
@@ -153,6 +166,8 @@ class ExternalLLMProvider:
         self._epoch = 0
         self._trial_token = None
         self._last_submit_at = None
+        self._research_binding: ResearchBinding | None = None
+        self._disclosure_sink = disclosure_sink
         self._accepting = True
         self._worker = threading.Thread(
             target=self._worker_main, name="LLM-PDA External Transport", daemon=False
@@ -183,6 +198,18 @@ class ExternalLLMProvider:
 
     def _event(self, event_type, simulation_time_s, pending=None, **kwargs):
         pending = pending or self._pending
+        binding = getattr(pending, "research_binding", None)
+        research = {}
+        if binding is not None:
+            research = {
+                "binding_digest": binding.digest,
+                "catalog_digest": binding.catalog_digest,
+                "library_digest": binding.library_snapshot.digest,
+                "preparation_digest": binding.preparation_digest,
+                "request_digest": getattr(pending, "request_digest", None),
+                "disclosure_digest": getattr(pending, "disclosure_digest", None),
+                "sample_digests": getattr(pending, "sample_digests", ()),
+            }
         record = LLMEventRecord(
             event_type=event_type, simulation_time_s=float(simulation_time_s),
             correlation_id=getattr(pending, "correlation_id", None),
@@ -191,6 +218,7 @@ class ExternalLLMProvider:
             condition_digest=getattr(pending, "condition_digest", None),
             selection_digest=getattr(pending, "selection_digest", None),
             config_digest=self.config.config_digest,
+            **research,
             **kwargs,
         )
         self._events.append(record)
@@ -222,6 +250,10 @@ class ExternalLLMProvider:
             "cancel": "cancelled",
             "accept": "accepted",
             "plan": "applied",
+            "disclosure_committed": "disclosure_committed",
+            "resolution_rejected": "resolution_rejected",
+            "resolution_accepted": "resolution_accepted",
+            "hmi_execution": "hmi_execution",
             "shutdown": "shutdown",
         }
         status = statuses.get(record.event_type)
@@ -283,6 +315,14 @@ class ExternalLLMProvider:
             "config_digest": self.config.config_digest,
         }
 
+    def set_research_binding(self, binding: ResearchBinding | None) -> None:
+        """Operator-thread opt-in; a retained binding survives trial reset."""
+        if binding is not None and not isinstance(binding, ResearchBinding):
+            raise ValueError("Research binding must be validated and immutable.")
+        if self._pending is not None:
+            self.invalidate("research_binding_change")
+        self._research_binding = binding
+
     def activate_trial(self) -> tuple[int, str]:
         if not self._accepting:
             raise RuntimeError("External provider is shut down.")
@@ -340,14 +380,42 @@ class ExternalLLMProvider:
             "live_state_sequence": live_state.live_state_sequence,
             "timeout_s": self.config.timeout_s,
         }
+        binding = self._research_binding
+        if binding is not None:
+            if (binding.condition_digest != condition_hash or binding.selection_digest != selection_hash
+                    or dict(binding.scopes) != {"delivery": bool(scopes.get("delivery")),
+                                                     "message": bool(scopes.get("message"))}
+                    or live_state.scenario_preparation is None
+                    or live_state.scenario_preparation.get("digest") != binding.preparation_digest
+                    or (live_state.personalization or {}).get("digest") != binding.personalization_digest):
+                self._event("reject", live_state.simulation_time_s,
+                            validation_code="research_binding_stale")
+                return False
+            doc = binding.document()
+            metadata.update({
+                "binding_digest": binding.digest, "catalog_digest": binding.catalog_digest,
+                "library_id": doc["library_id"], "library_version": doc["library_version"],
+                "library_digest": doc["library_digest"],
+                "preparation_digest": binding.preparation_digest,
+            })
         try:
-            request = build_request(
+            request = (build_research_request(
+                metadata=metadata, binding=binding, samples=samples, selection=selection
+            ) if binding is not None else build_request(
                 metadata=metadata, base_plan=base_plan, scopes=scopes, samples=samples
-            )
+            ))
             request_bytes = request.canonical_bytes(self.config.max_request_bytes)
         except ValueError:
             self._event("reject", live_state.simulation_time_s, validation_code="request_invalid")
             return False
+        disclosure = None
+        if binding is not None:
+            try:
+                disclosure = create_research_disclosure(request)
+            except ValueError:
+                self._event("reject", live_state.simulation_time_s,
+                            validation_code="disclosure_invalid")
+                return False
         source_fields = tuple(
             f"{item.source_id}.{field}" for item in selection for field in item.fields
         )
@@ -356,7 +424,29 @@ class ExternalLLMProvider:
             selection_hash, copy.deepcopy(base_plan), copy.deepcopy(condition),
             {"delivery": bool(scopes.get("delivery")), "message": bool(scopes.get("message"))},
             source_fields, now, now + self.config.timeout_s, len(request_bytes),
+            research_binding=binding, request_metadata=(dict(metadata) if binding is not None else None),
+            request_digest=(request.digest if binding is not None else None),
+            disclosure_digest=(disclosure.digest if disclosure is not None else None),
+            sample_digests=(tuple(sorted(
+                (source_id, sample["sample_digest"])
+                for source_id, sample in disclosure.to_dict()["observations"].items()
+            )) if disclosure is not None else ()),
         )
+        if disclosure is not None:
+            if not callable(self._disclosure_sink):
+                self._event("reject", live_state.simulation_time_s, pending,
+                            validation_code="disclosure_sink_unavailable")
+                return False
+            try:
+                committed = self._disclosure_sink(disclosure, live_state.simulation_time_s)
+                if not committed:
+                    raise RuntimeError("disclosure_not_committed")
+            except Exception:
+                self._event("reject", live_state.simulation_time_s, pending,
+                            validation_code="disclosure_commit_failed")
+                return False
+            self._event("disclosure_committed", live_state.simulation_time_s, pending,
+                        validation_code="local_trial_event_committed")
         self._pending = pending
         request_view = request.to_dict()
         metadata_view = request_view.get("metadata") or {}
@@ -368,10 +458,13 @@ class ExternalLLMProvider:
             "live_state_sequence": metadata_view.get("live_state_sequence"),
             "model": self.config.model,
             "source_fields": list(source_fields),
-            "decision_context": copy.deepcopy(request_view.get("decision_context")),
             "observations": copy.deepcopy(request_view.get("observations")),
             "request_bytes": len(request_bytes),
         }
+        if binding is None:
+            self._last_request_snapshot["decision_context"] = copy.deepcopy(
+                request_view.get("decision_context")
+            )
         try:
             self._jobs.put_nowait(_Job(request_bytes, self.config.credential_ref))
         except queue.Full:
@@ -452,6 +545,13 @@ class ExternalLLMProvider:
             current_epoch != pending.epoch or current_epoch != self._epoch
             or current_trial_token != pending.trial_token or self._trial_token != pending.trial_token
             or current_hash != pending.condition_digest
+            or (pending.research_binding is not None and (
+                self._research_binding is not pending.research_binding
+                or self._research_binding.digest != pending.research_binding.digest
+                or self._research_binding.catalog_digest != pending.research_binding.catalog_digest
+                or self._research_binding.library_snapshot.digest != pending.research_binding.library_snapshot.digest
+                or self._research_binding.preparation_digest != pending.research_binding.preparation_digest
+            ))
         ):
             self._event("stale", simulation_time_s, pending, response_bytes=response_size,
                         latency_ms=latency_ms, validation_code="current_trial_mismatch")
@@ -460,24 +560,37 @@ class ExternalLLMProvider:
             self._event("error", simulation_time_s, pending, response_bytes=response_size,
                         latency_ms=latency_ms, error_category=result.error_category)
             return None
+        if response_size > self.config.max_response_bytes:
+            self._event("reject", simulation_time_s, pending, response_bytes=response_size,
+                        latency_ms=latency_ms, validation_code="response_size")
+            return None
         self._event("receive", simulation_time_s, pending, response_bytes=response_size,
                     latency_ms=latency_ms)
         try:
             raw = decode_json_object(result.response_bytes)
-            proposal = self._validate_response(raw, pending)
+            proposal = (validate_research_response(
+                raw, expected=pending.request_metadata, binding=pending.research_binding
+            ) if pending.research_binding is not None else self._validate_response(raw, pending))
         except ValueError as exc:
             self._event("reject", simulation_time_s, pending, response_bytes=response_size,
                         latency_ms=latency_ms, validation_code=str(exc))
             return None
+        research_claims = (tuple(sorted(proposal.provenance().items()))
+                           if isinstance(proposal, ResearchSelectionProposal) else ())
         self._event("accept", simulation_time_s, pending, response_bytes=response_size,
-                    latency_ms=latency_ms)
+                    latency_ms=latency_ms, research_claims=research_claims)
         if self._last_result_snapshot is not None:
-            self._last_result_snapshot["proposal"] = proposal.to_dict()
+            self._last_result_snapshot["proposal"] = (
+                {key: value for key, value in proposal.to_dict().items()
+                 if key in ("message_stimulus_id", "delivery_stimulus_id")}
+                if pending.research_binding is not None else proposal.to_dict()
+            )
         return ExternalDecisionCompletion(
             self.provider_id, copy.deepcopy(pending.base_plan), copy.deepcopy(pending.condition),
             dict(pending.scopes), proposal, pending.correlation_id, pending.epoch,
             pending.trial_token, pending.condition_digest, pending.selection_digest,
-            pending.source_fields,
+            pending.source_fields, pending.research_binding,
+            pending.request_digest, pending.disclosure_digest, pending.sample_digests,
         )
 
     def _validate_response(self, raw, pending) -> DecisionProposalV1:
@@ -574,8 +687,39 @@ class ExternalLLMProvider:
         if any(not isinstance(item, str) or len(item) > 256 for item in value.values()):
             raise ValueError("provider_metadata_type")
 
-    def mark_plan(self, completion, simulation_time_s):
+    def mark_plan(self, completion, simulation_time_s, plan=None):
+        if completion.research_binding is not None:
+            provenance = (plan or {}).get("provenance", {})
+            self._event(
+                "resolution_accepted", simulation_time_s, completion,
+                validation_code="validated_before_hmi",
+                message_stimulus_id=provenance.get("message_stimulus_id"),
+                delivery_stimulus_id=provenance.get("delivery_stimulus_id"),
+                selected_wav_sha256=provenance.get("selected_wav_sha256"),
+                research_claims=tuple(sorted(completion.proposal.provenance().items())),
+            )
         self._event("plan", simulation_time_s, completion, validation_code="accepted_plan")
+
+    def mark_resolution_rejected(self, completion, simulation_time_s):
+        if completion.research_binding is not None:
+            self._event("resolution_rejected", simulation_time_s, completion,
+                        validation_code="local_resolution_failed")
+
+    def mark_hmi_execution(self, completion, simulation_time_s, hmi_record, plan):
+        if completion.research_binding is None:
+            return
+        provenance = (plan or {}).get("provenance", {})
+        self._event(
+            "hmi_execution", simulation_time_s, completion,
+            validation_code="actual_execution_recorded",
+            message_stimulus_id=provenance.get("message_stimulus_id"),
+            delivery_stimulus_id=provenance.get("delivery_stimulus_id"),
+            selected_wav_sha256=provenance.get("selected_wav_sha256"),
+            hmi_presented=bool(hmi_record.get("presented", False)),
+            message_text_rendered=bool(hmi_record.get("message_text_rendered", False)),
+            approved_audio_playback_call_succeeded=hmi_record.get(
+                "approved_audio_playback_call_succeeded"),
+        )
 
     def shutdown(self, simulation_time_s=0.0) -> None:
         if self._worker is None:

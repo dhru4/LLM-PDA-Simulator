@@ -21,6 +21,71 @@ DataSourceRegistry -> LLMRequestV1 -> LLMConnector -> strict response gate
 There is no periodic streaming, prefetch, retry, cache, replay, silent fixed fallback, RAG, provider SDK, or
 external world-control path.
 
+## Opt-in constrained research selection
+
+An operator may call `StudyService.load_research_selection_binding(...)` after
+preparing an idle trial and before START. The exact
+`llm_pda_research_selection_binding_v1` object names one installed approved
+library ID/version/digest, an opaque personalization-kind and catalog ID, sorted
+eligible approved message/delivery IDs, explicit approved counterpart baseline
+IDs for one-scope selection, provider/model/deployment identity, and optional
+expected `policy`, `knowledge_base`, `prompt`, and `instruction` version/digest
+pairs. It contains no policy, prompt, KB content, study mapping, or participant
+identity. The existing Condition scopes and explicit source-field selection
+remain authoritative. There is no default binding or automatic catalog choice.
+At most 64 eligible message×delivery pairs are accepted as an engineering
+preflight bound; each distinct referenced WAV is verified once.
+
+The binding freezes the selected Condition, disclosure selection, scenario and
+optional profile preparation digests, approved catalog, and library snapshot.
+Source fields remain explicit. A selected `prep.*` field must already exist;
+explicitly registered `sim.*` fields are collected at TOR. A changed profile or
+provider configuration requires rebinding before START. Reset of the same
+prepared trial retains the binding while advancing provider epoch. A fresh
+preparation clears it. The safe research identity syntax for provider, model,
+and deployment allows ASCII letters/digits followed by letters/digits,
+`_ . : / -`, up to 256 characters. Control characters, spaces, credential-like
+`@` forms, and arbitrary free text are rejected. The v1 development provider
+configuration remains unchanged.
+
+The research request is distinct: `llm_pda_llm_research_request_v1`. It carries
+the existing correlation, trial, Condition, selection, config, time and
+provider/model metadata plus binding/catalog/library/preparation digests. Its
+decision context carries only kind, authorized scopes, approved catalog IDs,
+counterpart IDs and bounded operator artifact identities. Its observations
+carry only the selected source fields with source schema, simulation time and
+sequence. It never contains the base warning text or parameters, full
+Condition, endpoint, credentials, headers, or participant/session identity.
+The exact `llm_pda_llm_research_response_v1` echoes all frozen identities and
+returns only authorized `message_stimulus_id` and/or `delivery_stimulus_id` plus
+an optional bounded research-provenance allowlist. Response validation is
+chosen from the locally frozen request mode, never from a remote schema hint.
+The existing v1 raw development contract remains available when no research
+binding is installed.
+
+Before the single worker is queued, a typed
+`llm_pda_research_disclosure_v1` event is validated and committed to the local
+participant trial event file. It records the exact selected observation values
+with source schema, time, sequence, field names, and per-sample canonical
+SHA-256, linked to the request digest and correlation ID. The event file is
+created without overwriting an existing participant file. A failed local
+commit prevents submission. The operational NDJSON contains only field
+manifest, request/disclosure/sample/catalog/binding/library digests, bounded
+provider claims and stage/result codes; it never contains disclosed values or
+raw bodies. A committed queued-value record does not prove remote receipt.
+
+After strict echo, scope, catalog and provenance validation, the Kit thread
+combines returned IDs with explicit baseline counterpart IDs, then calls the
+TASK-0021 resolver against the frozen approved library. Only successful local
+resolution commits a WarningPlan for HMI. A failed asset or resolution check
+emits `resolution_rejected` before HMI, with no raw/fixed fallback. The exact
+plan and actual HMI result remain in the participant event log; operational
+events record sanitized validation, resolution and HMI execution stages.
+Provider-reported generation, response and finish fields are claims. An
+artifact digest is independently meaningful only when the operator has bound
+the deployment to those bytes. This feature supplies no policy, prompt, KB or
+final study Condition logic.
+
 ## Condition disclosure selection
 
 Selection is the only external-LLM value stored in a Condition. It uses the existing additive `extensions`

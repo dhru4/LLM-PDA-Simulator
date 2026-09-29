@@ -1,6 +1,6 @@
 # TASK-0022 - Constrained External Personalization Selection
 
-**Status:** READY_FOR_IMPLEMENTATION
+**Status:** HUMAN_REVIEW_REQUIRED
 **Created:** 2026-09-29
 **Owner:** Orchestrator
 **Baseline version:** v0.8.0 validated baseline plus unmerged TASK-0021 stimulus-library branch at `0c38ee022e98fbec932745acd917ef5ce0bdbeeb`
@@ -361,89 +361,148 @@ Approve Section 7's additive, explicit research-mode binding and strict ID-selec
 
 ## 9. Implementation record
 
-**Implementation Agent status:** PENDING
+**Implementation Agent status:** READY_FOR_PRE_QA
 
 ### Files changed
 
-- ...
+- `research_selection.py` (new pure binding, request, response, disclosure contracts).
+- `external_llm_contracts.py`, `external_llm_provider.py`, `warning_decision.py`, `condition_manager.py` (typed research path and local resolution).
+- `experiment_logger.py`, `scenario_manager.py`, `study_service.py` (pretrial binding, selected-only durable disclosure, lifecycle and HMI audit).
+- `docs/EXTERNAL_LLM_PIPELINE.md`, `docs/EXPERIMENT_SCHEMA.md`, `docs/WARNING_STIMULI.md`, and `tests/test_research_selection_contracts.py`.
 
 ### Implementation summary
 
-...
+Added an explicit pretrial research binding that freezes the active Condition and source selection, preparation/profile digests, approved catalog/library identity, eligible IDs and complete message/delivery pair bindings. The binding rejects disabled warnings, stale or unapproved choices, identity mismatches, more than 64 eligible pairs, and changed packaged assets; each distinct asset is verified once. Research request and response have distinct exact schemas: only selected observation values are disclosed, and only authorized eligible IDs can be returned. Optional provider provenance is bounded, paired where appropriate, and labeled as claims. A validated selected-only disclosure event is committed to the local trial event file before the existing asynchronous connector receives the request. The provider reuses the v1 worker, timeout, correlation, stale-response and secret-echo gates, while the Kit thread resolves returned IDs through the TASK-0021 snapshot before HMI. Typed stage events record rejection, validated selection, and actual HMI execution without full request/response bodies. Existing v1 development behavior and `warning_stimuli.py`/HMI remain unchanged.
 
 ### Tests added/updated
 
-- ...
+- Added 11 focused research contract/integration tests, including all five frozen `PREQA-003` through `PREQA-007` test method names. Cases cover exact disclosure, raw-field rejection, one-scope counterpart, before-submit commit, stale response, local resolution, eligible-pair cap, model/deployment identity, provider claims, both scopes, and typed resolution failure. Existing offline suite remains intact.
 
 ### Commands executed
 
-- ...
+- `python tools/validate_project.py` — PASS (`40` Python modules compiled; `8` scenarios; `5` conditions).
+- `python tools/validate_usd_paths.py scenes/highway_v4_physics.usda` — PASS (USDA text fallback).
+- `python -m unittest discover -s tests -v` — PASS (`310` tests).
+- `python tools/build_extension.py` — PASS (`dist/llm_pda.simulator-0.8.0.zip`).
+- `git diff --check` — PASS (no whitespace errors; Git reported only the manifest's CRLF normalization notice).
 
 Record concise commands/results here; keep raw logs and machine-generated reuse/checkpoint evidence in the
 task's QA evidence location.
 
 ### Deviations / blockers
 
-`None` or describe `DESIGN_BLOCKER`.
+None. The approved anchor was not edited or used to derive its expected digest. No Omniverse QA verdict is claimed.
 
 ### Implementation handoff
 
-`READY_FOR_QA: NO`
+`READY_FOR_PRE_QA: YES`
 
 ## 10. QA record
 
-**QA Agent status:** PENDING
-**QA cycle:** 0
-**Overall verdict:** PENDING
+**QA Agent status:** FAIL
+**QA cycle:** 3
+**Overall verdict:** FAIL
 
 Append a new QA-cycle subsection for each rerun. Preserve prior cycles and their evidence.
 
+### Cycle 0 — 2026-09-29 — FAIL / TEST_ERROR
+
 ### Automated/offline validation
 
-- ...
+- Independent approved-anchor replay: `PRE_QA_READY`, 26/26, using the independently supplied canonical SHA-256 `1f8c0317a45c8555f27ae9a671386c87a7c9b8d332e36eecc5a1b4ff8a1483d3` (`qa_cycle_0/independent_pre_qa.json`).
+- Tier 1 PASS: all four required root commands (`validate_project.py`, `validate_usd_paths.py`, full unittest discovery: 310 tests, `build_extension.py`); full outputs in `qa_cycle_0/*.log`.
 
 ### Omniverse/runtime environment
 
-- application/build: ...
+- application/build: `D:\ov\kit-app-template\_build\windows-x86_64\release\kit\kit.exe`, `llmpda.sim.kit`; built `llm_pda.simulator-0.8.0` package staged under `qa_cycle_0/isolated/llm_pda.simulator` with QA-only synthetic library.
 - scene: `scenes/highway_v4_physics.usda`
-- runtime test status: `PENDING | EXECUTED | NOT_EXECUTED`
+- runtime test status: Tier 2 EXECUTED/PASS; Tier 3 EXECUTED/FAIL (QA harness); Tier 4 NOT_EXECUTED under stop-at-first-failing-tier rule.
 
 ### Regression tests
 
-- ...
+- Tier 2 fresh Kit smoke PASS, run `20260929T212905009Z-14092a26ec0747dbae9a2c71dfcd46e6` (full run directory under `qa_cycle_0/kit_smoke`).
+- Tier 3 baseline trials, deterministic reset, config/re-enable, external v1 default and HTTP loopback, and provider lifecycle PASS in six separately logged Kit runs under `qa_cycle_0/tier3_kit` (run prefixes `20260929T212939`, `213010`, `213024`, `213106`, `213137`, `213207`).
 
 ### Feature tests
 
-- ...
+- First official TASK-0022 research Kit probe wrapper FAIL, run `20260929T213650046Z-5c3a8bc3d0854f17bb0cf0dc52486c84`: QA-only assertion checked nonexistent `provenance.library_digest`; candidate had already committed selected-only disclosure before one loopback request and presented a resolved visual warning. Correct field is `provenance.stimulus_library_digest`.
+- Two diagnostic QA-only harness reruns also wrapper FAIL: `20260929T213749912Z-4e306403172445198228e8c9c08687aa` read the loopback disclosure list before the server thread filled it; `20260929T213823019Z-ce7d772db06e4860aab64ac705b7efcc` incorrectly required no HMI before an intentionally undelayed delivery response. No candidate assertion failure was established by these harness errors.
+- Corrected diagnostic probe PASS with 32 checks, run `20260929T213854001Z-0841f98b98614a9587b05b20cb18b27a`; this is diagnostic evidence only and does not convert cycle 0 to PASS. It exercised message-only, delivery-only, both, delayed HTTP response, exact isolated candidate import path, durable selected-only disclosure, ID resolution, HMI, exact synthetic WAV hash, and non-overwriting logs. The delivery trial's saved HMI event records `approved_audio_playback_call_succeeded=true`, matching the selected WAV hash and no backend error; this establishes software playback-call success, not physical audibility.
 
 ### Edge/adversarial tests
 
-- ...
+- NOT_EXECUTED: Tier 4 wrong echoes/IDs/raw fields/secret echoes, stale responses, asset corruption, reset/abort/disable/re-enable cycles and confidence gate. Stop required after the first official Tier 3 FAIL.
 
 ### Evidence/logs
 
-- Full raw logs/evidence path on disk: ...
-- Concise handoff excerpt/run ID: ...
+- Full raw logs, per-run probe and wrapper JSON: `docs/qa/evidence/TASK-0022/qa_cycle_0/`; each Kit run has a copied complete `kit_run.log`.
+- Concise handoff: first failing official run `20260929T213650046Z-5c3a8bc3d0854f17bb0cf0dc52486c84`; `AssertionError: message_chosen_ids_provenance` due to QA-only wrong field name. Exact imported candidate source was the isolated current package.
 
 ### Failure details
 
-If PASS: `None`.
+Tier 3 test harness failed after valid candidate behavior; no production-code repair was made. The QA protocol requires stopping and issuing FAIL for this cycle. Corrected diagnostic runs are preserved separately for Orchestrator retry routing.
 
 ### Failure classification recommendation
 
-`NONE | DESIGN_ERROR | API_ASSUMPTION_ERROR | IMPLEMENTATION_ERROR | REGRESSION_ERROR | TEST_ERROR | ENVIRONMENT_ERROR | FLAKY_BEHAVIOR | UNKNOWN`
+`TEST_ERROR` (recommendation to Orchestrator; cycle verdict remains FAIL).
+
+### Cycle 1 — 2026-09-29 — FAIL / FLAKY_BEHAVIOR
+
+**Independent anchor and candidate:** Replayed `TASK-0022-v1.json` using the independently supplied expected SHA-256 `1f8c0317a45c8555f27ae9a671386c87a7c9b8d332e36eecc5a1b4ff8a1483d3`; `PRE_QA_READY`, 26/26, same candidate obligation digest. Current source SHA-256 for all eight changed implementation modules matches the isolated package used in cycle 0. Source, test, documentation, package, and QA harness file hashes and timestamps are recorded in `qa_cycle_1/candidate_fingerprint.json`; every changed implementation/test/doc file predates cycle-0 runtime. Cycle 1 reran the required gates and did not claim `PASS_REUSED` for them.
+
+**Tier 1 and smoke:** All four root validation/build commands exited 0, including 310 tests; complete logs under `qa_cycle_1/`. Fresh Kit smoke PASS, run `20260929T214432576Z-d74dfb94671c438bb6b025e7a59c3f2b`.
+
+**Tier 3 feature and regression:** Corrected research feature probe was the first official Tier 3 retry and PASS (32 checks, clean Kit exit), run `20260929T214504101Z-e7487660645448828be8150133989d13`. It used the current isolated candidate package, QA-only synthetic approved library and controlled HTTP loopback for message-only, delivery-only, both, delayed response, durable selected-only disclosure before request, local resolution/HMI, exact selected WAV hash, and unique trial logs. TASK-0015 baseline regression PASS, run `20260929T214551876Z-ee2683a3326b456abeadd408e8bc3592`.
+
+**First failing check:** TASK-0015 reset regression run `20260929T214617107Z-2b056367542f4bd6b11f30d287287216`, Kit PID `26576`, wrapper **FAIL**. Its Python probe reported PASS and `RUN_END status=PASS`, including deterministic reset during HMI. During native renderer/plugin teardown at `2026-09-29T21:46:24Z`, Kit asserted `carb::tasking::TaskGroup::~TaskGroup(): Assertion (empty()) failed: Destroying busy TaskGroup!` at `TaskingUtils.h:367` and exited `-1073741819`. No Kit process remained. The same native shutdown assertion occurred in TASK-0021 cycle 2 and its narrow repeat passed under the same candidate then; that precedent supports an intermittent Kit teardown classification. This cycle's failure remains a real runtime/wrapper FAIL; the evidence does not establish a TASK-0022 Python implementation assertion failure.
+
+**Stop and evidence:** Remaining Tier 3 regressions, Tier 4 adversarial/lifecycle checks, and final confidence gate are `NOT_EXECUTED` under the stop-at-first-failing-tier rule. Full copied Kit logs, probe/wrapper JSON, launcher outputs and offline logs are under `docs/qa/evidence/TASK-0022/qa_cycle_1/`. No production repair or anchor edit was made. Classification recommendation to Orchestrator: `FLAKY_BEHAVIOR` (native Kit teardown); overall QA cycle 1 verdict: **FAIL**.
+
+### Cycle 2 — 2026-09-29 — FAIL / TEST_ERROR
+
+**Independent gate and reuse:** Replayed the frozen R1 anchor with independently supplied SHA-256 `1f8c0317a45c8555f27ae9a671386c87a7c9b8d332e36eecc5a1b4ff8a1483d3`; `PRE_QA_READY`, 26/26. All 15 implementation/test/doc/package/harness SHA-256 fingerprints match cycle 1. Scene, Kit executable and experience hashes and pre-cycle timestamps are captured in `qa_cycle_2/runtime_dependency_fingerprint.json`. Cycle-1 Tier 1 (four exit-0 commands, 310 tests), fresh Kit smoke, 32-check research feature probe, and TASK-0015 baseline regression are `PASS_REUSED`, with machine-readable source run/log, candidate fingerprint, dependency and digest provenance in `qa_cycle_2/pass_reused_checkpoints.json`. They are not claimed as newly executed cycle-2 PASS.
+
+**Tier 3:** The exact previously failed TASK-0015 reset regression passed with clean Kit exit, run `20260929T214928112Z-5f5648b6f9694a25aa9f7db3a769512d`. Remaining full-applicable configuration/re-enable, external v1 default, external v1 HTTP loopback, and provider lifecycle regressions each passed with clean wrappers, runs `20260929T214957024Z-c30918b60ed44f3e921bd9fc83dccce1`, `20260929T215028279Z-242aeaf2269d4ed79d51681de5671e06`, `20260929T215054313Z-61aa107030a14a74b60de39be6c21479`, and `20260929T215111472Z-6822d6ee87e145b0abc5439c6de956a8`.
+
+**Tier 4 completed before failure:** TASK-0022 research adversarial Kit probe PASS, 62 checks, run `20260929T215407382Z-864dbce0a1a5471482afa4859b9db734`. It rejected wrong correlation/catalog/library/model, unapproved IDs, raw HMI fields, extra/oversized/secret-echo data, missing selection and false provenance; checked post-binding WAV corruption, stale reset/abort response, local selected-only disclosure before each request, no HMI on rejection, sanitized typed events, missing counterpart/preparation, and profile rebind. External v1 lifecycle Tier 4 PASS (56 checks), run `20260929T215457593Z-83ef9f72b6214a51805709a29e771f4a`; provider lifecycle Tier 4 PASS (18 checks), run `20260929T215526682Z-cadc8dc47fe046d090494f41b3cc0e26`.
+
+**First failing Tier 4 check:** TASK-0015 reset Tier 4 run `20260929T215537981Z-beaddff3799a41fc9865a27f29c2a816` wrapper/probe **FAIL**, process exit 1, at `reenable_no_duplicate_ui_or_callback`: expected one new editor, one visible window and subscription; observed `enable=True, editors=0, windows=1`. Earlier checks in the same probe passed, including disable-during-run shutdown. Kit log records the extension's new `on_startup` and `Startup completed successfully` with one visible window. The QA-only probe imported `se.ScenarioEditor` before disabling the extension and used `find_editors(se.ScenarioEditor)` with `isinstance` after re-enable; reloading the module changes class identity, so that stale class can miss the new editor. This is a QA instrumentation defect, not evidence that zero editors exist. The official wrapper failure remains a cycle FAIL. The probe must reacquire the current class after each re-enable for a future retry; no probe correction or rerun occurred within cycle 2.
+
+**Stop and evidence:** Final confidence gate and any further Tier 4 cases are `NOT_EXECUTED` under the first-failing-tier rule. Full Kit logs, probe/wrapper JSON, QA-only scripts, fingerprint and reuse evidence are under `docs/qa/evidence/TASK-0022/qa_cycle_2/`. No production code or frozen anchor changed. Classification recommendation to Orchestrator: `TEST_ERROR`; overall QA cycle 2 verdict: **FAIL**.
+
+### Cycle 3 — 2026-09-29 — FAIL / TEST_ERROR
+
+**Independent trust and reuse:** Replayed `TASK-0022-v1.json` with the independently supplied expected canonical SHA-256 `1f8c0317a45c8555f27ae9a671386c87a7c9b8d332e36eecc5a1b4ff8a1483d3`; `PRE_QA_READY`, 26/26, same candidate obligations. All 15 candidate and prior-harness hashes matched cycle 1, all three scene/Kit/experience hashes matched cycle 2, and 14/15 QA probe/runner hashes matched cycle 2. The sole intentional difference was the QA-only TASK-0015 reset Tier-4 probe: SHA-256 `cf0303f57a6329054b1dfe3f3690bd4594fbd8222874e631e86e66d2ffa4c06e` -> `29b565fdb20ee50fdd99762d01899467a26b49c43b762d8bf87b25a2347181d8`. It now discovers active editors across module generations and reacquires the current `ScenarioEditor` class after re-enable; the one-editor, one-window, one-subscription and repeated-reload gates remain exact. Ten unaffected Tier-1/smoke/Tier-3/Tier-4 PASS checkpoints are `PASS_REUSED` with per-check source run, SHA-256, dependency and digest evidence in `qa_cycle_3/pass_reused_checkpoints.json`, not described as newly executed.
+
+**Previously failed Tier 4 check:** Corrected TASK-0015 reset/re-enable Kit probe PASS, all 16 checks, clean exit and zero unexpected error lines, run `20260929T220058110Z-3cf7f480220148f38042c4373b4449a7`. The formerly failing `reenable_no_duplicate_ui_or_callback` now observed exactly one live current-generation editor and one visible window, and the repeated re-enable gate observed the same after two more cycles. Cycle-2 wrapper FAIL and its raw logs remain preserved.
+
+**Completed acceptance coverage:** The unaffected full applicable baseline, fixed/no-warning, configuration, external v1, HTTP loopback, provider lifecycle and research feature checks passed in cycles 1/2 and were reused only under the verified fingerprints above. Cycle-2 TASK-0022 research adversarial Kit probe (62 checks), external lifecycle (56), and provider lifecycle (18) remain valid PASS checkpoints. They cover selected-only durable disclosure before loopback request; bounded ID-only response, strict correlation/catalog/library/model/provenance rejection; local approved-library resolution before HMI; exact selected WAV digest and software playback-call outcome; no HMI on rejection or asset corruption; stale reset/abort/timeout and three provider lifecycle cycles; no operational secret/identity disclosure; and non-overwriting trial files. No real participant stimulus was used.
+
+**Pre-supplemental confidence checks:** Two more corrected TASK-0015 Tier-4 full reload runs PASS with clean exits (`20260929T220200238Z-093bcbca82ba436e9fb6f84b62b2fa07`, `20260929T220221687Z-ea19b4361d6749f8ac2a76927a34ecd7`); provider lifecycle repeat PASS (`20260929T220242759Z-8f9472723f9c4dac94f57260c7b7bf53`); current research feature repeat PASS, 32 checks (`20260929T220253754Z-8fb8410e1b2f4eaa821eb461aed8bc67`). Its delivery-only and both-scope participant events record `approved_audio_playback_call_succeeded=true`, backend `approved_audio=true`, null failure category and exact selected WAV SHA-256 `963059a6682d16659402204d207e458a5be4adf44f49a3d6d827fdaa066b9296`. This verifies software playback-call success, not physical audibility. All these wrappers exited 0 with no unexpected Kit errors or residual Kit process.
+
+**Supplemental required edge audit and first failure:** Final review identified three explicit research-mode Kit edge obligations not exercised in the earlier Tier-4 probe: changed local Condition and same-version changed library before START, and a response after its deadline. Official supplemental run `20260929T220803454Z-92b5c1d1e4ff49b98561bc4684b2297a` passed all 12 Python assertions: both stale bindings rejected before request, and the late response produced a typed rejection with no HMI. Nevertheless, its **wrapper FAIL** is authoritative: the QA-only localhost responder caught `BrokenPipeError` and `ConnectionResetError` but omitted Windows `ConnectionAbortedError`. Writing the intentionally late response to the already closed socket emitted `ConnectionAbortedError [WinError 10053]` and an unexpected Kit stderr traceback at `2026-09-29T22:08:11Z`; Kit itself exited 0 and the Python probe emitted `RUN_END status=PASS`. This is a QA harness error, not an established candidate implementation failure. The preceding confidence checks remain PASS evidence but do not convert the failed wrapper to PASS. QA stopped without correcting or rerunning the supplemental probe. The post-supplemental final confidence gate is `NOT_EXECUTED`.
+
+**Evidence and verdict:** Full Kit logs, probes/wrappers, anchor replay, fingerprints, PASS_REUSED records, confidence results and the failed supplemental wrapper are under `docs/qa/evidence/TASK-0022/qa_cycle_3/`, with cycles 0–2 retained. No production code or frozen anchor was changed. Classification recommendation to Orchestrator: `TEST_ERROR`; cycle 3 overall verdict: **FAIL**. This final automatic retry exhausts the 3/3 QA-triggered counter; Orchestrator owns circuit-breaker and human-review routing. Researcher manual Omniverse acceptance was not reached.
 
 ## 11. Orchestrator routing decision
 
-**Route:** PENDING
+**Route:** Implementation `READY_FOR_PRE_QA` -> independently anchored `PRE_QA_READY` -> QA cycle 0 `FAIL / TEST_ERROR` -> QA-only cycle 1 `FAIL / FLAKY_BEHAVIOR` -> QA-only cycle 2 `FAIL / TEST_ERROR` -> QA-only cycle 3 `FAIL / TEST_ERROR` -> `HUMAN_REVIEW_REQUIRED`
 
-**QA-triggered repair/retry cycles used:** 0 / 3
+**QA-triggered repair/retry cycles used:** 3 / 3
 
-**Retry circuit breaker:** OPEN
+**Retry circuit breaker:** TRIPPED
 
 Reason/evidence:
 
-...
+The Orchestrator verified the approved read-only TASK-0022-R1 anchor with the independently supplied canonical SHA-256 `1f8c0317a45c8555f27ae9a671386c87a7c9b8d332e36eecc5a1b4ff8a1483d3` and ran the frozen gate on the implementation candidate. Result: `PRE_QA_READY`, 26/26 required obligations, no failures, exit 0. Machine-readable evidence: `docs/qa/evidence/TASK-0022/pre_qa_readiness.json`. The candidate changes no protected scientific/physical/HMI/library paths in the anchor. QA cycle 0 is authorized; the repair/retry counter remains 0/3.
+
+Cycle 0 ended `FAIL / TEST_ERROR` because the QA probe asserted an incorrect provenance field and its early diagnostic reruns contained QA-only synchronization and HMI-timing assumptions. A corrected diagnostic probe passed 32 checks. QA stopped before Tier 4 and preserved all official evidence under `docs/qa/evidence/TASK-0022/qa_cycle_0/`. No production artifact or approved anchor changed. The Orchestrator classified this as a QA-only harness correction and dispatched cycle 1 to Omniverse QA; the retry counter increments once here, at dispatch. QA must independently verify candidate and checkpoint fingerprints, run the corrected probe as an official check, then finish remaining required tiers. Previous failures remain part of the audit record.
+
+Cycle 1's corrected official task-22 research probe passed 32 checks, but the TASK-0015 reset regression wrapper failed when Kit asserted `Destroying busy TaskGroup!` during native teardown after its Python probe and `RUN_END` marker had passed. The user observed the same modal for PID 26576; the process has exited. The assertion also occurred intermittently in TASK-0021 QA, where a narrow unchanged-candidate repeat passed. I classify this cycle as `FLAKY_BEHAVIOR`, with no established task-22 production defect, and dispatch QA-only cycle 2 to reproduce that exact reset regression under the unchanged candidate. The retry counter increments to 2/3 at this dispatch. Preserve the failed run, verify candidate/checkpoint fingerprints independently, and continue through remaining required tiers only after the failing regression passes cleanly. A repeat failure ends cycle 2 immediately.
+
+Cycle 2 repeated the exact TASK-0015 reset regression with a clean Kit exit, passed all remaining Tier 3 regressions, and passed the task-22 research, external v1, and provider-lifecycle Tier 4 probes. The TASK-0015 reload Tier 4 probe then failed its editor-count assertion: it retained the pre-disable `ScenarioEditor` class object for an `isinstance` query after extension reload. Kit reported a new successful startup and one visible window. I classify this cycle `TEST_ERROR`; the official FAIL and full run evidence remain under `docs/qa/evidence/TASK-0022/qa_cycle_2/`. No candidate or anchor changed. I dispatch QA-only cycle 3 to correct the stale-class instrumentation and rerun the failing probe, retaining an explicit one-editor/one-window/one-subscription ownership check. The retry counter increments to 3/3 at dispatch. QA must independently verify candidate and reused checkpoint fingerprints, finish all outstanding tests and the final confidence gate, and stop on first failure. If cycle 3 ends FAIL, the circuit breaker trips and the task moves to `HUMAN_REVIEW_REQUIRED` without further automatic specialist dispatch.
+
+Cycle 3's corrected reload probe and confidence repeats passed, and the added research edge probe passed all 12 in-simulator assertions for changed Condition/library before START and a late response. Its official wrapper nevertheless failed because the QA-only localhost server emitted an uncaught Windows `ConnectionAbortedError [WinError 10053]` while the deliberately late response was being abandoned. Kit itself exited 0. QA correctly issued `FAIL / TEST_ERROR`, preserved the official run under `docs/qa/evidence/TASK-0022/qa_cycle_3/`, and stopped before subsequent confidence checks. No candidate implementation defect was established. With 3/3 QA-triggered retries used, I trip the circuit breaker and set `HUMAN_REVIEW_REQUIRED`. No further Research, Implementation, or QA dispatch is authorized automatically. The researcher may explicitly authorize another QA-only run after correcting the loopback exception handling, or give another direction; the failed wrapper cannot be reclassified as PASS.
 
 Count the initial QA failure as zero. Increment once when dispatching the first specialist for each
 QA-triggered rework; all Research/Implementation/QA handoffs within that rework are one cycle. If cycle 3
@@ -452,15 +511,11 @@ specialist dispatches, and wait for researcher direction.
 
 ## 12. Researcher handoff
 
-**Ready for researcher:** NO
+**Ready for researcher:** NO — QA has not issued a final PASS. Human review is required by the three-retry circuit breaker.
 
-Release-candidate artifact:
+Release-candidate artifact: none. The development package built successfully at `dist/llm_pda.simulator-0.8.0.zip`; it is not a validated release candidate.
 
-...
-
-Manual acceptance steps:
-
-1. ...
+Manual review decision: authorize a further bounded QA-only retry with corrected loopback exception handling, or direct another investigation. After any eventual QA PASS, researcher acceptance in Omniverse remains required before a validated release or tag.
 
 ## 13. Researcher decision
 
