@@ -1,0 +1,180 @@
+{
+  "schema": "llm_pda_pre_qa_anchor_v1",
+  "task_id": "TASK-0023",
+  "task_revision": "TASK-0023-R1",
+  "trust_design_revision": "PRE_QA_TRUST_V1",
+  "source_commit": "c5b84fb2afcaaa0629351ebaae61496672cb1115",
+  "researcher_approval_reference": "TASK-0023-USER-REQUEST-2026-09-30",
+  "obligations": [
+    {
+      "requirement_id": "PREQA-001",
+      "description": "Pure warning preparation artifact and lifecycle module exists",
+      "verification_type": "file_exists",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/warning_preparation.py",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-002",
+      "description": "Warning preparation tests pass",
+      "verification_type": "test_passes",
+      "target": "discover:tests/test_warning_preparation.py",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-003",
+      "description": "Fixed preparation is local and immutable",
+      "verification_type": "test_exists",
+      "target": "tests/test_warning_preparation.py#test_fixed_preparation_is_local_and_frozen",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-004",
+      "description": "External preparation completes before TOR execution",
+      "verification_type": "test_exists",
+      "target": "tests/test_warning_preparation.py#test_external_preparation_finishes_before_tor",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-005",
+      "description": "Changed inputs invalidate the prepared artifact",
+      "verification_type": "test_exists",
+      "target": "tests/test_warning_preparation.py#test_changed_inputs_make_preparation_stale",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-006",
+      "description": "Pretrial disclosure is durable before provider submission",
+      "verification_type": "test_exists",
+      "target": "tests/test_warning_preparation.py#test_pretrial_disclosure_precedes_provider_submit",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-007",
+      "description": "Late completion cannot replace the current artifact",
+      "verification_type": "test_exists",
+      "target": "tests/test_warning_preparation.py#test_late_completion_cannot_replace_prepared_artifact",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-008",
+      "description": "Existing constrained research selection tests pass",
+      "verification_type": "test_passes",
+      "target": "discover:tests/test_research_selection_contracts.py",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-009",
+      "description": "Existing external provider lifecycle tests pass",
+      "verification_type": "test_passes",
+      "target": "discover:tests/test_external_llm_provider.py",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-010",
+      "description": "Existing approved stimulus tests pass",
+      "verification_type": "test_passes",
+      "target": "discover:tests/test_warning_stimuli.py",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-011",
+      "description": "Existing non-overwriting logger tests pass",
+      "verification_type": "test_passes",
+      "target": "discover:tests/test_experiment_logger.py",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-012",
+      "description": "Existing warning decision tests pass",
+      "verification_type": "test_passes",
+      "target": "discover:tests/test_warning_decision.py",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-013",
+      "description": "Existing ScenarioManager seam tests pass",
+      "verification_type": "test_passes",
+      "target": "discover:tests/test_scenario_manager_seams.py",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-014",
+      "description": "Existing StudyService tests pass",
+      "verification_type": "test_passes",
+      "target": "discover:tests/test_study_service.py",
+      "required": true
+    },
+    {
+      "requirement_id": "PREQA-015",
+      "description": "Saved Condition scientific semantics remain unchanged",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/condition_model.py",
+      "required": true,
+      "reference": "c5b84fb2afcaaa0629351ebaae61496672cb1115"
+    },
+    {
+      "requirement_id": "PREQA-016",
+      "description": "Saved Scenario scientific semantics remain unchanged",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/scenario_model.py",
+      "required": true,
+      "reference": "c5b84fb2afcaaa0629351ebaae61496672cb1115"
+    },
+    {
+      "requirement_id": "PREQA-017",
+      "description": "Approved stimulus validation and resolution remain unchanged",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/warning_stimuli.py",
+      "required": true,
+      "reference": "c5b84fb2afcaaa0629351ebaae61496672cb1115"
+    },
+    {
+      "requirement_id": "PREQA-018",
+      "description": "HMI execution semantics remain unchanged",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/hmi.py",
+      "required": true,
+      "reference": "c5b84fb2afcaaa0629351ebaae61496672cb1115"
+    },
+    {
+      "requirement_id": "PREQA-019",
+      "description": "Read-only perception remains unchanged",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/perception.py",
+      "required": true,
+      "reference": "c5b84fb2afcaaa0629351ebaae61496672cb1115"
+    },
+    {
+      "requirement_id": "PREQA-020",
+      "description": "PhysX ego control remains unchanged",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/ego_controller.py",
+      "required": true,
+      "reference": "c5b84fb2afcaaa0629351ebaae61496672cb1115"
+    },
+    {
+      "requirement_id": "PREQA-021",
+      "description": "Deterministic traffic remains unchanged",
+      "verification_type": "path_unchanged",
+      "target": "extension/llm_pda.simulator/llm_pda_simulator/traffic_provider.py",
+      "required": true,
+      "reference": "c5b84fb2afcaaa0629351ebaae61496672cb1115"
+    },
+    {
+      "requirement_id": "PREQA-022",
+      "description": "Saved USD scene remains unchanged",
+      "verification_type": "path_unchanged",
+      "target": "scenes/highway_v4_physics.usda",
+      "required": true,
+      "reference": "c5b84fb2afcaaa0629351ebaae61496672cb1115"
+    },
+    {
+      "requirement_id": "PREQA-023",
+      "description": "Pre-QA trust harness remains unchanged",
+      "verification_type": "path_unchanged",
+      "target": "tools/qa/qa_harness.py",
+      "required": true,
+      "reference": "c5b84fb2afcaaa0629351ebaae61496672cb1115"
+    }
+  ]
+}

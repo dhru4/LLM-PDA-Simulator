@@ -24,14 +24,17 @@ class ScenarioManagerWiringTests(unittest.TestCase):
                         prepare.index("self.apply_scenario(raw_scenario)"))
         run = source[source.index("    def run("):source.index("    def mark_hazard(")]
         self.assertLess(run.index("project_scenario_preparation(self.active_scenario).digest"),
-                        run.index("self.condition_manager.activate_external_trial()"))
+                        run.index("self.preparation_status()[\"status\"]"))
         self.assertLess(run.index("project_scenario_preparation(self.active_scenario).digest"),
                         run.index("self.timeline.play()"))
+        self.assertNotIn("activate_external_trial", run)
         reset = source[source.index("    def reset_all("):source.index("    def reset_trial(")]
         self.assertNotIn("self._personalization_snapshot = None", reset)
         tor = source[source.index("    def trigger_tor("):source.index("    def manual_handoff(")]
-        self.assertIn("self._personalization_snapshot.source_values()", tor)
-        self.assertIn("self._scenario_preparation_snapshot.source_values()", tor)
+        self.assertIn("artifact = self.prepared_warning()", tor)
+        self.assertIn("plan = artifact.plan_copy()", tor)
+        self.assertNotIn("ObservationContext.create(", tor)
+        self.assertNotIn("build_warning_plan(", tor)
 
     def test_manager_wires_single_world_ownership_and_traffic_seam(self):
         source = SCENARIO_MANAGER.read_text(encoding="utf-8")

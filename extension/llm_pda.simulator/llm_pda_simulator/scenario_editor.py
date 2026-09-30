@@ -367,10 +367,12 @@ class ScenarioEditor:
                     )
 
             with ui.HStack(height=44, spacing=6):
+                ui.Button("PREPARE WARNING", clicked_fn=self._on_prepare_warning)
                 ui.Button("START TRIAL", clicked_fn=self._on_start)
                 ui.Button("RESET TRIAL", clicked_fn=self._on_reset_trial)
                 ui.Button("ABORT / STOP", clicked_fn=self._on_abort)
 
+            self.preparation_label = ui.Label("Warning: NOT_PREPARED", word_wrap=True, height=24)
             self.status_label = ui.Label("Ready. Draft controls have not been applied.", word_wrap=True, height=58)
 
         if self._ui_subscription is None:
@@ -985,23 +987,28 @@ class ScenarioEditor:
             context = self._experiment_context(condition["condition_id"])
             self._validate_identity(context)
             scenario = self._read_scenario_draft()
-            readiness = self._apply_external_operational_configuration(
-                manager, settings
-            )
-            ok, errors, warnings, _ = manager.prepare_trial(
-                scenario, condition, runtime_mode=RuntimeMode.PARTICIPANT
-            )
-            if not ok:
-                self._set_status(self._format_validation(errors, warnings))
-                return
-            self._loaded_scenario = scenario
+            from .external_llm_contracts import canonical_digest
+            artifact = manager.prepared_warning()
+            if artifact is None:
+                raise RuntimeError("Warning is not prepared and current.")
+            inputs = artifact.input_copy()
+            if (canonical_digest(inputs["scenario"]) != canonical_digest(scenario) or
+                    canonical_digest(inputs["condition"]) != canonical_digest(condition)):
+                raise RuntimeError("Draft Scenario or Condition changed; prepare the warning again.")
+            if manager.preparation_status()["status"] != "PREPARED":
+                raise RuntimeError("Warning is not prepared and current.")
+            from .external_llm_connector import parse_provider_config
+            policy_digest = (parse_provider_config(
+                self._external_binding.provider_config(settings)
+            ).config_digest if settings["enabled"] else None)
+            if inputs["provider_policy_digest"] != policy_digest:
+                raise RuntimeError("External provider settings changed; prepare the warning again.")
+            readiness = manager.external_llm_readiness()
             manager.run(experiment_context=context)
             message = (
                 f"Trial {context['trial_number']} started for {context['participant_id']} "
                 f"with saved Condition {condition['condition_id']}. Logging is automatic."
             )
-            if warnings:
-                message += " Warnings: " + "; ".join(str(value) for value in warnings)
             self._set_status(message)
             self._refresh_condition_status()
             self._refresh_monitor()
@@ -1011,6 +1018,43 @@ class ScenarioEditor:
             )
         except Exception as exc:
             self._set_status(f"START TRIAL failed: {exc}")
+
+    def _on_prepare_warning(self):
+        try:
+            manager = self._ensure_manager()
+            settings = validate_start_configuration(
+                self._external_settings_draft(),
+                selected_fields=self._selected_external_fields(),
+                **self._external_authorization(),
+            )
+            condition = self._resolve_condition_draft()
+            context = self._experiment_context(condition["condition_id"])
+            self._validate_identity(context)
+            scenario = self._read_scenario_draft()
+            from .external_llm_contracts import canonical_digest
+            from .external_llm_connector import parse_provider_config
+            policy_digest = (parse_provider_config(
+                self._external_binding.provider_config(settings)
+            ).config_digest if settings["enabled"] else None)
+            sources = manager.warning_preparation_sources()
+            reuse_loaded = (sources["scenario"] is not None and
+                            canonical_digest(sources["scenario"]) == canonical_digest(scenario) and
+                            canonical_digest(sources["condition"]) == canonical_digest(condition) and
+                            sources["provider_policy_digest"] == policy_digest)
+            if not reuse_loaded:
+                self._apply_external_operational_configuration(manager, settings)
+                ok, errors, warnings, _ = manager.prepare_trial(
+                    scenario, condition, runtime_mode=RuntimeMode.PARTICIPANT
+                )
+                if not ok:
+                    self._set_status(self._format_validation(errors, warnings))
+                    return
+            self._loaded_scenario = scenario
+            status = manager.prepare_warning(experiment_context=context)
+            self.preparation_label.text = "Warning: " + status["status"]
+            self._set_status("Warning preparation: " + status["status"])
+        except Exception as exc:
+            self._set_status(f"PREPARE WARNING failed: {exc}")
 
     def _on_reset_trial(self):
         try:
@@ -1089,6 +1133,15 @@ class ScenarioEditor:
         self._refresh_placement_labels()
         self._refresh_monitor()
         self._refresh_external_monitor()
+        if self.preparation_label is not None and self.manager is not None:
+            try:
+                prepared = self.manager.preparation_status()
+                reason = prepared.get("reason")
+                self.preparation_label.text = "Warning: " + prepared["status"] + (
+                    " (" + str(reason) + ")" if reason else ""
+                )
+            except Exception:
+                self.preparation_label.text = "Warning: status unavailable"
 
     def _refresh_monitor(self):
         if self.monitor_label is None:

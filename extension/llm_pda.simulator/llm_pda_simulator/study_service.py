@@ -388,6 +388,35 @@ class StudyService:
     def run(self, experiment_context: Optional[dict[str, Any]] = None) -> Any:
         return self._runtime.compatibility_start(experiment_context)
 
+    def prepare_warning(self, experiment_context: Optional[dict[str, Any]] = None) -> Any:
+        manager = self._runtime._manager
+        if manager is None or self.status().closed:
+            raise RuntimeError("A live runtime is required for warning preparation.")
+        return manager.prepare_warning(experiment_context)
+
+    def preparation_status(self) -> dict[str, Any]:
+        manager = self._runtime._manager
+        if manager is None or self.status().closed:
+            return {"status": "NOT_PREPARED", "reason": "runtime_unavailable"}
+        return manager.preparation_status()
+
+    def prepared_warning(self) -> Any:
+        manager = self._runtime._manager
+        if manager is None or self.status().closed:
+            return None
+        return manager.prepared_warning()
+
+    def warning_preparation_sources(self) -> dict[str, Any]:
+        manager = self._runtime._manager
+        if manager is None or self.status().closed:
+            return {"scenario": None, "condition": None, "provider_policy_digest": None}
+        from copy import deepcopy
+        return {
+            "scenario": deepcopy(manager.active_scenario),
+            "condition": deepcopy(manager.condition_manager.active_condition),
+            "provider_policy_digest": manager.provider_policy_digest(),
+        }
+
     def load_personalization_context(self, raw_context: Any) -> str:
         """Assign an approved category mapping to the prepared, idle trial."""
         return self._runtime.compatibility_load_personalization_context(raw_context)

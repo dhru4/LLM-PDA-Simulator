@@ -13,6 +13,8 @@
 | External sources | Deterministic selection/adapters; future-source registration without core changes |
 | External transport | HTTPS/loopback policy, timeout/size/content failures, no retry, secret redaction |
 | External lifecycle | One in-flight worker; reset/abort/complete/shutdown stale rejection and bounded join |
+| Warning preparation | Pretrial fixed/external convergence, canonical immutable artifact, input staleness, TOR-only execution |
+| Pretrial disclosure | Non-overwriting participant event reservation and durable selected-only commit before research submission |
 | External logging | Typed redacted events, no raw payload/endpoint/credential, non-overwriting diagnostics |
 | TTC/event timing | TOR and after-event timing deterministic |
 | State machine | READY -> AUTO -> HAZARD -> TOR -> MANUAL -> COMPLETE |

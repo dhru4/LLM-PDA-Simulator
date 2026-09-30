@@ -1,5 +1,6 @@
 import copy
 import csv
+import hashlib
 import json
 import os
 from datetime import datetime, timezone
@@ -82,6 +83,8 @@ class ExperimentLogger:
         self._last_saved_events = None
         self._thresholds = dict(DEFAULT_INPUT_THRESHOLDS)
         self._research_disclosure_path_owned = False
+        self._reserved_identity = None
+        self._reserved_event_digest = None
 
         self.fieldnames = self._build_fieldnames()
 
@@ -298,19 +301,30 @@ class ExperimentLogger:
                     self._thresholds[key] = max(0.0, float(supplied[key]))
 
         scenario_name = str(scenario.get("scenario_name", "scenario"))
-        self.csv_path, self.events_path, run_index = self._unique_trial_paths(
-            self.context,
-            scenario_name,
-        )
+        identity = (participant, session, condition_id, trial_number, scenario_name)
+        if self._reserved_identity is not None:
+            if identity != self._reserved_identity or self.events_path is None or not self.events_path.exists():
+                raise RuntimeError("Pretrial participant log identity changed or reservation is missing.")
+            if hashlib.sha256(self.events_path.read_bytes()).hexdigest() != self._reserved_event_digest:
+                raise RuntimeError("Pretrial participant event file changed after disclosure.")
+            run_index = self._reserved_run_index
+            pretrial_events = list(self._events)
+        else:
+            self.csv_path, self.events_path, run_index = self._unique_trial_paths(
+                self.context, scenario_name,
+            )
+            pretrial_events = []
         self._ensure_session_metadata(stage_url)
 
-        self._file = self.csv_path.open("w", encoding="utf-8", newline="")
+        self._file = self.csv_path.open("x", encoding="utf-8", newline="")
         self._writer = csv.DictWriter(self._file, fieldnames=self.fieldnames)
         self._writer.writeheader()
 
         self.active = True
-        self._events = []
-        self._research_disclosure_path_owned = False
+        self._events = pretrial_events
+        self._research_disclosure_path_owned = bool(self._reserved_identity)
+        self._reserved_identity = None
+        self._reserved_event_digest = None
         self._sample_count = 0
         self._last_flush_sim_time = 0.0
         self._state_history_index = 0
@@ -371,7 +385,68 @@ class ExperimentLogger:
         print(f"[LLM-PDA M8] Logging started: {self.csv_path}")
         return self.csv_path
 
-    def record_warning_plan(self, simulation_time_s, warning_plan, hmi_record=None):
+    def reserve_pretrial_disclosure(self, context, scenario_name):
+        """Reserve a participant event file before any research provider submission."""
+        if self.active or self._reserved_identity is not None:
+            raise RuntimeError("Participant event reservation is already active.")
+        participant = str(context.get("participant_id", "")).strip()
+        session = str(context.get("session_id", "")).strip()
+        condition = str(context.get("condition_id", "")).strip()
+        trial = int(context.get("trial_number", 0))
+        if not participant or not session or not condition or trial < 1:
+            raise ValueError("Complete participant log identity is required before preparation.")
+        identity = (participant, session, condition, trial, str(scenario_name))
+        self.context = dict(zip(("participant_id", "session_id", "condition_id", "trial_number"), identity[:4]))
+        self._trial_metadata = {
+            "schema": EVENT_SCHEMA, "software_version": SOFTWARE_VERSION,
+            "participant_id": participant, "session_id": session,
+            "condition_id": condition, "trial_number": trial,
+            "scenario_name": str(scenario_name), "started_utc": None,
+        }
+        for _ in range(100):
+            csv_path, events_path, run_index = self._unique_trial_paths(self.context, scenario_name)
+            try:
+                with events_path.open("x", encoding="utf-8") as stream:
+                    json.dump({**self._trial_metadata, "provisional": True, "events": []}, stream)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                break
+            except FileExistsError:
+                continue
+        else:
+            raise RuntimeError("Could not reserve a unique participant event file.")
+        self.csv_path, self.events_path = csv_path, events_path
+        self._reserved_run_index = run_index
+        self._reserved_identity = identity
+        self._reserved_event_digest = hashlib.sha256(events_path.read_bytes()).hexdigest()
+        self._research_disclosure_path_owned = True
+        self._events = []
+        return events_path
+
+    def record_pretrial_research_disclosure(self, record, simulation_time_s):
+        if self._reserved_identity is None or self.active:
+            raise RuntimeError("Pretrial disclosure requires an owned participant reservation.")
+        if (self.events_path is None or not self.events_path.exists() or
+                hashlib.sha256(self.events_path.read_bytes()).hexdigest() != self._reserved_event_digest):
+            raise RuntimeError("Pretrial participant event reservation changed.")
+        event = self._commit_research_disclosure(record, simulation_time_s)
+        self._reserved_event_digest = hashlib.sha256(self.events_path.read_bytes()).hexdigest()
+        return event
+
+    def abandon_pretrial_reservation(self):
+        """Leave durable evidence in place and release only local ownership."""
+        if self.active or self._reserved_identity is None:
+            return
+        self._reserved_identity = None
+        self._reserved_event_digest = None
+        self._events = []
+        self._research_disclosure_path_owned = False
+        self.context = None
+        self.csv_path = None
+        self.events_path = None
+
+    def record_warning_plan(self, simulation_time_s, warning_plan, hmi_record=None,
+                            preparation=None):
         """Record the exact warning decision and the actual HMI execution result."""
         if not self.active:
             return None
@@ -381,6 +456,7 @@ class ExperimentLogger:
             {
                 "warning_plan": warning_plan or {},
                 "hmi_execution": hmi_record or {},
+                "preparation": preparation or {},
             },
         )
 
@@ -388,6 +464,9 @@ class ExperimentLogger:
         """Commit selected-only values to this trial's local event file before transport."""
         if not self.active or self.events_path is None:
             raise RuntimeError("Research disclosure requires an active participant trial log.")
+        return self._commit_research_disclosure(record, simulation_time_s)
+
+    def _commit_research_disclosure(self, record, simulation_time_s):
         value = validate_research_disclosure(record)
         if self.events_path.exists() and not self._research_disclosure_path_owned:
             raise RuntimeError("Refusing to overwrite an unowned participant event file.")

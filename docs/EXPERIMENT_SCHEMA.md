@@ -70,9 +70,9 @@ when its external enable flag is off.
 
 Schema: `llm_pda_warning_plan_v1`
 
-Generated at warning/TOR time from the selected Condition plus optional decision
-provider output. It records provenance and contains the exact message/modalities to be
-executed by HMI.
+Generated during explicit pretrial warning preparation from the selected Condition plus optional decision
+provider output. A validated canonical copy is frozen with source digests and a preparation generation;
+TOR later executes a fresh copy through HMI. Execution time is logged separately from preparation time.
 
 An explicitly loaded `llm_pda_warning_stimulus_library_v1` can also resolve
 caller-supplied message and delivery IDs into a fresh WarningPlan v1. That
@@ -80,7 +80,7 @@ standalone API preserves the base plan's unrelated identity/provenance and adds
 library ID/version/digest, both selected IDs and independent selection sources.
 Approved audio is an additive `approved_audio` modality naming one hashed,
 packaged PCM WAV; the resolved plan disables legacy generated tone playback.
-Development TOR and external provider v1 routing do not call this resolver. Saved
+Development fixed and external provider v1 routing do not call this resolver. Saved
 Scenario and Condition schemas and semantics remain unchanged. See
 `docs/WARNING_STIMULI.md`.
 
@@ -88,9 +88,15 @@ An opt-in `llm_pda_research_selection_binding_v1` now binds approved catalog
 IDs and a frozen library to one prepared trial. Its distinct
 `llm_pda_llm_research_request_v1` and `llm_pda_llm_research_response_v1`
 contracts select IDs only; the Kit thread resolves them into this WarningPlan
-before HMI. The legacy external v1 development contract remains unchanged.
+before START. The legacy external v1 development contract remains unchanged.
 The selected-only `llm_pda_research_disclosure_v1` event is locally committed
-before research transport submission. See `docs/EXTERNAL_LLM_PIPELINE.md`.
+to a unique provisional participant event file before research transport submission. START adopts that file
+without truncating the disclosure. See `docs/EXTERNAL_LLM_PIPELINE.md`.
+
+`StudyService.prepare_warning(...)` initiates preparation while the timeline is stopped. Its status is
+`NOT_PREPARED`, `PREPARING`, `PREPARED`, `FAILED`, or `STALE`. A changed Condition, Scenario, profile,
+binding/library, captured preparation context, or provider policy invalidates the artifact. Fixed and
+disabled plans use the same freeze and TOR execution boundary without opening a pretrial event file.
 
 ## Logging principle
 
