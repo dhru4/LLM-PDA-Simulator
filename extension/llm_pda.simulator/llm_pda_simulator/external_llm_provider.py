@@ -37,6 +37,10 @@ from .research_selection import (
     ResearchBinding, ResearchSelectionProposal, build_research_request,
     create_research_disclosure, validate_research_response,
 )
+from .warning_update_contracts import (
+    TRAFFIC_SOURCE_IDS, build_warning_update_request, create_update_disclosure,
+    validate_warning_update_response,
+)
 
 
 _SENTINEL = object()
@@ -94,6 +98,40 @@ class _Pending:
     request_digest: str | None = None
     disclosure_digest: str | None = None
     sample_digests: tuple[tuple[str, str], ...] = ()
+
+
+@dataclass
+class _UpdatePending:
+    request_id: str
+    correlation_id: str
+    epoch: int
+    trial_token: str
+    condition_digest: str
+    selection_digest: str
+    source_fields: tuple[str, ...]
+    submitted_at: float
+    deadline: float
+    request_size: int
+    request_metadata: dict[str, Any]
+    research_binding: ResearchBinding
+    request_digest: str
+    disclosure_digest: str
+    sample_digests: tuple[tuple[str, str], ...]
+    timed_out: bool = False
+
+
+@dataclass(frozen=True)
+class WarningUpdateCompletion:
+    outcome: str
+    correlation_id: str
+    metadata: dict[str, Any]
+    result: Any
+    binding: ResearchBinding
+    request_digest: str
+    disclosure_digest: str
+    sample_manifest_digest: str
+    source_fields: tuple[str, ...]
+    reason: str | None = None
 
 
 @dataclass(frozen=True)
@@ -165,6 +203,7 @@ class ExternalLLMProvider:
         self._last_request_snapshot = None
         self._last_result_snapshot = None
         self._pending: _Pending | None = None
+        self._update_pending: _UpdatePending | None = None
         self._epoch = 0
         self._trial_token = None
         self._last_submit_at = None
@@ -321,7 +360,7 @@ class ExternalLLMProvider:
         """Operator-thread opt-in; a retained binding survives trial reset."""
         if binding is not None and not isinstance(binding, ResearchBinding):
             raise ValueError("Research binding must be validated and immutable.")
-        if self._pending is not None:
+        if self._pending is not None or self._update_pending is not None:
             self.invalidate("research_binding_change")
         self._research_binding = binding
 
@@ -335,11 +374,15 @@ class ExternalLLMProvider:
 
     def invalidate(self, reason="reset", simulation_time_s=0.0) -> None:
         old = self._pending
+        old_update = self._update_pending
         self._pending = None
+        self._update_pending = None
         self._epoch += 1
         self._trial_token = None
         if old is not None:
             self._event("cancel", simulation_time_s, old, validation_code=str(reason))
+        if old_update is not None:
+            self._event("cancel", simulation_time_s, old_update, validation_code=str(reason))
         self.clear_monitor_snapshots()
 
     def begin(self, *, base_plan, live_state, condition, scopes):
@@ -349,7 +392,7 @@ class ExternalLLMProvider:
         if not self._accepting or not self.worker_alive:
             self._event("reject", live_state.simulation_time_s, validation_code="provider_closed")
             return False
-        if self._pending is not None:
+        if self._pending is not None or self._update_pending is not None:
             self._event("throttle", live_state.simulation_time_s, validation_code="one_in_flight")
             return False
         if self._last_submit_at is not None and now - self._last_submit_at < self.config.minimum_interval_s:
@@ -477,6 +520,147 @@ class ExternalLLMProvider:
         self._last_submit_at = now
         self._event("submit", live_state.simulation_time_s, pending, request_bytes=len(request_bytes))
         return True
+
+    def begin_update(self, *, live_state, condition, binding, base_revision,
+                     base_plan_digest, disclosure_sink):
+        """Queue one selected-traffic update on the existing bounded worker."""
+        if not isinstance(live_state, ObservationContext) or not isinstance(binding, ResearchBinding):
+            raise ValueError("Update requires a frozen observation and research binding.")
+        now = float(self._monotonic())
+        if not self._accepting or not self.worker_alive:
+            return {"status": "rejected", "reason": "provider_unavailable"}
+        if self._pending is not None or self._update_pending is not None:
+            return {"status": "rejected", "reason": "one_in_flight"}
+        if self._last_submit_at is not None and now - self._last_submit_at < self.config.minimum_interval_s:
+            return {"status": "rejected", "reason": "minimum_interval"}
+        if live_state.epoch != self._epoch or live_state.trial_token != self._trial_token:
+            return {"status": "rejected", "reason": "trial_ownership"}
+        selection = parse_selection(condition.get("extensions") or {})
+        traffic_selection = tuple(item for item in selection if item.source_id in TRAFFIC_SOURCE_IDS)
+        if not traffic_selection or binding is not self._research_binding:
+            return {"status": "rejected", "reason": "traffic_selection_or_binding"}
+        try:
+            condition_hash = canonical_digest(condition)
+            full_selection_hash = selection_digest(selection)
+            if (condition_hash != binding.condition_digest or
+                    full_selection_hash != binding.selection_digest):
+                raise ValueError("update_binding_stale")
+            samples = self.registry.collect(live_state, traffic_selection)
+            request_id, correlation_id = str(self._id_factory()), str(self._id_factory())
+            metadata = {
+                "mode": "PREPARED_UPDATE", "request_id": request_id,
+                "correlation_id": correlation_id, "epoch": self._epoch,
+                "trial_token": self._trial_token,
+                "sequence": live_state.live_state_sequence,
+                "provider_id": self.provider_id, "connector_id": self.config.connector_id,
+                "model": self.config.model, "config_digest": self.config.config_digest,
+                "condition_digest": condition_hash,
+                "selection_digest": full_selection_hash,
+                "traffic_selection_digest": selection_digest(traffic_selection),
+                "binding_digest": binding.digest, "catalog_digest": binding.catalog_digest,
+                "library_digest": binding.library_snapshot.digest,
+                "base_revision": int(base_revision), "base_plan_digest": base_plan_digest,
+                "simulation_time_s": live_state.simulation_time_s,
+                "live_state_sequence": live_state.live_state_sequence,
+                "timeout_s": self.config.timeout_s,
+            }
+            request = build_warning_update_request(
+                metadata=metadata, binding=binding, samples=samples,
+                selection=traffic_selection,
+            )
+            request_bytes = request.canonical_bytes(self.config.max_request_bytes)
+            disclosure = create_update_disclosure(request)
+        except (RuntimeError, ValueError):
+            return {"status": "rejected", "reason": "selected_traffic_unavailable"}
+        pending = _UpdatePending(
+            request_id, correlation_id, self._epoch, self._trial_token,
+            condition_hash, full_selection_hash,
+            tuple(f"{item.source_id}.{field}" for item in traffic_selection for field in item.fields),
+            now, now + self.config.timeout_s, len(request_bytes), metadata, binding,
+            request.digest, disclosure.digest,
+            tuple(sorted((sid, value["sample_digest"])
+                         for sid, value in disclosure.to_dict()["observations"].items())),
+        )
+        try:
+            if not callable(disclosure_sink) or not disclosure_sink(disclosure, live_state.simulation_time_s):
+                raise RuntimeError("disclosure_not_committed")
+        except Exception:
+            self._event("reject", live_state.simulation_time_s, pending,
+                        validation_code="disclosure_commit_failed")
+            return {"status": "rejected", "reason": "disclosure_commit_failed"}
+        self._event("disclosure_committed", live_state.simulation_time_s, pending,
+                    validation_code="active_trial_event_committed")
+        self._update_pending = pending
+        self._last_request_snapshot = {
+            "schema": request.to_dict()["schema"],
+            "correlation_id": correlation_id,
+            "source_fields": list(pending.source_fields),
+            "observations": request.to_dict()["observations"],
+            "request_bytes": len(request_bytes),
+        }
+        try:
+            self._jobs.put_nowait(_Job(request_id, request_bytes, self.config.credential_ref))
+        except queue.Full:
+            self._update_pending = None
+            self._event("reject", live_state.simulation_time_s, pending,
+                        validation_code="worker_queue_full")
+            return {"status": "rejected", "reason": "worker_queue_full"}
+        self._last_submit_at = now
+        self._event("submit", live_state.simulation_time_s, pending, request_bytes=len(request_bytes))
+        return {"status": "pending", "correlation_id": correlation_id,
+                "request_digest": request.digest, "disclosure_digest": disclosure.digest,
+                "sample_manifest_digest": canonical_digest(dict(pending.sample_digests)),
+                "source_fields": list(pending.source_fields),
+                "base_revision": int(base_revision), "base_plan_digest": base_plan_digest}
+
+    def poll_update(self, *, current_condition, current_epoch, current_trial_token,
+                    simulation_time_s):
+        pending = self._update_pending
+        if pending is None:
+            return None
+        def terminal(outcome, result=None, reason=None):
+            self._update_pending = None
+            self._event(outcome if outcome in ("timeout", "stale", "reject") else
+                        ("accept" if outcome in ("keep", "replace") else "error"),
+                        simulation_time_s, pending, validation_code=reason)
+            return WarningUpdateCompletion(
+                outcome, pending.correlation_id, dict(pending.request_metadata), result,
+                pending.research_binding, pending.request_digest,
+                pending.disclosure_digest, canonical_digest(dict(pending.sample_digests)),
+                pending.source_fields, reason,
+            )
+        now = float(self._monotonic())
+        if now > pending.deadline:
+            return terminal("timeout", reason="deadline_exceeded")
+        try:
+            worker_result = self._results.get_nowait()
+        except queue.Empty:
+            return None
+        if worker_result.request_id != pending.request_id:
+            self._event("stale", simulation_time_s, pending,
+                        validation_code="superseded_request_result")
+            return None
+        if (current_epoch != pending.epoch or self._epoch != pending.epoch or
+                current_trial_token != pending.trial_token or
+                self._trial_token != pending.trial_token or
+                canonical_digest(current_condition) != pending.condition_digest or
+                self._research_binding is not pending.research_binding or
+                self.config.config_digest != pending.request_metadata["config_digest"]):
+            return terminal("stale", reason="current_trial_mismatch")
+        result = worker_result.connector_result
+        if not result.ok:
+            return terminal("transport_error", reason=result.error_category)
+        if len(result.response_bytes) > self.config.max_response_bytes:
+            return terminal("reject", reason="response_size")
+        try:
+            raw = decode_json_object(result.response_bytes)
+            parsed = validate_warning_update_response(
+                raw, expected_metadata=pending.request_metadata,
+                binding=pending.research_binding,
+            )
+        except ValueError as exc:
+            return terminal("reject", reason=str(exc)[:160])
+        return terminal(parsed.action, parsed)
 
     def _worker_main(self) -> None:
         while True:

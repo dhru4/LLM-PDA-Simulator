@@ -258,6 +258,7 @@ class ExperimentLogger:
         device_plan=None,
         personalization_context=None,
         scenario_preparation=None,
+        warning_execution=None,
     ):
         if self.active:
             self.finalize(
@@ -354,6 +355,8 @@ class ExperimentLogger:
             self._trial_metadata["personalization_context"] = copy.deepcopy(personalization_context)
         if scenario_preparation is not None:
             self._trial_metadata["scenario_preparation"] = copy.deepcopy(scenario_preparation)
+        if warning_execution is not None:
+            self._trial_metadata["warning_execution"] = copy.deepcopy(warning_execution)
         if runtime_mode is not None:
             self._trial_metadata["runtime_mode"] = getattr(
                 runtime_mode, "value", str(runtime_mode)
@@ -446,7 +449,7 @@ class ExperimentLogger:
         self.events_path = None
 
     def record_warning_plan(self, simulation_time_s, warning_plan, hmi_record=None,
-                            preparation=None):
+                            preparation=None, execution=None):
         """Record the exact warning decision and the actual HMI execution result."""
         if not self.active:
             return None
@@ -457,8 +460,21 @@ class ExperimentLogger:
                 "warning_plan": warning_plan or {},
                 "hmi_execution": hmi_record or {},
                 "preparation": preparation or {},
+                "execution": execution or {},
             },
         )
+
+    def record_warning_update(self, simulation_time_s, outcome, details=None):
+        if not self.active:
+            return None
+        allowed = {"correlation_id", "request_digest", "disclosure_digest",
+                   "sample_manifest_digest", "base_revision", "base_plan_digest",
+                   "revision", "parent_plan_digest", "plan_digest", "source_fields",
+                   "reason"}
+        payload = {key: copy.deepcopy(value) for key, value in (details or {}).items()
+                   if key in allowed}
+        payload["outcome"] = str(outcome)
+        return self._record_event("warning_update", simulation_time_s, payload)
 
     def record_research_disclosure(self, record, simulation_time_s):
         """Commit selected-only values to this trial's local event file before transport."""

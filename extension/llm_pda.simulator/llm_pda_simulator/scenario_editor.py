@@ -114,6 +114,7 @@ class ScenarioEditor:
         self.external_readiness_label = None
         self.external_monitor_label = None
         self.external_detail_label = None
+        self.warning_execution_combo = None
 
     def shutdown(self):
         if self._configuration_picker is not None:
@@ -366,9 +367,13 @@ class ScenarioEditor:
                         "No retained detail.", word_wrap=True, height=120
                     )
 
+            with ui.HStack(height=26):
+                ui.Label("Warning execution", width=165)
+                self.warning_execution_combo = ui.ComboBox(0, "PREPARED", "LIVE_EXTERNAL")
             with ui.HStack(height=44, spacing=6):
                 ui.Button("PREPARE WARNING", clicked_fn=self._on_prepare_warning)
                 ui.Button("START TRIAL", clicked_fn=self._on_start)
+                ui.Button("UPDATE TRAFFIC WARNING", clicked_fn=self._on_update_warning)
                 ui.Button("RESET TRIAL", clicked_fn=self._on_reset_trial)
                 ui.Button("ABORT / STOP", clicked_fn=self._on_abort)
 
@@ -987,23 +992,31 @@ class ScenarioEditor:
             context = self._experiment_context(condition["condition_id"])
             self._validate_identity(context)
             scenario = self._read_scenario_draft()
+            execution_mode = ("PREPARED", "LIVE_EXTERNAL")[_combo_index(self.warning_execution_combo)]
             from .external_llm_contracts import canonical_digest
-            artifact = manager.prepared_warning()
-            if artifact is None:
-                raise RuntimeError("Warning is not prepared and current.")
-            inputs = artifact.input_copy()
-            if (canonical_digest(inputs["scenario"]) != canonical_digest(scenario) or
-                    canonical_digest(inputs["condition"]) != canonical_digest(condition)):
-                raise RuntimeError("Draft Scenario or Condition changed; prepare the warning again.")
-            if manager.preparation_status()["status"] != "PREPARED":
-                raise RuntimeError("Warning is not prepared and current.")
+            if manager.warning_execution_mode != execution_mode:
+                raise RuntimeError("Warning execution mode changed; apply it before START.")
+            sources = manager.warning_preparation_sources()
+            if (sources["scenario"] is None or
+                    canonical_digest(sources["scenario"]) != canonical_digest(scenario) or
+                    canonical_digest(sources["condition"]) != canonical_digest(condition)):
+                raise RuntimeError("Draft Scenario or Condition changed; apply it before START.")
+            if execution_mode == "PREPARED":
+                artifact = manager.prepared_warning()
+                if artifact is None:
+                    raise RuntimeError("Warning is not prepared and current.")
+                inputs = artifact.input_copy()
+                if (canonical_digest(inputs["scenario"]) != canonical_digest(scenario) or
+                        canonical_digest(inputs["condition"]) != canonical_digest(condition)):
+                    raise RuntimeError("Draft Scenario or Condition changed; prepare the warning again.")
+                if manager.preparation_status()["status"] != "PREPARED":
+                    raise RuntimeError("Warning is not prepared and current.")
             from .external_llm_connector import parse_provider_config
             policy_digest = (parse_provider_config(
                 self._external_binding.provider_config(settings)
             ).config_digest if settings["enabled"] else None)
-            if inputs["provider_policy_digest"] != policy_digest:
+            if sources["provider_policy_digest"] != policy_digest:
                 raise RuntimeError("External provider settings changed; prepare the warning again.")
-            readiness = manager.external_llm_readiness()
             manager.run(experiment_context=context)
             message = (
                 f"Trial {context['trial_number']} started for {context['participant_id']} "
@@ -1012,10 +1025,6 @@ class ScenarioEditor:
             self._set_status(message)
             self._refresh_condition_status()
             self._refresh_monitor()
-            view = readiness_view(settings["enabled"], readiness)
-            self.external_readiness_label.text = (
-                f"{view['label']} - {view['detail']}"
-            )
         except Exception as exc:
             self._set_status(f"START TRIAL failed: {exc}")
 
@@ -1031,6 +1040,7 @@ class ScenarioEditor:
             context = self._experiment_context(condition["condition_id"])
             self._validate_identity(context)
             scenario = self._read_scenario_draft()
+            execution_mode = ("PREPARED", "LIVE_EXTERNAL")[_combo_index(self.warning_execution_combo)]
             from .external_llm_contracts import canonical_digest
             from .external_llm_connector import parse_provider_config
             policy_digest = (parse_provider_config(
@@ -1040,21 +1050,33 @@ class ScenarioEditor:
             reuse_loaded = (sources["scenario"] is not None and
                             canonical_digest(sources["scenario"]) == canonical_digest(scenario) and
                             canonical_digest(sources["condition"]) == canonical_digest(condition) and
-                            sources["provider_policy_digest"] == policy_digest)
+                            sources["provider_policy_digest"] == policy_digest and
+                            manager.warning_execution_mode == execution_mode)
             if not reuse_loaded:
                 self._apply_external_operational_configuration(manager, settings)
                 ok, errors, warnings, _ = manager.prepare_trial(
-                    scenario, condition, runtime_mode=RuntimeMode.PARTICIPANT
+                    scenario, condition, runtime_mode=RuntimeMode.PARTICIPANT,
+                    warning_execution_mode=execution_mode,
                 )
                 if not ok:
                     self._set_status(self._format_validation(errors, warnings))
                     return
             self._loaded_scenario = scenario
+            if execution_mode == "LIVE_EXTERNAL":
+                self._set_status("LIVE_EXTERNAL selected. START will use asynchronous TOR generation.")
+                return
             status = manager.prepare_warning(experiment_context=context)
             self.preparation_label.text = "Warning: " + status["status"]
             self._set_status("Warning preparation: " + status["status"])
         except Exception as exc:
             self._set_status(f"PREPARE WARNING failed: {exc}")
+
+    def _on_update_warning(self):
+        try:
+            result = self._ensure_manager().request_warning_traffic_update()
+            self._set_status("Warning traffic update: " + result["status"])
+        except Exception as exc:
+            self._set_status(f"UPDATE TRAFFIC WARNING failed: {exc}")
 
     def _on_reset_trial(self):
         try:

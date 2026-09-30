@@ -380,9 +380,15 @@ class StudyService:
         raw_condition: Any = None,
         *,
         runtime_mode: RuntimeMode | str = RuntimeMode.PARTICIPANT,
+        warning_execution_mode: str = "PREPARED",
     ) -> Any:
+        if warning_execution_mode == "PREPARED":
+            return self._runtime.compatibility_prepare(
+                raw_scenario, raw_condition, runtime_mode=runtime_mode
+            )
         return self._runtime.compatibility_prepare(
-            raw_scenario, raw_condition, runtime_mode=runtime_mode
+            raw_scenario, raw_condition, runtime_mode=runtime_mode,
+            warning_execution_mode=warning_execution_mode
         )
 
     def run(self, experiment_context: Optional[dict[str, Any]] = None) -> Any:
@@ -405,6 +411,23 @@ class StudyService:
         if manager is None or self.status().closed:
             return None
         return manager.prepared_warning()
+
+    def set_warning_execution_mode(self, mode: str) -> str:
+        manager = self._runtime._manager
+        if manager is None or self.status().closed:
+            raise RuntimeError("A live runtime is required to select warning execution mode.")
+        return manager.set_warning_execution_mode(mode)
+
+    @property
+    def warning_execution_mode(self) -> str:
+        manager = self._runtime._manager
+        return manager.warning_execution_mode if manager is not None else "PREPARED"
+
+    def request_warning_traffic_update(self) -> dict[str, Any]:
+        manager = self._runtime._manager
+        if manager is None or self.status().closed:
+            raise RuntimeError("A live runtime is required for warning update.")
+        return manager.request_warning_traffic_update()
 
     def warning_preparation_sources(self) -> dict[str, Any]:
         manager = self._runtime._manager

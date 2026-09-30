@@ -38,8 +38,9 @@ from .external_llm_sources import parse_selection, selection_digest
 from .personalization_context import load_personalization_context, project_scenario_preparation
 from .paths import DIAGNOSTIC_DIR
 from .research_selection import create_research_binding
-from .warning_stimuli import load_warning_stimulus_library
-from .warning_preparation import WarningPreparation
+from .warning_stimuli import load_warning_stimulus_library, resolve_stimuli_to_plan, StimulusError
+from .warning_preparation import (WarningPreparation, RunningWarningSlot,
+                                  EXECUTION_MODES, audit_warning_execution)
 
 
 def cleanup_legacy_controllers():
@@ -119,6 +120,9 @@ class ScenarioManager:
         self._research_binding = None
         self._research_rebind_required = False
         self.warning_preparation = WarningPreparation()
+        self.warning_execution_mode = "PREPARED"
+        self._running_warning = None
+        self._live_external_pending = False
         self._preparation_completion = None
         self._captured_preparation_context = None
 
@@ -181,6 +185,7 @@ class ScenarioManager:
             "trial_number": 1,
         }
         self._pending_log_finalize = None
+        self._scheduler_updating = False
 
         self._subscription = (
             omni.kit.app.get_app()
@@ -193,6 +198,8 @@ class ScenarioManager:
         print("[LLM-PDA M8] Scenario Manager connected to current stage.")
 
     def shutdown(self):
+        self._running_warning = None
+        self._live_external_pending = False
         self.warning_preparation.cancel_pending("shutdown")
         self.warning_preparation.stale("shutdown")
         self.logger.abandon_pretrial_reservation()
@@ -482,7 +489,7 @@ class ScenarioManager:
 
     def prepare_trial(
         self, raw_scenario, raw_condition=None, *, runtime_mode=RuntimeMode.PARTICIPANT,
-        device_plan=None, personalization_context=None,
+        device_plan=None, personalization_context=None, warning_execution_mode="PREPARED",
     ):
         if self.timeline.is_playing() or self.logger.active:
             raise RuntimeError("Cannot prepare a new trial while a trial is active.")
@@ -498,6 +505,9 @@ class ScenarioManager:
         self.logger.abandon_pretrial_reservation()
         self._captured_preparation_context = None
         self._preparation_completion = None
+        self._running_warning = None
+        self._live_external_pending = False
+        self.set_warning_execution_mode(warning_execution_mode)
         profile = (
             load_personalization_context(personalization_context)
             if personalization_context is not None else None
@@ -597,7 +607,18 @@ class ScenarioManager:
         return {"binding_digest": binding.digest, "catalog_digest": binding.catalog_digest,
                 "library_digest": library.digest}
 
-    def _validate_research_binding_current(self):
+    def set_warning_execution_mode(self, mode):
+        if mode not in EXECUTION_MODES:
+            raise ValueError("Unknown warning execution mode.")
+        if self.timeline.is_playing() or self.logger.active:
+            raise RuntimeError("Warning execution mode is frozen during a trial.")
+        if mode != self.warning_execution_mode:
+            self.warning_preparation.stale("warning_execution_mode_changed")
+            self._running_warning = None
+        self.warning_execution_mode = mode
+        return mode
+
+    def _validate_research_binding_current(self, *, require_provider_ready=True):
         if self._research_rebind_required:
             raise RuntimeError("Research selection requires explicit rebinding before START.")
         binding = self._research_binding
@@ -606,7 +627,7 @@ class ScenarioManager:
         condition = self.condition_manager.active_condition
         provider = self.condition_manager.decision_manager.provider(condition["decision"]["provider_id"])
         selection = parse_selection(condition.get("extensions") or {})
-        if (provider is None or provider.readiness().get("status") != "ready"
+        if (provider is None or (require_provider_ready and provider.readiness().get("status") != "ready")
                 or provider._research_binding is not binding
                 or binding.condition_digest != canonical_digest(condition)
                 or binding.selection_digest != selection_digest(selection)
@@ -634,6 +655,12 @@ class ScenarioManager:
         self.traffic_provider.reacquire_current_epoch()
 
     def reset_all(self, log_reason="trial_reset_during_logging", preserve_warning=False):
+        if preserve_warning:
+            self._running_warning = None
+        elif self._running_warning is not None:
+            self._running_warning.restore_original()
+            self._running_warning = None
+        self._live_external_pending = False
         if not preserve_warning:
             self.warning_preparation.cancel_pending("trial_reset")
             if self.warning_preparation.state != "PREPARED":
@@ -745,7 +772,9 @@ class ScenarioManager:
         try:
             if self.warning_preparation.state in ("PREPARING", "PREPARED"):
                 self.warning_preparation.check_current(self._warning_inputs())
-                self._validate_research_binding_current()
+                self._validate_research_binding_current(
+                    require_provider_ready=self.warning_preparation.state != "PREPARED"
+                )
         except (RuntimeError, ValueError):
             self.warning_preparation.stale("preparation_source_changed")
         if prior == "PREPARING" and self.warning_preparation.state == "STALE":
@@ -762,6 +791,169 @@ class ScenarioManager:
         if self.preparation_status()["status"] != "PREPARED":
             return None
         return self.warning_preparation.prepared_warning()
+
+    def request_warning_traffic_update(self):
+        """Explicit Kit-thread update; no request is scheduled by the scenario."""
+        slot = self._running_warning
+        if (self.warning_execution_mode != "PREPARED" or slot is None
+                or not self.logger.active or not self.timeline.is_playing()
+                or not slot.accepting_updates or slot.pending_correlation_id is not None):
+            raise RuntimeError("A running prepared pre-TOR trial is required for an update.")
+        condition = self.condition_manager.active_condition
+        decision = condition["decision"]
+        provider = self.condition_manager.decision_manager.provider(decision["provider_id"])
+        binding = self._research_binding
+        if (not slot.current.artifact.plan_copy()["enabled"]
+                or not (decision.get("personalize_delivery") or decision.get("personalize_message"))
+                or not isinstance(provider, ExternalLLMProvider) or binding is None):
+            raise RuntimeError("Update requires an authorized external warning binding.")
+        selection = parse_selection(condition.get("extensions") or {})
+        if not any(item.source_id in ("sim.front_vehicle.v1", "sim.lane_context.v1")
+                   for item in selection):
+            raise RuntimeError("Update requires explicitly selected traffic fields.")
+        if provider._research_binding is not binding:
+            raise RuntimeError("Update binding changed after START.")
+        if provider.trial_token is None:
+            provider.activate_trial()
+        perception = self.perception.snapshot()
+        self._sync_live_state(perception)
+        live = self.live_state.snapshot()
+        observation = ObservationContext.create(
+            simulation_time_s=float(self.simulation_time),
+            live_state_sequence=int(live.get("sequence", 0)),
+            epoch=provider.epoch, trial_token=provider.trial_token,
+            perception=perception or {},
+            automation={"active": bool(self.ego_authority.automation_active),
+                        "authority_source": self.ego_authority.active_source_id,
+                        "authority_epoch": self.ego_authority.epoch},
+            trial={"state": self.trial_state.state, "last_event": self.trial_state.last_event,
+                   "events_fired": sorted(self.event_scheduler.fired_ids)},
+            runtime={"runtime_mode": self.runtime_mode.value},
+            personalization=(self._personalization_snapshot.source_values()
+                             if self._personalization_snapshot is not None else None),
+            scenario_preparation=self._scenario_preparation_snapshot.source_values(),
+        )
+        current = slot.current
+        result = provider.begin_update(
+            live_state=observation, condition=condition, binding=binding,
+            base_revision=current.number, base_plan_digest=current.artifact.plan_digest,
+            disclosure_sink=self.logger.record_research_disclosure,
+        )
+        if result["status"] == "pending":
+            slot.pending_correlation_id = result["correlation_id"]
+            slot.last_update_outcome = "pending"
+        else:
+            slot.last_update_outcome = "rejected"
+        self.logger.record_warning_update(
+            self.simulation_time, result["status"],
+            {**result, "revision": current.number, "plan_digest": current.artifact.plan_digest},
+        )
+        self._flush_external_events()
+        return result
+
+    def _drain_warning_update(self):
+        slot = self._running_warning
+        if slot is None or slot.pending_correlation_id is None:
+            return
+        condition = self.condition_manager.active_condition
+        provider = self.condition_manager.decision_manager.provider(condition["decision"]["provider_id"])
+        if not isinstance(provider, ExternalLLMProvider):
+            slot.pending_correlation_id = None
+            slot.last_update_outcome = "provider_missing"
+            self.logger.record_warning_update(self.simulation_time, "provider_missing")
+            return
+        if not slot.accepting_updates:
+            provider.invalidate("pending_cancelled_after_tor", self.simulation_time)
+            slot.pending_correlation_id = None
+            self.logger.record_warning_update(self.simulation_time, "pending_cancelled_after_tor")
+            self._flush_external_events()
+            return
+        completion = provider.poll_update(
+            current_condition=condition, current_epoch=provider.epoch,
+            current_trial_token=provider.trial_token,
+            simulation_time_s=self.simulation_time,
+        )
+        if completion is None:
+            return
+        pending_id = slot.pending_correlation_id
+        slot.pending_correlation_id = None
+        detail = {"correlation_id": completion.correlation_id,
+                  "request_digest": completion.request_digest,
+                  "disclosure_digest": completion.disclosure_digest,
+                  "sample_manifest_digest": completion.sample_manifest_digest,
+                  "source_fields": list(completion.source_fields),
+                  "base_revision": completion.metadata["base_revision"],
+                  "base_plan_digest": completion.metadata["base_plan_digest"]}
+        if (completion.correlation_id != pending_id or not slot.accepting_updates
+                or completion.metadata["base_revision"] != slot.current.number
+                or completion.metadata["base_plan_digest"] != slot.current.artifact.plan_digest
+                or completion.metadata["condition_digest"] != canonical_digest(condition)
+                or completion.binding is not self._research_binding):
+            slot.last_update_outcome = "stale"
+            self.logger.record_warning_update(self.simulation_time, "stale", detail)
+            self._flush_external_events()
+            return
+        if completion.outcome == "keep":
+            slot.last_update_outcome = "keep"
+            self.logger.record_warning_update(self.simulation_time, "keep", detail)
+            self._flush_external_events()
+            return
+        if completion.outcome != "replace":
+            slot.last_update_outcome = completion.outcome
+            self.logger.record_warning_update(
+                self.simulation_time, completion.outcome,
+                {**detail, "reason": completion.reason},
+            )
+            self._flush_external_events()
+            return
+        try:
+            proposal = completion.result.proposal
+            binding = self._research_binding
+            binding_doc = binding.document()
+            message_id = (proposal.message_stimulus_id if binding.scope("message")
+                          else binding_doc["baseline_message_id"])
+            delivery_id = (proposal.delivery_stimulus_id if binding.scope("delivery")
+                           else binding_doc["baseline_delivery_id"])
+            base = slot.current.artifact.plan_copy()
+            resolved = resolve_stimuli_to_plan(
+                binding.library_snapshot, base, message_id, delivery_id,
+                "external_update" if binding.scope("message") else "baseline",
+                "external_update" if binding.scope("delivery") else "baseline",
+                binding.library_snapshot.digest,
+            )
+            resolved["source"] = "prepared_traffic_update"
+            resolved["simulation_time_s"] = float(self.simulation_time)
+            resolved["provenance"].update({
+                "update_correlation_id": completion.correlation_id,
+                "update_request_digest": completion.request_digest,
+                "update_disclosure_digest": completion.disclosure_digest,
+                "update_sample_manifest_digest": completion.sample_manifest_digest,
+            })
+            # Set ownership only after resolution; replace is an atomic local swap.
+            slot.pending_correlation_id = pending_id
+            revision = slot.replace(
+                resolved, condition=condition,
+                available_provider_ids=self.condition_manager.available_provider_ids,
+                parent_digest=detail["base_plan_digest"],
+                correlation_id=pending_id,
+                request_digest=completion.request_digest,
+                disclosure_digest=completion.disclosure_digest,
+                sample_manifest_digest=completion.sample_manifest_digest,
+            )
+            self.logger.record_warning_update(
+                self.simulation_time, "replace",
+                {**detail, "revision": revision.number,
+                 "parent_plan_digest": revision.parent_plan_digest,
+                 "plan_digest": revision.artifact.plan_digest},
+            )
+        except (RuntimeError, ValueError, StimulusError) as exc:
+            slot.pending_correlation_id = None
+            slot.last_update_outcome = "resolution_rejected"
+            self.logger.record_warning_update(
+                self.simulation_time, "resolution_rejected",
+                {**detail, "reason": type(exc).__name__},
+            )
+        self._flush_external_events()
 
     def prepare_warning(self, experiment_context=None):
         if self.timeline.is_playing() or self.logger.active:
@@ -846,6 +1038,10 @@ class ScenarioManager:
             self.warning_preparation.fail("local_resolution_failed")
         return self.preparation_status()
 
+    def _activate_live_external_trial(self, provider):
+        provider._disclosure_sink = self.logger.record_research_disclosure
+        self.condition_manager.activate_external_trial()
+
     def run(self, experiment_context=None):
         if not self.is_applied or self.active_scenario is None:
             raise RuntimeError("Prepare a trial before starting it.")
@@ -854,11 +1050,27 @@ class ScenarioManager:
             != self._scenario_preparation_snapshot.digest
         ):
             raise RuntimeError("Prepared scenario context is missing or stale.")
-        self._validate_research_binding_current()
+        prepared_mode = self.warning_execution_mode == "PREPARED"
+        self._validate_research_binding_current(require_provider_ready=not prepared_mode)
         if experiment_context is not None:
             self.set_experiment_context(experiment_context)
-        if self.preparation_status()["status"] != "PREPARED":
-            raise RuntimeError("Warning must be prepared and current before START.")
+        artifact = None
+        if prepared_mode:
+            if self.preparation_status()["status"] != "PREPARED":
+                raise RuntimeError("Warning must be prepared and current before START.")
+            artifact = self.prepared_warning()
+            if artifact is None:
+                raise RuntimeError("Frozen WarningPlan is unavailable before START.")
+            # Both immutable byte digests must still verify before vehicle motion.
+            artifact.plan_copy()
+            artifact.input_copy()
+        else:
+            decision = self.condition_manager.active_condition["decision"]
+            provider = self.condition_manager.decision_manager.provider(decision["provider_id"])
+            if (not (decision.get("personalize_delivery") or decision.get("personalize_message"))
+                    or not isinstance(provider, ExternalLLMProvider)
+                    or provider.readiness().get("status") != "ready"):
+                raise RuntimeError("LIVE_EXTERNAL requires an authorized ready external condition.")
         if self.logger._reserved_identity is not None:
             expected = self.logger._reserved_identity[:4]
             actual = (str(self.experiment_context.get("participant_id", "")).strip(),
@@ -875,6 +1087,14 @@ class ScenarioManager:
 
         # reset_all() also protects existing logs from accidental overwrite.
         self.reset_all(preserve_warning=True)
+        if prepared_mode:
+            identity = (str(self.experiment_context["participant_id"]),
+                        str(self.experiment_context["session_id"]),
+                        str(self.condition_manager.active_condition["condition_id"]),
+                        int(self.experiment_context["trial_number"]))
+            self._running_warning = RunningWarningSlot(artifact, identity)
+        else:
+            self._activate_live_external_trial(provider)
         automated = bool(self.active_scenario["ego"].get("automated_on_run", True))
         if automated:
             self.ego_authority.start_automation(
@@ -904,6 +1124,8 @@ class ScenarioManager:
                 if self._personalization_snapshot is not None else None
             ),
             scenario_preparation=self._scenario_preparation_snapshot.audit(),
+            warning_execution=({"mode": "PREPARED", **self._running_warning.original.audit()}
+                               if prepared_mode else {"mode": "LIVE_EXTERNAL"}),
         )
         try:
             self.device_hub.connect()
@@ -920,29 +1142,83 @@ class ScenarioManager:
         self.trial_state.hazard(time_s, reason)
 
     def trigger_tor(self, time_s, release_automation=True, reason="tor_triggered"):
-        artifact = self.prepared_warning()
-        if artifact is None:
-            raise RuntimeError("TOR warning preparation is unavailable or stale.")
         self.trial_state.tor(time_s, reason)
         self.ego_authority.request_takeover(time_s=float(time_s), reason=reason)
         self._flush_ego_provenance()
+        try:
+            if self.warning_execution_mode == "PREPARED":
+                slot = self._running_warning
+                if slot is None:
+                    raise RuntimeError("Running warning slot is missing at TOR.")
+                if not slot.close_at_tor():
+                    return  # one frozen revision may be presented only once per trial
+                revision = slot.current
+                if self.logger.active:
+                    try:
+                        self.logger.record_warning_update(
+                            time_s, slot.last_update_outcome,
+                            {"revision": revision.number, "plan_digest": revision.artifact.plan_digest},
+                        )
+                    except Exception as exc:
+                        print(f"[LLM-PDA M8] Warning update audit logging warning: {type(exc).__name__}")
+                plan = None
+                hmi_record = None
+                failure = None
+                try:
+                    plan = revision.artifact.plan_copy()
+                    hmi_record = self.hmi.present_warning_plan(plan, float(time_s))
+                except Exception as exc:
+                    failure = type(exc).__name__
+                    print(f"[LLM-PDA M8] Prepared warning execution failed: {failure}")
+                execution = audit_warning_execution(revision, plan, hmi_record, failure)
+                if self.logger.active:
+                    try:
+                        self.logger.record_warning_plan(
+                            float(time_s), plan, hmi_record, revision.audit(), execution
+                        )
+                    except Exception as exc:
+                        print(f"[LLM-PDA M8] Warning audit logging warning: {type(exc).__name__}")
+            else:
+                self._trigger_live_external_warning(float(time_s))
+        finally:
+            if release_automation:
+                self.ego_authority.release_to_manual(
+                    time_s=float(time_s), reason="tor_release"
+                )
+                self._pending_manual_after_tor = True
+            self._flush_ego_provenance()
 
-        plan = artifact.plan_copy()
-        hmi_record = self.hmi.present_warning_plan(plan, float(time_s))
-        if self._preparation_completion is not None:
-            self.condition_manager.mark_external_hmi_execution(
-                self._preparation_completion, hmi_record, plan, float(time_s)
-            )
-        if self.logger.active:
-            self.logger.record_warning_plan(float(time_s), plan, hmi_record, artifact.audit())
+    def _trigger_live_external_warning(self, time_s):
+        decision_input = self.live_state.snapshot()
+        identity = self.condition_manager.external_context_identity()
+        if identity is None:
+            raise RuntimeError("LIVE_EXTERNAL trial identity is unavailable.")
+        perception = self.perception.snapshot()
+        self._sync_live_state(perception)
+        epoch, trial_token = identity
+        live = self.live_state.snapshot()
+        decision_input = ObservationContext.create(
+            simulation_time_s=time_s, live_state_sequence=int(live.get("sequence", 0)),
+            epoch=epoch, trial_token=trial_token, perception=perception or {},
+            automation={"active": bool(self.ego_authority.automation_active),
+                        "authority_source": self.ego_authority.active_source_id,
+                        "authority_epoch": self.ego_authority.epoch},
+            trial={"state": self.trial_state.state, "last_event": self.trial_state.last_event,
+                   "events_fired": sorted(self.event_scheduler.fired_ids)},
+            runtime={"runtime_mode": self.runtime_mode.value},
+            personalization=(self._personalization_snapshot.source_values()
+                             if self._personalization_snapshot is not None else None),
+            scenario_preparation=self._scenario_preparation_snapshot.source_values(),
+        )
+        plan = self.condition_manager.build_warning_plan(
+            live_state=decision_input, simulation_time_s=time_s, source="tor"
+        )
+        self._live_external_pending = plan is None
+        if plan is not None:
+            hmi_record = self.hmi.present_warning_plan(plan, time_s)
+            if self.logger.active:
+                self.logger.record_warning_plan(time_s, plan, hmi_record)
         self._flush_external_events()
-
-        if release_automation:
-            self.ego_authority.release_to_manual(
-                time_s=float(time_s), reason="tor_release"
-            )
-            self._pending_manual_after_tor = True
-        self._flush_ego_provenance()
 
     def manual_handoff(self, reason="manual_handoff"):
         self.ego_authority.release_to_manual(
@@ -956,6 +1232,8 @@ class ScenarioManager:
         self.trial_state._record(time_s, self.trial_state.state, reason)
 
     def complete_trial(self, time_s=None, stop_timeline=True, reason="trial_complete"):
+        self._running_warning = None
+        self._live_external_pending = False
         when = self.simulation_time if time_s is None else float(time_s)
         self.ego_authority.release_to_manual(time_s=when, reason=reason)
         self._flush_ego_provenance()
@@ -968,8 +1246,34 @@ class ScenarioManager:
         if stop_timeline and self.timeline.is_playing():
             self.timeline.stop()
         self._sync_live_state(self.perception.snapshot())
+        if not self._scheduler_updating:
+            # An explicit call has no guaranteed next update frame, particularly
+            # after stop(). Capture the terminal state before closing the log.
+            try:
+                if self.logger.active:
+                    self.logger.update(
+                        self.simulation_time, 0.0, self.perception.snapshot(),
+                        self.ego_authority.control_snapshot(),
+                        self.ego_authority.automation_active,
+                        self.trial_state, self.event_scheduler,
+                    )
+            finally:
+                self._finalize_pending_log()
+
+    def _finalize_pending_log(self):
+        pending = self._pending_log_finalize
+        if pending is None:
+            return
+        if self.logger.active:
+            final_state, reason, when = pending
+            self.logger.finalize(
+                final_state=final_state, reason=reason, simulation_time_s=when
+            )
+        self._pending_log_finalize = None
 
     def abort_trial(self):
+        self._running_warning = None
+        self._live_external_pending = False
         self.warning_preparation.cancel_pending("trial_abort")
         self.warning_preparation.stale("trial_abort")
         self.logger.abandon_pretrial_reservation()
@@ -1091,11 +1395,15 @@ class ScenarioManager:
         self.traffic_provider.step(self.simulation_time)
 
         perception_state = self.perception.update(dt, self.simulation_time)
-        self.event_scheduler.update(
-            self.simulation_time,
-            perception_state,
-            self,
-        )
+        self._scheduler_updating = True
+        try:
+            self.event_scheduler.update(
+                self.simulation_time,
+                perception_state,
+                self,
+            )
+        finally:
+            self._scheduler_updating = False
         self._sync_live_state(perception_state)
 
         self._device_step += 1
@@ -1136,14 +1444,7 @@ class ScenarioManager:
                 )
             self._flush_ego_provenance()
 
-        if self._pending_log_finalize is not None and self.logger.active:
-            final_state, reason, when = self._pending_log_finalize
-            self.logger.finalize(
-                final_state=final_state,
-                reason=reason,
-                simulation_time_s=when,
-            )
-            self._pending_log_finalize = None
+        self._finalize_pending_log()
 
     def _flush_ego_provenance(self):
         records = self.ego_authority.provenance_records()
@@ -1232,8 +1533,31 @@ class ScenarioManager:
         return self.condition_manager.provider_monitor(provider_ids[0])
 
     def _drain_external_decision(self):
-        if self.warning_preparation.state == "PREPARING":
-            self.preparation_status()
+        if self._running_warning is not None:
+            if self._running_warning.pending_correlation_id is not None:
+                self._drain_warning_update()
+            return
+        if self.warning_execution_mode == "LIVE_EXTERNAL" and self.logger.active:
+            if not self._live_external_pending:
+                return
+            completion = self.condition_manager.poll_external(self.simulation_time)
+            if completion is not None:
+                self._live_external_pending = False
+                try:
+                    plan = self.condition_manager.complete_external(completion)
+                    hmi_record = self.hmi.present_warning_plan(plan, self.simulation_time)
+                    self.condition_manager.mark_external_hmi_execution(
+                        completion, hmi_record, plan, self.simulation_time
+                    )
+                    if self.logger.active:
+                        self.logger.record_warning_plan(self.simulation_time, plan, hmi_record)
+                except (RuntimeError, ValueError) as exc:
+                    print(f"[LLM-PDA M8] Live external warning rejected: {type(exc).__name__}")
+            self._flush_external_events()
+            return
+        if self.warning_preparation.state != "PREPARING":
+            return
+        self.preparation_status()
         completion = self.condition_manager.poll_external(self.simulation_time)
         if completion is not None:
             try:

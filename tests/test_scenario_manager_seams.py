@@ -31,10 +31,12 @@ class ScenarioManagerWiringTests(unittest.TestCase):
         reset = source[source.index("    def reset_all("):source.index("    def reset_trial(")]
         self.assertNotIn("self._personalization_snapshot = None", reset)
         tor = source[source.index("    def trigger_tor("):source.index("    def manual_handoff(")]
-        self.assertIn("artifact = self.prepared_warning()", tor)
-        self.assertIn("plan = artifact.plan_copy()", tor)
-        self.assertNotIn("ObservationContext.create(", tor)
-        self.assertNotIn("build_warning_plan(", tor)
+        prepared = tor[tor.index('if self.warning_execution_mode == "PREPARED":'):tor.index("            else:\n                self._trigger_live_external_warning")]
+        self.assertIn("slot = self._running_warning", prepared)
+        self.assertIn("plan = revision.artifact.plan_copy()", prepared)
+        self.assertNotIn("self.prepared_warning()", prepared)
+        self.assertNotIn("ObservationContext.create(", prepared)
+        self.assertNotIn("build_warning_plan(", prepared)
 
     def test_manager_wires_single_world_ownership_and_traffic_seam(self):
         source = SCENARIO_MANAGER.read_text(encoding="utf-8")

@@ -1,0 +1,120 @@
+{
+  "schema": "task_0024_cycle_5_batch_setup_audit_v1",
+  "branch": "codex/task-0024-prepared-tor-execution",
+  "head": "6fa35ae90c048a7e349485630b4a718a70fb57dd",
+  "candidate_unchanged": true,
+  "kit_scene_anchor_unchanged": true,
+  "isolated_extension_file_count": 97,
+  "isolated_extension_byte_identity": true,
+  "scene_manifest_source_sha256": "39a9d00380c5296da0d2c0de4f9d0ca35aa661890bb5d5289dcb9df8cff0c4d4",
+  "scene_manifest_package_sha256": "39a9d00380c5296da0d2c0de4f9d0ca35aa661890bb5d5289dcb9df8cff0c4d4",
+  "scene_manifest_lookup": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0024\\qa_cycle_5\\isolated\\llm_pda.simulator\\scenes\\highway_v4_interface.json",
+  "scene_manifest_schema": "llm_pda_scene_interface_manifest_v1",
+  "synthetic_fixture_file_count": 4,
+  "synthetic_fixture_byte_identity": true,
+  "synthetic_asset_hashes": {
+    "assets/tone.wav": "963059a6682d16659402204d207e458a5be4adf44f49a3d6d827fdaa066b9296",
+    "assets/speech.wav": "f14ac97cd4b4168c242887a075e5f1cdb7cf2a575538c8669ac9f326bc3fcf67",
+    "assets/composite.wav": "d6677e2cfe6eff7fc540b15ded3590833771e0143bf28392dce94d44e24bc52f"
+  },
+  "synthetic_assets_match_manifest": true,
+  "positive_audio_metadata": {
+    "sample_rate_hz": 16000,
+    "channels": 1,
+    "sample_width_bytes": 2,
+    "frame_count": 1600,
+    "duration_ms": 100
+  },
+  "library_digest": "424bd5219908d7c7690375647920bf33678ecbff4a9394a94a625a7a8c8c7215",
+  "relative_lookups": {
+    "llm_pda_simulator\\scenario_manager.py": [
+      "package_manifest = Path(__file__).resolve().parents[1] / \"scenes\" / \"highway_v4_interface.json\"",
+      "repository_manifest = Path(__file__).resolve().parents[3] / \"scenes\" / \"highway_v4_interface.json\""
+    ],
+    "llm_pda_simulator\\warning_stimuli.py": [
+      "PACKAGE_STIMULI_ROOT = Path(__file__).resolve().parents[1] / \"stimuli\""
+    ]
+  },
+  "dependency_audit": {
+    "scene_manifest_package_lookup": true,
+    "stimulus_root_default_for_hmi": true,
+    "installed_config": true,
+    "runtime_scene": true,
+    "fixture_library": true,
+    "positive_audio_verifies_offline": true,
+    "outside_package_rejected_offline": true,
+    "tampered_wav_rejected_offline": true
+  },
+  "mode_audit": {
+    "research_audio": true,
+    "outage": true,
+    "edge_stale": true,
+    "edge_external": true,
+    "research_edge": true,
+    "asset_edge": true,
+    "update_pending_late": true,
+    "update_invalid": true,
+    "start_timing": true,
+    "strict_wrapper": true
+  },
+  "prior_checkpoints": [
+    {
+      "parent": "qa_cycle_0",
+      "mode": "tier2_feature",
+      "valid": true,
+      "run_id": "20260930T204003613887Z-c7c0f32463c44a58abfe7fbe5a7b2845"
+    },
+    {
+      "parent": "qa_cycle_0",
+      "mode": "tier3_regression",
+      "valid": true,
+      "run_id": "20260930T204018753363Z-5938ed8d254344fca4a9be43437b22ce"
+    },
+    {
+      "parent": "qa_cycle_0",
+      "mode": "tier3_disabled",
+      "valid": true,
+      "run_id": "20260930T204040819648Z-4de540505e844386bfc18e11cf7614bc"
+    },
+    {
+      "parent": "qa_cycle_0",
+      "mode": "tier3_external",
+      "valid": true,
+      "run_id": "20260930T204055932770Z-ab6c9f0b1ab94b81bcfc1cdd88eb4432"
+    },
+    {
+      "parent": "qa_cycle_0",
+      "mode": "tier3_research",
+      "valid": true,
+      "run_id": "20260930T204111396166Z-b52e50f333f44e14a362f57e68f95746"
+    },
+    {
+      "parent": "qa_cycle_0",
+      "mode": "tier3_update_keep",
+      "valid": true,
+      "run_id": "20260930T204402122391Z-c0b859861d5e4d7aa7ff75fad72649c8"
+    },
+    {
+      "parent": "qa_cycle_2",
+      "mode": "update_replace",
+      "valid": true,
+      "run_id": "20260930T210514155677Z-6fa3be880aba409ba0854eff2462cd23"
+    },
+    {
+      "parent": "qa_cycle_2",
+      "mode": "ui",
+      "valid": true,
+      "run_id": "20260930T210638829804Z-0e1c1056a7104df2b889519f23687597"
+    },
+    {
+      "parent": "qa_cycle_3",
+      "mode": "live",
+      "valid": true,
+      "run_id": "20260930T211302820403Z-416723fd9fc845969ffe7075a45ae156"
+    }
+  ],
+  "probe_exact_path_delta": true,
+  "strict_runner_unchanged": true,
+  "static_parse_pass": true,
+  "pass": true
+}

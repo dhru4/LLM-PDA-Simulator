@@ -14,6 +14,9 @@
 | External transport | HTTPS/loopback policy, timeout/size/content failures, no retry, secret redaction |
 | External lifecycle | One in-flight worker; reset/abort/complete/shutdown stale rejection and bounded join |
 | Warning preparation | Pretrial fixed/external convergence, canonical immutable artifact, input staleness, TOR-only execution |
+| Prepared execution | START seal before vehicle motion, provider-free TOR, outage tolerance, exact HMI input/revision digest and backend completeness |
+| Selected traffic update | Explicit request only, selected-only durable disclosure before submit, typed keep/replace, approved resolution, same-frame TOR cutoff and late rejection |
+| Live external mode | Explicit authorized mode only, asynchronous TOR path isolated from prepared execution |
 | Pretrial disclosure | Non-overwriting participant event reservation and durable selected-only commit before research submission |
 | External logging | Typed redacted events, no raw payload/endpoint/credential, non-overwriting diagnostics |
 | TTC/event timing | TOR and after-event timing deterministic |
@@ -67,7 +70,8 @@ At minimum for an affected full release verify:
 12. relevant edge/adversarial scenarios are tested.
 
 For an affected external-provider candidate also verify that fixed/no-warning Conditions submit zero network
-requests; outgoing TOR-frame observations contain exactly selected fields; Kit updates continue during a
+requests; in explicit LIVE_EXTERNAL mode outgoing TOR-frame observations contain exactly selected fields;
+prepared TOR submits none; Kit updates continue during a
 delayed request; delivery-only and message-only responses each produce exactly one authorized WarningPlan;
 malformed/large/wrong-ID/late/scope/world-command/secret-echo responses produce no HMI or world mutation; and
 three reset/abort/disable cycles release all workers, connections, writers, and stale completions.

@@ -1,0 +1,20 @@
+{
+  "schema": "llm_pda_scene_interface_manifest_v1",
+  "manifest_id": "highway_v4",
+  "root_layer": "highway_v4_physics.usda",
+  "meters_per_unit": 0.01,
+  "roles": [
+    {"role_id": "ego", "path": "/World/WizardVehicle1/Vehicle", "required": true, "actor_kind": "ego"},
+    {"role_id": "ego.camera", "path": "/World/WizardVehicle1/Vehicle/DriverCamera", "required": true, "actor_kind": "camera"},
+    {"role_id": "ego.cabin", "path": "/World/WizardVehicle1/Vehicle/SimulatorCabin", "required": true, "actor_kind": "cabin"},
+    {"role_id": "ego.collision", "path": "/World/WizardVehicle1/Vehicle/ChassisCollision", "required": true, "actor_kind": "collision"},
+    {"role_id": "CenterFrontVehicle", "path": "/World/DrivingDemo/CenterFrontVehicle", "required": true, "actor_kind": "traffic"},
+    {"role_id": "CenterRearVehicle", "path": "/World/DrivingDemo/CenterRearVehicle", "required": true, "actor_kind": "traffic"},
+    {"role_id": "LeftFrontVehicle", "path": "/World/DrivingDemo/LeftFrontVehicle", "required": true, "actor_kind": "traffic"},
+    {"role_id": "LeftRearVehicle", "path": "/World/DrivingDemo/LeftRearVehicle", "required": true, "actor_kind": "traffic"},
+    {"role_id": "RightFrontVehicle", "path": "/World/DrivingDemo/RightFrontVehicle", "required": true, "actor_kind": "traffic"},
+    {"role_id": "RightRearVehicle", "path": "/World/DrivingDemo/RightRearVehicle", "required": true, "actor_kind": "traffic"},
+    {"role_id": "road", "path": null, "required": false, "actor_kind": "unavailable"},
+    {"role_id": "spawn", "path": null, "required": false, "actor_kind": "unavailable"}
+  ]
+}

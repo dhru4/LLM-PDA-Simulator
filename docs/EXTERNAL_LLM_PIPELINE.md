@@ -22,6 +22,39 @@ DataSourceRegistry -> LLMRequestV1 -> LLMConnector -> strict response gate
 There is no periodic streaming, automatic timed trigger, retry, silent fixed fallback, RAG, provider SDK, or
 external world-control path.
 
+## Prepared execution and optional selected-traffic update
+
+`PREPARED` is the default warning execution mode. PREPARE WARNING can run while a scenario is loaded and the
+driving timeline is stopped. Before START, the simulator checks the frozen Condition, scenario/preparation
+projection, optional profile, selection, research binding and installed library, captured context, and provider
+configuration digest. Provider service or credential availability is checked when preparing, but an outage
+after a successful preparation does not stale the plan. START seals the validated warning as revision 0;
+TOR executes only the current local revision. Fixed and disabled plans follow the same local execution path.
+
+`StudyService.request_warning_traffic_update()` and the researcher panel's UPDATE TRAFFIC WARNING button are
+explicit actions available only during a running prepared trial before TOR. They require an authorized external
+Condition, an approved research binding, an enabled warning, and selected fields from
+`sim.front_vehicle.v1` and/or `sim.lane_context.v1`. The exact
+`llm_pda_warning_update_request_v1` contains trial/correlation, Condition/selection/binding/catalog/library,
+provider-policy and base-revision digests, authorized scopes and approved IDs, and only those selected traffic
+samples. The full Condition, participant identity, endpoint, credentials, raw base warning, and unselected
+source values are excluded. A selected-only `llm_pda_research_disclosure_v1` event is durably committed to
+the active participant event file before the existing bounded worker receives the request.
+
+The exact `llm_pda_warning_update_response_v1` must echo the complete request metadata and return either
+`keep` or `replace`. `keep` is a validated decision that preserves the current revision. `replace` may name
+only approved IDs within the existing Condition scopes; any unpersonalized scope uses its explicit approved
+baseline counterpart. The Kit thread resolves assets and validates a complete WarningPlan before atomically
+swapping to the next immutable revision. TOR entry closes that gate before any same-frame completion can be
+applied. Timeout, malformed/late response, asset failure, transport failure, or a still pending response at
+TOR leaves the last frozen revision intact and is logged distinctly from `keep`. No update is scheduled by
+the Scenario and no five-second timing rule is built in.
+
+`LIVE_EXTERNAL` is an explicit separate execution mode for the older asynchronous TOR request. It requires
+an authorized, ready external provider at START and never runs as a fallback from prepared execution. The
+participant log records mode, original and revision plan digests, update/disclosure/sample lineage, the exact
+HMI input and returned-plan digests, requested backend status, and a complete/incomplete/failed outcome.
+
 ## Opt-in constrained research selection
 
 An operator may call `StudyService.load_research_selection_binding(...)` after

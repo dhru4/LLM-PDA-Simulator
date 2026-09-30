@@ -1,0 +1,39 @@
+{
+  "schema": "task_0024_consolidated_qa_faults_v1",
+  "overall_verdict": "FAIL",
+  "current_cycle": 5,
+  "production_defects_established": [],
+  "qa_fixture_faults": [
+    {
+      "cycle": 2,
+      "fault": "LIVE_EXTERNAL fixture checked timeline state synchronously before a Kit update frame",
+      "status": "corrected_in_cycle_3",
+      "evidence": "qa_cycle_2/live/20260930T210832230446Z-d1b3543722024825b5f7067df70c5b5f"
+    },
+    {
+      "cycle": 3,
+      "fault": "Positive synthetic WAV was outside HMI's installed package root and fixture falsely equated enabled with presented",
+      "status": "corrected_in_cycle_5",
+      "evidence": "qa_cycle_3/research_audio/20260930T211327368911Z-467b5d2eaa2a4d80ba1677aec7b0a318"
+    },
+    {
+      "cycle": 4,
+      "fault": "QA-isolated extension omitted required scenes/highway_v4_interface.json",
+      "status": "corrected_in_cycle_5",
+      "evidence": "qa_cycle_4/research_audio/20260930T212138961785Z-d0ec480327394cb7b608d5ea834ea781"
+    },
+    {
+      "cycle": 5,
+      "fault": "_start_blocked helper omitted ScenarioManager's legitimate 'Prepared scenario context is missing or stale.' rejection",
+      "status": "open",
+      "evidence": "qa_cycle_5/edge_stale/20260930T213522975162Z-c8768ce3a3964d909ced936c5c47611d"
+    }
+  ],
+  "native_kit_failures_without_proven_candidate_causality": [
+    "qa_cycle_0/tier3_update_replace/20260930T204417701123Z-b316d097e7e9495aa863b02229e872f3",
+    "qa_cycle_1/update_replace/20260930T205508731857Z-374ff55c261e486991014792cad4b5ec"
+  ],
+  "tier3_current_state": "PASS with controlled QA stimuli and loopback provider",
+  "tier4_current_state": "FAIL at edge_stale QA helper; remaining cases NOT_EXECUTED",
+  "release_ready": false
+}

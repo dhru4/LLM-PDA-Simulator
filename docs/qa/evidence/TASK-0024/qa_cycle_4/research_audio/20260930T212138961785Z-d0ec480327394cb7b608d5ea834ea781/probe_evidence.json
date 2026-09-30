@@ -1,0 +1,32 @@
+{
+  "checks": [
+    {
+      "name": "scene_open",
+      "observed": true,
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:21:45.329767+00:00"
+    },
+    {
+      "name": "first_usd_frame_ready",
+      "observed": {
+        "elapsed_s": 7.764999999999418,
+        "stage_open": true,
+        "status": "READY",
+        "timeout_s": 30.0
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:21:53.087027+00:00"
+    }
+  ],
+  "exception": {
+    "message": "[Errno 2] No such file or directory: 'D:\\\\ov\\\\LLM-PDA-Simulator\\\\docs\\\\qa\\\\evidence\\\\TASK-0024\\\\qa_cycle_4\\\\scenes\\\\highway_v4_interface.json'",
+    "traceback": "Traceback (most recent call last):\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0024/qa_cycle_4/task_0024_remaining_probe.py\", line 191, in run\n    manager = ScenarioManager(stage)\n              ^^^^^^^^^^^^^^^^^^^^^^\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0024/qa_cycle_4/isolated/llm_pda.simulator/llm_pda_simulator/scenario_manager.py\", line 135, in __init__\n    self.scene_interface = load_scene_interface_manifest(manifest_path)\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0024/qa_cycle_4/isolated/llm_pda.simulator/llm_pda_simulator/omniverse_world_adapter.py\", line 27, in load_scene_interface_manifest\n    raw = json.loads(Path(path).read_text(encoding=\"utf-8\"))\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"d:\\ov\\kit-app-template\\_build\\windows-x86_64\\release\\kit\\python\\Lib\\pathlib.py\", line 1027, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors) as f:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"d:\\ov\\kit-app-template\\_build\\windows-x86_64\\release\\kit\\python\\Lib\\pathlib.py\", line 1013, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: 'D:\\\\ov\\\\LLM-PDA-Simulator\\\\docs\\\\qa\\\\evidence\\\\TASK-0024\\\\qa_cycle_4\\\\scenes\\\\highway_v4_interface.json'\n",
+    "type": "FileNotFoundError"
+  },
+  "finished_utc": "2026-09-30T21:21:53.487189+00:00",
+  "mode": "research_audio",
+  "run_id": "20260930T212138961785Z-d0ec480327394cb7b608d5ea834ea781",
+  "scene": "D:\\ov\\LLM-PDA-Simulator\\scenes\\highway_v4_physics.usda",
+  "schema": "llm_pda_task_0023_kit_qa_v1",
+  "status": "FAIL"
+}
