@@ -58,6 +58,133 @@ class FrozenWarning:
         }
 
 
+EXECUTION_MODES = frozenset({"PREPARED", "LIVE_EXTERNAL"})
+
+
+@dataclass(frozen=True)
+class WarningRevision:
+    artifact: FrozenWarning
+    number: int
+    parent_plan_digest: str | None = None
+    update_correlation_id: str | None = None
+    request_digest: str | None = None
+    disclosure_digest: str | None = None
+    sample_manifest_digest: str | None = None
+
+    def audit(self):
+        return {**self.artifact.audit(), "revision": self.number,
+                "parent_plan_digest": self.parent_plan_digest,
+                "update_correlation_id": self.update_correlation_id,
+                "update_request_digest": self.request_digest,
+                "update_disclosure_digest": self.disclosure_digest,
+                "update_sample_manifest_digest": self.sample_manifest_digest}
+
+
+class RunningWarningSlot:
+    """Owner-thread slot; each revision stores canonical immutable bytes."""
+
+    def __init__(self, original: FrozenWarning, trial_identity):
+        if not isinstance(original, FrozenWarning):
+            raise ValueError("A prepared warning artifact is required.")
+        original.plan_copy()
+        original.input_copy()
+        self.original = WarningRevision(original, 0)
+        self.current = self.original
+        self.trial_identity = tuple(trial_identity)
+        self.accepting_updates = True
+        self.pending_correlation_id = None
+        self.last_update_outcome = "none_requested"
+
+    def close_at_tor(self):
+        if not self.accepting_updates:
+            return False
+        self.accepting_updates = False
+        if self.pending_correlation_id is not None:
+            self.last_update_outcome = "pending_at_tor"
+        return True
+
+    def restore_original(self):
+        self.current = self.original
+        self.accepting_updates = True
+        self.pending_correlation_id = None
+        self.last_update_outcome = "none_requested"
+
+    def replace(self, plan, *, condition, available_provider_ids, parent_digest,
+                correlation_id, request_digest, disclosure_digest, sample_manifest_digest):
+        if (not self.accepting_updates or self.pending_correlation_id != correlation_id
+                or self.current.artifact.plan_digest != parent_digest):
+            raise RuntimeError("Warning update ownership or parent revision is stale.")
+        validator = WarningPreparation()
+        generation = validator.begin(self.original.artifact.input_copy())
+        if not validator.finish(generation, plan, condition, available_provider_ids, correlation_id):
+            raise ValueError("Warning replacement is incomplete or invalid.")
+        validated = validator.prepared_warning()
+        artifact = FrozenWarning(
+            validated.plan_bytes, self.original.artifact.inputs_bytes,
+            validated.plan_digest, self.original.artifact.inputs_digest,
+            validated.prepared_utc, self.original.artifact.generation, correlation_id,
+        )
+        self.current = WarningRevision(
+            artifact, self.current.number + 1, parent_digest, correlation_id,
+            request_digest, disclosure_digest, sample_manifest_digest,
+        )
+        self.pending_correlation_id = None
+        self.last_update_outcome = "replace"
+        return self.current
+
+
+def audit_warning_execution(revision, plan, hmi_record=None, failure_reason=None):
+    """Compare the exact HMI input and reported backends with a frozen revision."""
+    expected = revision.artifact.plan_digest
+    try:
+        input_digest = canonical_digest(plan)
+    except (TypeError, ValueError):
+        input_digest = None
+    record = hmi_record if isinstance(hmi_record, dict) else {}
+    try:
+        returned_digest = canonical_digest(record.get("warning_plan"))
+    except (TypeError, ValueError):
+        returned_digest = None
+    digest_match = input_digest == expected
+    returned_match = returned_digest == input_digest
+    modalities = plan.get("modalities", {}) if isinstance(plan, dict) else {}
+    message = plan.get("message", {}) if isinstance(plan, dict) else {}
+    requested = []
+    if plan.get("enabled") if isinstance(plan, dict) else False:
+        if modalities.get("visual_text", {}).get("enabled") and message.get("enabled"):
+            requested.append("visual_text")
+        if modalities.get("approved_audio", {}).get("enabled"):
+            requested.append("approved_audio")
+        elif modalities.get("auditory_tone", {}).get("enabled"):
+            requested.append("auditory_tone")
+        if modalities.get("tactile", {}).get("enabled"):
+            requested.append("tactile")
+    backend = record.get("backend_status") if isinstance(record.get("backend_status"), dict) else {}
+    backend_complete = all(backend.get(name) is True for name in requested)
+    if failure_reason:
+        outcome = "failed"
+        reason = str(failure_reason)[:160]
+    elif not digest_match or not returned_match:
+        outcome, reason = "failed", "plan_digest_mismatch"
+    elif not isinstance(plan, dict) or not plan.get("enabled", False):
+        outcome, reason = "not_applicable", None
+    elif not requested:
+        outcome, reason = "incomplete", "no_backend_requested"
+    elif not backend_complete:
+        outcome, reason = "incomplete", "backend_incomplete"
+    else:
+        outcome, reason = "execution_complete", None
+    return {"execution_outcome": outcome, "failure_reason": reason,
+            "sealed_plan_digest": expected, "hmi_input_digest": input_digest,
+            "hmi_returned_plan_digest": returned_digest,
+            "input_digest_matches_seal": digest_match,
+            "returned_plan_matches_input": returned_match,
+            "requested_backends": requested,
+            "backend_status": {name: backend.get(name) for name in requested},
+            "revision": revision.number,
+            "parent_plan_digest": revision.parent_plan_digest}
+
+
 class WarningPreparation:
     def __init__(self):
         self.generation = 0

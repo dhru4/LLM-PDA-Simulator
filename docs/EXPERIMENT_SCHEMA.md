@@ -98,6 +98,14 @@ without truncating the disclosure. See `docs/EXTERNAL_LLM_PIPELINE.md`.
 binding/library, captured preparation context, or provider policy invalidates the artifact. Fixed and
 disabled plans use the same freeze and TOR execution boundary without opening a pretrial event file.
 
+Warning execution mode is an operator runtime choice, independent of the saved Scenario and Condition schemas:
+`PREPARED` (default) or explicitly selected `LIVE_EXTERNAL`. In prepared mode START seals revision 0 after
+current-input validation. A running research trial may optionally request selected-traffic reevaluation using
+the existing Condition authorization scopes and binding. Its exact typed response is `keep` or `replace` with
+approved stimulus IDs. A valid replacement becomes a new immutable revision before TOR; otherwise the last
+valid revision remains. TOR executes the frozen current revision and logs its digest and actual HMI backend
+outcome. The update request is not a Scenario event and adds no fixed timing, study assignment, or wording.
+
 ## Logging principle
 
 Record both the selected Condition snapshot and the actual WarningPlan/HMI execution

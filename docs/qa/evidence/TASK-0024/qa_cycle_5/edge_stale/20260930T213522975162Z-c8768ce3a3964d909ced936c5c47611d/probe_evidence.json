@@ -1,0 +1,173 @@
+{
+  "checks": [
+    {
+      "name": "scene_open",
+      "observed": true,
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:35:29.081520+00:00"
+    },
+    {
+      "name": "first_usd_frame_ready",
+      "observed": {
+        "elapsed_s": 7.90599999999904,
+        "stage_open": true,
+        "status": "READY",
+        "timeout_s": 30.0
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:35:36.975435+00:00"
+    },
+    {
+      "name": "trial_loaded_idle",
+      "observed": {
+        "errors": [],
+        "ok": true,
+        "warnings": []
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:35:37.061977+00:00"
+    },
+    {
+      "name": "initial_not_prepared",
+      "observed": {
+        "generation": 0,
+        "reason": null,
+        "status": "NOT_PREPARED"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:35:37.061977+00:00"
+    },
+    {
+      "name": "unprepared_start_rejected",
+      "observed": {
+        "generation": 0,
+        "reason": null,
+        "status": "NOT_PREPARED"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:35:37.062979+00:00"
+    },
+    {
+      "name": "edge_initial_fixed_prepared",
+      "observed": {
+        "condition_digest": "61321dc1365376ee59e965d5886dde1dd70f75ebca1d7b5d90b54a75bbb73428",
+        "correlation_id": null,
+        "delivery_stimulus_id": null,
+        "generation": 1,
+        "inputs_digest": "d86c846b17e8a612a37e8da5c9bb66b8da63ce82a3f070c5bed6c9821d54bc57",
+        "library_digest": null,
+        "message_stimulus_id": null,
+        "plan_digest": "bf8cf34e4b5c187aa637b934ef582b7eeded46a6bd5aa3e0cc78d91569d9b4ea",
+        "preparation_context_digest": "35d3e5a85447596ff0762e5c4491fbe3c6f734f0cb506a6cee2eb9d98e59571a",
+        "preparation_status": "PREPARED",
+        "prepared_utc": "2026-09-30T21:35:37.064+00:00",
+        "profile_digest": null,
+        "provider_policy_digest": null,
+        "reason": null,
+        "requested_scopes": {
+          "delivery": false,
+          "message": false
+        },
+        "scenario_digest": "025f4e88bd64883a2a8fdecc5104593bd7df9ecc60180f1332dc07653c5044c1",
+        "status": "PREPARED"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:35:37.065482+00:00"
+    },
+    {
+      "name": "changed_condition_stale_and_start_blocked",
+      "observed": {
+        "generation": 2,
+        "reason": "preparation_inputs_changed",
+        "status": "STALE"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:35:37.066482+00:00"
+    },
+    {
+      "name": "explicit_reprepare_after_condition_change",
+      "observed": {
+        "condition_digest": "61321dc1365376ee59e965d5886dde1dd70f75ebca1d7b5d90b54a75bbb73428",
+        "correlation_id": null,
+        "delivery_stimulus_id": null,
+        "generation": 3,
+        "inputs_digest": "d86c846b17e8a612a37e8da5c9bb66b8da63ce82a3f070c5bed6c9821d54bc57",
+        "library_digest": null,
+        "message_stimulus_id": null,
+        "plan_digest": "e6aa3e76df6ed4484c0d52cc68a9bc2dba6e754fd6dfd3e138cd3663a41251d2",
+        "preparation_context_digest": "35d3e5a85447596ff0762e5c4491fbe3c6f734f0cb506a6cee2eb9d98e59571a",
+        "preparation_status": "PREPARED",
+        "prepared_utc": "2026-09-30T21:35:37.067+00:00",
+        "profile_digest": null,
+        "provider_policy_digest": null,
+        "reason": null,
+        "requested_scopes": {
+          "delivery": false,
+          "message": false
+        },
+        "scenario_digest": "025f4e88bd64883a2a8fdecc5104593bd7df9ecc60180f1332dc07653c5044c1",
+        "status": "PREPARED"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:35:37.069482+00:00"
+    },
+    {
+      "name": "changed_profile_stale_and_start_blocked",
+      "observed": {
+        "generation": 4,
+        "reason": "profile_changed",
+        "status": "STALE"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:35:37.069982+00:00"
+    },
+    {
+      "name": "explicit_reprepare_after_profile_change",
+      "observed": {
+        "condition_digest": "61321dc1365376ee59e965d5886dde1dd70f75ebca1d7b5d90b54a75bbb73428",
+        "correlation_id": null,
+        "delivery_stimulus_id": null,
+        "generation": 5,
+        "inputs_digest": "1961b93240514ec2934afa076d9ac22f55d56e311364444c51f028284337459e",
+        "library_digest": null,
+        "message_stimulus_id": null,
+        "plan_digest": "19e9d243cfaff667adf67010b87bf2c578ac86401301d6d20c57b1f05e90f452",
+        "preparation_context_digest": "35d3e5a85447596ff0762e5c4491fbe3c6f734f0cb506a6cee2eb9d98e59571a",
+        "preparation_status": "PREPARED",
+        "prepared_utc": "2026-09-30T21:35:37.070+00:00",
+        "profile_digest": "a3dcc986491140b8e492b78c74af4764922c67fc5f3460760c93be0d78cbc6fe",
+        "provider_policy_digest": null,
+        "reason": null,
+        "requested_scopes": {
+          "delivery": false,
+          "message": false
+        },
+        "scenario_digest": "025f4e88bd64883a2a8fdecc5104593bd7df9ecc60180f1332dc07653c5044c1",
+        "status": "PREPARED"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:35:37.072983+00:00"
+    },
+    {
+      "name": "changed_scenario_stale_and_start_blocked",
+      "observed": {
+        "generation": 6,
+        "reason": "preparation_inputs_changed",
+        "status": "STALE"
+      },
+      "status": "FAIL",
+      "timestamp_utc": "2026-09-30T21:35:37.073984+00:00"
+    }
+  ],
+  "exception": {
+    "message": "changed_scenario_stale_and_start_blocked: {'status': 'STALE', 'generation': 6, 'reason': 'preparation_inputs_changed'}",
+    "traceback": "Traceback (most recent call last):\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0024/qa_cycle_5/task_0024_remaining_probe.py\", line 354, in run\n    record(evidence, \"changed_scenario_stale_and_start_blocked\",\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0024/qa_cycle_5/task_0024_remaining_probe.py\", line 25, in record\n    raise AssertionError(f\"{name}: {observed!r}\")\nAssertionError: changed_scenario_stale_and_start_blocked: {'status': 'STALE', 'generation': 6, 'reason': 'preparation_inputs_changed'}\n",
+    "type": "AssertionError"
+  },
+  "finished_utc": "2026-09-30T21:35:37.269076+00:00",
+  "mode": "edge_stale",
+  "run_id": "20260930T213522975162Z-c8768ce3a3964d909ced936c5c47611d",
+  "scene": "D:\\ov\\LLM-PDA-Simulator\\scenes\\highway_v4_physics.usda",
+  "schema": "llm_pda_task_0023_kit_qa_v1",
+  "status": "FAIL"
+}

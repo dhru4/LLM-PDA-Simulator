@@ -1,0 +1,442 @@
+{
+  "checks": [
+    {
+      "name": "scene_open",
+      "observed": true,
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:13:09.117498+00:00"
+    },
+    {
+      "name": "first_usd_frame_ready",
+      "observed": {
+        "elapsed_s": 7.764999999999418,
+        "stage_open": true,
+        "status": "READY",
+        "timeout_s": 30.0
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:13:16.889597+00:00"
+    },
+    {
+      "name": "trial_loaded_idle",
+      "observed": {
+        "errors": [],
+        "ok": true,
+        "warnings": []
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:13:16.977138+00:00"
+    },
+    {
+      "name": "initial_not_prepared",
+      "observed": {
+        "generation": 0,
+        "reason": null,
+        "status": "NOT_PREPARED"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:13:16.977138+00:00"
+    },
+    {
+      "name": "live_mode_does_not_require_preparation",
+      "observed": {
+        "generation": 0,
+        "reason": null,
+        "status": "NOT_PREPARED"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:13:16.978139+00:00"
+    },
+    {
+      "name": "live_start_no_prepared_slot",
+      "observed": "LIVE_EXTERNAL",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:13:17.042667+00:00"
+    },
+    {
+      "name": "live_tor_submits_only_in_live_mode",
+      "observed": {
+        "authority": {
+          "accelerator": 0.0,
+          "brake": 0.0,
+          "brake0": 0.0,
+          "brake1": 0.0,
+          "handbrake": 0.0,
+          "steer": 0.0,
+          "steer_left": 0.0,
+          "steer_right": 0.0
+        },
+        "calls": 1
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:13:17.055669+00:00"
+    },
+    {
+      "name": "live_completion_logged_without_prepared_fallback",
+      "observed": {
+        "warning_count": 1,
+        "warning_execution": {
+          "mode": "LIVE_EXTERNAL"
+        }
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:13:17.170219+00:00"
+    }
+  ],
+  "finished_utc": "2026-09-30T21:13:17.366798+00:00",
+  "mode": "live",
+  "preparation_perception": {
+    "ego": {
+      "heading_deg": 0.0,
+      "lane": "center",
+      "lateral_speed_mps": 0.0,
+      "longitudinal_speed_mps": 0.0,
+      "motion_valid": false,
+      "position_m": {
+        "x": 0.0,
+        "z": 0.0
+      },
+      "speed_mph": 0.0,
+      "speed_mps": 0.0
+    },
+    "lane_context": {
+      "center": {
+        "front": {
+          "closing_speed_mps": null,
+          "id": "CenterFrontVehicle",
+          "lane": "center",
+          "lateral_speed_mps": 0.0,
+          "longitudinal_gap_m": 40.0,
+          "longitudinal_speed_mps": 0.0,
+          "motion_valid": false,
+          "position_m": {
+            "x": 0.0,
+            "z": 44.2
+          },
+          "relation": "ahead",
+          "relative_longitudinal_position_m": 44.2,
+          "same_lane_as_ego": true,
+          "speed_mph": 0.0,
+          "speed_mps": 0.0,
+          "ttc_s": null
+        },
+        "front_closing_speed_mps": null,
+        "front_gap_m": 40.0,
+        "front_ttc_s": null,
+        "rear": null,
+        "rear_closing_speed_mps": null,
+        "rear_gap_m": null,
+        "rear_ttc_s": null
+      },
+      "left": {
+        "front": {
+          "closing_speed_mps": null,
+          "id": "LeftFrontVehicle",
+          "lane": "left",
+          "lateral_speed_mps": 0.0,
+          "longitudinal_gap_m": 35.0,
+          "longitudinal_speed_mps": 0.0,
+          "motion_valid": false,
+          "position_m": {
+            "x": -3.5,
+            "z": 39.2
+          },
+          "relation": "ahead",
+          "relative_longitudinal_position_m": 39.2,
+          "same_lane_as_ego": false,
+          "speed_mph": 0.0,
+          "speed_mps": 0.0,
+          "ttc_s": null
+        },
+        "front_closing_speed_mps": null,
+        "front_gap_m": 35.0,
+        "front_ttc_s": null,
+        "rear": {
+          "closing_speed_mps": null,
+          "id": "LeftRearVehicle",
+          "lane": "left",
+          "lateral_speed_mps": 0.0,
+          "longitudinal_gap_m": 35.0,
+          "longitudinal_speed_mps": 0.0,
+          "motion_valid": false,
+          "position_m": {
+            "x": -3.5,
+            "z": -39.2
+          },
+          "relation": "behind",
+          "relative_longitudinal_position_m": -39.2,
+          "same_lane_as_ego": false,
+          "speed_mph": 0.0,
+          "speed_mps": 0.0,
+          "ttc_s": null
+        },
+        "rear_closing_speed_mps": null,
+        "rear_gap_m": 35.0,
+        "rear_ttc_s": null
+      },
+      "right": {
+        "front": {
+          "closing_speed_mps": null,
+          "id": "RightFrontVehicle",
+          "lane": "right",
+          "lateral_speed_mps": 0.0,
+          "longitudinal_gap_m": 42.0,
+          "longitudinal_speed_mps": 0.0,
+          "motion_valid": false,
+          "position_m": {
+            "x": 3.5,
+            "z": 46.2
+          },
+          "relation": "ahead",
+          "relative_longitudinal_position_m": 46.2,
+          "same_lane_as_ego": false,
+          "speed_mph": 0.0,
+          "speed_mps": 0.0,
+          "ttc_s": null
+        },
+        "front_closing_speed_mps": null,
+        "front_gap_m": 42.0,
+        "front_ttc_s": null,
+        "rear": {
+          "closing_speed_mps": null,
+          "id": "RightRearVehicle",
+          "lane": "right",
+          "lateral_speed_mps": 0.0,
+          "longitudinal_gap_m": 38.0,
+          "longitudinal_speed_mps": 0.0,
+          "motion_valid": false,
+          "position_m": {
+            "x": 3.5,
+            "z": -42.2
+          },
+          "relation": "behind",
+          "relative_longitudinal_position_m": -42.2,
+          "same_lane_as_ego": false,
+          "speed_mph": 0.0,
+          "speed_mps": 0.0,
+          "ttc_s": null
+        },
+        "rear_closing_speed_mps": null,
+        "rear_gap_m": 38.0,
+        "rear_ttc_s": null
+      }
+    },
+    "nearest_front": {
+      "center": {
+        "closing_speed_mps": null,
+        "id": "CenterFrontVehicle",
+        "lane": "center",
+        "lateral_speed_mps": 0.0,
+        "longitudinal_gap_m": 40.0,
+        "longitudinal_speed_mps": 0.0,
+        "motion_valid": false,
+        "position_m": {
+          "x": 0.0,
+          "z": 44.2
+        },
+        "relation": "ahead",
+        "relative_longitudinal_position_m": 44.2,
+        "same_lane_as_ego": true,
+        "speed_mph": 0.0,
+        "speed_mps": 0.0,
+        "ttc_s": null
+      },
+      "left": {
+        "closing_speed_mps": null,
+        "id": "LeftFrontVehicle",
+        "lane": "left",
+        "lateral_speed_mps": 0.0,
+        "longitudinal_gap_m": 35.0,
+        "longitudinal_speed_mps": 0.0,
+        "motion_valid": false,
+        "position_m": {
+          "x": -3.5,
+          "z": 39.2
+        },
+        "relation": "ahead",
+        "relative_longitudinal_position_m": 39.2,
+        "same_lane_as_ego": false,
+        "speed_mph": 0.0,
+        "speed_mps": 0.0,
+        "ttc_s": null
+      },
+      "right": {
+        "closing_speed_mps": null,
+        "id": "RightFrontVehicle",
+        "lane": "right",
+        "lateral_speed_mps": 0.0,
+        "longitudinal_gap_m": 42.0,
+        "longitudinal_speed_mps": 0.0,
+        "motion_valid": false,
+        "position_m": {
+          "x": 3.5,
+          "z": 46.2
+        },
+        "relation": "ahead",
+        "relative_longitudinal_position_m": 46.2,
+        "same_lane_as_ego": false,
+        "speed_mph": 0.0,
+        "speed_mps": 0.0,
+        "ttc_s": null
+      }
+    },
+    "nearest_rear": {
+      "center": null,
+      "left": {
+        "closing_speed_mps": null,
+        "id": "LeftRearVehicle",
+        "lane": "left",
+        "lateral_speed_mps": 0.0,
+        "longitudinal_gap_m": 35.0,
+        "longitudinal_speed_mps": 0.0,
+        "motion_valid": false,
+        "position_m": {
+          "x": -3.5,
+          "z": -39.2
+        },
+        "relation": "behind",
+        "relative_longitudinal_position_m": -39.2,
+        "same_lane_as_ego": false,
+        "speed_mph": 0.0,
+        "speed_mps": 0.0,
+        "ttc_s": null
+      },
+      "right": {
+        "closing_speed_mps": null,
+        "id": "RightRearVehicle",
+        "lane": "right",
+        "lateral_speed_mps": 0.0,
+        "longitudinal_gap_m": 38.0,
+        "longitudinal_speed_mps": 0.0,
+        "motion_valid": false,
+        "position_m": {
+          "x": 3.5,
+          "z": -42.2
+        },
+        "relation": "behind",
+        "relative_longitudinal_position_m": -42.2,
+        "same_lane_as_ego": false,
+        "speed_mph": 0.0,
+        "speed_mps": 0.0,
+        "ttc_s": null
+      }
+    },
+    "primary_front_hazard": {
+      "closing_speed_mps": null,
+      "gap_m": 40.0,
+      "lane": "center",
+      "ttc_s": null,
+      "vehicle_id": "CenterFrontVehicle"
+    },
+    "road": {
+      "distance_to_end_m": 500.0,
+      "end_z_m": 500.0,
+      "start_z_m": -100.0,
+      "status": "on_road"
+    },
+    "schema": "llmpda_perception_v4",
+    "simulation_time_s": 0.0,
+    "source": "integrated_from_perception_v3",
+    "traffic": [
+      {
+        "closing_speed_mps": null,
+        "id": "CenterFrontVehicle",
+        "lane": "center",
+        "lateral_speed_mps": 0.0,
+        "longitudinal_gap_m": 40.0,
+        "longitudinal_speed_mps": 0.0,
+        "motion_valid": false,
+        "position_m": {
+          "x": 0.0,
+          "z": 44.2
+        },
+        "relation": "ahead",
+        "relative_longitudinal_position_m": 44.2,
+        "same_lane_as_ego": true,
+        "speed_mph": 0.0,
+        "speed_mps": 0.0,
+        "ttc_s": null
+      },
+      {
+        "closing_speed_mps": null,
+        "id": "LeftFrontVehicle",
+        "lane": "left",
+        "lateral_speed_mps": 0.0,
+        "longitudinal_gap_m": 35.0,
+        "longitudinal_speed_mps": 0.0,
+        "motion_valid": false,
+        "position_m": {
+          "x": -3.5,
+          "z": 39.2
+        },
+        "relation": "ahead",
+        "relative_longitudinal_position_m": 39.2,
+        "same_lane_as_ego": false,
+        "speed_mph": 0.0,
+        "speed_mps": 0.0,
+        "ttc_s": null
+      },
+      {
+        "closing_speed_mps": null,
+        "id": "LeftRearVehicle",
+        "lane": "left",
+        "lateral_speed_mps": 0.0,
+        "longitudinal_gap_m": 35.0,
+        "longitudinal_speed_mps": 0.0,
+        "motion_valid": false,
+        "position_m": {
+          "x": -3.5,
+          "z": -39.2
+        },
+        "relation": "behind",
+        "relative_longitudinal_position_m": -39.2,
+        "same_lane_as_ego": false,
+        "speed_mph": 0.0,
+        "speed_mps": 0.0,
+        "ttc_s": null
+      },
+      {
+        "closing_speed_mps": null,
+        "id": "RightFrontVehicle",
+        "lane": "right",
+        "lateral_speed_mps": 0.0,
+        "longitudinal_gap_m": 42.0,
+        "longitudinal_speed_mps": 0.0,
+        "motion_valid": false,
+        "position_m": {
+          "x": 3.5,
+          "z": 46.2
+        },
+        "relation": "ahead",
+        "relative_longitudinal_position_m": 46.2,
+        "same_lane_as_ego": false,
+        "speed_mph": 0.0,
+        "speed_mps": 0.0,
+        "ttc_s": null
+      },
+      {
+        "closing_speed_mps": null,
+        "id": "RightRearVehicle",
+        "lane": "right",
+        "lateral_speed_mps": 0.0,
+        "longitudinal_gap_m": 38.0,
+        "longitudinal_speed_mps": 0.0,
+        "motion_valid": false,
+        "position_m": {
+          "x": 3.5,
+          "z": -42.2
+        },
+        "relation": "behind",
+        "relative_longitudinal_position_m": -42.2,
+        "same_lane_as_ego": false,
+        "speed_mph": 0.0,
+        "speed_mps": 0.0,
+        "ttc_s": null
+      }
+    ]
+  },
+  "run_id": "20260930T211302820403Z-416723fd9fc845969ffe7075a45ae156",
+  "scene": "D:\\ov\\LLM-PDA-Simulator\\scenes\\highway_v4_physics.usda",
+  "schema": "llm_pda_task_0023_kit_qa_v1",
+  "status": "PASS"
+}

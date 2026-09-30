@@ -1,0 +1,764 @@
+{
+  "checks": [
+    {
+      "name": "scene_open",
+      "observed": true,
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:30:43.592952+00:00"
+    },
+    {
+      "name": "first_usd_frame_ready",
+      "observed": {
+        "elapsed_s": 8.312999999998283,
+        "stage_open": true,
+        "status": "READY",
+        "timeout_s": 30.0
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:30:51.910164+00:00"
+    },
+    {
+      "name": "trial_loaded_idle",
+      "observed": {
+        "errors": [],
+        "ok": true,
+        "warnings": []
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:30:52.083237+00:00"
+    },
+    {
+      "name": "initial_not_prepared",
+      "observed": {
+        "generation": 0,
+        "reason": null,
+        "status": "NOT_PREPARED"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:30:52.083237+00:00"
+    },
+    {
+      "name": "synthetic_audio_in_qa_package_root",
+      "observed": {
+        "expected_package": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0024\\qa_cycle_5\\isolated\\llm_pda.simulator",
+        "module": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0024\\qa_cycle_5\\isolated\\llm_pda.simulator\\llm_pda_simulator\\warning_stimuli.py",
+        "stimulus_root": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0024\\qa_cycle_5\\isolated\\llm_pda.simulator\\stimuli"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:30:52.085240+00:00"
+    },
+    {
+      "name": "preparation_does_not_start_timeline",
+      "observed": {
+        "generation": 1,
+        "reason": null,
+        "status": "PREPARING"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:30:52.179767+00:00"
+    },
+    {
+      "name": "external_preparing",
+      "observed": {
+        "generation": 1,
+        "reason": null,
+        "status": "PREPARING"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:30:52.179767+00:00"
+    },
+    {
+      "name": "request_before_start",
+      "observed": {
+        "calls": 1
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:30:52.179767+00:00"
+    },
+    {
+      "name": "disclosure_durable_before_submit",
+      "observed": {
+        "details": {
+          "correlation_id": "f26007fff28a415a8e2d681b1b117d02",
+          "disclosure_digest": "504236419eef1e455ab47402d27a4dd19ba4570ded4bb9a1933088e24643343f",
+          "observations": {
+            "sim.ego.v1": {
+              "fields": [
+                "lane",
+                "speed_mps"
+              ],
+              "sample_digest": "2058320f60750a68c996b5161e1642f4c4dccdfb98b07d9cd8def42ab6313a34",
+              "schema": "llm_pda_observation_ego_v1",
+              "simulation_time_s": 0.0,
+              "source_sequence": 1,
+              "values": {
+                "lane": "center",
+                "speed_mps": 0.0
+              }
+            }
+          },
+          "request_digest": "8faa32ca292d32d3ac1b9b3cbbdb47131e0d944a58daa9831646bda82885aa0f",
+          "schema": "llm_pda_research_disclosure_v1"
+        },
+        "event_type": "research_disclosure",
+        "trial_time_s": 0.0,
+        "wall_time_utc": "2026-09-30T21:30:52.148+00:00"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:30:52.179767+00:00"
+    },
+    {
+      "name": "start_blocked_while_preparing",
+      "observed": {
+        "generation": 1,
+        "reason": null,
+        "status": "PREPARING"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:30:52.220281+00:00"
+    },
+    {
+      "name": "prepared_before_start",
+      "observed": {
+        "condition_digest": "bae8a9cdd45d83d8e79691e6449019efe0e210d29d9f2aff3ae46aae1bbd83ee",
+        "correlation_id": "f26007fff28a415a8e2d681b1b117d02",
+        "delivery_stimulus_id": "tone",
+        "generation": 1,
+        "inputs_digest": "a4491e013e577aa8dc68106c676ce5445d727a394a55a9d85293cc6cfa61dacd",
+        "library_digest": "424bd5219908d7c7690375647920bf33678ecbff4a9394a94a625a7a8c8c7215",
+        "message_stimulus_id": "qa_message",
+        "plan_digest": "7b1042bbe0b4592902261dc36aceed14a98f05affa57fb0aa45597e487bf6469",
+        "preparation_context_digest": "35d3e5a85447596ff0762e5c4491fbe3c6f734f0cb506a6cee2eb9d98e59571a",
+        "preparation_status": "PREPARED",
+        "prepared_utc": "2026-09-30T21:30:52.280+00:00",
+        "profile_digest": null,
+        "provider_policy_digest": "86713769495069b02f0e7aae8163af7fdade42d18ee902ef74048d27a5c517e3",
+        "reason": null,
+        "requested_scopes": {
+          "delivery": true,
+          "message": false
+        },
+        "scenario_digest": "025f4e88bd64883a2a8fdecc5104593bd7df9ecc60180f1332dc07653c5044c1",
+        "status": "PREPARED"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:30:52.318316+00:00"
+    },
+    {
+      "name": "canonical_frozen_digest",
+      "observed": {
+        "condition_digest": "bae8a9cdd45d83d8e79691e6449019efe0e210d29d9f2aff3ae46aae1bbd83ee",
+        "correlation_id": "f26007fff28a415a8e2d681b1b117d02",
+        "delivery_stimulus_id": "tone",
+        "generation": 1,
+        "inputs_digest": "a4491e013e577aa8dc68106c676ce5445d727a394a55a9d85293cc6cfa61dacd",
+        "library_digest": "424bd5219908d7c7690375647920bf33678ecbff4a9394a94a625a7a8c8c7215",
+        "message_stimulus_id": "qa_message",
+        "plan_digest": "7b1042bbe0b4592902261dc36aceed14a98f05affa57fb0aa45597e487bf6469",
+        "preparation_context_digest": "35d3e5a85447596ff0762e5c4491fbe3c6f734f0cb506a6cee2eb9d98e59571a",
+        "preparation_status": "PREPARED",
+        "prepared_utc": "2026-09-30T21:30:52.280+00:00",
+        "profile_digest": null,
+        "provider_policy_digest": "86713769495069b02f0e7aae8163af7fdade42d18ee902ef74048d27a5c517e3",
+        "requested_scopes": {
+          "delivery": true,
+          "message": false
+        },
+        "scenario_digest": "025f4e88bd64883a2a8fdecc5104593bd7df9ecc60180f1332dc07653c5044c1"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:30:52.338824+00:00"
+    },
+    {
+      "name": "returned_copy_isolated",
+      "observed": "Synthetic warning test cue.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:30:52.338824+00:00"
+    },
+    {
+      "name": "external_prepared_message",
+      "observed": "Synthetic warning test cue.",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:30:52.339324+00:00"
+    },
+    {
+      "name": "approved_id_and_library_frozen",
+      "observed": {
+        "condition_digest": "bae8a9cdd45d83d8e79691e6449019efe0e210d29d9f2aff3ae46aae1bbd83ee",
+        "correlation_id": "f26007fff28a415a8e2d681b1b117d02",
+        "delivery_stimulus_id": "tone",
+        "generation": 1,
+        "inputs_digest": "a4491e013e577aa8dc68106c676ce5445d727a394a55a9d85293cc6cfa61dacd",
+        "library_digest": "424bd5219908d7c7690375647920bf33678ecbff4a9394a94a625a7a8c8c7215",
+        "message_stimulus_id": "qa_message",
+        "plan_digest": "7b1042bbe0b4592902261dc36aceed14a98f05affa57fb0aa45597e487bf6469",
+        "preparation_context_digest": "35d3e5a85447596ff0762e5c4491fbe3c6f734f0cb506a6cee2eb9d98e59571a",
+        "preparation_status": "PREPARED",
+        "prepared_utc": "2026-09-30T21:30:52.280+00:00",
+        "profile_digest": null,
+        "provider_policy_digest": "86713769495069b02f0e7aae8163af7fdade42d18ee902ef74048d27a5c517e3",
+        "requested_scopes": {
+          "delivery": true,
+          "message": false
+        },
+        "scenario_digest": "025f4e88bd64883a2a8fdecc5104593bd7df9ecc60180f1332dc07653c5044c1"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:30:52.339324+00:00"
+    },
+    {
+      "name": "request_excludes_identity",
+      "observed": 1929,
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:30:52.339824+00:00"
+    },
+    {
+      "name": "selected_pretrial_ego_values_frozen",
+      "observed": {
+        "schema": "llm_pda_observation_ego_v1",
+        "simulation_time_s": 0.0,
+        "source_sequence": 1,
+        "values": {
+          "lane": "center",
+          "speed_mps": 0.0
+        }
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:30:52.339824+00:00"
+    },
+    {
+      "name": "start_adopts_plan",
+      "observed": {
+        "condition_digest": "bae8a9cdd45d83d8e79691e6449019efe0e210d29d9f2aff3ae46aae1bbd83ee",
+        "correlation_id": "f26007fff28a415a8e2d681b1b117d02",
+        "delivery_stimulus_id": "tone",
+        "generation": 1,
+        "inputs_digest": "a4491e013e577aa8dc68106c676ce5445d727a394a55a9d85293cc6cfa61dacd",
+        "library_digest": "424bd5219908d7c7690375647920bf33678ecbff4a9394a94a625a7a8c8c7215",
+        "message_stimulus_id": "qa_message",
+        "plan_digest": "7b1042bbe0b4592902261dc36aceed14a98f05affa57fb0aa45597e487bf6469",
+        "preparation_context_digest": "35d3e5a85447596ff0762e5c4491fbe3c6f734f0cb506a6cee2eb9d98e59571a",
+        "preparation_status": "PREPARED",
+        "prepared_utc": "2026-09-30T21:30:52.280+00:00",
+        "profile_digest": null,
+        "provider_policy_digest": "86713769495069b02f0e7aae8163af7fdade42d18ee902ef74048d27a5c517e3",
+        "reason": null,
+        "requested_scopes": {
+          "delivery": true,
+          "message": false
+        },
+        "scenario_digest": "025f4e88bd64883a2a8fdecc5104593bd7df9ecc60180f1332dc07653c5044c1",
+        "status": "PREPARED"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:30:52.547395+00:00"
+    },
+    {
+      "name": "start_adopts_disclosure_file",
+      "observed": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0024\\qa_cycle_5\\research_audio\\20260930T213037194136Z-36423196b0e6415aacbc8cadb2cd4a87\\participant_data\\QA23\\20260930T213037194136Z-36423196b0e6415aacbc8cadb2cd4a87\\trial_001_external_qa_task23_task0023_qa_pretrial_events.json",
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:30:52.547395+00:00"
+    },
+    {
+      "name": "tor_executes_frozen_plan_without_request",
+      "observed": {
+        "calls": 1,
+        "digest": "7b1042bbe0b4592902261dc36aceed14a98f05affa57fb0aa45597e487bf6469"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:30:52.571904+00:00"
+    },
+    {
+      "name": "one_truthful_warning_execution_logged",
+      "observed": {
+        "count": 1,
+        "hmi": {
+          "approved_audio_playback_call_succeeded": true,
+          "audio_failure_category": null,
+          "backend_status": {
+            "approved_audio": true
+          },
+          "condition_id": "external_qa_task23",
+          "intended_audio_components": [
+            "tone"
+          ],
+          "message": "Synthetic warning test cue.",
+          "message_text_rendered": false,
+          "modalities": [
+            "approved_audio"
+          ],
+          "presented": true,
+          "selected_audio_sha256": "963059a6682d16659402204d207e458a5be4adf44f49a3d6d827fdaa066b9296",
+          "source": "preparation",
+          "time_s": 0.2416,
+          "warning_plan": {
+            "condition_id": "external_qa_task23",
+            "created_utc": "2026-09-30T21:30:52.143+00:00",
+            "enabled": true,
+            "message": {
+              "enabled": true,
+              "text": "Synthetic warning test cue."
+            },
+            "modalities": {
+              "approved_audio": {
+                "components": [
+                  "tone"
+                ],
+                "enabled": true,
+                "engine": null,
+                "gap_ms": 0,
+                "order": null,
+                "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0024\\qa_cycle_5\\isolated\\llm_pda.simulator\\stimuli\\qa_fixture\\assets\\tone.wav",
+                "rate": 0,
+                "sha256": "963059a6682d16659402204d207e458a5be4adf44f49a3d6d827fdaa066b9296",
+                "voice": null,
+                "volume": 50
+              },
+              "auditory_tone": {
+                "duration_ms": 100,
+                "enabled": false,
+                "frequency_hz": 700.0,
+                "intensity": 0.5
+              },
+              "tactile": {
+                "duration_ms": 0,
+                "enabled": false,
+                "intensity": 0.0,
+                "pattern": "single"
+              },
+              "visual_text": {
+                "duration_s": 2.0,
+                "enabled": false
+              }
+            },
+            "provenance": {
+              "decision_provider": "fixed",
+              "delivery_source": "external.qa",
+              "delivery_stimulus_id": "tone",
+              "intended_audio_components": [
+                "tone"
+              ],
+              "intended_audio_gap_ms": 0,
+              "intended_audio_order": null,
+              "message_source": "research_binding",
+              "message_stimulus_id": "qa_message",
+              "personalize_delivery": true,
+              "personalize_message": false,
+              "research_binding_digest": "28ba956cb3edf03bf4f8d4532cac1ad7c9280c18ad6947449f31a64df95a461e",
+              "research_catalog_digest": "e39f620e8d18116b633553eb5f29066ab1bb71106d3cb27426f712a36eae3305",
+              "research_disclosure_digest": "504236419eef1e455ab47402d27a4dd19ba4570ded4bb9a1933088e24643343f",
+              "research_expected_artifacts": {},
+              "research_personalization_kind": "qa_opaque",
+              "research_preparation_digest": "35d3e5a85447596ff0762e5c4491fbe3c6f734f0cb506a6cee2eb9d98e59571a",
+              "research_provider_claims": {},
+              "research_request_digest": "8faa32ca292d32d3ac1b9b3cbbdb47131e0d944a58daa9831646bda82885aa0f",
+              "selected_wav_sha256": "963059a6682d16659402204d207e458a5be4adf44f49a3d6d827fdaa066b9296",
+              "selection_validated": true,
+              "stimulus_library_digest": "424bd5219908d7c7690375647920bf33678ecbff4a9394a94a625a7a8c8c7215",
+              "stimulus_library_id": "qa_fixture",
+              "stimulus_library_version": "QA-only-1"
+            },
+            "schema": "llm_pda_warning_plan_v1",
+            "simulation_time_s": 0.0,
+            "source": "preparation"
+          }
+        },
+        "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0024\\qa_cycle_5\\research_audio\\20260930T213037194136Z-36423196b0e6415aacbc8cadb2cd4a87\\participant_data\\QA23\\20260930T213037194136Z-36423196b0e6415aacbc8cadb2cd4a87\\trial_001_external_qa_task23_task0023_qa_pretrial_events.json"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:30:52.695462+00:00"
+    },
+    {
+      "name": "disclosure_preserved_and_nonoverwritten",
+      "observed": {
+        "first_event": "research_disclosure",
+        "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0024\\qa_cycle_5\\research_audio\\20260930T213037194136Z-36423196b0e6415aacbc8cadb2cd4a87\\participant_data\\QA23\\20260930T213037194136Z-36423196b0e6415aacbc8cadb2cd4a87\\trial_001_external_qa_task23_task0023_qa_pretrial_events.json"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:30:52.695462+00:00"
+    },
+    {
+      "name": "reset_retains_prepared_artifact",
+      "observed": {
+        "condition_digest": "bae8a9cdd45d83d8e79691e6449019efe0e210d29d9f2aff3ae46aae1bbd83ee",
+        "correlation_id": "f26007fff28a415a8e2d681b1b117d02",
+        "delivery_stimulus_id": "tone",
+        "generation": 1,
+        "inputs_digest": "a4491e013e577aa8dc68106c676ce5445d727a394a55a9d85293cc6cfa61dacd",
+        "library_digest": "424bd5219908d7c7690375647920bf33678ecbff4a9394a94a625a7a8c8c7215",
+        "message_stimulus_id": "qa_message",
+        "plan_digest": "7b1042bbe0b4592902261dc36aceed14a98f05affa57fb0aa45597e487bf6469",
+        "preparation_context_digest": "35d3e5a85447596ff0762e5c4491fbe3c6f734f0cb506a6cee2eb9d98e59571a",
+        "preparation_status": "PREPARED",
+        "prepared_utc": "2026-09-30T21:30:52.280+00:00",
+        "profile_digest": null,
+        "provider_policy_digest": "86713769495069b02f0e7aae8163af7fdade42d18ee902ef74048d27a5c517e3",
+        "reason": null,
+        "requested_scopes": {
+          "delivery": true,
+          "message": false
+        },
+        "scenario_digest": "025f4e88bd64883a2a8fdecc5104593bd7df9ecc60180f1332dc07653c5044c1",
+        "status": "PREPARED"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T21:30:52.744474+00:00"
+    }
+  ],
+  "finished_utc": "2026-09-30T21:30:52.945056+00:00",
+  "mode": "research_audio",
+  "preparation_perception": {
+    "ego": {
+      "heading_deg": 0.0,
+      "lane": "center",
+      "lateral_speed_mps": 0.0,
+      "longitudinal_speed_mps": 0.0,
+      "motion_valid": false,
+      "position_m": {
+        "x": 0.0,
+        "z": 0.0
+      },
+      "speed_mph": 0.0,
+      "speed_mps": 0.0
+    },
+    "lane_context": {
+      "center": {
+        "front": {
+          "closing_speed_mps": null,
+          "id": "CenterFrontVehicle",
+          "lane": "center",
+          "lateral_speed_mps": 0.0,
+          "longitudinal_gap_m": 40.0,
+          "longitudinal_speed_mps": 0.0,
+          "motion_valid": false,
+          "position_m": {
+            "x": 0.0,
+            "z": 44.2
+          },
+          "relation": "ahead",
+          "relative_longitudinal_position_m": 44.2,
+          "same_lane_as_ego": true,
+          "speed_mph": 0.0,
+          "speed_mps": 0.0,
+          "ttc_s": null
+        },
+        "front_closing_speed_mps": null,
+        "front_gap_m": 40.0,
+        "front_ttc_s": null,
+        "rear": null,
+        "rear_closing_speed_mps": null,
+        "rear_gap_m": null,
+        "rear_ttc_s": null
+      },
+      "left": {
+        "front": {
+          "closing_speed_mps": null,
+          "id": "LeftFrontVehicle",
+          "lane": "left",
+          "lateral_speed_mps": 0.0,
+          "longitudinal_gap_m": 35.0,
+          "longitudinal_speed_mps": 0.0,
+          "motion_valid": false,
+          "position_m": {
+            "x": -3.5,
+            "z": 39.2
+          },
+          "relation": "ahead",
+          "relative_longitudinal_position_m": 39.2,
+          "same_lane_as_ego": false,
+          "speed_mph": 0.0,
+          "speed_mps": 0.0,
+          "ttc_s": null
+        },
+        "front_closing_speed_mps": null,
+        "front_gap_m": 35.0,
+        "front_ttc_s": null,
+        "rear": {
+          "closing_speed_mps": null,
+          "id": "LeftRearVehicle",
+          "lane": "left",
+          "lateral_speed_mps": 0.0,
+          "longitudinal_gap_m": 35.0,
+          "longitudinal_speed_mps": 0.0,
+          "motion_valid": false,
+          "position_m": {
+            "x": -3.5,
+            "z": -39.2
+          },
+          "relation": "behind",
+          "relative_longitudinal_position_m": -39.2,
+          "same_lane_as_ego": false,
+          "speed_mph": 0.0,
+          "speed_mps": 0.0,
+          "ttc_s": null
+        },
+        "rear_closing_speed_mps": null,
+        "rear_gap_m": 35.0,
+        "rear_ttc_s": null
+      },
+      "right": {
+        "front": {
+          "closing_speed_mps": null,
+          "id": "RightFrontVehicle",
+          "lane": "right",
+          "lateral_speed_mps": 0.0,
+          "longitudinal_gap_m": 42.0,
+          "longitudinal_speed_mps": 0.0,
+          "motion_valid": false,
+          "position_m": {
+            "x": 3.5,
+            "z": 46.2
+          },
+          "relation": "ahead",
+          "relative_longitudinal_position_m": 46.2,
+          "same_lane_as_ego": false,
+          "speed_mph": 0.0,
+          "speed_mps": 0.0,
+          "ttc_s": null
+        },
+        "front_closing_speed_mps": null,
+        "front_gap_m": 42.0,
+        "front_ttc_s": null,
+        "rear": {
+          "closing_speed_mps": null,
+          "id": "RightRearVehicle",
+          "lane": "right",
+          "lateral_speed_mps": 0.0,
+          "longitudinal_gap_m": 38.0,
+          "longitudinal_speed_mps": 0.0,
+          "motion_valid": false,
+          "position_m": {
+            "x": 3.5,
+            "z": -42.2
+          },
+          "relation": "behind",
+          "relative_longitudinal_position_m": -42.2,
+          "same_lane_as_ego": false,
+          "speed_mph": 0.0,
+          "speed_mps": 0.0,
+          "ttc_s": null
+        },
+        "rear_closing_speed_mps": null,
+        "rear_gap_m": 38.0,
+        "rear_ttc_s": null
+      }
+    },
+    "nearest_front": {
+      "center": {
+        "closing_speed_mps": null,
+        "id": "CenterFrontVehicle",
+        "lane": "center",
+        "lateral_speed_mps": 0.0,
+        "longitudinal_gap_m": 40.0,
+        "longitudinal_speed_mps": 0.0,
+        "motion_valid": false,
+        "position_m": {
+          "x": 0.0,
+          "z": 44.2
+        },
+        "relation": "ahead",
+        "relative_longitudinal_position_m": 44.2,
+        "same_lane_as_ego": true,
+        "speed_mph": 0.0,
+        "speed_mps": 0.0,
+        "ttc_s": null
+      },
+      "left": {
+        "closing_speed_mps": null,
+        "id": "LeftFrontVehicle",
+        "lane": "left",
+        "lateral_speed_mps": 0.0,
+        "longitudinal_gap_m": 35.0,
+        "longitudinal_speed_mps": 0.0,
+        "motion_valid": false,
+        "position_m": {
+          "x": -3.5,
+          "z": 39.2
+        },
+        "relation": "ahead",
+        "relative_longitudinal_position_m": 39.2,
+        "same_lane_as_ego": false,
+        "speed_mph": 0.0,
+        "speed_mps": 0.0,
+        "ttc_s": null
+      },
+      "right": {
+        "closing_speed_mps": null,
+        "id": "RightFrontVehicle",
+        "lane": "right",
+        "lateral_speed_mps": 0.0,
+        "longitudinal_gap_m": 42.0,
+        "longitudinal_speed_mps": 0.0,
+        "motion_valid": false,
+        "position_m": {
+          "x": 3.5,
+          "z": 46.2
+        },
+        "relation": "ahead",
+        "relative_longitudinal_position_m": 46.2,
+        "same_lane_as_ego": false,
+        "speed_mph": 0.0,
+        "speed_mps": 0.0,
+        "ttc_s": null
+      }
+    },
+    "nearest_rear": {
+      "center": null,
+      "left": {
+        "closing_speed_mps": null,
+        "id": "LeftRearVehicle",
+        "lane": "left",
+        "lateral_speed_mps": 0.0,
+        "longitudinal_gap_m": 35.0,
+        "longitudinal_speed_mps": 0.0,
+        "motion_valid": false,
+        "position_m": {
+          "x": -3.5,
+          "z": -39.2
+        },
+        "relation": "behind",
+        "relative_longitudinal_position_m": -39.2,
+        "same_lane_as_ego": false,
+        "speed_mph": 0.0,
+        "speed_mps": 0.0,
+        "ttc_s": null
+      },
+      "right": {
+        "closing_speed_mps": null,
+        "id": "RightRearVehicle",
+        "lane": "right",
+        "lateral_speed_mps": 0.0,
+        "longitudinal_gap_m": 38.0,
+        "longitudinal_speed_mps": 0.0,
+        "motion_valid": false,
+        "position_m": {
+          "x": 3.5,
+          "z": -42.2
+        },
+        "relation": "behind",
+        "relative_longitudinal_position_m": -42.2,
+        "same_lane_as_ego": false,
+        "speed_mph": 0.0,
+        "speed_mps": 0.0,
+        "ttc_s": null
+      }
+    },
+    "primary_front_hazard": {
+      "closing_speed_mps": null,
+      "gap_m": 40.0,
+      "lane": "center",
+      "ttc_s": null,
+      "vehicle_id": "CenterFrontVehicle"
+    },
+    "road": {
+      "distance_to_end_m": 500.0,
+      "end_z_m": 500.0,
+      "start_z_m": -100.0,
+      "status": "on_road"
+    },
+    "schema": "llmpda_perception_v4",
+    "simulation_time_s": 0.0,
+    "source": "integrated_from_perception_v3",
+    "traffic": [
+      {
+        "closing_speed_mps": null,
+        "id": "CenterFrontVehicle",
+        "lane": "center",
+        "lateral_speed_mps": 0.0,
+        "longitudinal_gap_m": 40.0,
+        "longitudinal_speed_mps": 0.0,
+        "motion_valid": false,
+        "position_m": {
+          "x": 0.0,
+          "z": 44.2
+        },
+        "relation": "ahead",
+        "relative_longitudinal_position_m": 44.2,
+        "same_lane_as_ego": true,
+        "speed_mph": 0.0,
+        "speed_mps": 0.0,
+        "ttc_s": null
+      },
+      {
+        "closing_speed_mps": null,
+        "id": "LeftFrontVehicle",
+        "lane": "left",
+        "lateral_speed_mps": 0.0,
+        "longitudinal_gap_m": 35.0,
+        "longitudinal_speed_mps": 0.0,
+        "motion_valid": false,
+        "position_m": {
+          "x": -3.5,
+          "z": 39.2
+        },
+        "relation": "ahead",
+        "relative_longitudinal_position_m": 39.2,
+        "same_lane_as_ego": false,
+        "speed_mph": 0.0,
+        "speed_mps": 0.0,
+        "ttc_s": null
+      },
+      {
+        "closing_speed_mps": null,
+        "id": "LeftRearVehicle",
+        "lane": "left",
+        "lateral_speed_mps": 0.0,
+        "longitudinal_gap_m": 35.0,
+        "longitudinal_speed_mps": 0.0,
+        "motion_valid": false,
+        "position_m": {
+          "x": -3.5,
+          "z": -39.2
+        },
+        "relation": "behind",
+        "relative_longitudinal_position_m": -39.2,
+        "same_lane_as_ego": false,
+        "speed_mph": 0.0,
+        "speed_mps": 0.0,
+        "ttc_s": null
+      },
+      {
+        "closing_speed_mps": null,
+        "id": "RightFrontVehicle",
+        "lane": "right",
+        "lateral_speed_mps": 0.0,
+        "longitudinal_gap_m": 42.0,
+        "longitudinal_speed_mps": 0.0,
+        "motion_valid": false,
+        "position_m": {
+          "x": 3.5,
+          "z": 46.2
+        },
+        "relation": "ahead",
+        "relative_longitudinal_position_m": 46.2,
+        "same_lane_as_ego": false,
+        "speed_mph": 0.0,
+        "speed_mps": 0.0,
+        "ttc_s": null
+      },
+      {
+        "closing_speed_mps": null,
+        "id": "RightRearVehicle",
+        "lane": "right",
+        "lateral_speed_mps": 0.0,
+        "longitudinal_gap_m": 38.0,
+        "longitudinal_speed_mps": 0.0,
+        "motion_valid": false,
+        "position_m": {
+          "x": 3.5,
+          "z": -42.2
+        },
+        "relation": "behind",
+        "relative_longitudinal_position_m": -42.2,
+        "same_lane_as_ego": false,
+        "speed_mph": 0.0,
+        "speed_mps": 0.0,
+        "ttc_s": null
+      }
+    ]
+  },
+  "run_id": "20260930T213037194136Z-36423196b0e6415aacbc8cadb2cd4a87",
+  "scene": "D:\\ov\\LLM-PDA-Simulator\\scenes\\highway_v4_physics.usda",
+  "schema": "llm_pda_task_0023_kit_qa_v1",
+  "status": "PASS"
+}

@@ -330,13 +330,18 @@ class PlatformRuntime:
         raw_condition: Any = None,
         *,
         runtime_mode: RuntimeMode | str = RuntimeMode.PARTICIPANT,
+        warning_execution_mode: str = "PREPARED",
     ) -> Any:
         manager = self._require_manager()
         mode = RuntimeMode.parse(runtime_mode)
         if self._state == RuntimeState.RUNNING and mode != self._runtime_mode:
             raise CommandRejectedError("runtime mode cannot change while a trial is running.")
         self._runtime_mode = mode
-        result = manager.prepare_trial(raw_scenario, raw_condition, runtime_mode=mode)
+        if warning_execution_mode == "PREPARED":
+            result = manager.prepare_trial(raw_scenario, raw_condition, runtime_mode=mode)
+        else:
+            result = manager.prepare_trial(raw_scenario, raw_condition, runtime_mode=mode,
+                                           warning_execution_mode=warning_execution_mode)
         if result[0]:
             self._plan_digest = None
             self._accept("compatibility_prepare", RuntimeState.ARMED)

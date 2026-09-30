@@ -1,0 +1,171 @@
+{
+  "checks": [
+    {
+      "name": "scene_open",
+      "observed": true,
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T22:51:45.971691+00:00"
+    },
+    {
+      "name": "first_usd_frame_ready",
+      "observed": {
+        "elapsed_s": 7.765999999999622,
+        "stage_open": true,
+        "status": "READY",
+        "timeout_s": 30.0
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T22:51:53.726331+00:00"
+    },
+    {
+      "name": "trial_loaded_idle",
+      "observed": {
+        "errors": [],
+        "ok": true,
+        "warnings": []
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T22:51:53.811375+00:00"
+    },
+    {
+      "name": "initial_not_prepared",
+      "observed": {
+        "generation": 0,
+        "reason": null,
+        "status": "NOT_PREPARED"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T22:51:53.811375+00:00"
+    },
+    {
+      "name": "unprepared_start_rejected",
+      "observed": {
+        "generation": 0,
+        "reason": null,
+        "status": "NOT_PREPARED"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T22:51:53.812376+00:00"
+    },
+    {
+      "name": "edge_initial_fixed_prepared",
+      "observed": {
+        "condition_digest": "61321dc1365376ee59e965d5886dde1dd70f75ebca1d7b5d90b54a75bbb73428",
+        "correlation_id": null,
+        "delivery_stimulus_id": null,
+        "generation": 1,
+        "inputs_digest": "d86c846b17e8a612a37e8da5c9bb66b8da63ce82a3f070c5bed6c9821d54bc57",
+        "library_digest": null,
+        "message_stimulus_id": null,
+        "plan_digest": "34a5004c831656815ede4fbd6ae44ddd675d9aee0e9ce70da107acd7c55280a3",
+        "preparation_context_digest": "35d3e5a85447596ff0762e5c4491fbe3c6f734f0cb506a6cee2eb9d98e59571a",
+        "preparation_status": "PREPARED",
+        "prepared_utc": "2026-09-30T22:51:53.812+00:00",
+        "profile_digest": null,
+        "provider_policy_digest": null,
+        "reason": null,
+        "requested_scopes": {
+          "delivery": false,
+          "message": false
+        },
+        "scenario_digest": "025f4e88bd64883a2a8fdecc5104593bd7df9ecc60180f1332dc07653c5044c1",
+        "status": "PREPARED"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T22:51:53.814378+00:00"
+    },
+    {
+      "name": "changed_condition_stale_and_start_blocked",
+      "observed": {
+        "generation": 2,
+        "reason": "preparation_inputs_changed",
+        "status": "STALE"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T22:51:53.815379+00:00"
+    },
+    {
+      "name": "explicit_reprepare_after_condition_change",
+      "observed": {
+        "condition_digest": "61321dc1365376ee59e965d5886dde1dd70f75ebca1d7b5d90b54a75bbb73428",
+        "correlation_id": null,
+        "delivery_stimulus_id": null,
+        "generation": 3,
+        "inputs_digest": "d86c846b17e8a612a37e8da5c9bb66b8da63ce82a3f070c5bed6c9821d54bc57",
+        "library_digest": null,
+        "message_stimulus_id": null,
+        "plan_digest": "ebf4ae76367f8f5be5daa80e1e7da050d74ac82d79aa49ba8ebf38a5335067eb",
+        "preparation_context_digest": "35d3e5a85447596ff0762e5c4491fbe3c6f734f0cb506a6cee2eb9d98e59571a",
+        "preparation_status": "PREPARED",
+        "prepared_utc": "2026-09-30T22:51:53.816+00:00",
+        "profile_digest": null,
+        "provider_policy_digest": null,
+        "reason": null,
+        "requested_scopes": {
+          "delivery": false,
+          "message": false
+        },
+        "scenario_digest": "025f4e88bd64883a2a8fdecc5104593bd7df9ecc60180f1332dc07653c5044c1",
+        "status": "PREPARED"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T22:51:53.818380+00:00"
+    },
+    {
+      "name": "changed_profile_stale_and_start_blocked",
+      "observed": {
+        "generation": 4,
+        "reason": "profile_changed",
+        "status": "STALE"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T22:51:53.818880+00:00"
+    },
+    {
+      "name": "explicit_reprepare_after_profile_change",
+      "observed": {
+        "condition_digest": "61321dc1365376ee59e965d5886dde1dd70f75ebca1d7b5d90b54a75bbb73428",
+        "correlation_id": null,
+        "delivery_stimulus_id": null,
+        "generation": 5,
+        "inputs_digest": "1961b93240514ec2934afa076d9ac22f55d56e311364444c51f028284337459e",
+        "library_digest": null,
+        "message_stimulus_id": null,
+        "plan_digest": "a65ac96f4407bb5c2e5148484a3ebf61013aee05848ce06658bcdbd1ac40bc73",
+        "preparation_context_digest": "35d3e5a85447596ff0762e5c4491fbe3c6f734f0cb506a6cee2eb9d98e59571a",
+        "preparation_status": "PREPARED",
+        "prepared_utc": "2026-09-30T22:51:53.820+00:00",
+        "profile_digest": "a3dcc986491140b8e492b78c74af4764922c67fc5f3460760c93be0d78cbc6fe",
+        "provider_policy_digest": null,
+        "reason": null,
+        "requested_scopes": {
+          "delivery": false,
+          "message": false
+        },
+        "scenario_digest": "025f4e88bd64883a2a8fdecc5104593bd7df9ecc60180f1332dc07653c5044c1",
+        "status": "PREPARED"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T22:51:53.821879+00:00"
+    },
+    {
+      "name": "changed_scenario_stale_and_start_blocked",
+      "observed": {
+        "generation": 6,
+        "reason": "preparation_inputs_changed",
+        "status": "STALE"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-09-30T22:51:53.822880+00:00"
+    }
+  ],
+  "connector_request_count": 0,
+  "connector_request_modes": [],
+  "connector_update_request_count": 0,
+  "finished_utc": "2026-09-30T22:51:54.035966+00:00",
+  "mode": "edge_stale",
+  "run_id": "20260930T225139795064Z-c9d5a700495c47b68f405403a2c12f53",
+  "scene": "D:\\ov\\LLM-PDA-Simulator\\scenes\\highway_v4_physics.usda",
+  "schema": "llm_pda_task_0023_kit_qa_v1",
+  "status": "PASS"
+}

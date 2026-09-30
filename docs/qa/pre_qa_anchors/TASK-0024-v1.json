@@ -1,0 +1,31 @@
+{
+  "schema": "llm_pda_pre_qa_anchor_v1",
+  "task_id": "TASK-0024",
+  "task_revision": "TASK-0024-R1",
+  "trust_design_revision": "PRE_QA_TRUST_V1",
+  "source_commit": "6fa35ae90c048a7e349485630b4a718a70fb57dd",
+  "researcher_approval_reference": "TASK-0024-REQUEST-AND-TRAFFIC-UPDATE-2026-09-30",
+  "obligations": [
+    {"requirement_id":"PREQA-001","description":"Prepared TOR execution tests pass","verification_type":"test_passes","target":"discover:tests/test_prepared_warning_execution.py","required":true},
+    {"requirement_id":"PREQA-002","description":"START rejects missing or stale prepared warning","verification_type":"test_exists","target":"tests/test_prepared_warning_execution.py#test_start_requires_current_prepared_warning","required":true},
+    {"requirement_id":"PREQA-003","description":"Prepared TOR consumes a sealed plan without provider work","verification_type":"test_exists","target":"tests/test_prepared_warning_execution.py#test_prepared_tor_uses_sealed_plan_without_provider","required":true},
+    {"requirement_id":"PREQA-004","description":"Provider outage after preparation does not prevent prepared execution","verification_type":"test_exists","target":"tests/test_prepared_warning_execution.py#test_service_outage_after_preparation_keeps_frozen_plan","required":true},
+    {"requirement_id":"PREQA-005","description":"Explicit live mode remains separate from prepared mode","verification_type":"test_exists","target":"tests/test_prepared_warning_execution.py#test_explicit_live_mode_is_isolated","required":true},
+    {"requirement_id":"PREQA-006","description":"Traffic update keep and approved replacement are distinct","verification_type":"test_exists","target":"tests/test_prepared_warning_execution.py#test_traffic_update_keep_and_replace_before_tor","required":true},
+    {"requirement_id":"PREQA-007","description":"Traffic disclosure is durable before update submission","verification_type":"test_exists","target":"tests/test_prepared_warning_execution.py#test_selected_traffic_disclosure_precedes_update_submit","required":true},
+    {"requirement_id":"PREQA-008","description":"Late or invalid update retains the last frozen revision","verification_type":"test_exists","target":"tests/test_prepared_warning_execution.py#test_late_invalid_update_retains_last_frozen_revision","required":true},
+    {"requirement_id":"PREQA-009","description":"Execution log links prepared digest, HMI input and backend result","verification_type":"test_exists","target":"tests/test_prepared_warning_execution.py#test_execution_digest_and_backend_outcome_are_linked","required":true},
+    {"requirement_id":"PREQA-010","description":"Warning preparation regression passes","verification_type":"test_passes","target":"discover:tests/test_warning_preparation.py","required":true},
+    {"requirement_id":"PREQA-011","description":"External provider regression passes","verification_type":"test_passes","target":"discover:tests/test_external_llm_provider.py","required":true},
+    {"requirement_id":"PREQA-012","description":"New versioned update contract module exists","verification_type":"file_exists","target":"extension/llm_pda.simulator/llm_pda_simulator/warning_update_contracts.py","required":true},
+    {"requirement_id":"PREQA-013","description":"Warning execution architecture documentation exists","verification_type":"file_exists","target":"docs/ARCHITECTURE.md","required":true},
+    {"requirement_id":"PREQA-014","description":"Traffic update and external pipeline documentation exists","verification_type":"file_exists","target":"docs/EXTERNAL_LLM_PIPELINE.md","required":true},
+    {"requirement_id":"PREQA-015","description":"Condition scientific schema remains unchanged","verification_type":"path_unchanged","target":"extension/llm_pda.simulator/llm_pda_simulator/condition_model.py","reference":"6fa35ae90c048a7e349485630b4a718a70fb57dd","required":true},
+    {"requirement_id":"PREQA-016","description":"Scenario scientific schema remains unchanged","verification_type":"path_unchanged","target":"extension/llm_pda.simulator/llm_pda_simulator/scenario_model.py","reference":"6fa35ae90c048a7e349485630b4a718a70fb57dd","required":true},
+    {"requirement_id":"PREQA-017","description":"PhysX ego control implementation remains unchanged","verification_type":"path_unchanged","target":"extension/llm_pda.simulator/llm_pda_simulator/ego_controller.py","reference":"6fa35ae90c048a7e349485630b4a718a70fb57dd","required":true},
+    {"requirement_id":"PREQA-018","description":"Deterministic traffic implementation remains unchanged","verification_type":"path_unchanged","target":"extension/llm_pda.simulator/llm_pda_simulator/traffic_provider.py","reference":"6fa35ae90c048a7e349485630b4a718a70fb57dd","required":true},
+    {"requirement_id":"PREQA-019","description":"Read-only perception implementation remains unchanged","verification_type":"path_unchanged","target":"extension/llm_pda.simulator/llm_pda_simulator/perception.py","reference":"6fa35ae90c048a7e349485630b4a718a70fb57dd","required":true},
+    {"requirement_id":"PREQA-020","description":"Saved USD scene remains unchanged","verification_type":"path_unchanged","target":"scenes/highway_v4_physics.usda","reference":"6fa35ae90c048a7e349485630b4a718a70fb57dd","required":true},
+    {"requirement_id":"PREQA-021","description":"Pre-QA trust harness remains unchanged","verification_type":"path_unchanged","target":"tools/qa/qa_harness.py","reference":"6fa35ae90c048a7e349485630b4a718a70fb57dd","required":true}
+  ]
+}
