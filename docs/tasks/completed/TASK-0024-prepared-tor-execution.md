@@ -1,6 +1,6 @@
 # TASK-0024 - Prepared warning execution at TOR
 
-**Status:** READY_FOR_USER
+**Status:** USER_ACCEPTED
 **Created:** 2026-09-30
 **Owner:** Orchestrator
 **Baseline version:** v0.8.0 plus accepted TASK-0021–0023; branch point `6fa35ae90c048a7e349485630b4a718a70fb57dd`
@@ -598,3 +598,5 @@ Manual acceptance steps:
 `PENDING`
 
 Notes: Independent QA passed in cycle 7. Researcher manual Omniverse acceptance remains pending; branch commit/push and release-candidate delivery do not imply `USER_ACCEPTED`, a merge, or a validated release tag.
+
+**2026-09-30 researcher decision: `USER_ACCEPTED`.** The researcher explicitly directed the Orchestrator to mark TASK-0021 through TASK-0024 completed/user accepted and merge all four branches to `main`, after checking that their features work together. This supersedes the pending decision above. The request does not report that the researcher performed the manual lab/Omniverse checks listed in Section 12; no such checks are claimed here. Integration validation and merge are Orchestrator-owned follow-up work, and this decision alone is not a validated release tag.
