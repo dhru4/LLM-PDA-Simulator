@@ -36,18 +36,19 @@ Researcher UI
                               Visual   Audio   Tactile
 ```
 
-An explicitly configured external provider adds an on-demand, read-only branch before the Warning Decision
-Manager:
+An explicitly configured external provider adds an operator-initiated, read-only preparation branch before
+the driving timeline starts:
 
 ```text
-TOR snapshot (Kit thread) -> DataSourceRegistry -> canonical LLM request
+pretrial snapshot (Kit thread) -> DataSourceRegistry -> canonical LLM request
   -> one bounded transport worker -> strict response/current-trial gate
-  -> typed DecisionProposal -> Warning Decision Manager
+  -> typed DecisionProposal -> Warning Decision Manager -> validated frozen WarningPlan
+  -> later TOR execution by HMI
 ```
 
 The worker owns transport only. It has no Kit/USD/physics/traffic/HMI/UI/logger access. Fixed and disabled
-conditions do not create a request, and every accepted external proposal still becomes a WarningPlan through
-the existing manager before HMI execution. See `EXTERNAL_LLM_PIPELINE.md`.
+conditions do not create a request. Fixed conditions also prepare locally. START requires a current prepared
+artifact, and TOR executes a fresh copy of that frozen plan without provider work. See `EXTERNAL_LLM_PIPELINE.md`.
 
 ## Scenario vs Condition
 

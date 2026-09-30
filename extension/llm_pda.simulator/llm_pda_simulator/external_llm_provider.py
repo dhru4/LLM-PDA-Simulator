@@ -98,12 +98,14 @@ class _Pending:
 
 @dataclass(frozen=True)
 class _Job:
+    request_id: str
     request_bytes: bytes
     credential_ref: str
 
 
 @dataclass(frozen=True)
 class _WorkerResult:
+    request_id: str
     connector_result: Any
 
 
@@ -333,6 +335,7 @@ class ExternalLLMProvider:
 
     def invalidate(self, reason="reset", simulation_time_s=0.0) -> None:
         old = self._pending
+        self._pending = None
         self._epoch += 1
         self._trial_token = None
         if old is not None:
@@ -466,7 +469,7 @@ class ExternalLLMProvider:
                 request_view.get("decision_context")
             )
         try:
-            self._jobs.put_nowait(_Job(request_bytes, self.config.credential_ref))
+            self._jobs.put_nowait(_Job(request_id, request_bytes, self.config.credential_ref))
         except queue.Full:
             self._pending = None
             self._event("reject", live_state.simulation_time_s, pending, validation_code="worker_queue_full")
@@ -507,7 +510,17 @@ class ExternalLLMProvider:
             except Exception:
                 from .external_llm_contracts import ConnectorResult
                 result = ConnectorResult(False, error_category="connector_exception")
-            self._results.put(_WorkerResult(result))
+            worker_result = _WorkerResult(job.request_id, result)
+            try:
+                self._results.put_nowait(worker_result)
+            except queue.Full:
+                # The old result belongs to a superseded generation. Keep the
+                # newest bounded result without blocking worker shutdown.
+                try:
+                    self._results.get_nowait()
+                except queue.Empty:
+                    pass
+                self._results.put_nowait(worker_result)
 
     def poll(
         self, *, current_condition: Mapping[str, Any], current_epoch: int,
@@ -515,6 +528,10 @@ class ExternalLLMProvider:
     ) -> ExternalDecisionCompletion | None:
         pending = self._pending
         if pending is None:
+            try:
+                self._results.get_nowait()
+            except queue.Empty:
+                pass
             return None
         now = float(self._monotonic())
         try:
@@ -527,6 +544,11 @@ class ExternalLLMProvider:
                     latency_ms=round((now - pending.submitted_at) * 1000.0, 3),
                     validation_code="deadline_exceeded",
                 )
+            return None
+
+        if worker_result.request_id != pending.request_id:
+            self._event("stale", simulation_time_s, pending,
+                        validation_code="superseded_request_result")
             return None
 
         self._pending = None

@@ -1,0 +1,162 @@
+{
+  "assets": [
+    {
+      "channels": 1,
+      "components": [
+        "tone"
+      ],
+      "delivery_id": "tone",
+      "duration_ms": 100,
+      "frame_count": 1600,
+      "gap_ms": 0,
+      "message_id": null,
+      "order": null,
+      "path": "assets/tone.wav",
+      "sample_rate_hz": 16000,
+      "sample_width_bytes": 2,
+      "sha256": "963059a6682d16659402204d207e458a5be4adf44f49a3d6d827fdaa066b9296"
+    },
+    {
+      "channels": 1,
+      "components": [
+        "speech"
+      ],
+      "delivery_id": "speech",
+      "duration_ms": 2525,
+      "frame_count": 40400,
+      "gap_ms": 0,
+      "message_id": "qa_message",
+      "order": null,
+      "path": "assets/speech.wav",
+      "sample_rate_hz": 16000,
+      "sample_width_bytes": 2,
+      "sha256": "f14ac97cd4b4168c242887a075e5f1cdb7cf2a575538c8669ac9f326bc3fcf67"
+    },
+    {
+      "channels": 1,
+      "components": [
+        "tone",
+        "speech"
+      ],
+      "delivery_id": "composite",
+      "duration_ms": 2725,
+      "frame_count": 43600,
+      "gap_ms": 100,
+      "message_id": "qa_message",
+      "order": "tone_then_speech",
+      "path": "assets/composite.wav",
+      "sample_rate_hz": 16000,
+      "sample_width_bytes": 2,
+      "sha256": "d6677e2cfe6eff7fc540b15ded3590833771e0143bf28392dce94d44e24bc52f"
+    }
+  ],
+  "deliveries": [
+    {
+      "approval_state": "approved",
+      "audio_order": null,
+      "description": "QA synthetic fixture only",
+      "gap_ms": 0,
+      "id": "visual",
+      "speech": {
+        "enabled": false,
+        "engine": null,
+        "rate": 0,
+        "voice": null,
+        "volume": 50
+      },
+      "tone": {
+        "duration_ms": 100,
+        "enabled": false,
+        "frequency_hz": 700.0,
+        "intensity": 0.5
+      },
+      "visual_text": {
+        "duration_s": 2.0,
+        "enabled": true
+      }
+    },
+    {
+      "approval_state": "approved",
+      "audio_order": null,
+      "description": "QA synthetic fixture only",
+      "gap_ms": 0,
+      "id": "tone",
+      "speech": {
+        "enabled": false,
+        "engine": null,
+        "rate": 0,
+        "voice": null,
+        "volume": 50
+      },
+      "tone": {
+        "duration_ms": 100,
+        "enabled": true,
+        "frequency_hz": 700.0,
+        "intensity": 0.5
+      },
+      "visual_text": {
+        "duration_s": 2.0,
+        "enabled": false
+      }
+    },
+    {
+      "approval_state": "approved",
+      "audio_order": null,
+      "description": "QA synthetic fixture only",
+      "gap_ms": 0,
+      "id": "speech",
+      "speech": {
+        "enabled": true,
+        "engine": "System.Speech host QA fixture",
+        "rate": 0,
+        "voice": "Microsoft Zira Desktop",
+        "volume": 50
+      },
+      "tone": {
+        "duration_ms": 100,
+        "enabled": false,
+        "frequency_hz": 700.0,
+        "intensity": 0.5
+      },
+      "visual_text": {
+        "duration_s": 2.0,
+        "enabled": false
+      }
+    },
+    {
+      "approval_state": "approved",
+      "audio_order": "tone_then_speech",
+      "description": "QA synthetic fixture only",
+      "gap_ms": 100,
+      "id": "composite",
+      "speech": {
+        "enabled": true,
+        "engine": "System.Speech host QA fixture",
+        "rate": 0,
+        "voice": "Microsoft Zira Desktop",
+        "volume": 50
+      },
+      "tone": {
+        "duration_ms": 100,
+        "enabled": true,
+        "frequency_hz": 700.0,
+        "intensity": 0.5
+      },
+      "visual_text": {
+        "duration_s": 2.0,
+        "enabled": false
+      }
+    }
+  ],
+  "library_id": "qa_fixture",
+  "messages": [
+    {
+      "approval_state": "approved",
+      "description": "Synthetic QA text; never participant-approved",
+      "id": "qa_message",
+      "text": "Synthetic warning test cue."
+    }
+  ],
+  "schema": "llm_pda_warning_stimulus_library_v1",
+  "version": "QA-only-1"
+}

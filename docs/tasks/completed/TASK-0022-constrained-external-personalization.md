@@ -1,6 +1,6 @@
 # TASK-0022 - Constrained External Personalization Selection
 
-**Status:** QA_PASSED
+**Status:** USER_ACCEPTED
 **Created:** 2026-09-29
 **Owner:** Orchestrator
 **Baseline version:** v0.8.0 validated baseline plus unmerged TASK-0021 stimulus-library branch at `0c38ee022e98fbec932745acd917ef5ce0bdbeeb`
@@ -581,8 +581,8 @@ Manual acceptance steps:
 
 ## 13. Researcher decision
 
-`PENDING | USER_ACCEPTED | USER_REJECTED`
+`USER_ACCEPTED`
 
 Notes:
 
-...
+After QA PASS and the researcher handoff, the researcher explicitly accepted and marked TASK-0022 completed on 2026-09-30. This records acceptance of the QA-approved simulator-side capability; it does not claim a live provider, participant-approved stimuli, or physical audio validation was tested. No validated release tag is implied.

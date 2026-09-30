@@ -1,6 +1,6 @@
 # TASK-0021 - Versioned Warning Stimulus Library
 
-**Status:** READY_FOR_USER
+**Status:** USER_ACCEPTED
 **Created:** 2026-09-29
 **Owner:** Orchestrator
 **Baseline version:** v0.8.0; source commit `564aac86d1cab14efac368964c74d5e43270b3de`
@@ -496,8 +496,8 @@ Manual acceptance steps:
 
 ## 13. Researcher decision
 
-`PENDING`
+`USER_ACCEPTED`
 
 Notes:
 
-No researcher acceptance yet.
+Researcher explicitly accepted and marked TASK-0021 completed on 2026-09-30. This records acceptance of the QA-approved simulator capability; it does not claim participant-approved stimuli, physical listening, or acoustic calibration were completed. No validated release tag is implied.

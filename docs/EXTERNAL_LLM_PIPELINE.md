@@ -7,7 +7,7 @@ Condition both requests personalization and names an explicitly configured exter
 operator configuration, no external provider is registered, no transport worker exists, and fixed/no-warning
 Conditions remain synchronous and network-free.
 
-The Kit thread captures one post-TOR read-only `ObservationContext`. Source adapters copy selected values from
+The Kit thread captures one pretrial read-only `ObservationContext` when PREPARE WARNING is requested. Source adapters copy selected values from
 that snapshot. The single transport worker receives canonical bytes and performs only secret resolution and
 one finite-timeout request. It never accesses Kit, USD, physics, traffic, HMI, UI, the experiment logger, or
 runtime ownership. ScenarioManager drains results on the Kit thread, including while the timeline is stopped.
@@ -15,10 +15,11 @@ A response reaches HMI only through:
 
 ```text
 DataSourceRegistry -> LLMRequestV1 -> LLMConnector -> strict response gate
-  -> DecisionProposalV1 -> WarningDecisionManager -> WarningPlan -> HMI
+  -> DecisionProposalV1 -> WarningDecisionManager -> validated frozen WarningPlan
+  -> later TOR HMI execution
 ```
 
-There is no periodic streaming, prefetch, retry, cache, replay, silent fixed fallback, RAG, provider SDK, or
+There is no periodic streaming, automatic timed trigger, retry, silent fixed fallback, RAG, provider SDK, or
 external world-control path.
 
 ## Opt-in constrained research selection
@@ -39,9 +40,9 @@ preflight bound; each distinct referenced WAV is verified once.
 The binding freezes the selected Condition, disclosure selection, scenario and
 optional profile preparation digests, approved catalog, and library snapshot.
 Source fields remain explicit. A selected `prep.*` field must already exist;
-explicitly registered `sim.*` fields are collected at TOR. A changed profile or
+explicitly registered `sim.*` fields are collected at the explicit preparation point. A changed profile or
 provider configuration requires rebinding before START. Reset of the same
-prepared trial retains the binding while advancing provider epoch. A fresh
+prepared trial retains the frozen warning across reset. A fresh
 preparation clears it. The safe research identity syntax for provider, model,
 and deployment allows ASCII letters/digits followed by letters/digits,
 `_ . : / -`, up to 256 characters. Control characters, spaces, credential-like
@@ -114,7 +115,7 @@ Initial source IDs are:
 - `sim.front_vehicle.v1`: availability, identity/lane, relative position, gap, speed, closing speed, TTC,
   validity;
 - `sim.automation.v1`: active state, authority source/epoch, runtime mode;
-- `sim.takeover.v1`: current trial state, last event, and fired event IDs captured after TOR transition;
+- `sim.takeover.v1`: current trial state, last event, and fired event IDs captured at preparation;
 - `sim.road.v1`: road status and distance to end;
 - `sim.lane_context.v1`: explicit flattened front/rear gap, closing-speed, and TTC fields for each lane.
 - `prep.personalization.v1`: the approved fields of an optional, frozen pretrial
@@ -126,7 +127,7 @@ Initial source IDs are:
 Preparation sources are available only through the same explicit Condition source/field
 selection. They are copied from the pretrial snapshot into `ObservationContext`; adapters
 do not query a mutable profile or Scenario at TOR. Their sample time and sequence are
-`0.0` and `0`, meaning pretrial origin. Live `sim.*` samples retain TOR time and sequence.
+`0.0` and `0`, meaning pretrial origin. Captured `sim.*` samples retain preparation time and sequence.
 Selecting a missing profile or absent optional/unsafe field rejects the request. No
 profile source is selected by default. Selected values may appear in the in-memory
 researcher monitor until the existing reset/invalidation lifecycle clears it. The
@@ -210,7 +211,7 @@ endpoint/header, credentials/references, arbitrary exceptions, or participant/se
 
 The collapsed researcher section keeps operational enablement, registry-derived readable fields, and the two
 existing Condition influence scopes separate. Its **Test Connection** action is a no-network configuration,
-credential, and worker preflight. `Ready` means the endpoint is contacted only on the first authorized TOR;
+credential, and worker preflight. `Ready` means the endpoint is contacted only on explicit authorized preparation;
 it is not a wire-level endpoint health claim.
 
 The monitor retains at most one selected-only redacted request view and one typed/sanitized result view in

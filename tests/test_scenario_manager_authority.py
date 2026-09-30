@@ -69,7 +69,8 @@ class ScenarioManagerControlParityTests(unittest.TestCase):
     def test_automation_manual_tor_reset_and_abort_parity(self):
         source = MANAGER.read_text(encoding="utf-8")
         run = method_source(source, "run")
-        self.assertLess(run.index("self.reset_all()"), run.index("self.ego_authority.start_automation("))
+        self.assertLess(run.index("self.reset_all(preserve_warning=True)"),
+                        run.index("self.ego_authority.start_automation("))
         self.assertLess(run.index("self.ego_authority.start_automation("), run.index("self.trial_state.start("))
         self.assertIn("self.ego_authority.release_to_manual(", run)
         tor = method_source(source, "trigger_tor")
