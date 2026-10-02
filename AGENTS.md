@@ -34,6 +34,9 @@ Before doing work, read the documents relevant to your role:
 - `docs/DEVELOPMENT_WORKFLOW.md` - multi-agent state machine and handoff rules.
 - `docs/TEST_MATRIX.md` - automated and runtime validation requirements.
 - `docs/RELEASE_PROCESS.md` - release gates.
+- `docs/XR_WEBXR_GOVERNANCE.md` - owner-controlled policy; required before every XR, WebXR,
+  Meta XR, Omniverse Spatial, CloudXR, or headset-gaze task. Implementation tasks must not edit,
+  weaken, delete, or bypass it without explicit researcher instruction to update governance.
 - `docs/agents/<role>.md` - role-specific authority and restrictions.
 
 ## Architecture invariants
