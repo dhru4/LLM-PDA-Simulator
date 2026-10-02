@@ -1,0 +1,102 @@
+{
+  "verdict": "PASS",
+  "cases": [
+    {
+      "name": "exact_baseline_positive_control",
+      "expected": "PASS",
+      "observed": "PASS",
+      "failure_assertions": []
+    },
+    {
+      "name": "changed_trace",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "failure_assertions": [
+        "complete_exact_block_omni.kit.dev.utilities.bundle-0.2.1",
+        "no_other_unapproved_errors"
+      ]
+    },
+    {
+      "name": "extra_stack_frame",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "failure_assertions": [
+        "complete_exact_block_omni.kit.dev.utilities.bundle-0.2.1",
+        "no_other_unapproved_errors"
+      ]
+    },
+    {
+      "name": "startup_occurrence",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "failure_assertions": [
+        "only_after_functional_shutdown_omni.kit.dev.utilities.bundle-0.2.1"
+      ]
+    },
+    {
+      "name": "new_error",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "failure_assertions": [
+        "no_other_unapproved_errors"
+      ]
+    },
+    {
+      "name": "wrong_runtime",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "failure_assertions": [
+        "exact_runtime"
+      ]
+    },
+    {
+      "name": "nonzero_exit",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "failure_assertions": [
+        "natural_zero_exit"
+      ]
+    },
+    {
+      "name": "forced_termination",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "failure_assertions": [
+        "natural_zero_exit"
+      ]
+    },
+    {
+      "name": "functional_failure",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "failure_assertions": [
+        "functional_observer_PASS"
+      ]
+    },
+    {
+      "name": "other_strict_gate_failure",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "failure_assertions": [
+        "strict_other_gates_PASS"
+      ]
+    },
+    {
+      "name": "owned_process_leak",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "failure_assertions": [
+        "zero_remaining_owned_processes"
+      ]
+    },
+    {
+      "name": "unexpected_mutation",
+      "expected": "FAIL",
+      "observed": "FAIL",
+      "failure_assertions": [
+        "source_runtime_fingerprints_equal"
+      ]
+    }
+  ],
+  "approval_baseline_copies_hash_verified": true
+}

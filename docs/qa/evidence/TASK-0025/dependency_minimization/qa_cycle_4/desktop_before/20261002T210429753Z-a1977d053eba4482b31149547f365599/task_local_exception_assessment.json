@@ -1,0 +1,62 @@
+{
+  "approved_exception_reference": "2026-10-02-owner-approved-task1-exact-vendor-shutdown-baseline-exception",
+  "facts": {
+    "cache_packages": 212,
+    "delayed_cleanup_verified": true,
+    "fingerprint_count": 3532,
+    "fingerprints_equal": true,
+    "kernel_config_files": 68,
+    "kit_version": "110.2.0+feature.342835.698af100.gl",
+    "owned_identity_count": 34,
+    "remaining_owned_processes": 0
+  },
+  "failure_assertions": [],
+  "label": "desktop_before",
+  "log_sha256": "b3863388a6e0ddf962a7542ada0f3693fd13721936625ec4935e7d110096f6c8",
+  "matched_signatures": [
+    {
+      "end_line_1based": 5865,
+      "normalized_block": [
+        "[Error] [carb.scripting-python.plugin] TypeError: remove_window_visibility_changed_callback(): incompatible function arguments. The following argument types are supported:",
+        "    1. (fn: int) -> None",
+        "",
+        "Invoked with: <bound method Extension._window_visibility_changed of <omni.kit.dev.utilities.bundle.extension.Extension object at <object-address>>>",
+        "",
+        "At:",
+        "  d:/ov/kit-app-template/_build/windows-x86_64/release/extscache/omni.kit.dev.utilities.bundle-0.2.1/omni/kit/dev/utilities/bundle/extension.py(88): on_shutdown",
+        "  d:/ov/kit-app-template/_build/windows-x86_64/release/kit/kernel/py/omni/ext/_impl/_internal.py(261): shutdown",
+        "  d:/ov/kit-app-template/_build/windows-x86_64/release/kit/kernel/py/omni/ext/_impl/_internal.py(375): shutdown_extension",
+        "  PythonExtension.cpp::shutdown()(2): <module>",
+        "",
+        "[Error] [omni.ext.plugin] Failed while calling `shutdown_extensions` function: d:/ov/kit-app-template/_build/windows-x86_64/release/extscache/omni.kit.dev.utilities.bundle-0.2.1"
+      ],
+      "package": "omni.kit.dev.utilities.bundle-0.2.1",
+      "start_line_1based": 5854
+    },
+    {
+      "end_line_1based": 6347,
+      "normalized_block": [
+        "[Error] [carb.scripting-python.plugin] RuntimeError: logging has already begun",
+        "",
+        "At:",
+        "  d:/ov/kit-app-template/_build/windows-x86_64/release/extscache/omni.kit.debug.python-1.0.2+698af100.wx64.r.cp312/debugpy/server/api.py(71): log_to",
+        "  d:/ov/kit-app-template/_build/windows-x86_64/release/extscache/omni.kit.debug.python-1.0.2+698af100.wx64.r.cp312/debugpy/public_api.py(31): wrapper",
+        "  d:/ov/kit-app-template/_build/windows-x86_64/release/extscache/omni.kit.debug.python-1.0.2+698af100.wx64.r.cp312/omni/kit/debug/python.py(184): on_shutdown",
+        "  d:/ov/kit-app-template/_build/windows-x86_64/release/kit/kernel/py/omni/ext/_impl/_internal.py(261): shutdown",
+        "  d:/ov/kit-app-template/_build/windows-x86_64/release/kit/kernel/py/omni/ext/_impl/_internal.py(375): shutdown_extension",
+        "  PythonExtension.cpp::shutdown()(2): <module>",
+        "",
+        "[Error] [omni.ext.plugin] Failed while calling `shutdown_extensions` function: d:/ov/kit-app-template/_build/windows-x86_64/release/extscache/omni.kit.debug.python-1.0.2+698af100.wx64.r.cp312"
+      ],
+      "package": "omni.kit.debug.python-1.0.2+698af100.wx64.r.cp312",
+      "start_line_1based": 6337
+    }
+  ],
+  "mode": "desktop",
+  "no_general_gate_change": true,
+  "raw_strict_wrapper_verdict": "FAIL",
+  "run_id": "20261002T210429753Z-a1977d053eba4482b31149547f365599",
+  "schema": "task_0025_exact_owner_exception_assessment_v1",
+  "verdict": "PASS",
+  "wrapper_process_exit": 1
+}

@@ -1,0 +1,11 @@
+--- preserved_cycle2/foundation_observer_probe.py
++++ cycle3/foundation_observer_probe.py
+@@ -105,7 +105,7 @@
+     # Only observe existing GC-tracked Python objects; store strings/counts, never references.
+     for obj in gc.get_objects():
+         typ=type(obj);module=typ.__module__;name=typ.__name__
+-        if module.startswith('omni.kit.xr.'):
++        if isinstance(module, str) and module.startswith('omni.kit.xr.'):
+             key=module+'.'+name;classes[key]=classes.get(key,0)+1
+             if name in ('XRCoreExtension','XRUIStageCommonExtension','XRUIProfileWindowExtension','XRUIViewportWindowExtension'):
+                 fields={}

@@ -1,0 +1,130 @@
+{
+  "candidate_stable": true,
+  "finished_utc": "2026-10-02T20:33:25.168174+00:00",
+  "normal_extension_zip_sha256": "584fc605a3ff8e77fe98e9bedef57fc2f8d98426f88c3eaa184377a6a4f281c4",
+  "results": [
+    {
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/qa/qa_harness.py",
+        "pre-qa",
+        "D:\\ov\\LLM-PDA-Simulator\\docs\\tasks\\active\\TASK-0025-xr-task-01-app-foundation.md",
+        "--root",
+        "D:\\ov\\LLM-PDA-Simulator",
+        "--approved-anchor",
+        "C:\\Users\\Dhru\\.codex\\visualizations\\2026\\10\\02\\01a0fdd8-fcf1-7f50-a466-f6613c798d40\\xr-task-01-preqa-anchor.json",
+        "--expected-anchor-digest",
+        "3e8f502e4fd28e91e1b186a8250d09c8c7a566fb6eee358700f8fd7479ab73da"
+      ],
+      "exit_code": 0,
+      "log": "docs/qa/evidence/TASK-0025/environment_resumption/qa_cycle_3/pre_qa.log",
+      "log_sha256": "4ac24252974582fbc5facdf435613c34112fd4c648a8965af289a9fdba24c643",
+      "name": "pre_qa"
+    },
+    {
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/validate_applications.py"
+      ],
+      "exit_code": 0,
+      "log": "docs/qa/evidence/TASK-0025/environment_resumption/qa_cycle_3/application_validation.log",
+      "log_sha256": "3bcba5d6a28814814c42d6080f45b510b77fe98a2768cf9c30a7f8f55aae2ede",
+      "name": "application_validation"
+    },
+    {
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_xr_application_foundation.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "log": "docs/qa/evidence/TASK-0025/environment_resumption/qa_cycle_3/xr_foundation_tests.log",
+      "log_sha256": "44a788bbde5419bfea34b2acfdbce39d6df357f3d406a256f5283e43f564216f",
+      "name": "xr_foundation_tests"
+    },
+    {
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/validate_project.py"
+      ],
+      "exit_code": 0,
+      "log": "docs/qa/evidence/TASK-0025/environment_resumption/qa_cycle_3/project_validation.log",
+      "log_sha256": "01f3570b4a863e8bd885587369f9b91f0ac50f2ef9c9476dbd676dcac7453d05",
+      "name": "project_validation"
+    },
+    {
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/validate_usd_paths.py",
+        "scenes/highway_v4_physics.usda"
+      ],
+      "exit_code": 0,
+      "log": "docs/qa/evidence/TASK-0025/environment_resumption/qa_cycle_3/usd_validation.log",
+      "log_sha256": "e275e487ee5747fc89b4bb51ba9769fd7fd5172e5c0216a71c1bdfaecf2774b1",
+      "name": "usd_validation"
+    },
+    {
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "exit_code": 0,
+      "log": "docs/qa/evidence/TASK-0025/environment_resumption/qa_cycle_3/full_unit_regression.log",
+      "log_sha256": "1a98522d8b487252b7a5c9ad437893a16937cb8ec1e77a9bf63b112990aeccea",
+      "name": "full_unit_regression"
+    },
+    {
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/build_extension.py"
+      ],
+      "exit_code": 0,
+      "log": "docs/qa/evidence/TASK-0025/environment_resumption/qa_cycle_3/extension_build.log",
+      "log_sha256": "3cf089eab871d8a3bc9547af9e30fa9c9d1fca7e74ccd5d5b20b3a12c7e1aea0",
+      "name": "extension_build"
+    },
+    {
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/launch_simulator.py",
+        "--kit-root",
+        "D:\\ov\\kit-app-template\\_build\\windows-x86_64\\release",
+        "--dry-run"
+      ],
+      "exit_code": 0,
+      "log": "docs/qa/evidence/TASK-0025/environment_resumption/qa_cycle_3/desktop_dry_run.log",
+      "log_sha256": "c6d4499cf2688a09d47ddb34e8a6cf8b372478390fdd7a56b942e476e69ca946",
+      "name": "desktop_dry_run"
+    },
+    {
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/launch_simulator.py",
+        "--kit-root",
+        "D:\\ov\\kit-app-template\\_build\\windows-x86_64\\release",
+        "--mode",
+        "xr",
+        "--dry-run"
+      ],
+      "exit_code": 0,
+      "log": "docs/qa/evidence/TASK-0025/environment_resumption/qa_cycle_3/xr_dry_run.log",
+      "log_sha256": "0fb5170fa9aa88e72d11520814b9373bd131c75b0ab454a08c0d26edf03d8ff6",
+      "name": "xr_dry_run"
+    }
+  ],
+  "reuse": "None; all commands newly executed",
+  "schema": "llm_pda_task_0025_independent_offline_qa_v1",
+  "started_utc": "2026-10-02T20:33:13.446343+00:00",
+  "tier1": "PASS"
+}

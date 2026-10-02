@@ -17,9 +17,6 @@ BASE_EFFECTIVE_SHA256 = "6c91532c1b9380d39ca90f5e632435807b99041dda6b0a4982714a7
 XR_DEPENDENCIES = {
     "llmpda.sim": {"version": "=0.1.0"},
     "omni.kit.xr.core": {},
-    "omni.kit.xr.ui.window.profile": {},
-    "omni.kit.xr.ui.window.viewport": {},
-    "omni.kit.xr.ui.stage": {},
     "omni.kit.xr.cloudxr": {},
 }
 
@@ -58,15 +55,19 @@ def validate_applications(repo_root: Path = ROOT) -> dict:
     if set(xr) != {"package", "dependencies", "settings"}:
         raise ValueError("XR app has unexpected configuration sections.")
     if xr["dependencies"] != XR_DEPENDENCIES:
-        raise ValueError("XR must inherit exact base 0.1.0 and only the five approved vendor dependencies.")
+        raise ValueError("XR must inherit exact base 0.1.0 and only the approved minimal core/CloudXR dependencies.")
     if xr["package"] != {
         "title": "LLM-PDA Simulator XR", "version": "0.1.0",
         "description": "XR application layer over the observed desktop simulator app.",
         "keywords": ["app"],
     }:
         raise ValueError("XR package metadata differs from the approved source foundation.")
-    if xr["settings"] not in ({}, {"app": {"window": {"title": "LLM-PDA Simulator XR"}}}):
-        raise ValueError("XR settings may only override the window title; no science or auto-start settings.")
+    expected_settings = {"app": {
+        "window": {"title": "LLM-PDA Simulator XR"},
+        "environment": {"name": base["settings"]["app"]["environment"]["name"]},
+    }}
+    if xr["settings"] != expected_settings:
+        raise ValueError("XR settings may only set the approved title and echo the base environment name; no science or auto-start settings.")
     extension = Path(repo_root) / "extension" / "llm_pda.simulator"
     config = tomllib.loads((extension / "config" / "extension.toml").read_text(encoding="utf-8"))
     if any(name.startswith("omni.kit.xr") for name in config.get("dependencies", {})):

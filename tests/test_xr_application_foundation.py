@@ -56,11 +56,22 @@ class ApplicationFoundationTests(unittest.TestCase):
         (self.repo / "apps" / "llmpda.sim.xr.kit").unlink()
         launcher.validate_paths(self.runtime, "desktop", repo_root=self.repo)
 
-    def test_xr_exact_base_and_only_window_settings(self):
+    def test_xr_exact_base_and_metadata_settings(self):
         xr = tomllib.loads((ROOT / "apps" / "llmpda.sim.xr.kit").read_text(encoding="utf-8"))
-        self.assertEqual(xr["dependencies"], validator.XR_DEPENDENCIES)
+        expected_dependencies = {
+            "llmpda.sim": {"version": "=0.1.0"},
+            "omni.kit.xr.core": {},
+            "omni.kit.xr.cloudxr": {},
+        }
+        self.assertEqual(xr["dependencies"], expected_dependencies)
+        self.assertEqual(validator.XR_DEPENDENCIES, expected_dependencies)
         self.assertEqual(xr["dependencies"]["llmpda.sim"], {"version": "=0.1.0"})
-        self.assertEqual(xr["settings"], {"app": {"window": {"title": "LLM-PDA Simulator XR"}}})
+        self.assertEqual(xr["settings"], {"app": {
+            "window": {"title": "LLM-PDA Simulator XR"},
+            "environment": {"name": "LLM PDA Simualator"},
+        }})
+        base = tomllib.loads((ROOT / "apps" / "llmpda.sim.kit").read_text(encoding="utf-8"))
+        self.assertEqual(xr["settings"]["app"]["environment"]["name"], base["settings"]["app"]["environment"]["name"])
 
     def test_provenance_cannot_authorize_base_drift(self):
         path = self.repo / "apps" / "llmpda.sim.kit"
@@ -81,11 +92,21 @@ class ApplicationFoundationTests(unittest.TestCase):
             validator.validate_applications(self.repo)
 
     def test_xr_dependency_changes_fail_closed(self):
-        for old, new in [('"=0.1.0"', '"0.1.0"'), ('"omni.kit.xr.core" = {}', '"omni.kit.xr.core" = {optional=true}'), ('"omni.kit.xr.ui.stage" = {}', '"omni.kit.xr.bundle" = {}')]:
+        mutations = [
+            ('"=0.1.0"', '"0.1.0"'),
+            ('"omni.kit.xr.core" = {}', '"omni.kit.xr.core" = {optional=true}'),
+            ('"omni.kit.xr.cloudxr" = {}', '"omni.kit.xr.cloudxr" = {optional=true}'),
+            ('"omni.kit.xr.core" = {}\n', ''),
+            ('"omni.kit.xr.cloudxr" = {}\n', ''),
+            ('"omni.kit.xr.core" = {}', '"omni.kit.xr.bundle" = {}'),
+        ]
+        for extra in ("omni.kit.xr.ui.window.profile", "omni.kit.xr.ui.window.viewport", "omni.kit.xr.ui.stage", "omni.kit.xr.system.simulatedxr", "omni.kit.xr.system.openxr", "omni.kit.livestream.webrtc", "unapproved.extension"):
+            mutations.append(('"omni.kit.xr.core" = {}', '"omni.kit.xr.core" = {}\n"' + extra + '" = {}'))
+        for old, new in mutations:
             with self.subTest(new=new):
                 shutil.copyfile(ROOT / "apps" / "llmpda.sim.xr.kit", self.repo / "apps" / "llmpda.sim.xr.kit")
                 self.change_xr(old, new)
-                with self.assertRaisesRegex(ValueError, "five approved"):
+                with self.assertRaisesRegex(ValueError, "approved minimal"):
                     validator.validate_applications(self.repo)
 
     def test_xr_science_start_and_world_settings_rejected(self):
@@ -95,6 +116,12 @@ class ApplicationFoundationTests(unittest.TestCase):
                 with (self.repo / "apps" / "llmpda.sim.xr.kit").open("a", encoding="utf-8") as stream:
                     stream.write(addition)
                 with self.assertRaisesRegex(ValueError, "settings may only"):
+                    validator.validate_applications(self.repo)
+        for old, new in [('name = "LLM PDA Simualator"', 'name = "default"'), ('name = "LLM PDA Simualator"', 'name = ""'), ('[settings.app.environment]\nname = "LLM PDA Simualator"', ''), ('title = "LLM-PDA Simulator XR"', 'title = "Unapproved title"')]:
+            with self.subTest(metadata=new):
+                shutil.copyfile(ROOT / "apps" / "llmpda.sim.xr.kit", self.repo / "apps" / "llmpda.sim.xr.kit")
+                self.change_xr(old, new)
+                with self.assertRaisesRegex(ValueError, "settings may only|package metadata"):
                     validator.validate_applications(self.repo)
 
     def test_core_xr_dependency_and_import_rejected(self):
