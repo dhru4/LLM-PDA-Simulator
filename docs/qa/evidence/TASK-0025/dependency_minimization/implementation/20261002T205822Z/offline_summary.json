@@ -1,0 +1,91 @@
+{
+  "design_revision": "xr-task-01-r2-minimal-foundation",
+  "runtime_status": "NOT_EXECUTED",
+  "results": [
+    {
+      "name": "application_validation",
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/validate_applications.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "xr_foundation_tests",
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_xr_application_foundation.py",
+        "-v"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "project_validation",
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/validate_project.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "usd_validation",
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/validate_usd_paths.py",
+        "scenes/highway_v4_physics.usda"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "unit_regression",
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "extension_build",
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/build_extension.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "desktop_dry_run",
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/launch_simulator.py",
+        "--kit-root",
+        "D:/ov/kit-app-template/_build/windows-x86_64/release",
+        "--dry-run"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "xr_dry_run",
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/launch_simulator.py",
+        "--kit-root",
+        "D:/ov/kit-app-template/_build/windows-x86_64/release",
+        "--mode",
+        "xr",
+        "--dry-run"
+      ],
+      "exit_code": 0
+    }
+  ]
+}

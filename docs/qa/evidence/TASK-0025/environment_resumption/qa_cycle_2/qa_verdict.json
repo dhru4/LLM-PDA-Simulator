@@ -1,0 +1,567 @@
+{
+  "XR_startup": "NOT_EXECUTED",
+  "actual_required_checks_before_failure": [
+    {
+      "expected": "non-empty Kit identity",
+      "name": "application_identity",
+      "observed": {
+        "app_filename": "llmpda.sim",
+        "app_name": "llmpda.sim",
+        "app_version": "0.1.0",
+        "build_version": "110.2.0+feature.342835.698af100.gl",
+        "kit_version": "110.2.0+feature.342835.698af100.gl",
+        "settings_app_name": "llmpda.sim",
+        "settings_app_version": "0.1.0"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-10-02T20:23:05.070013+00:00"
+    },
+    {
+      "expected": true,
+      "name": "scene_open",
+      "observed": [
+        true,
+        ""
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-10-02T20:23:06.119062+00:00"
+    },
+    {
+      "expected": "D:\\ov\\LLM-PDA-Simulator\\scenes\\highway_v4_physics.usda",
+      "name": "stage_identifier",
+      "observed": {
+        "required_prims": {
+          "/World/DrivingDemo/CenterFrontVehicle": true,
+          "/World/DrivingDemo/LeftFrontVehicle": true,
+          "/World/DrivingDemo/LeftRearVehicle": true,
+          "/World/DrivingDemo/RightFrontVehicle": true,
+          "/World/DrivingDemo/RightRearVehicle": true,
+          "/World/WizardVehicle1/Vehicle": true,
+          "/World/WizardVehicle1/Vehicle/ChassisCollision": true,
+          "/World/WizardVehicle1/Vehicle/DriverCamera": true,
+          "/World/WizardVehicle1/Vehicle/SimulatorCabin": true
+        },
+        "root_layer_identifier": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda"
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-10-02T20:23:06.167809+00:00"
+    },
+    {
+      "expected": [
+        "/World/WizardVehicle1/Vehicle",
+        "/World/WizardVehicle1/Vehicle/DriverCamera",
+        "/World/WizardVehicle1/Vehicle/SimulatorCabin",
+        "/World/WizardVehicle1/Vehicle/ChassisCollision",
+        "/World/DrivingDemo/CenterFrontVehicle",
+        "/World/DrivingDemo/LeftFrontVehicle",
+        "/World/DrivingDemo/LeftRearVehicle",
+        "/World/DrivingDemo/RightFrontVehicle",
+        "/World/DrivingDemo/RightRearVehicle"
+      ],
+      "name": "required_prims",
+      "observed": {
+        "/World/DrivingDemo/CenterFrontVehicle": true,
+        "/World/DrivingDemo/LeftFrontVehicle": true,
+        "/World/DrivingDemo/LeftRearVehicle": true,
+        "/World/DrivingDemo/RightFrontVehicle": true,
+        "/World/DrivingDemo/RightRearVehicle": true,
+        "/World/WizardVehicle1/Vehicle": true,
+        "/World/WizardVehicle1/Vehicle/ChassisCollision": true,
+        "/World/WizardVehicle1/Vehicle/DriverCamera": true,
+        "/World/WizardVehicle1/Vehicle/SimulatorCabin": true
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-10-02T20:23:06.167809+00:00"
+    },
+    {
+      "expected": "llm_pda.simulator-0.8.0",
+      "name": "extension_enabled",
+      "observed": {
+        "canonical_dev_paths": [
+          "d:\\ov\\llm-pda-simulator\\extension\\llm_pda.simulator"
+        ],
+        "configured_dev_paths": [
+          "D:\\\\ov\\\\LLM-PDA-Simulator\\\\extension\\\\llm_pda.simulator"
+        ],
+        "enabled": true,
+        "enabled_id": "llm_pda.simulator-0.8.0",
+        "expected_path": "d:\\ov\\llm-pda-simulator\\extension\\llm_pda.simulator",
+        "module_file": "d:\\ov\\llm-pda-simulator\\extension\\llm_pda.simulator\\llm_pda_simulator\\__init__.py",
+        "module_path": "d:\\ov\\llm-pda-simulator\\extension\\llm_pda.simulator",
+        "name": "llm_pda.simulator",
+        "requested_id": "llm_pda.simulator-0.8.0",
+        "resolved_path": "d:\\ov\\llm-pda-simulator\\extension\\llm_pda.simulator",
+        "version": null
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-10-02T20:23:06.274554+00:00"
+    },
+    {
+      "expected": "one exact devPath and every enabled/path/module signal beneath the repository root",
+      "name": "repository_extension_selected",
+      "observed": {
+        "canonical_dev_paths": [
+          "d:\\ov\\llm-pda-simulator\\extension\\llm_pda.simulator"
+        ],
+        "configured_dev_paths": [
+          "D:\\\\ov\\\\LLM-PDA-Simulator\\\\extension\\\\llm_pda.simulator"
+        ],
+        "enabled": true,
+        "enabled_id": "llm_pda.simulator-0.8.0",
+        "expected_path": "d:\\ov\\llm-pda-simulator\\extension\\llm_pda.simulator",
+        "module_file": "d:\\ov\\llm-pda-simulator\\extension\\llm_pda.simulator\\llm_pda_simulator\\__init__.py",
+        "module_path": "d:\\ov\\llm-pda-simulator\\extension\\llm_pda.simulator",
+        "name": "llm_pda.simulator",
+        "requested_id": "llm_pda.simulator-0.8.0",
+        "resolved_path": "d:\\ov\\llm-pda-simulator\\extension\\llm_pda.simulator",
+        "version": null
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-10-02T20:23:06.276601+00:00"
+    },
+    {
+      "expected": "playing observed and timeline time advanced",
+      "name": "simulation_play",
+      "observed": {
+        "max_time": 0.49999999999999994,
+        "samples": [
+          {
+            "playing": true,
+            "time": 0.016666666666666666
+          },
+          {
+            "playing": true,
+            "time": 0.03333333333333333
+          },
+          {
+            "playing": true,
+            "time": 0.05
+          },
+          {
+            "playing": true,
+            "time": 0.06666666666666667
+          },
+          {
+            "playing": true,
+            "time": 0.08333333333333333
+          },
+          {
+            "playing": true,
+            "time": 0.09999999999999999
+          },
+          {
+            "playing": true,
+            "time": 0.11666666666666665
+          },
+          {
+            "playing": true,
+            "time": 0.13333333333333333
+          },
+          {
+            "playing": true,
+            "time": 0.15
+          },
+          {
+            "playing": true,
+            "time": 0.16666666666666666
+          },
+          {
+            "playing": true,
+            "time": 0.18333333333333332
+          },
+          {
+            "playing": true,
+            "time": 0.19999999999999998
+          },
+          {
+            "playing": true,
+            "time": 0.21666666666666665
+          },
+          {
+            "playing": true,
+            "time": 0.2333333333333333
+          },
+          {
+            "playing": true,
+            "time": 0.24999999999999997
+          },
+          {
+            "playing": true,
+            "time": 0.26666666666666666
+          },
+          {
+            "playing": true,
+            "time": 0.2833333333333333
+          },
+          {
+            "playing": true,
+            "time": 0.3
+          },
+          {
+            "playing": true,
+            "time": 0.31666666666666665
+          },
+          {
+            "playing": true,
+            "time": 0.3333333333333333
+          },
+          {
+            "playing": true,
+            "time": 0.35
+          },
+          {
+            "playing": true,
+            "time": 0.36666666666666664
+          },
+          {
+            "playing": true,
+            "time": 0.3833333333333333
+          },
+          {
+            "playing": true,
+            "time": 0.39999999999999997
+          },
+          {
+            "playing": true,
+            "time": 0.41666666666666663
+          },
+          {
+            "playing": true,
+            "time": 0.4333333333333333
+          },
+          {
+            "playing": true,
+            "time": 0.44999999999999996
+          },
+          {
+            "playing": true,
+            "time": 0.4666666666666666
+          },
+          {
+            "playing": true,
+            "time": 0.4833333333333333
+          },
+          {
+            "playing": true,
+            "time": 0.49999999999999994
+          }
+        ],
+        "start_time": 0.0
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-10-02T20:23:07.222614+00:00"
+    },
+    {
+      "expected": false,
+      "name": "simulation_stop",
+      "observed": {
+        "playing": false,
+        "time": 0.0
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-10-02T20:23:07.264539+00:00"
+    },
+    {
+      "expected": true,
+      "name": "scene_reopen_reset",
+      "observed": [
+        true,
+        ""
+      ],
+      "status": "PASS",
+      "timestamp_utc": "2026-10-02T20:23:14.020375+00:00"
+    },
+    {
+      "expected": "same stage, all required prims, stopped timeline",
+      "name": "post_reset_state",
+      "observed": {
+        "required_prims": {
+          "/World/DrivingDemo/CenterFrontVehicle": true,
+          "/World/DrivingDemo/LeftFrontVehicle": true,
+          "/World/DrivingDemo/LeftRearVehicle": true,
+          "/World/DrivingDemo/RightFrontVehicle": true,
+          "/World/DrivingDemo/RightRearVehicle": true,
+          "/World/WizardVehicle1/Vehicle": true,
+          "/World/WizardVehicle1/Vehicle/ChassisCollision": true,
+          "/World/WizardVehicle1/Vehicle/DriverCamera": true,
+          "/World/WizardVehicle1/Vehicle/SimulatorCabin": true
+        },
+        "root_layer_identifier": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+        "timeline_playing": false,
+        "timeline_time": 0.0
+      },
+      "status": "PASS",
+      "timestamp_utc": "2026-10-02T20:23:14.178031+00:00"
+    }
+  ],
+  "classification_recommendation": "TEST_ERROR",
+  "exact_vendor_blocks_matched": 2,
+  "failed_wrapper_pass_gates": [
+    "probe_pass",
+    "natural_zero_exit",
+    "run_markers_observed",
+    "no_unexpected_python_or_kit_errors"
+  ],
+  "fingerprints": {
+    "cache_packages": 212,
+    "delayed_cleanup_verified": true,
+    "fingerprint_count": 3436,
+    "fingerprints_equal": true,
+    "kernel_config_files": 68,
+    "kit_version": "110.2.0+feature.342835.698af100.gl",
+    "owned_identity_count": 34,
+    "remaining_owned_processes": 0
+  },
+  "forced_termination": false,
+  "full_raw_log_bytes": 1006254,
+  "full_raw_log_sha256": "1eca65f5cfecf0195eda61ae24f83ce3f7e91f14094d9f12d01db0898bd377cd",
+  "kit_process_exit_code": 1,
+  "later_tiers": "NOT_EXECUTED",
+  "lifecycle": {
+    "observer_count_after_release": 0,
+    "observer_count_before_release": 2,
+    "observer_ownership_released": true,
+    "post_quit": {
+      "event": "<carb.eventdispatcher._eventdispatcher.Event object at 0x000002660F1E3A70>",
+      "observed": true,
+      "timestamp_utc": "2026-10-02T20:23:14.808445+00:00"
+    },
+    "pre_shutdown": {
+      "event": "<carb.eventdispatcher._eventdispatcher.Event object at 0x000002660F1E3A70>",
+      "observed": true,
+      "timestamp_utc": "2026-10-02T20:23:14.811494+00:00"
+    },
+    "probe_finalized": true,
+    "registered_utc": "2026-10-02T20:23:04.941774+00:00",
+    "run_end_emitted": true,
+    "run_id": "20261002T202259831Z-31cc35ec9b6640aa86d016131acf97ef",
+    "schema": "llm_pda_kit_runtime_lifecycle_v1",
+    "stage_close": {
+      "attempted": true,
+      "completed": true,
+      "error": null,
+      "result": [
+        true,
+        ""
+      ],
+      "succeeded": true
+    },
+    "timeline_stop": {
+      "attempted": true,
+      "error": "AttributeError: 'getset_descriptor' object has no attribute 'startswith'",
+      "succeeded": false
+    },
+    "updated_utc": "2026-10-02T20:23:14.811494+00:00"
+  },
+  "observer_checks_before_failure": [
+    {
+      "name": "repository_base_exact",
+      "observed": {
+        "enabled": true,
+        "id": "llmpda.sim-0.1.0",
+        "name": "llmpda.sim",
+        "package_id": "llmpda.sim-0.1.0",
+        "path": "d:/ov/llm-pda-simulator/apps/llmpda.sim.kit",
+        "title": "LLM PDA Simualator",
+        "version": [
+          0,
+          1,
+          0,
+          "",
+          ""
+        ]
+      },
+      "passed": true
+    },
+    {
+      "name": "repository_simulator_exact",
+      "observed": {
+        "enabled": true,
+        "id": "llm_pda.simulator-0.8.0",
+        "name": "llm_pda.simulator",
+        "package_id": "llm_pda.simulator-0.8.0",
+        "path": "d:/ov/llm-pda-simulator/extension/llm_pda.simulator",
+        "title": "LLM-PDA Driving Simulator",
+        "version": [
+          0,
+          8,
+          0,
+          "",
+          ""
+        ]
+      },
+      "passed": true
+    },
+    {
+      "name": "all_guard_flags_false",
+      "observed": {
+        "/app/extensions/generateVersionLock": false,
+        "/app/extensions/registryEnabled": false,
+        "/app/fastShutdown": false,
+        "/app/settings/loadUserConfig": false,
+        "/app/settings/persistent": false,
+        "/xr/persistence/enabled": false,
+        "/xr/profile/ar/enabled": false,
+        "/xr/profile/tabletar/enabled": false,
+        "/xr/profile/vr/enabled": false
+      },
+      "passed": true
+    },
+    {
+      "name": "protected_eco_mode_true",
+      "observed": true,
+      "passed": true
+    },
+    {
+      "name": "desktop_xr_app_disabled",
+      "observed": {
+        "enabled": false,
+        "id": "llmpda.sim.xr-0.1.0",
+        "name": "llmpda.sim.xr",
+        "package_id": "llmpda.sim.xr-0.1.0",
+        "path": "d:/ov/llm-pda-simulator/apps/llmpda.sim.xr.kit",
+        "title": "LLM-PDA Simulator XR",
+        "version": [
+          0,
+          1,
+          0,
+          "",
+          ""
+        ]
+      },
+      "passed": true
+    },
+    {
+      "name": "desktop_vendor_xr_disabled_startup",
+      "observed": {
+        "omni.kit.xr.cloudxr": null,
+        "omni.kit.xr.core": null,
+        "omni.kit.xr.ui.stage": null,
+        "omni.kit.xr.ui.window.profile": null,
+        "omni.kit.xr.ui.window.viewport": null
+      },
+      "passed": true
+    },
+    {
+      "name": "source_usd_unchanged_before_timeline",
+      "observed": "22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266",
+      "passed": true
+    },
+    {
+      "name": "desktop_vendor_xr_disabled_stage_open",
+      "observed": {
+        "omni.kit.xr.cloudxr": null,
+        "omni.kit.xr.core": null,
+        "omni.kit.xr.ui.stage": null,
+        "omni.kit.xr.ui.window.profile": null,
+        "omni.kit.xr.ui.window.viewport": null
+      },
+      "passed": true
+    },
+    {
+      "name": "source_usd_unchanged_after_reset",
+      "observed": "22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266",
+      "passed": true
+    },
+    {
+      "name": "desktop_vendor_xr_disabled_after_reset",
+      "observed": {
+        "omni.kit.xr.cloudxr": null,
+        "omni.kit.xr.core": null,
+        "omni.kit.xr.ui.stage": null,
+        "omni.kit.xr.ui.window.profile": null,
+        "omni.kit.xr.ui.window.viewport": null
+      },
+      "passed": true
+    },
+    {
+      "name": "camera_local_transform_preserved_reset",
+      "observed": {
+        "after": {
+          "camera_local_transform": "( (-1, 0, -1.2246467991473532e-16, 0), (0, 1, 0, 0), (1.2246467991473532e-16, 0, -1, 0), (30, 122, -64, 1) )",
+          "camera_type": "Camera",
+          "camera_valid": true,
+          "label": "after_reset",
+          "layers": [
+            {
+              "anonymous": true,
+              "dirty": true,
+              "identifier": "anon:000003A2E40C1400"
+            },
+            {
+              "anonymous": false,
+              "dirty": true,
+              "identifier": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda"
+            }
+          ],
+          "root_dirty": true,
+          "root_identifier": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+          "source_file_sha256": "22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266"
+        },
+        "before": {
+          "camera_local_transform": "( (-1, 0, -1.2246467991473532e-16, 0), (0, 1, 0, 0), (1.2246467991473532e-16, 0, -1, 0), (30, 122, -64, 1) )",
+          "camera_type": "Camera",
+          "camera_valid": true,
+          "label": "before_timeline",
+          "layers": [
+            {
+              "anonymous": true,
+              "dirty": true,
+              "identifier": "anon:000003A2E40C1680"
+            },
+            {
+              "anonymous": false,
+              "dirty": true,
+              "identifier": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda"
+            }
+          ],
+          "root_dirty": true,
+          "root_identifier": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+          "source_file_sha256": "22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266"
+        }
+      },
+      "passed": true
+    }
+  ],
+  "owner_exception_qualified": false,
+  "probe_cleanup": {
+    "stage_close": {
+      "attempted": true,
+      "completed": true,
+      "error": null,
+      "result": [
+        true,
+        ""
+      ],
+      "succeeded": true
+    },
+    "timeline_stop": {
+      "attempted": true,
+      "error": "AttributeError: 'getset_descriptor' object has no attribute 'startswith'",
+      "succeeded": false
+    }
+  },
+  "probe_exception": {
+    "message": "'getset_descriptor' object has no attribute 'startswith'",
+    "traceback": "Traceback (most recent call last):\n  File \"D:\\ov\\LLM-PDA-Simulator\\tools\\qa\\kit_runtime_probe.py\", line 443, in _run\n    await _updates(app, 2)\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0025/environment_resumption/qa_cycle_2/foundation_observer_probe.py\", line 138, in observed_updates\n    registration_snapshot('stable_frame_'+str(len(STABLE_SAMPLES)+1))\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0025/environment_resumption/qa_cycle_2/foundation_observer_probe.py\", line 108, in registration_snapshot\n    if module.startswith('omni.kit.xr.'):\n       ^^^^^^^^^^^^^^^^^\nAttributeError: 'getset_descriptor' object has no attribute 'startswith'\n",
+    "type": "AttributeError"
+  },
+  "production_change": false,
+  "proposed_qa_only_fix_applied": false,
+  "retry_authorized": false,
+  "run_id": "20261002T202259831Z-31cc35ec9b6640aa86d016131acf97ef",
+  "runtime_stopped": true,
+  "source_usd_sha256": "22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266",
+  "termination_kind": "NATURAL",
+  "unexpected_error_count": 5,
+  "unexpected_error_lines": [
+    "2026-10-02T20:23:14Z [14,437ms] [Error] [task_0025_accepted_probe] LLM_PDA_QA PROBE_FAILURE run_id=20261002T202259831Z-31cc35ec9b6640aa86d016131acf97ef: Traceback (most recent call last):",
+    "2026-10-02T20:23:15Z [15,417ms] [Error] [carb.scripting-python.plugin] TypeError: remove_window_visibility_changed_callback(): incompatible function arguments. The following argument types are supported:",
+    "2026-10-02T20:23:15Z [15,418ms] [Error] [omni.ext.plugin] Failed while calling `shutdown_extensions` function: d:/ov/kit-app-template/_build/windows-x86_64/release/extscache/omni.kit.dev.utilities.bundle-0.2.1",
+    "2026-10-02T20:23:15Z [15,767ms] [Error] [carb.scripting-python.plugin] RuntimeError: logging has already begun",
+    "2026-10-02T20:23:15Z [15,767ms] [Error] [omni.ext.plugin] Failed while calling `shutdown_extensions` function: d:/ov/kit-app-template/_build/windows-x86_64/release/extscache/omni.kit.debug.python-1.0.2+698af100.wx64.r.cp312"
+  ],
+  "verdict": "FAIL",
+  "wrapper_failed_required_checks": [],
+  "wrapper_shell_exit_code": 1
+}

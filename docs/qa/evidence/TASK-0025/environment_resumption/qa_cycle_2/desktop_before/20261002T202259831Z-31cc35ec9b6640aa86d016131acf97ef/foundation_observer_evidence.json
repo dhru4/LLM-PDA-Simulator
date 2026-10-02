@@ -1,0 +1,286 @@
+{
+  "schema": "llm_pda_task_0025_foundation_observer_v1",
+  "mode": "desktop",
+  "status": "PASS",
+  "samples": [
+    {
+      "label": "startup",
+      "mode": "desktop",
+      "vendor_enabled_ids": {
+        "omni.kit.xr.core": null,
+        "omni.kit.xr.ui.window.profile": null,
+        "omni.kit.xr.ui.window.viewport": null,
+        "omni.kit.xr.ui.stage": null,
+        "omni.kit.xr.cloudxr": null
+      },
+      "guards": {
+        "/app/extensions/registryEnabled": false,
+        "/app/settings/loadUserConfig": false,
+        "/app/settings/persistent": false,
+        "/app/extensions/generateVersionLock": false,
+        "/app/fastShutdown": false,
+        "/xr/persistence/enabled": false,
+        "/xr/profile/vr/enabled": false,
+        "/xr/profile/ar/enabled": false,
+        "/xr/profile/tabletar/enabled": false
+      }
+    },
+    {
+      "label": "before_timeline",
+      "root_identifier": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+      "root_dirty": true,
+      "layers": [
+        {
+          "identifier": "anon:000003A2E40C1680",
+          "dirty": true,
+          "anonymous": true
+        },
+        {
+          "identifier": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+          "dirty": true,
+          "anonymous": false
+        }
+      ],
+      "camera_valid": true,
+      "camera_type": "Camera",
+      "camera_local_transform": "( (-1, 0, -1.2246467991473532e-16, 0), (0, 1, 0, 0), (1.2246467991473532e-16, 0, -1, 0), (30, 122, -64, 1) )",
+      "source_file_sha256": "22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266"
+    },
+    {
+      "label": "stage_open",
+      "mode": "desktop",
+      "vendor_enabled_ids": {
+        "omni.kit.xr.core": null,
+        "omni.kit.xr.ui.window.profile": null,
+        "omni.kit.xr.ui.window.viewport": null,
+        "omni.kit.xr.ui.stage": null,
+        "omni.kit.xr.cloudxr": null
+      },
+      "guards": {
+        "/app/extensions/registryEnabled": false,
+        "/app/settings/loadUserConfig": false,
+        "/app/settings/persistent": false,
+        "/app/extensions/generateVersionLock": false,
+        "/app/fastShutdown": false,
+        "/xr/persistence/enabled": false,
+        "/xr/profile/vr/enabled": false,
+        "/xr/profile/ar/enabled": false,
+        "/xr/profile/tabletar/enabled": false
+      }
+    },
+    {
+      "label": "after_reset",
+      "root_identifier": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+      "root_dirty": true,
+      "layers": [
+        {
+          "identifier": "anon:000003A2E40C1400",
+          "dirty": true,
+          "anonymous": true
+        },
+        {
+          "identifier": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+          "dirty": true,
+          "anonymous": false
+        }
+      ],
+      "camera_valid": true,
+      "camera_type": "Camera",
+      "camera_local_transform": "( (-1, 0, -1.2246467991473532e-16, 0), (0, 1, 0, 0), (1.2246467991473532e-16, 0, -1, 0), (30, 122, -64, 1) )",
+      "source_file_sha256": "22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266"
+    },
+    {
+      "label": "after_reset",
+      "mode": "desktop",
+      "vendor_enabled_ids": {
+        "omni.kit.xr.core": null,
+        "omni.kit.xr.ui.window.profile": null,
+        "omni.kit.xr.ui.window.viewport": null,
+        "omni.kit.xr.ui.stage": null,
+        "omni.kit.xr.cloudxr": null
+      },
+      "guards": {
+        "/app/extensions/registryEnabled": false,
+        "/app/settings/loadUserConfig": false,
+        "/app/settings/persistent": false,
+        "/app/extensions/generateVersionLock": false,
+        "/app/fastShutdown": false,
+        "/xr/persistence/enabled": false,
+        "/xr/profile/vr/enabled": false,
+        "/xr/profile/ar/enabled": false,
+        "/xr/profile/tabletar/enabled": false
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "repository_base_exact",
+      "passed": true,
+      "observed": {
+        "id": "llmpda.sim-0.1.0",
+        "package_id": "llmpda.sim-0.1.0",
+        "version": [
+          0,
+          1,
+          0,
+          "",
+          ""
+        ],
+        "enabled": true,
+        "name": "llmpda.sim",
+        "title": "LLM PDA Simualator",
+        "path": "d:/ov/llm-pda-simulator/apps/llmpda.sim.kit"
+      }
+    },
+    {
+      "name": "repository_simulator_exact",
+      "passed": true,
+      "observed": {
+        "id": "llm_pda.simulator-0.8.0",
+        "package_id": "llm_pda.simulator-0.8.0",
+        "version": [
+          0,
+          8,
+          0,
+          "",
+          ""
+        ],
+        "enabled": true,
+        "name": "llm_pda.simulator",
+        "title": "LLM-PDA Driving Simulator",
+        "path": "d:/ov/llm-pda-simulator/extension/llm_pda.simulator"
+      }
+    },
+    {
+      "name": "all_guard_flags_false",
+      "passed": true,
+      "observed": {
+        "/app/extensions/registryEnabled": false,
+        "/app/settings/loadUserConfig": false,
+        "/app/settings/persistent": false,
+        "/app/extensions/generateVersionLock": false,
+        "/app/fastShutdown": false,
+        "/xr/persistence/enabled": false,
+        "/xr/profile/vr/enabled": false,
+        "/xr/profile/ar/enabled": false,
+        "/xr/profile/tabletar/enabled": false
+      }
+    },
+    {
+      "name": "protected_eco_mode_true",
+      "passed": true,
+      "observed": true
+    },
+    {
+      "name": "desktop_xr_app_disabled",
+      "passed": true,
+      "observed": {
+        "id": "llmpda.sim.xr-0.1.0",
+        "package_id": "llmpda.sim.xr-0.1.0",
+        "version": [
+          0,
+          1,
+          0,
+          "",
+          ""
+        ],
+        "enabled": false,
+        "name": "llmpda.sim.xr",
+        "title": "LLM-PDA Simulator XR",
+        "path": "d:/ov/llm-pda-simulator/apps/llmpda.sim.xr.kit"
+      }
+    },
+    {
+      "name": "desktop_vendor_xr_disabled_startup",
+      "passed": true,
+      "observed": {
+        "omni.kit.xr.core": null,
+        "omni.kit.xr.ui.window.profile": null,
+        "omni.kit.xr.ui.window.viewport": null,
+        "omni.kit.xr.ui.stage": null,
+        "omni.kit.xr.cloudxr": null
+      }
+    },
+    {
+      "name": "source_usd_unchanged_before_timeline",
+      "passed": true,
+      "observed": "22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266"
+    },
+    {
+      "name": "desktop_vendor_xr_disabled_stage_open",
+      "passed": true,
+      "observed": {
+        "omni.kit.xr.core": null,
+        "omni.kit.xr.ui.window.profile": null,
+        "omni.kit.xr.ui.window.viewport": null,
+        "omni.kit.xr.ui.stage": null,
+        "omni.kit.xr.cloudxr": null
+      }
+    },
+    {
+      "name": "source_usd_unchanged_after_reset",
+      "passed": true,
+      "observed": "22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266"
+    },
+    {
+      "name": "desktop_vendor_xr_disabled_after_reset",
+      "passed": true,
+      "observed": {
+        "omni.kit.xr.core": null,
+        "omni.kit.xr.ui.window.profile": null,
+        "omni.kit.xr.ui.window.viewport": null,
+        "omni.kit.xr.ui.stage": null,
+        "omni.kit.xr.cloudxr": null
+      }
+    },
+    {
+      "name": "camera_local_transform_preserved_reset",
+      "passed": true,
+      "observed": {
+        "before": {
+          "label": "before_timeline",
+          "root_identifier": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+          "root_dirty": true,
+          "layers": [
+            {
+              "identifier": "anon:000003A2E40C1680",
+              "dirty": true,
+              "anonymous": true
+            },
+            {
+              "identifier": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+              "dirty": true,
+              "anonymous": false
+            }
+          ],
+          "camera_valid": true,
+          "camera_type": "Camera",
+          "camera_local_transform": "( (-1, 0, -1.2246467991473532e-16, 0), (0, 1, 0, 0), (1.2246467991473532e-16, 0, -1, 0), (30, 122, -64, 1) )",
+          "source_file_sha256": "22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266"
+        },
+        "after": {
+          "label": "after_reset",
+          "root_identifier": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+          "root_dirty": true,
+          "layers": [
+            {
+              "identifier": "anon:000003A2E40C1400",
+              "dirty": true,
+              "anonymous": true
+            },
+            {
+              "identifier": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+              "dirty": true,
+              "anonymous": false
+            }
+          ],
+          "camera_valid": true,
+          "camera_type": "Camera",
+          "camera_local_transform": "( (-1, 0, -1.2246467991473532e-16, 0), (0, 1, 0, 0), (1.2246467991473532e-16, 0, -1, 0), (30, 122, -64, 1) )",
+          "source_file_sha256": "22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266"
+        }
+      }
+    }
+  ],
+  "exception": null
+}

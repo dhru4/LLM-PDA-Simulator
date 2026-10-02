@@ -19,6 +19,7 @@ See `docs/ENVIRONMENT.md` for the frozen environment record.
 
 ```text
 extension/llm_pda.simulator/   Omniverse extension source
+apps/                          Observed desktop app and isolated XR source foundation
 scenes/                        Saved participant-facing USD scene
 scenarios/                     Canonical scenario JSON definitions
 conditions/                    Canonical condition JSON definitions
@@ -41,6 +42,11 @@ python tools/build_extension.py
 
 The extension ZIP is created under `dist/` and can be imported directly into the
 LLM-PDA Omniverse application.
+
+For explicit local desktop/XR launch commands, actual architecture traces, app
+provenance, and unresolved runtime dependencies, see
+[XR application architecture](docs/XR_APPLICATION_ARCHITECTURE.md). XR Task 1
+is a source foundation pending runtime QA and manual review.
 
 ## Important
 

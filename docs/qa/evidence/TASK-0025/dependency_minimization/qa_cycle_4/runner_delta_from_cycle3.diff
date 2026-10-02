@@ -1,0 +1,35 @@
+--- cycle3/run_smoke.py
++++ cycle4/run_smoke.py
+@@ -7,7 +7,7 @@
+ def write(p,v):p.write_text(json.dumps(v,indent=2,sort_keys=True)+'\n',encoding='utf-8')
+ def fingerprints():
+  paths=[ROOT/x for x in subprocess.check_output(['git','ls-files','-z'],cwd=ROOT).decode().split('\0') if x]
+- inventory=read(HERE.parent/'implementation/20261002T193454Z/after_inventory.json')
++ inventory=read(ROOT/'docs/qa/evidence/TASK-0025/environment_resumption/implementation/20261002T193454Z/after_inventory.json')
+  for k in inventory['kernel_configs']:paths.append(Path(k['path']))
+  for folder,entries in inventory['packages'].items():
+   assert sorted(p.name for p in (KIT/folder).iterdir())==sorted(e['name'] for e in entries)
+@@ -15,11 +15,11 @@
+    for m in e['manifests']:
+     p=Path(m['path']);assert sha(p)==m['sha256'];paths.append(p)
+  for p in (KIT/'extscache').iterdir():
+-  if p.name.startswith(('omni.kit.xr.','omni.kit.dev.utilities.bundle-','omni.kit.debug.python-')):
++  if p.name.startswith(('omni.kit.xr.','omni.kit.scene_view.xr','omni.kit.dev.utilities.bundle-','omni.kit.debug.python-')):
+    paths.extend(x for x in p.rglob('*') if x.is_file() and '__pycache__' not in x.parts and x.suffix not in ('.pyc','.pyo'))
+- paths.extend([KIT/'kit/kit.exe',KIT/'apps/llmpda.sim.kit',ROOT/'dist/llm_pda.simulator-0.8.0.zip'])
++ paths.extend([KIT/'kit/kit.exe',KIT/'apps/llmpda.sim.kit',ROOT/'dist/llm_pda.simulator-0.8.0.zip',KIT/'kit/resources/fonts/OpenSans-SemiBold.ttf'])
+  result={str(p):sha(p) for p in sorted(set(paths))}
+- main=read(Path(read(HERE.parent/'owner_approved_baseline_exception/owner_approval.json')['raw_baseline_evidence_root'])/'main_before_fingerprints.json')
++ main=read(Path(read(ROOT/'docs/qa/evidence/TASK-0025/environment_resumption/owner_approved_baseline_exception/owner_approval.json')['raw_baseline_evidence_root'])/'main_before_fingerprints.json')
+  for p,v in main.items():
+   if p.lower().startswith(str(KIT).lower()):assert result.get(p)==v,(p,'runtime differs from approved clean-main baseline')
+  return result
+@@ -41,7 +41,7 @@
+  additional=[]
+  if len(samples)<3:additional.append('three_stable_runtime_frames_not_observed')
+  if samples:
+-  for field in ['enabled_xr_graph','protected_base_settings','existing_vendor_registration_owners']:
++  for field in ['enabled_xr_graph','protected_base_settings','existing_vendor_registration_owners','desktop_205_actual_selection_comparison','locked_26_selection_comparison','font_comparison','omitted_package_enabled_ids']:
+    if any(s[field]!=samples[0][field] for s in samples):additional.append(field+'_changed_across_frames')
+  if additional:assessment['verdict']='FAIL';assessment['failure_assertions']+=additional;write(run/'task_local_exception_assessment.json',assessment)
+  print(json.dumps({'label':label,'mode':mode,'verdict':assessment['verdict'],'raw_strict':w['status'],'unexpected_errors':w['unexpected_error_count'],'matched_exact_signatures':len(assessment['matched_signatures']),'functional':w['probe_status'],'observer':observer['status'],'stable_samples':len(samples),'owned_remaining':facts['remaining_owned_processes'],'fingerprints_equal':facts['fingerprints_equal'],'failure_assertions':assessment['failure_assertions'],'run':str(run)},indent=2),flush=True)

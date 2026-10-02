@@ -1,0 +1,224 @@
+Continue XR integration Task 1 only.
+
+Do not start Task 2.
+
+Current state on:
+
+`xr/task-01-app-foundation`
+
+is:
+
+- Task 1 source/configuration work is complete;
+- all 17 foundation tests pass;
+- all 347 regression tests pass;
+- project/application/USD validation passes;
+- desktop smoke passes under the already approved narrow shutdown exceptions;
+- genuine NVIDIA XR packages resolve;
+- the XR application reaches READY state;
+- XR core/UI packages, CloudXR, and OpenXR/SimulatedXR load successfully;
+- desktop/base application reuse checks pass;
+- the remaining blocker is a new NVIDIA XR shutdown exception in:
+
+`omni.kit.scene_view.xr_utils`
+
+with:
+
+`AttributeError: ObserverGuard has no attribute 'unsubscribe'`
+
+This occurs during XR shutdown/cleanup.
+
+The purpose of this run is to determine the correct supported fix path for that specific shutdown defect.
+
+Do not modify simulator production behavior.
+
+Do not modify:
+
+- USD;
+- physics;
+- scenarios;
+- TOR behavior;
+- automation behavior;
+- HMI scientific behavior;
+- gaze architecture;
+- participant controls;
+- remote lifecycle behavior.
+
+Do not patch NVIDIA vendor extension source.
+
+Do not globally suppress the exception.
+
+Do not add a new QA exception unless the investigation clearly establishes that this is an unavoidable vendor defect under a supported NVIDIA configuration and I explicitly approve the exception later.
+
+Before making changes:
+
+1. Confirm the branch is `xr/task-01-app-foundation`.
+2. Read the XR governance file.
+3. Read current Task 1 manifests and QA evidence.
+4. Preserve all prior QA history.
+5. Confirm the working tree state.
+
+Then investigate the blocker in this order.
+
+## 1. Trace why `omni.kit.scene_view.xr_utils` is loaded
+
+Determine the complete dependency chain that causes:
+
+`omni.kit.scene_view.xr_utils`
+
+to be loaded by the current XR application.
+
+Identify whether it is pulled in by:
+
+- `omni.kit.xr.core`;
+- CloudXR;
+- profile UI;
+- viewport UI;
+- stage UI;
+- another transitive dependency.
+
+Record the exact dependency path.
+
+Do not guess based only on extension names.
+
+Use the actual package metadata / resolved extension graph.
+
+## 2. Determine whether the failing extension is required for the minimal XR foundation
+
+Task 1 only requires the XR application foundation.
+
+Task 2 will build the WebXR streaming vertical slice later.
+
+Determine whether `omni.kit.scene_view.xr_utils` and the XR UI packages that pull it in are actually required for the minimal Task 1 server-side XR foundation.
+
+Specifically distinguish between:
+
+- required XR runtime/core dependencies;
+- required CloudXR dependencies;
+- optional NVIDIA XR UI/profile/stage/viewport tooling.
+
+If one or more XR UI packages are optional for Task 1, determine whether the XR application can be simplified safely while still retaining:
+
+- XR core;
+- CloudXR;
+- OpenXR/SimulatedXR where required;
+- the existing desktop application base;
+- the intended future Task 2 streaming path.
+
+Do not remove a dependency merely because doing so hides the exception.
+
+Only remove or change an XR dependency if actual NVIDIA dependency metadata and current architecture support that decision.
+
+If a safe minimal dependency set exists, update Task 1 accordingly, rerun full validation, and record exactly why the removed dependency was not required.
+
+## 3. Check compatibility with NVIDIA's supported/reference baseline
+
+If `omni.kit.scene_view.xr_utils` is genuinely required by the supported minimal XR stack, investigate whether the shutdown failure is specific to the current combination of:
+
+- Kit 110.2.x;
+- XR packages in the 109.0.x line;
+- CloudXR 6.0.7 / 109.0.2-era packages.
+
+Compare against NVIDIA's documented/reference Spatial setup.
+
+Where the environment permits, create a separate clean compatibility test using the NVIDIA-recommended/reference Kit baseline, such as the documented 109.0.3 Kit App Template with the genuine matching Spatial/CloudXR packages.
+
+This reference test must be isolated from the project source.
+
+Do not replace the project's current Kit baseline yet.
+
+Do not modify the project simulator to fit the reference environment.
+
+The goal is only to answer:
+
+Does the same `ObserverGuard.unsubscribe` shutdown exception occur in NVIDIA's reference-compatible setup?
+
+Record:
+
+- exact Kit build;
+- exact package versions;
+- whether XR startup succeeds;
+- whether the same shutdown exception occurs.
+
+## 4. Classify the result
+
+At the end, classify the blocker into exactly one of these categories if evidence supports it:
+
+A. Optional dependency problem
+- `omni.kit.scene_view.xr_utils` is being loaded only through XR UI tooling not required for Task 1;
+- the correct fix is to simplify the Task 1 XR dependency set.
+
+B. Version compatibility problem
+- the error disappears on the supported/reference NVIDIA baseline;
+- the current Kit/XR package combination is incompatible or unreliable;
+- propose the cleanest supported runtime-baseline strategy without changing simulator science.
+
+C. Genuine NVIDIA package defect
+- the exact error reproduces on an appropriate supported/reference NVIDIA configuration;
+- no supported configuration remedy exists;
+- document the evidence and stop for researcher approval before adding any exception.
+
+D. Project-caused integration issue
+- evidence shows Task 1 configuration or application layering is causing the bad lifetime/cleanup behavior;
+- fix only the project-owned configuration/lifecycle issue and rerun QA.
+
+Do not force the result into one category if the evidence is insufficient.
+
+## 5. Validation
+
+If any project-owned source/configuration change is made:
+
+- rerun application validation;
+- rerun all 17 Task 1 tests;
+- rerun all 347 regression tests;
+- rerun project/USD validation;
+- rerun build;
+- rerun desktop smoke;
+- rerun XR startup;
+- rerun XR shutdown;
+- rerun independent Task 1 QA.
+
+Preserve the existing approved baseline shutdown exceptions exactly as already documented.
+
+Any new unapproved error must still fail QA.
+
+Do not weaken the QA gate.
+
+## Automatic repair behavior
+
+Continue Task 1 automatically through the repository's permitted repair/retry flow.
+
+Do not return to me after an ordinary failed QA cycle if automatic retry capacity remains.
+
+Only stop for researcher input if:
+
+- the circuit breaker reaches HUMAN_REVIEW_REQUIRED;
+- a fix would require changing protected architecture/scientific behavior;
+- a vendor-package patch would be required;
+- a new QA exception would be required;
+- changing the project's Kit/runtime baseline would require owner approval;
+- an external action is required that the harness cannot perform;
+- or Task 1 reaches QA PASS and is ready for manual acceptance.
+
+Do not start Task 2.
+
+## Final report
+
+At the end, report:
+
+- current branch;
+- dependency chain that loads `omni.kit.scene_view.xr_utils`;
+- whether it is required for minimal Task 1 XR operation;
+- whether any XR UI dependencies were found to be optional;
+- exact current Kit/XR/CloudXR versions;
+- reference-baseline test environment, if performed;
+- whether the shutdown error reproduced there;
+- classification: A, B, C, D, or unresolved;
+- project-owned changes made, if any;
+- tests and QA run;
+- final Task 1 QA result;
+- whether Task 1 is now ready to merge;
+- if not ready, the exact smallest owner/external decision required next.
+
+Then stop.
+
+Do not begin Task 2.

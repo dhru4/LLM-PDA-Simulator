@@ -1,0 +1,122 @@
+{
+  "all_acceptance_criteria_pass": true,
+  "candidate_fingerprints_identical_before_after": true,
+  "cycle": 0,
+  "finished_utc": "2026-10-02T19:06:40.571322+00:00",
+  "normal_extension_package": {
+    "direct_import_layout": true,
+    "path": "dist/llm_pda.simulator-0.8.0.zip",
+    "sha256": "584fc605a3ff8e77fe98e9bedef57fc2f8d98426f88c3eaa184377a6a4f281c4",
+    "xr_app_in_package": false
+  },
+  "results": [
+    {
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/qa/qa_harness.py",
+        "pre-qa",
+        "D:\\ov\\LLM-PDA-Simulator\\docs\\tasks\\active\\TASK-0026-task0-authority-reference.md",
+        "--root",
+        "D:\\ov\\LLM-PDA-Simulator",
+        "--approved-anchor",
+        "C:\\Users\\Dhru\\.codex\\visualizations\\2026\\10\\02\\01a0fdd8-fcf1-7f50-a466-f6613c798d40\\task0-reference-preqa-anchor.json",
+        "--expected-anchor-digest",
+        "f6fbeba35393f3de915155767fbba206b8204030edd5506da5215a09ac04afb4"
+      ],
+      "exit_code": 0,
+      "log": "docs/qa/evidence/TASK-0026/qa_cycle_0/pre_qa.log",
+      "name": "pre_qa",
+      "output_sha256": "8f989c7ff8a65fbc8737174e3e348893de790d3edb18ed90c82abf92420de933",
+      "started_utc": "2026-10-02T19:06:16.930406+00:00"
+    },
+    {
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/memory/repository_memory.py",
+        "validate",
+        "--catalog",
+        "docs/memory/repository_memory_v1.json",
+        "--root",
+        "."
+      ],
+      "exit_code": 0,
+      "log": "docs/qa/evidence/TASK-0026/qa_cycle_0/memory_validator.log",
+      "name": "memory_validator",
+      "output_sha256": "488808488385efd20127695600664e1cd5b42c81e90ddae51683630fe2b7db63",
+      "started_utc": "2026-10-02T19:06:22.984809+00:00"
+    },
+    {
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_repository_memory.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "log": "docs/qa/evidence/TASK-0026/qa_cycle_0/memory_tests.log",
+      "name": "memory_tests",
+      "output_sha256": "fc5542a0f3abd87efa9a1ddebe39844419b4c7cb6e90cb50958f74fd98155377",
+      "started_utc": "2026-10-02T19:06:24.015379+00:00"
+    },
+    {
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/validate_project.py"
+      ],
+      "exit_code": 0,
+      "log": "docs/qa/evidence/TASK-0026/qa_cycle_0/project_validation.log",
+      "name": "project_validation",
+      "output_sha256": "01f3570b4a863e8bd885587369f9b91f0ac50f2ef9c9476dbd676dcac7453d05",
+      "started_utc": "2026-10-02T19:06:29.886371+00:00"
+    },
+    {
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/validate_usd_paths.py",
+        "scenes/highway_v4_physics.usda"
+      ],
+      "exit_code": 0,
+      "log": "docs/qa/evidence/TASK-0026/qa_cycle_0/usd_validation.log",
+      "name": "usd_validation",
+      "output_sha256": "e275e487ee5747fc89b4bb51ba9769fd7fd5172e5c0216a71c1bdfaecf2774b1",
+      "started_utc": "2026-10-02T19:06:30.037575+00:00"
+    },
+    {
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "exit_code": 0,
+      "log": "docs/qa/evidence/TASK-0026/qa_cycle_0/full_unit_regression.log",
+      "name": "full_unit_regression",
+      "output_sha256": "25dd4d3d80d99fd85c37c2818e7d1205c9cff4c88f047176f5eef6b5555a7855",
+      "started_utc": "2026-10-02T19:06:30.100886+00:00"
+    },
+    {
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/build_extension.py"
+      ],
+      "exit_code": 0,
+      "log": "docs/qa/evidence/TASK-0026/qa_cycle_0/extension_build.log",
+      "name": "extension_build",
+      "output_sha256": "3cf089eab871d8a3bc9547af9e30fa9c9d1fca7e74ccd5d5b20b3a12c7e1aea0",
+      "started_utc": "2026-10-02T19:06:39.833685+00:00"
+    }
+  ],
+  "runtime_applicability": "inapplicable to approved metadata-only repair; XR TASK-0025 not assessed",
+  "runtime_status": "NOT_EXECUTED",
+  "schema": "llm_pda_task_0026_independent_qa_v1",
+  "started_utc": "2026-10-02T19:06:15.848515+00:00",
+  "verdict": "PASS"
+}

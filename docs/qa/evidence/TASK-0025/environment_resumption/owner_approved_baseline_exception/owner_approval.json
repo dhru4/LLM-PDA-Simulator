@@ -1,0 +1,96 @@
+{
+  "schema": "task_0025_owner_approved_shutdown_exception_v1",
+  "authority": "Researcher explicit instruction in this conversation, 2026-10-02 America/Los_Angeles",
+  "approval_reference": "2026-10-02-owner-approved-task1-exact-vendor-shutdown-baseline-exception",
+  "scope": {
+    "task": "TASK-0025 / XR integration Task 1",
+    "branch": "xr/task-01-app-foundation",
+    "kit_version": "110.2.0+feature.342835.698af100.gl",
+    "baseline_commit": "ed505ed37ea917c95188d1f9576020e803150406",
+    "baseline_run": "20261002T200621075Z-e4c6849f14e1483c92fbf2afa23caa9e",
+    "task1_prior_run": "20261002T195023847Z-66df420f9606408ba3fd7af1098d4bc0"
+  },
+  "justification": "Independent clean-main reproduction using the same installed runtime established exact matching normalized exception and propagation blocks without Task 1 source changes. Owner accepted that comparison and explicitly approved only these exact shutdown signatures.",
+  "required_conditions_all": [
+    "Complete normalized exception/stack/propagation block equals one of the two approved signatures below; no changed or extra stack frames.",
+    "Occurrence is only during application shutdown, after successful pre-shutdown functional checks and observed shutdown boundary.",
+    "Runtime is the documented exact Kit baseline; installed package/config/source fingerprints match before and after the run.",
+    "Kit exits naturally with code 0, without timeout or forced termination.",
+    "Delayed PID plus creation-time verification finds no remaining owned processes.",
+    "No unexpected source/runtime mutation.",
+    "No additional unapproved error; unchanged general QA errors remain failures."
+  ],
+  "normalization_only": [
+    "UTC prefix",
+    "elapsed milliseconds",
+    "Python object address",
+    "slash spelling"
+  ],
+  "approved_signatures": [
+    {
+      "vendor_package": "omni.kit.dev.utilities.bundle-0.2.1",
+      "complete_normalized_block": [
+        "[Error] [carb.scripting-python.plugin] TypeError: remove_window_visibility_changed_callback(): incompatible function arguments. The following argument types are supported:",
+        "    1. (fn: int) -> None",
+        "",
+        "Invoked with: <bound method Extension._window_visibility_changed of <omni.kit.dev.utilities.bundle.extension.Extension object at <object-address>>>",
+        "",
+        "At:",
+        "  d:/ov/kit-app-template/_build/windows-x86_64/release/extscache/omni.kit.dev.utilities.bundle-0.2.1/omni/kit/dev/utilities/bundle/extension.py(88): on_shutdown",
+        "  d:/ov/kit-app-template/_build/windows-x86_64/release/kit/kernel/py/omni/ext/_impl/_internal.py(261): shutdown",
+        "  d:/ov/kit-app-template/_build/windows-x86_64/release/kit/kernel/py/omni/ext/_impl/_internal.py(375): shutdown_extension",
+        "  PythonExtension.cpp::shutdown()(2): <module>",
+        "",
+        "[Error] [omni.ext.plugin] Failed while calling `shutdown_extensions` function: d:/ov/kit-app-template/_build/windows-x86_64/release/extscache/omni.kit.dev.utilities.bundle-0.2.1"
+      ]
+    },
+    {
+      "vendor_package": "omni.kit.debug.python-1.0.2+698af100.wx64.r.cp312",
+      "complete_normalized_block": [
+        "[Error] [carb.scripting-python.plugin] RuntimeError: logging has already begun",
+        "",
+        "At:",
+        "  d:/ov/kit-app-template/_build/windows-x86_64/release/extscache/omni.kit.debug.python-1.0.2+698af100.wx64.r.cp312/debugpy/server/api.py(71): log_to",
+        "  d:/ov/kit-app-template/_build/windows-x86_64/release/extscache/omni.kit.debug.python-1.0.2+698af100.wx64.r.cp312/debugpy/public_api.py(31): wrapper",
+        "  d:/ov/kit-app-template/_build/windows-x86_64/release/extscache/omni.kit.debug.python-1.0.2+698af100.wx64.r.cp312/omni/kit/debug/python.py(184): on_shutdown",
+        "  d:/ov/kit-app-template/_build/windows-x86_64/release/kit/kernel/py/omni/ext/_impl/_internal.py(261): shutdown",
+        "  d:/ov/kit-app-template/_build/windows-x86_64/release/kit/kernel/py/omni/ext/_impl/_internal.py(375): shutdown_extension",
+        "  PythonExtension.cpp::shutdown()(2): <module>",
+        "",
+        "[Error] [omni.ext.plugin] Failed while calling `shutdown_extensions` function: d:/ov/kit-app-template/_build/windows-x86_64/release/extscache/omni.kit.debug.python-1.0.2+698af100.wx64.r.cp312"
+      ]
+    }
+  ],
+  "forbidden": [
+    "Patching NVIDIA vendor source",
+    "Global suppression",
+    "Weakening general QA error gate",
+    "Ignoring startup/runtime errors",
+    "Treating Task 2 frontend/gaze/participant/remote controls as Task 1 requirements",
+    "Automatic merge or Task 2"
+  ],
+  "baseline_evidence_copies": [
+    {
+      "path": "error_signature_comparison.json",
+      "sha256": "1d98e023465048c37473d72d1f5d5455095d6ffc838e280afb531c5cf1d65fb1"
+    },
+    {
+      "path": "main_shutdown_comparison_report.md",
+      "sha256": "42efce0518d6a3403d905d4c1a242b9650f1327994cead56a3bf05a7f9d47ddf"
+    },
+    {
+      "path": "main_preflight_proof.json",
+      "sha256": "97b3b4dd473d7ce8e75cbafbd37e65097d4fbb695607f83a75a82b8ed863e987"
+    },
+    {
+      "path": "main_postflight_proof.json",
+      "sha256": "e396726bf3a552adde564c2495079c07655e41541d68c5b221ecec6d7ea70080"
+    },
+    {
+      "path": "main_checkout_proof.json",
+      "sha256": "9c1fc279a20f85c00ed22536ee62dca574138ecc6c01a4716f4aa4b03e6c3ac4"
+    }
+  ],
+  "raw_baseline_evidence_root": "C:\\Users\\Dhru\\.codex\\visualizations\\2026\\10\\02\\01a0fdd8-fcf1-7f50-a466-f6613c798d40\\task-01-main-shutdown-comparison-20261002",
+  "approval_is_not": "Task 1 acceptance, a general exception, hardware validation, or merge authorization"
+}
