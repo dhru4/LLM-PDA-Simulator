@@ -1,6 +1,6 @@
 # TASK-0025 - XR workstream Task 1: application foundation
 
-**Status:** READY_FOR_USER
+**Status:** USER_ACCEPTED
 **Created:** 2026-10-02  
 **Owner:** Orchestrator  
 **Baseline version:** v0.8.0; source commit `ed505ed37ea917c95188d1f9576020e803150406`
@@ -1602,3 +1602,25 @@ preserved as historical pre-push evidence; the final response records its result
 Post-QA updates are reporting-only: final task status/handoff, architecture
 summary, and removal of trailing whitespace from three historical heading lines.
 Prior substantive findings and every failed-cycle verdict remain unchanged.
+
+
+## 18. Researcher manual acceptance and integration authorization - 2026-10-02
+
+The researcher explicitly stated: "i manually accept this. I want to merge this
+task branch to the XR-integration but not to main yet".
+
+Record transition READY_FOR_USER -> USER_ACCEPTED for the cycle4 QA-passed
+minimal, profile-off Task1 foundation at source commit
+`f8f7eb21dc3bf9909be7f2238d7fac5fc3a1e1c4`, already pushed to
+`origin/xr/task-01-app-foundation`. This closes the manual-acceptance requirement
+and records the verified prior task-branch commit/push outcome (AC-7).
+All prior failed cycles, exact owner shutdown exceptions and limitations remain
+unchanged; no hardware, streaming or full XR UI-stack validation is inferred.
+
+Authorize merging the accepted task branch into the existing `xr-integration`
+and pushing that integration branch only. Preserve `main` unchanged; no main
+merge, tag/release, Task2, branch deletion or new implementation is authorized.
+This acceptance record is documentation-only; every QA-recorded implementation,
+governance, USD, runtime and extension ZIP fingerprint was checked unchanged
+before recording it. The actual merge/push result is verified separately and
+reported by the Orchestrator after execution.
