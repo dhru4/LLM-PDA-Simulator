@@ -1,0 +1,99 @@
+{
+  "schema": "llm_pda_task_0025_offline_implementation_v1",
+  "runtime_status": "NOT_EXECUTED",
+  "results": [
+    {
+      "name": "application_validation",
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/validate_applications.py"
+      ],
+      "exit_code": 0,
+      "log": "docs\\qa\\evidence\\TASK-0025\\implementation\\20261002T185301Z\\application_validation.log"
+    },
+    {
+      "name": "xr_foundation_tests",
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_xr_application_foundation.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "log": "docs\\qa\\evidence\\TASK-0025\\implementation\\20261002T185301Z\\xr_foundation_tests.log"
+    },
+    {
+      "name": "project_validation",
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/validate_project.py"
+      ],
+      "exit_code": 0,
+      "log": "docs\\qa\\evidence\\TASK-0025\\implementation\\20261002T185301Z\\project_validation.log"
+    },
+    {
+      "name": "usd_validation",
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/validate_usd_paths.py",
+        "scenes/highway_v4_physics.usda"
+      ],
+      "exit_code": 0,
+      "log": "docs\\qa\\evidence\\TASK-0025\\implementation\\20261002T185301Z\\usd_validation.log"
+    },
+    {
+      "name": "unit_regression",
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "exit_code": 1,
+      "log": "docs\\qa\\evidence\\TASK-0025\\implementation\\20261002T185301Z\\unit_regression.log"
+    },
+    {
+      "name": "extension_build",
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/build_extension.py"
+      ],
+      "exit_code": 0,
+      "log": "docs\\qa\\evidence\\TASK-0025\\implementation\\20261002T185301Z\\extension_build.log"
+    },
+    {
+      "name": "desktop_dry_run",
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/launch_simulator.py",
+        "--kit-root",
+        "D:/ov/kit-app-template/_build/windows-x86_64/release",
+        "--dry-run"
+      ],
+      "exit_code": 0,
+      "log": "docs\\qa\\evidence\\TASK-0025\\implementation\\20261002T185301Z\\desktop_dry_run.log"
+    },
+    {
+      "name": "xr_dry_run",
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/launch_simulator.py",
+        "--kit-root",
+        "D:/ov/kit-app-template/_build/windows-x86_64/release",
+        "--mode",
+        "xr",
+        "--dry-run"
+      ],
+      "exit_code": 0,
+      "log": "docs\\qa\\evidence\\TASK-0025\\implementation\\20261002T185301Z\\xr_dry_run.log"
+    }
+  ]
+}
