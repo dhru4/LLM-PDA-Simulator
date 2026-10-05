@@ -1,0 +1,14 @@
+--- before/tests/test_kit1103_migration.py
++++ proposed/tests/test_kit1103_migration.py
+@@ -208,7 +208,10 @@
+         # Owner additional cycle2: preserve prior adapter and pin the approved scale correction.
+         prior_scale_adapter = ROOT / 'docs/qa/evidence/TASK-0028/owner_override_2_20261003/before_source/app_exts/llmpda.xr.meta_simulator/llmpda_xr_meta_simulator/extension.py'
+         self.assertEqual(sha(prior_scale_adapter), 'c10633ece83077f3c8034a6ebdb1695ff27668b9997771ac138f22f0e929d0ea')
+-        self.assertEqual(sha(meta_helpers.SOURCE), 'efd8e11834e93d19658be6a6b168ca483923af9e95a30b6bd492e8ec0dffdbc5')
++        # Owner additional cycle3: preserve the scale candidate and pin the moving ego anchor.
++        prior_anchor_adapter = ROOT / 'docs/qa/evidence/TASK-0028/owner_override_3_20261003/before_source/app_exts/llmpda.xr.meta_simulator/llmpda_xr_meta_simulator/extension.py'
++        self.assertEqual(sha(prior_anchor_adapter), 'efd8e11834e93d19658be6a6b168ca483923af9e95a30b6bd492e8ec0dffdbc5')
++        self.assertEqual(sha(meta_helpers.SOURCE), '9f5f274dbf3a871bf681a6c48e2bdf6015ae0341d990aa1da74471b3fe68594c')
+         checkpoint = ROOT / 'docs/qa/evidence/TASK-0028/implementation/kit1103_migration/phase_b/source_checkpoint.json'
+         self.assertEqual(sha(checkpoint), self.authority['prior_candidate_checkpoint_sha256'])
+         profiles = json.loads((ROOT / 'docs/qa/evidence/TASK-0028/implementation/kit1103_migration/phase_a3/before.json').read_text())['profiles']

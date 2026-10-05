@@ -1,0 +1,33 @@
+{
+  "schema": "task3_moving_ego_anchor_override3_authority_v1",
+  "task_id": "TASK-0028",
+  "approval_reference": "2026-10-03-researcher-approved-xr-task3-extra-cycle-3",
+  "owner_authorization_path": "docs/qa/evidence/TASK-0028/owner_override_3_20261003/orchestrator/owner_authorization.md",
+  "owner_authorization_sha256": "6eab5852637ba5e1ec357145defb145558a714e741800865cd34097b2e70b6dc",
+  "design_path": "docs/qa/evidence/TASK-0028/owner_override_3_20261003/research/moving-ego-anchor-proposal-r1.md",
+  "design_sha256": "46f9c42a0b65b2e7a7d746a2522265c925eb662d6f6b5d46b2d0ad962407b2f8",
+  "scope_before_sha256": {
+    "app_exts/llmpda.xr.meta_simulator/llmpda_xr_meta_simulator/extension.py": "efd8e11834e93d19658be6a6b168ca483923af9e95a30b6bd492e8ec0dffdbc5",
+    "tests/test_meta_xr_simulator.py": "b84424465c7c135e157abb252f726200f2336c9450e94d627aa58852328084b0",
+    "tests/test_kit1103_migration.py": "785251e3c74a5bbfe5d8ee16ad65d23d90ddbad515e7f85550e106be41acc262",
+    "docs/XR_META_SIMULATOR.md": "23f60a67c8ac55d741cfd45a300903b15b14d0c404fd483313b843e9153f2662"
+  },
+  "scope_approved_sha256": {
+    "app_exts/llmpda.xr.meta_simulator/llmpda_xr_meta_simulator/extension.py": "9f5f274dbf3a871bf681a6c48e2bdf6015ae0341d990aa1da74471b3fe68594c",
+    "tests/test_meta_xr_simulator.py": "42ffe414eb601f2f455271f5a5cc50af33482a37474e09207fc2178f50185316",
+    "tests/test_kit1103_migration.py": "434aecbd0ff4419fb8314e9bc2d00991be18f6ebe3186fe11b8f4784f1003621",
+    "docs/XR_META_SIMULATOR.md": "d9af212dc62c9f3de3d25f489b70593d9b7e5fd3579165e82e4207313eeabb7c"
+  },
+  "proposal_root": "docs/qa/evidence/TASK-0028/owner_override_3_20261003/implementation/moving_anchor_proposal/files",
+  "approved_correction": "One initial public teleport: separately validated manifest ego Xform native anchor with unchanged validated ego.camera initial world view. No zero-navigation callback, new settings or per-frame pose setter. Minimal getattr task-identity guard for already-untracked late done callback; still-owned failures unchanged.",
+  "native_assertion_reconciliation": "Native anchor must equal the single validated ego role; driver_path, initial camera view and camera-local offset remain the existing ego.camera role. No either-path allowance. Real moving-driver/eye composition and rendered cockpit-follow remain required.",
+  "pin_reconciliation": "Preserve historical source snapshots and assertions; retain the predecessor efd8 adapter against the immutable additional3 before_source copy and pin the live candidate to the exact Root-reviewed successor SHA. No dual-hash whitelist or exception.",
+  "focused_tests": [
+    "test_moving_ego_anchor_retains_driver_camera_initial_view",
+    "test_moving_ego_anchor_rejects_invalid_role_or_hierarchy",
+    "test_late_stop_done_ignores_untracked_task_preserves_owned_failure"
+  ],
+  "validation": "Retain all prior154 obligations; run required frozen readiness and affected adapter/migration validation. Reuse provenance-valid unrelated prior PASS; independent QA begins at failed XR-on carry, then affected lifecycle/reconnect and existing NOT_EXECUTED Task3 checks only. No prior full QA replay by default. Actual visible carry required; mocks/metadata are insufficient.",
+  "protected": "Task2 and all previous evidence/anchors; source USD/ISO/physics/scenarios/TOR/HMI/logging/scientific behavior/governance; runtime/vendor/GPU/dependency baseline; all unchanged lifecycle/settings/one-initial-view contracts.",
+  "cycles": "Original3/3 TRIPPED, additional1 FAIL and additional2 FAIL preserved. Exactly owner additional3 active; no additional cycle/task. Manual input requires owner approval."
+}

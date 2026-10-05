@@ -1,0 +1,69 @@
+[
+  {
+    "name": "qa_service",
+    "status": "NOT_CREATED"
+  },
+  {
+    "name": "project_callbacks_workers_logger_released",
+    "status": "ERROR",
+    "type": "AttributeError",
+    "message": "'NoneType' object has no attribute 'status'",
+    "traceback": "Traceback (most recent call last):\n  File \"D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_2_20261003\\qa\\carry_reconnect_1\\public_exclusive_binding_r2.py\", line 166, in collect\n    value = action()\n            ^^^^^^^^\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0028/owner_override_2_20261003/qa/carry_reconnect_1/meta_visible_probe.py\", line 309, in service_release_reader\n    return {'named':named_callback_snapshot(manager_stream,carb.events.ISubscription,utc),'logger_after_ordinary_abort_before_shutdown':last_public_trial['logger'] if last_public_trial else None,'status':binding.service.status().to_dict(),\n                                                                                                                                                                                                            ^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'NoneType' object has no attribute 'status'\n"
+  },
+  {
+    "name": "source_after_shutdown",
+    "status": "PASS",
+    "value": {
+      "label": "after_service_shutdown",
+      "utc": "2026-10-04T03:13:41.697914+00:00",
+      "source_serializations": {
+        "D:\\ov\\LLM-PDA-Simulator\\scenes\\highway_v4_physics.usda": "a6493c52e8380d8306dcb9901aa88a9dbc96f193ee22686074d7dd329de3b6e9"
+      },
+      "edit_target": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+      "root": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+      "authored_transforms": {
+        "/World/WizardVehicle1/Vehicle": "( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 60, 0, 1) )",
+        "/World/WizardVehicle1/Vehicle/DriverCamera": "( (-1, 0, -1.2246467991473532e-16, 0), (0, 1, 0, 0), (1.2246467991473532e-16, 0, -1, 0), (30, 122, -64, 1) )"
+      },
+      "timeline_playing": false,
+      "iso": {
+        "composed": 100.0,
+        "layer_specs": [
+          {
+            "layer": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+            "has_default": true,
+            "default": 100.0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "disk_closure_after_shutdown",
+    "status": "PASS",
+    "value": {
+      "ok": true,
+      "changed": [],
+      "deleted": [],
+      "added": [],
+      "removed": [],
+      "closure_error": null
+    }
+  },
+  {
+    "name": "owner_meta_preserved",
+    "status": "PASS",
+    "value": {
+      "ProcessId": 27884,
+      "ExecutablePath": "D:\\MetaXR\\MetaXRSimulator.exe",
+      "CreationDate": "2026-10-03T18:34:44.0260680-07:00"
+    }
+  },
+  {
+    "name": "pre_release_inventory",
+    "status": "ERROR",
+    "type": "AdmissionUnavailable",
+    "message": "Inventory exceeds cap; no truncated admission",
+    "traceback": "Traceback (most recent call last):\n  File \"D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_2_20261003\\qa\\carry_reconnect_1\\public_exclusive_binding_r2.py\", line 166, in collect\n    value = action()\n            ^^^^^^^^\n  File \"D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_2_20261003\\qa\\carry_reconnect_1\\public_exclusive_binding_r2.py\", line 190, in <lambda>\n    collect('pre_release_inventory', lambda: self.inventory('after_shutdown_before_ref_release')[1], lambda value: True)\n                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_2_20261003\\qa\\carry_reconnect_1\\public_exclusive_binding_r2.py\", line 70, in inventory\n    raise AdmissionUnavailable('Inventory exceeds cap; no truncated admission')\npublic_exclusive_binding_r2.AdmissionUnavailable: Inventory exceeds cap; no truncated admission\n"
+  }
+]

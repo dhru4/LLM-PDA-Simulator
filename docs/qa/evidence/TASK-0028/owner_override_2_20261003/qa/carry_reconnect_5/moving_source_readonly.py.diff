@@ -1,0 +1,24 @@
+--- used_r4
++++ r5_public_target_node
+@@ -17,7 +17,20 @@
+         def visit(path):
+             spec=layer.GetObjectAtPath(path)
+             if spec is None:
+-                raise ValueError('Public layer traversal returned missing spec: '+str(path))
++                # Public Traverse also reports target nodes which have no Python
++                # SdfSpec handle. Retain the node and complete parent list opinion.
++                if not path.IsTargetPath():
++                    raise ValueError('Unknown missing public spec: '+str(path))
++                parent=layer.GetObjectAtPath(path.GetParentPath())
++                if parent is None:
++                    raise ValueError('Target node lacks parent property spec: '+str(path))
++                target_fields={key:parent.GetInfo(key) for key in parent.ListInfoKeys() if key in ('connectionPaths','targetPaths')}
++                if not target_fields or not any(op.HasItem(path.targetPath) for op in target_fields.values()):
++                    raise ValueError('Target node lacks exact authored parent membership: '+str(path))
++                rows[str(path)+'|traversedTargetNode']={'type':'PublicTargetNodeWithoutPythonSpec',
++                    'value':{'parent':str(path.GetParentPath()),'target':str(path.targetPath),
++                             'authored_parent_fields':{key:plain(op) for key,op in target_fields.items()}}}
++                return
+             for key in spec.ListInfoKeys():
+                 value=spec.GetInfo(key)
+                 rows[str(path)+'|'+str(key)]={'type':type(value).__name__, 'value':plain(value)}

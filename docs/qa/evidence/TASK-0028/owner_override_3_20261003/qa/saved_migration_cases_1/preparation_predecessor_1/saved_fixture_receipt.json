@@ -1,0 +1,66 @@
+{
+  "status": "PREPARATION_ONLY_NOT_EXECUTION_AUTHORITY",
+  "input_hashes": {
+    "scenarios/ego_automation_test.json": "bc06977f2f2dcff1609f5a0fb318484f0161fa0aad4e07b80bce97de404f1af8",
+    "scenarios/perception_ttc_test.json": "3a1973e24736b71cc0b2ce42df083e84b6a9fc575ffac500a09996949fcbdb5a",
+    "scenarios/example_lead_vehicle.json": "0b1fb31671cad69e3d912b5e7aba7b218cb8573da4c810b28107ca74057ba8c1",
+    "scenarios/m5_event_demo.json": "63e1cd6b5757dca75fa07b7f954f46266d0866ff6aafed88459fab10a98c287f",
+    "scenarios/m5_event_demo_v2.json": "a1aabf47752aefbca48c49c62c32d19194d3c6b0812cfa48cd97075c2aff271a",
+    "scenarios/m6_logging_demo.json": "608c20256389f9984e237e41fc459f46da1878138c54ff8c5976e555df893dda",
+    "scenarios/m7_hmi_demo.json": "02ea8c503294d7e181fabadb9d15d0d63c1d4999dc6d863eacc243c9aa36fe56",
+    "scenarios/m8_condition_demo.json": "e75d9058242a2a9d009a3a5c0ea06485d25e96637c774b81eabedf4221322c71",
+    "conditions/fixed_visual_only.json": "6bc38a3f67e337cd6a0f1cf726d154170497a4d1b01e42f969e8227833a7cb94",
+    "conditions/fixed_audio_only.json": "e4437f83d306eb88d5828070f41462e19e340cd42303caf45ede60717321bce1",
+    "conditions/fixed_visual_audio.json": "963a8da7eeca03552bc43e226a00e6a50dec8bc58143f269531266168174c428",
+    "conditions/no_warning_control.json": "69077a68268736516ee488bef570c0d6d09c2993aa528c605d33215be1272089"
+  },
+  "case_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "controls": [
+    "prepare_trial",
+    "prepare_warning",
+    "run",
+    "complete_trial",
+    "reset_trial",
+    "abort_trial"
+  ],
+  "readers": [
+    "status",
+    "trial_status",
+    "preparation_status",
+    "warning_preparation_sources"
+  ],
+  "authority": "Root admitted exact11 saved cases +m7 explicitly selected Condition retained by subsequent rawNone; no C/P/L",
+  "bounds": {
+    "per_case_run_wall": 180,
+    "per_case_simulation": 120,
+    "per_case_updates": 18000,
+    "per_case_samples": 2048,
+    "warning_preparation_wall": 30,
+    "warning_preparation_updates": 300,
+    "native_proposal": 3000,
+    "wrapper_proposal": 3060
+  },
+  "assertion_provenance": {
+    "conditions": "condition_model.normalize_condition +public warning_preparation_sources",
+    "scenario": "scenario_model.normalize_scenario +public warning_preparation_sources",
+    "scheduler": "event_scheduler trigger predicates and one-shot logger scheduler_event records",
+    "HMI": "hmi.py192-275 actual execution fields; backend success distinct from intended WarningPlan",
+    "reset": "ScenarioManager.reset_all +public trial_status",
+    "shutdown": "public StudyService.shutdown/status +exact named callback absence +source after shutdown +natural exit0/owned endpoints absent30s"
+  },
+  "numeric_equivalence": "No exact historical matched-frame trajectory available; do not invent tolerance or assert full numerical equivalence",
+  "audio": "Actual backend result only; no heard-audio claim"
+}

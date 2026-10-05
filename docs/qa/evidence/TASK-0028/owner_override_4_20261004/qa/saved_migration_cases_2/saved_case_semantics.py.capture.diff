@@ -1,0 +1,19 @@
+--- 
++++ 
+@@ -17,7 +17,7 @@
+     if hashlib.sha256(data).hexdigest()!=hashes[relative]:raise AssertionError('Saved input hash mismatch: '+relative)
+     return json.loads(data)
+ 
+-async def run_case(binding,index,root,out,run_id,hashes,app,timeline,emit,check,source_capture,world,normalize_condition,normalize_scenario,boundary=None):
++async def run_case(binding,index,root,out,run_id,hashes,app,timeline,emit,check,source_capture,world,normalize_condition,normalize_scenario,boundary=None,desktop_capture=None):
+     scenario_id,condition_id,legacy=CASES[index]
+     label=str(index+1).zfill(2)+'_'+scenario_id+'_'+condition_id+('_rawNone' if legacy else '')
+     scenario=exact(root,'scenarios/'+scenario_id+'.json',hashes)
+@@ -47,6 +47,7 @@
+     initial=source_capture(label+'_prepared')
+     initial_world=world(False)
+     emit(label+'_prepared_boundary',{'source':initial,'world':initial_world,'preparation':prep})
++    if desktop_capture is not None:await desktop_capture()
+     if boundary is not None:boundary('prepared_before_drain')
+     for drain_index in range(2):
+         await app.next_update_async();binding.update_guard()

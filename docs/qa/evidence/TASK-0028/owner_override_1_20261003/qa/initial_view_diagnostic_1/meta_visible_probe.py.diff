@@ -1,0 +1,72 @@
+--- reviewed/meta_visible_probe.py
++++ initial_view/meta_visible_probe.py
+@@ -25,6 +25,7 @@
+ sys.path.insert(0,str(Path(__file__).resolve().parent))
+ import collector
+ from graph_readonly import complete_enabled_graph
++from initial_view_observer import InitialViewObserver
+ OUT=Path(carb.settings.get_settings().get('/llmpdaTask3Qa/out'))
+ RUN=OUT.name
+ STATE={'run_id':RUN,'status':'RUNNING','checks':[],'samples':[],'exceptions':[],'capture_requests':[]}
+@@ -104,7 +105,7 @@
+     for _ in range(n): await APP.next_update_async()
+ 
+ async def run():
+-    owner=core=xrs=stage=None;before=before_texts=closure=None;original={};exit_code=0
++    owner=core=xrs=stage=None;before=before_texts=closure=None;original={};exit_code=0;initial_view=None
+     manager=APP.get_extension_manager();context=omni.usd.get_context()
+     lifecycle();save();carb.log_info('TASK0028_META_VISIBLE_DIAGNOSTIC_START '+RUN)
+     def cleanup_record(name,value,passed):
+@@ -139,6 +140,12 @@
+         check('independent19_transient_target_mapping',snapshot['unique_nineteen_targets'] and not snapshot['mapping_errors'],snapshot)
+         original={path:copy.deepcopy(SETTINGS.get(path)) for path in snapshot['resolved_targets']};STATE['settings_before']=plain(original)
+         write('enabled_graph_before_activation.json',complete_enabled_graph(manager,json.loads((ROOT/'apps/kit1103/application_provenance.json').read_text())))
++        def initial_source_guard(label):
++            facts,texts=source(stage,label);same_source(before,facts,before_texts,texts)
++            loaded=fingerprint.inspect_loaded_stage(closure,stage)
++            if not loaded['closure_agrees']:raise AssertionError('Loaded source closure changed')
++            return facts
++        initial_view=InitialViewObserver(APP,owner,core,openxr,context,stage,ROOT,STATE,plain,save,initial_source_guard,utc)
+         activation=time.monotonic();STATE['activation_request']={'monotonic':activation,'utc':utc(),'bound_seconds':50};save()
+         accepted=owner.start_viewing()
+         after=collector.snapshot(xrs,SETTINGS,'after_public_start');STATE['resolution_snapshots'].append(after);save()
+@@ -150,7 +157,14 @@
+             await APP.next_update_async();now=time.monotonic()
+             if now-activation>=43:break
+             if now<next_sample:continue
+-            snap,texts=source(stage,'active_'+str(len(STATE['samples'])));same_source(before,snap,before_texts,texts)
++            snap=None
++            if initial_view.record['attempt_count'] and len(initial_view.record['postcall_snapshots'])<3:
++                due=(0.5,5,10)[len(initial_view.record['postcall_snapshots'])]
++                if now-initial_view.record['attempt_monotonic']>=due:
++                    snap,texts=source(stage,'post_QA_call_'+str(len(initial_view.record['postcall_snapshots'])))
++                    same_source(before,snap,before_texts,texts)
++                    initial_view.record['postcall_snapshots'].append({'elapsed_after_QA_call':now-initial_view.record['attempt_monotonic'],'source':snap})
++            if initial_view.record['errors']:raise RuntimeError('QA initial view observer: '+repr(initial_view.record['errors']))
+             values=native(owner,core,xrs,openxr)
+             if len(STATE.get('boundary_snapshots',[]))<3 and (not STATE.get('boundary_snapshots') or (values['head'] is not None and values['head']['validity_flags']!=0)):
+                 try:
+@@ -166,6 +180,7 @@
+             if 'public_anchor' in values:
+                 STATE.setdefault('boundary_snapshots',[]).append({'elapsed':now-activation,'head':values['head'],'public_anchor':values['public_anchor'],'public_viewport':values.get('public_viewport')})
+             values.update(source=snap,elapsed_since_activation=now-activation)
++            if snap is not None:initial_view.record['postcall_snapshots'][-1]['native']=values
+             STATE['samples'].append(values);save()
+             check('active_native_override_false',all(values['resolved_vr'][k]['value'] is False and values['resolved_vr'][k]['type']=='bool' for k in ('matteObject/overrideStage','alphaBlend/overrideStage','alphaBlend/translucencyAsOpacityOverride')),values['resolved_vr'])
+             check('public_candidate_no_runtime_cleanup_error',not owner.get_status()['runtime_error'] and not owner.get_status()['cleanup_error'],owner.get_status())
+@@ -189,6 +204,7 @@
+         exit_code=1;STATE['status']='FAIL_DIAGNOSTIC';STATE['exceptions'].append({'phase':'runtime','type':type(exc).__name__,'message':str(exc),'traceback':traceback.format_exc()})
+         # Record errors without delaying the ordinary native stop request.
+     finally:
++        if initial_view is not None:cleanup_read('QA_initial_view_observer_release',initial_view.release,lambda v:initial_view.record.get('observer_release',{}).get('after')==0)
+         if owner is not None:
+             try:
+                 STATE['native_disable_request']={'utc':utc(),'monotonic':time.monotonic()}
+@@ -197,6 +213,7 @@
+                 if pending is not None:await asyncio.wait_for(asyncio.shield(pending),timeout=30)
+                 cleanup_read('native_inactive',core.is_xr_enabled,lambda value:value is False)
+             except Exception as exc:cleanup_record('ordinary_native_stop',{'type':type(exc).__name__,'message':str(exc)},False)
++            if initial_view is not None:cleanup_read('QA_initial_anchor_cleanup',initial_view.finish_anchor,lambda v:initial_view.record['owned_receipt'] is False)
+             cleanup_read('public_after_stop',owner.get_status,lambda v:not any(v[k] for k in ('viewing','stopping','owned_anchor','owned_profile','owned_settings','cleanup_error')))
+             cleanup_read('actual19_settings_restore',lambda:{p:copy.deepcopy(SETTINGS.get(p)) for p in original},lambda v:v==original and all(type(v[p]) is type(original[p]) for p in original))
+             if stage is not None and before is not None:

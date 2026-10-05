@@ -1,0 +1,22 @@
+--- desktop_smoke_probe.py
++++ desktop_smoke_probe_compare_corrected.py
+@@ -44,7 +44,7 @@
+            'edit_target':stage.GetEditTarget().GetLayer().identifier,'root':stage.GetRootLayer().identifier,
+            'authored_local':{p:str(UsdGeom.Xformable(stage.GetPrimAtPath(p)).GetLocalTransformation()) for p in REQUIRED[:2]},
+            'iso':{'composed':iso.Get(),'type':str(iso.GetTypeName()),'has_authored_value':iso.HasAuthoredValueOpinion()},
+-           'disk':fingerprint.verify(SNAPSHOT),'loaded':fingerprint.inspect_loaded_stage(SNAPSHOT,stage)}
++           'disk':fingerprint.compare(SNAPSHOT),'loaded':fingerprint.inspect_loaded_stage(SNAPSHOT,stage)}
+     write('source_'+label+'.json',facts);return facts,texts
+ def source_equal(before,after,old,new,label):
+     keys=('layers','edit_target','root','authored_local','iso')
+@@ -141,7 +141,9 @@
+             read_cleanup('stage_close',lambda:result,succeeded)
+             await updates(3);read_cleanup('stage_actually_closed',lambda:USD.get_stage() is None,lambda value:value is True)
+         except Exception as exc:STATE['cleanup'].append({'name':'stage_close','passed':False,'message':str(exc)});STATE['status']='FAIL'
+-        read_cleanup('disk_final',lambda:fingerprint.verify(SNAPSHOT),lambda value:value['ok'])
++        read_cleanup('disk_final',lambda:fingerprint.compare(SNAPSHOT),lambda value:value['ok'])
+         STATE['app_quit_request']={'monotonic':time.monotonic()};save()
+         APP.post_quit(1 if STATE['status']=='FAIL' else 0)
+ asyncio.ensure_future(main())
++
++

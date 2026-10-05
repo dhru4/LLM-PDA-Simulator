@@ -1,0 +1,214 @@
+--- before/tests/test_meta_xr_simulator.py
++++ proposed/tests/test_meta_xr_simulator.py
+@@ -101,6 +101,8 @@
+         assert path == "/user/head"
+         return self.head
+     def get_world_transform_matrix(self, path):
++        if path == self.h.ego_path:
++            return self.h.ego_matrix
+         assert path == self.h.driver_path
+         return self.h.driver_matrix
+     def get_profile(self, name):
+@@ -149,18 +151,24 @@
+             root_layer=raw["root_layer"], meters_per_unit=raw["meters_per_unit"],
+         )
+         self.driver_path = next(r.path for r in self.contract.roles if r.role_id == "ego.camera")
++        self.ego_path = next(r.path for r in self.contract.roles if r.role_id == "ego")
++        self.camera_parent = self.ego_path
++        self.ego_matrix = IDENTITY
+         self.driver_matrix = IDENTITY
+         self.pose = types.SimpleNamespace(validity_flags=3, pose_matrix=IDENTITY)
+         self.handle = 10
+         self.units = .01
+-        self.camera = types.SimpleNamespace(IsActive=lambda: True, IsDefined=lambda: True, IsA=lambda t: True)
++        self.camera = types.SimpleNamespace(IsActive=lambda: True, IsDefined=lambda: True, IsA=lambda t: t is object,
++            GetParent=lambda: types.SimpleNamespace(GetPath=lambda: self.camera_parent))
++        self.ego = types.SimpleNamespace(IsActive=lambda: True, IsDefined=lambda: True, IsA=lambda t: t is type)
+         # Native stage equality represents shared stage identity, not equal
+         # dictionaries. A replacement must compare distinct even at same root.
+         class Stage:
+             def GetRootLayer(stage):
+                 return types.SimpleNamespace(realPath=str(ROOT / "scenes" / self.contract.root_layer))
+             def GetPrimAtPath(stage, path):
+-                return self.camera if path == self.driver_path else None
++                if path == self.driver_path: return self.camera
++                return self.ego if path == self.ego_path else None
+         self.stage = Stage()
+         self.context = types.SimpleNamespace(get_stage_event_stream=lambda: self.stage_stream, get_stage=lambda: self.stage)
+         self.core = Core(self)
+@@ -255,7 +263,7 @@
+             XRSettings=types.SimpleNamespace(get_singleton=self.acquire_settings))
+         system = module("omni.kit.xr.system", openxr=types.SimpleNamespace(get_session_handle=lambda: self.handle))
+         xr.system = system
+-        module("pxr", UsdGeom=types.SimpleNamespace(Camera=object, GetStageMetersPerUnit=lambda stage: self.units))
++        module("pxr", UsdGeom=types.SimpleNamespace(Camera=object, Xform=type, GetStageMetersPerUnit=lambda stage: self.units))
+         module("llm_pda_simulator.omniverse_world_adapter", load_scene_interface_manifest=self.load_contract)
+         with patch.dict(sys.modules, modules):
+             spec = importlib.util.spec_from_file_location("task28_meta_adapter", SOURCE)
+@@ -517,11 +525,11 @@
+                 self.assertEqual(h.core.teleports, [])
+                 h.core.display = False
+                 h.pose.validity_flags = 3; instance._on_update(None)
+-                self.assertEqual(h.core.teleports, [(h.driver_path, IDENTITY)])
++                self.assertEqual(h.core.teleports, [(h.ego_path, IDENTITY)])
+                 self.assertEqual(instance.get_status()["calibration_count"], 0,
+                                  "Initialization before display is not output confirmation")
+                 h.core.display = True; instance._on_update(None)
+-                self.assertEqual(h.core.teleports, [(h.driver_path, IDENTITY)])
++                self.assertEqual(h.core.teleports, [(h.ego_path, IDENTITY)])
+                 h.driver_matrix = translated(500)
+                 h.pose.pose_matrix = translated(.2); instance._on_update(None)
+                 h.pose.validity_flags = 0; instance._on_update(None)
+@@ -576,7 +584,7 @@
+                 for offset in (1., 50., 500.):
+                     h.driver_matrix, h.pose.pose_matrix = translated(offset), translated(offset / 100)
+                     instance._on_update(None)
+-                self.assertEqual(h.core.teleports, [(h.driver_path, IDENTITY)])
++                self.assertEqual(h.core.teleports, [(h.ego_path, IDENTITY)])
+                 self.assertEqual(h.loader_calls, 1)
+                 instance.on_shutdown(); await instance._stop_task
+                 self.assertIsNone(extension.get_active_instance())
+@@ -956,6 +964,143 @@
+         for layout in ("profile", "flat"):
+             asyncio.run(run(layout))
+ 
++    def test_moving_ego_anchor_retains_driver_camera_initial_view(self):
++        async def run():
++            h = Harness()
++            h.ego_matrix, h.driver_matrix = translated(20.), translated(25.)
++            initial_view = copy.deepcopy(h.driver_matrix)
++            with h.loaded() as extension:
++                instance = extension.MetaSimulatorExtension(); instance.on_startup("separate moving anchor")
++                h.activate_output(instance)
++                self.assertEqual(h.core.teleports, [(h.ego_path, initial_view)],
++                                 "Native anchor is the declared ego Xform; initial view remains DriverCamera world")
++                status = instance.get_status()
++                self.assertEqual((status["driver_path"], status["anchor_path"]), (h.driver_path, h.ego_path))
++                self.assertNotEqual(status["driver_path"], status["anchor_path"])
++                for offset in (30., 50., 500.):
++                    h.ego_matrix, h.driver_matrix = translated(offset), translated(offset + 5.)
++                    h.pose.pose_matrix = translated(offset / 1000.)
++                    ego_before, driver_before = copy.deepcopy(h.ego_matrix), copy.deepcopy(h.driver_matrix)
++                    instance._on_update(None)
++                    self.assertEqual((h.ego_matrix, h.driver_matrix), (ego_before, driver_before),
++                                     "Head readiness must never write ego or Camera")
++                self.assertEqual(h.core.teleports, [(h.ego_path, initial_view)])
++                status = instance.get_status()
++                self.assertEqual((status["initial_view_attempt_count"], status["initial_view_count"],
++                                  status["calibration_count"]), (1, 1, 1))
++                self.assertEqual(h.loader_calls, 1, "Resolve anchor in the existing stage-validation path")
++                for forbidden in ("Set", "SetEditTarget", "RemovePrim", "Save", "Export",
++                                  "apply_navigation_transform", "schedule_set_stage_anchor",
++                                  "set_physical_to_virtual_world_transform", "set_world_transform"):
++                    self.assertNotIn(forbidden, inspect_names(SOURCE))
++                instance.on_shutdown(); await instance._stop_task
++                self.assertIsNone(instance.get_status()["anchor_path"])
++                self.assertIsNone(instance.get_status()["driver_path"])
++                self.assertIsNone(extension.get_active_instance())
++        asyncio.run(run())
++
++    def test_moving_ego_anchor_rejects_invalid_role_or_hierarchy(self):
++        async def run():
++            for fault in ("duplicate", "missing role", "wrong kind", "missing path", "missing prim",
++                          "inactive", "undefined", "non-Xform", "outside Camera", "nested Camera",
++                          "nonfinite", "nonrigid"):
++                h = Harness()
++                ego_role = next(role for role in h.contract.roles if role.role_id == "ego")
++                camera_role = next(role for role in h.contract.roles if role.role_id == "ego.camera")
++                if fault == "duplicate": h.contract.roles += (copy.copy(ego_role),)
++                elif fault == "missing role": h.contract.roles = tuple(r for r in h.contract.roles if r.role_id != "ego")
++                elif fault == "wrong kind": ego_role.actor_kind = "camera"
++                elif fault == "missing path": ego_role.path = None
++                elif fault == "missing prim": h.ego = None
++                elif fault == "inactive": h.ego.IsActive = lambda: False
++                elif fault == "undefined": h.ego.IsDefined = lambda: False
++                elif fault == "non-Xform": h.ego.IsA = lambda kind: False
++                elif fault in ("outside Camera", "nested Camera"):
++                    h.camera_parent = "/World" if fault == "outside Camera" else h.ego_path + "/Seat"
++                    camera_role.path = h.driver_path = h.camera_parent + "/DriverCamera"
++                elif fault == "nonfinite": h.ego_matrix = translated(float("nan"))
++                else:
++                    h.ego_matrix = [list(row) for row in IDENTITY]; h.ego_matrix[0][0] = 2.
++                with h.loaded() as extension:
++                    instance = extension.MetaSimulatorExtension(); instance.on_startup(fault)
++                    previous = copy.deepcopy(h.settings.values)
++                    with self.assertRaises(ValueError, msg=fault): instance.start_viewing()
++                    self.assertEqual(h.core.enables, 0, fault)
++                    self.assertEqual(h.core.teleports, [], fault)
++                    self.assertEqual(h.settings.values, previous, fault)
++                    self.assertEqual(instance.get_status()["owned_settings"], {})
++                    self.assertIsNone(instance.get_status()["anchor_path"])
++                    instance.on_shutdown()
++                    self.assertIsNone(extension.get_active_instance())
++                    self.assertTrue(all(s.releases == 1 for s in h.subscriptions))
++            for fault in ("replaced source", "invalid live ego"):
++                h = Harness()
++                with h.loaded() as extension:
++                    instance = extension.MetaSimulatorExtension(); instance.on_startup(fault)
++                    h.activate_output(instance)
++                    if fault == "replaced source": h.stage = copy.copy(h.stage)
++                    else: h.ego_matrix = translated(float("inf"))
++                    instance._on_update(None)
++                    self.assertIsNotNone(instance._stop_task)
++                    self.assertTrue(instance.get_status()["owned_anchor"])
++                    self.assertEqual(len(instance.get_status()["owned_settings"]), 19)
++                    self.assertEqual(h.core.detachments, 0, "Partial validation failure retains ownership until inactive")
++                    await instance._stop_task
++                    self.assertEqual(h.core.detachments, 1)
++                    self.assertEqual(len(h.core.teleports), 1)
++                    self.assertIsNone(instance.get_status()["anchor_path"])
++                    instance.on_shutdown()
++                    self.assertIsNone(extension.get_active_instance())
++        asyncio.run(run())
++
++    def test_late_stop_done_ignores_untracked_task_preserves_owned_failure(self):
++        async def run():
++            stale = types.SimpleNamespace(cancelled=lambda: True)
++            # Actual teardown may already have removed all instance state.
++            h = Harness()
++            with h.loaded() as extension:
++                bare = extension.MetaSimulatorExtension.__new__(extension.MetaSimulatorExtension)
++                bare._stop_done(stale)
++                self.assertEqual(vars(bare), {}, "Untracked callback must read no removed teardown fields")
++                instance = extension.MetaSimulatorExtension(); instance.on_startup("late stale callback")
++                h.activate_output(instance)
++                for state in ("cleared", "removed", "different"):
++                    if state == "removed": del instance._stop_task
++                    else: instance._stop_task = None if state == "cleared" else types.SimpleNamespace(cancelled=lambda: False)
++                    before = instance.get_status()
++                    instance._stop_done(stale)
++                    self.assertEqual(instance.get_status(), before)
++                    self.assertEqual(h.core.detachments, 0)
++                    self.assertTrue(all(s.releases == 0 for s in h.subscriptions))
++                instance._stop_task = None
++                instance.on_shutdown(); await instance._stop_task
++                self.assertIsNone(extension.get_active_instance())
++            for cancelled in (True, False):
++                h = Harness()
++                with h.loaded() as extension:
++                    instance = extension.MetaSimulatorExtension(); instance.on_startup("owned unfinished callback")
++                    h.activate_output(instance)
++                    tracked = types.SimpleNamespace(cancelled=lambda: cancelled)
++                    instance._stop_task, instance._stopping, instance._shutdown = tracked, True, True
++                    instance._viewing = False
++                    instance._stop_done(tracked)
++                    self.assertIn("cancelled" if cancelled else "without releasing", instance.get_status()["cleanup_error"])
++                    self.assertIsNone(instance._stop_task)
++                    self.assertFalse(instance._stopping)
++                    self.assertTrue(instance.get_status()["owned_anchor"])
++                    self.assertEqual(len(instance.get_status()["owned_settings"]), 19)
++                    self.assertEqual(h.core.detachments, 0)
++                    self.assertIs(extension.get_active_instance(), instance)
++                    self.assertFalse(instance.start_viewing())
++                    with self.assertRaises(RuntimeError): extension.MetaSimulatorExtension().on_startup("owned failure guard")
++                    self.assertTrue(all(s.releases == 1 for s in h.subscriptions))
++                    h.updates = 0
++                    await instance.stop_viewing("explicit owned cleanup retry")
++                    self.assertEqual(h.core.detachments, 1)
++                    self.assertEqual(instance.get_status()["owned_settings"], {})
++                    self.assertIsNone(extension.get_active_instance())
++        asyncio.run(run())
++
+     def test_task2_entry_preservation(self):
+         authority_path = ROOT / "docs/qa/evidence/TASK-0028/orchestrator/preservation_authority.json"
+         authority = json.loads(authority_path.read_text(encoding="utf-8"))

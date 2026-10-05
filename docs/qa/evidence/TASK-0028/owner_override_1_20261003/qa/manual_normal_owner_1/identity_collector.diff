@@ -1,0 +1,20 @@
+--- preserved_previous_identity_collector
++++ normal_owner_identity_collector
+@@ -23,13 +23,15 @@
+             data=json.loads(p.stdout);result['data']=data
+             result['verified']=data.get('device',{}).get('name')=='Meta VR Glasses' and data.get('device_error') is None
+         kit_pid=json.loads((out/'wrapper.json').read_text())['kit_pid']
++        owner_pid=json.loads((out/'launch.json').read_text())['owner_frontend_identity']['ProcessId']
++        if type(owner_pid) is not int or owner_pid<=0:raise RuntimeError('Frozen owner PID unavailable')
+         if type(kit_pid) is not int or kit_pid<=0:raise RuntimeError('Recorded Kit PID unavailable')
+-        code=("$taskPorts=@("+str(port)+",33794); $taskIds=@("+str(kit_pid)+",3308); "
++        code=("$taskPorts=@("+str(port)+",33794); $taskIds=@("+str(kit_pid)+","+str(owner_pid)+"); "
+               "$taskSockets=@(Get-NetTCPConnection -ErrorAction Stop | Where-Object {$_.LocalPort -in $taskPorts} | Select-Object LocalAddress,LocalPort,State,OwningProcess); "
+               "$taskProcesses=@(Get-CimInstance Win32_Process | Where-Object {$_.ProcessId -in $taskIds} | Select-Object ProcessId,Name,ExecutablePath,@{N='CreationDate';E={$_.CreationDate.ToString('o')}}); "
+               "@{sockets=$taskSockets;processes=$taskProcesses} | ConvertTo-Json -Depth 5 -Compress")
+         query=subprocess.run(['powershell','-NoProfile','-Command',code],capture_output=True,text=True,timeout=8,creationflags=subprocess.CREATE_NO_WINDOW)
+-        result['socket_query']={'utc_end':datetime.now(timezone.utc).isoformat(),'exit':query.returncode,'stdout':query.stdout,'stderr':query.stderr,'ports':[port,33794],'process_ids':[kit_pid,3308],'correlation':'UNKNOWN_PENDING_INDEPENDENT_BIRTH_COMPARISON'}
++        result['socket_query']={'utc_end':datetime.now(timezone.utc).isoformat(),'exit':query.returncode,'stdout':query.stdout,'stderr':query.stderr,'ports':[port,33794],'process_ids':[kit_pid,owner_pid],'correlation':'UNKNOWN_PENDING_INDEPENDENT_BIRTH_COMPARISON'}
+         if query.returncode==0:result['socket_query']['data']=json.loads(query.stdout)
+     except Exception as exc:
+         result['error']={'type':type(exc).__name__,'message':str(exc)}

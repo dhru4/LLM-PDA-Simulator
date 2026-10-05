@@ -1,0 +1,391 @@
+--- before/app_exts/llmpda.xr.meta_simulator/llmpda_xr_meta_simulator/extension.py
++++ after/app_exts/llmpda.xr.meta_simulator/llmpda_xr_meta_simulator/extension.py
+@@ -78,13 +78,18 @@
+         return {
+             "viewing": self._viewing, "stopping": self._stopping,
+             "shutdown": self._shutdown, "cleanup_error": self._cleanup_error,
+-            "calibration_count": self._calibration.count,
++            "calibration_count": self._output_count,
++            "initial_view_count": self._calibration.count,
++            "initial_view_attempt_count": self._initial_view_attempt_count,
++            "output_confirmed": self._output_confirmed,
+             "driver_path": self._path, "subscription_count": len(self._subscriptions),
+             "owned_anchor": self._anchor_owned, "owned_profile": self._profile_owned,
+             "owned_settings": copy.deepcopy(self._owned),
+             "runtime_guard": copy.deepcopy(self._runtime_guard), "runtime_error": self._runtime_error,
+             "status": ("failed" if self._cleanup_error else "stopping" if self._stopping
+-                       else "viewing" if self._viewing else "idle"),
++                       else ("viewing" if self._output_confirmed else "waiting_output"
++                             if self._calibration.calibrated else "initializing")
++                       if self._viewing else "idle"),
+         }
+ 
+     def on_startup(self, ext_id):
+@@ -97,6 +102,8 @@
+         self._start_requested = self._profile_owned = self._anchor_owned = False
+         self._stop_task = None
+         self._cleanup_error = None
++        self._output_confirmed = False
++        self._output_count = self._initial_view_attempt_count = 0
+         self._runtime_guard, self._runtime_error = None, None
+         self._stage = self._manifest = self._contract = self._path = None
+         _active_instance = self
+@@ -222,6 +229,7 @@
+             self._log("configured", repr({p: (type(v).__name__, v) for p, v in self._owned.items()}))
+             self._stage, self._manifest, self._contract, self._path = stage, manifest, contract, path
+             self._calibration.clear()
++            self._output_confirmed = False
+             self._profile_owned = self._viewing = True
+             self._core.request_enable_profile("vr")
+             self._log("requested", f"system/OpenXR; driver={path}; waiting for native output")
+@@ -241,8 +249,11 @@
+             self.stop_viewing("local timeline STOP; fresh viewing activation required")
+ 
+     def _anchor(self, path, matrix):
++        # A native exception may follow partial scheduling. Keep the receipt
++        # until native inactivity and detach are proved, without retrying.
++        self._initial_view_attempt_count += 1
++        self._anchor_owned = True
+         self._core.schedule_teleport_to_view(path, matrix)
+-        self._anchor_owned = True
+ 
+     def _on_update(self, event):
+         if self._shutdown or self._stopping:
+@@ -260,19 +271,32 @@
+             _, _, _, path, matrix = self._validate_stage()
+             device = self._core.get_input_device("/user/head")
+             handle = openxr.get_session_handle()
+-            connection = ((int(handle), device) if handle and device is not None
+-                          and self._core.is_xr_display_enabled() else None)
++            ready = (self._profile_owned and self._core.is_xr_enabled() is True
++                     and self._core.is_xr_viewport_enabled() is True
++                     and isinstance(handle, int) and not isinstance(handle, bool)
++                     and handle > 0 and device is not None)
++            connection = (handle, device) if ready else None
+             if self._calibration.calibrated and connection != self._calibration.connection:
+-                self.stop_viewing("native output/session/head lost; explicit restart required")
++                self.stop_viewing("native XR/viewport/session/head lost; explicit restart required")
++                return
++            display = self._core.is_xr_display_enabled() is True
++            if self._output_confirmed and not display:
++                self.stop_viewing("native output lost; explicit restart required")
+                 return
+             valid = False
+             if connection is not None:
+                 pose = device.get_pose_desc()
+-                valid = int(pose.validity_flags) & 3 == 3
++                flags = pose.validity_flags
++                valid = (isinstance(flags, int) and not isinstance(flags, bool)
++                         and flags & 3 == 3)
+                 if valid:
+                     self._helper.rigid_matrix(pose.pose_matrix)
+             if self._calibration.observe(connection, valid, path, matrix, self._anchor):
+-                self._log("calibrated", f"session={int(handle)}; count={self._calibration.count}; anchor={path}")
++                self._log("initialized", f"session={handle}; attempts={self._initial_view_attempt_count}; count={self._calibration.count}; anchor={path}")
++            if self._calibration.calibrated and display and valid and not self._output_confirmed:
++                self._output_confirmed = True
++                self._output_count += 1
++                self._log("calibrated", f"session={handle}; count={self._output_count}; anchor={path}; native output confirmed")
+         except Exception as exc:
+             self._runtime_error = str(exc)
+             carb.log_error(f"[LLMPDA Meta view] invalid source/native view: {exc}")
+@@ -283,6 +307,7 @@
+         if self._stopping:
+             return self._stop_task
+         self._start_requested = self._viewing = False
++        self._output_confirmed = False
+         if hasattr(self, "_calibration"):
+             self._calibration.clear()
+         if not self._owned and not self._profile_owned and not self._anchor_owned:
+--- before/tests/test_meta_xr_simulator.py
++++ after/tests/test_meta_xr_simulator.py
+@@ -85,15 +85,18 @@
+ class Core:
+     def __init__(self, harness):
+         self.h = harness
+-        self.enabled = self.display = False
++        self.enabled = self.display = self.viewport = False
+         self.enables = self.disables = self.detachments = 0
+         self.teleports = []
+         self.head = types.SimpleNamespace(get_pose_desc=lambda: self.h.pose)
+         self.prefix = "/xr/profile/vr/"
+         self.enable_error = self.disable_error = self.detach_error = False
++        self.schedule_error = False
++        self.schedule_check = lambda: None
+ 
+     def is_xr_enabled(self): return self.enabled
+     def is_xr_display_enabled(self): return self.display
++    def is_xr_viewport_enabled(self): return self.viewport
+     def get_input_device(self, path):
+         assert path == "/user/head"
+         return self.head
+@@ -110,6 +113,7 @@
+         self.h.order.append("enable")
+         self.enables += 1
+         self.enabled = True
++        self.viewport = True
+         if self.enable_error:
+             raise RuntimeError("native enable failed after partial activation")
+ 
+@@ -120,8 +124,11 @@
+             raise RuntimeError("native disable failed")
+ 
+     def schedule_teleport_to_view(self, path, matrix):
++        self.schedule_check()
+         self.teleports.append((path, copy.deepcopy(matrix)))
+         self.h.order.append("anchor")
++        if self.schedule_error:
++            raise RuntimeError("native teleport failed after partial scheduling")
+ 
+     def detach_stage_anchor(self):
+         assert not self.enabled, "Cannot detach while native XR active"
+@@ -499,7 +506,8 @@
+             with h.loaded() as extension:
+                 instance = extension.MetaSimulatorExtension(); instance.on_startup("calibration")
+                 instance.start_viewing()
+-                instance._on_update(None)  # Profile enabled is not display output.
++                h.handle = 0
++                instance._on_update(None)  # Profile enabled alone is not native readiness.
+                 self.assertEqual(h.core.teleports, [])
+                 h.core.display = True; h.handle = 0; instance._on_update(None)
+                 self.assertEqual(h.core.teleports, [])
+@@ -507,7 +515,12 @@
+                 self.assertEqual(h.core.teleports, [])
+                 h.core.head = head; h.pose.validity_flags = 1; instance._on_update(None)
+                 self.assertEqual(h.core.teleports, [])
++                h.core.display = False
+                 h.pose.validity_flags = 3; instance._on_update(None)
++                self.assertEqual(h.core.teleports, [(h.driver_path, IDENTITY)])
++                self.assertEqual(instance.get_status()["calibration_count"], 0,
++                                 "Initialization before display is not output confirmation")
++                h.core.display = True; instance._on_update(None)
+                 self.assertEqual(h.core.teleports, [(h.driver_path, IDENTITY)])
+                 h.driver_matrix = translated(500)
+                 h.pose.pose_matrix = translated(.2); instance._on_update(None)
+@@ -525,6 +538,176 @@
+             tree = ast.parse(SOURCE.read_text())
+             imports = [node.module for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)]
+             self.assertNotIn("llmpda_xr_streaming", imports)
++        asyncio.run(run())
++
++    def test_initial_driver_view_precedes_output_readiness_once(self):
++        async def run():
++            h = Harness()
++            with h.loaded() as extension:
++                instance = extension.MetaSimulatorExtension(); instance.on_startup("initial readiness")
++                instance.start_viewing()
++                self.assertEqual(instance.get_status()["status"], "initializing")
++                head = h.core.head
++                for field, value in (("enabled", False), ("viewport", False),
++                                     ("handle", 0), ("handle", -1), ("handle", True),
++                                     ("handle", 10.0), ("handle", "10"), ("head", None),
++                                     ("flags", 0), ("flags", 1), ("flags", True),
++                                     ("flags", 3.0), ("flags", "3"), ("flags", None)):
++                    h.core.enabled = h.core.viewport = True
++                    h.handle, h.core.head, h.pose.validity_flags = 10, head, 3
++                    if field == "handle": h.handle = value
++                    elif field == "flags": h.pose.validity_flags = value
++                    else: setattr(h.core, field, value)
++                    instance._on_update(None)
++                    self.assertEqual(h.core.teleports, [], (field, value))
++                    self.assertEqual(instance.get_status()["initial_view_attempt_count"], 0)
++                    self.assertEqual(instance.get_status()["calibration_count"], 0)
++                    self.assertIsNone(instance._stop_task)
++                h.handle, h.core.head, h.pose.validity_flags = 10, head, 3
++                h.core.schedule_check = lambda: self.assertEqual(
++                    (instance.get_status()["owned_anchor"], instance.get_status()["initial_view_attempt_count"]),
++                    (True, 1), "Ownership receipt must precede the native call")
++                instance._on_update(None)
++                status = instance.get_status()
++                self.assertEqual((status["initial_view_count"], status["initial_view_attempt_count"],
++                                  status["calibration_count"], status["output_confirmed"], status["status"]),
++                                 (1, 1, 0, False, "waiting_output"))
++                self.assertFalse(h.core.display, "Mock scheduling never proves output")
++                for offset in (1., 50., 500.):
++                    h.driver_matrix, h.pose.pose_matrix = translated(offset), translated(offset / 100)
++                    instance._on_update(None)
++                self.assertEqual(h.core.teleports, [(h.driver_path, IDENTITY)])
++                self.assertEqual(h.loader_calls, 1)
++                instance.on_shutdown(); await instance._stop_task
++                self.assertIsNone(extension.get_active_instance())
++        asyncio.run(run())
++
++    def test_output_readiness_is_separate_from_initialization(self):
++        async def run():
++            h = Harness()
++            with h.loaded() as extension:
++                instance = extension.MetaSimulatorExtension(); instance.on_startup("independent output")
++                instance.start_viewing(); instance._on_update(None)
++                for flags in (0, 1, 3):
++                    h.pose.validity_flags = flags; instance._on_update(None)
++                    status = instance.get_status()
++                    self.assertEqual((status["status"], status["calibration_count"], status["output_confirmed"]),
++                                     ("waiting_output", 0, False))
++                    self.assertEqual(len(h.core.teleports), 1)
++                h.core.display = True; h.pose.validity_flags = 1; instance._on_update(None)
++                self.assertFalse(instance.get_status()["output_confirmed"], "Output alone cannot invent valid head pose")
++                h.pose.validity_flags = 3; instance._on_update(None)
++                self.assertEqual((instance.get_status()["status"], instance.get_status()["calibration_count"]),
++                                 ("viewing", 1))
++                for flags in (0, 3, 1, 3):
++                    h.pose.validity_flags = flags; h.pose.pose_matrix = translated(.3)
++                    instance._on_update(None)
++                self.assertEqual(len(h.core.teleports), 1)
++                self.assertEqual(instance.get_status()["calibration_count"], 1)
++                # Invalid current numeric pose still stops after initialization.
++                h.pose.pose_matrix = translated(float("inf")); instance._on_update(None)
++                self.assertTrue(instance.get_status()["runtime_error"])
++                self.assertFalse(instance.get_status()["output_confirmed"])
++                await instance._stop_task
++                self.assertEqual(instance.get_status()["calibration_count"], 1)
++                instance.on_shutdown()
++        asyncio.run(run())
++
++    def test_initialized_view_connection_loss_requires_explicit_restart(self):
++        async def run():
++            for loss in ("session", "zero", "head", "head replacement", "xr", "viewport", "output"):
++                h = Harness()
++                with h.loaded() as extension:
++                    instance = extension.MetaSimulatorExtension(); instance.on_startup(loss)
++                    instance.start_viewing(); instance._on_update(None)
++                    head = h.core.head
++                    confirmed = loss == "output"
++                    if confirmed:
++                        h.core.display = True; instance._on_update(None)
++                    if loss == "session": h.handle = 11
++                    elif loss == "zero": h.handle = 0
++                    elif loss == "head": h.core.head = None
++                    elif loss == "head replacement": h.core.head = types.SimpleNamespace(get_pose_desc=lambda: h.pose)
++                    elif loss == "xr": h.core.enabled = False
++                    elif loss == "viewport": h.core.viewport = False
++                    else: h.core.display = False
++                    instance._on_update(None)
++                    pending = instance._stop_task
++                    self.assertIsNotNone(pending, loss)
++                    self.assertFalse(instance.get_status()["output_confirmed"])
++                    self.assertFalse(instance.start_viewing())
++                    await pending
++                    self.assertEqual(len(h.core.teleports), 1)
++                    self.assertEqual(h.core.detachments, 1)
++                    h.handle, h.core.head, h.updates = 12, head, 0
++                    h.core.display = True
++                    instance._on_update(None)
++                    self.assertEqual(h.core.enables, 1, "Loss must not auto-restart")
++                    self.assertTrue(instance.start_viewing()); instance._on_update(None)
++                    status = instance.get_status()
++                    self.assertEqual((status["initial_view_attempt_count"], status["initial_view_count"],
++                                      status["calibration_count"]), (2, 2, 2 if confirmed else 1))
++                    self.assertEqual(len(h.core.teleports), 2)
++                    instance.on_shutdown(); await instance._stop_task
++                    self.assertTrue(all(s.releases == 1 for s in h.subscriptions))
++        asyncio.run(run())
++
++    def test_initial_view_failure_and_disable_clear_owned_anchor(self):
++        async def run():
++            for failure in ("partial schedule", "no output", "timeout", "disable", "detach", "cancel", "cancel-before-start"):
++                h = Harness()
++                with h.loaded() as extension:
++                    h.settings.set(GUI, ["prior-gui"])
++                    previous = copy.deepcopy(h.settings.values)
++                    instance = extension.MetaSimulatorExtension(); instance.on_startup(failure)
++                    instance.start_viewing()
++                    h.core.schedule_error = failure == "partial schedule"
++                    h.core.schedule_check = lambda: self.assertTrue(instance.get_status()["owned_anchor"])
++                    instance._on_update(None)
++                    status = instance.get_status()
++                    self.assertEqual((status["initial_view_attempt_count"], status["initial_view_count"],
++                                      status["calibration_count"]), (1, 0 if h.core.schedule_error else 1, 0))
++                    self.assertTrue(status["owned_anchor"])
++                    if h.core.schedule_error:
++                        self.assertIn("partial scheduling", status["runtime_error"])
++                        self.assertIsNotNone(instance._stop_task)
++                    h.never_disable = failure in ("timeout", "disable", "cancel", "cancel-before-start")
++                    h.core.disable_error = failure == "disable"
++                    h.core.detach_error = failure == "detach"
++                    # External settings changes must survive both ordinary and
++                    # failed teardown. Other owned values remain until inactive.
++                    external_path = "/xr/profile/vr/tooltips/visible"
++                    h.settings.set(external_path, "external-owner")
++                    instance.on_shutdown(); pending = instance._stop_task
++                    if failure.startswith("cancel"):
++                        if failure == "cancel": await asyncio.sleep(0)
++                        pending.cancel()
++                        with self.assertRaises(asyncio.CancelledError): await pending
++                    else: await pending
++                    if failure in ("timeout", "disable", "detach", "cancel", "cancel-before-start"):
++                        self.assertEqual(instance.get_status()["status"], "failed")
++                        self.assertTrue(instance.get_status()["owned_anchor"])
++                        self.assertEqual(len(instance.get_status()["owned_settings"]), 19)
++                        self.assertEqual(h.core.detachments, 0)
++                        self.assertIs(extension.get_active_instance(), instance)
++                        self.assertIsNone(h.settings.get(GUI))
++                        with self.assertRaises(RuntimeError): extension.MetaSimulatorExtension().on_startup("retained guard")
++                        h.never_disable = h.core.disable_error = h.core.detach_error = False
++                        h.updates = 0
++                        await instance.stop_viewing("explicit failed-initialization cleanup retry")
++                    self.assertEqual(h.core.detachments, 1)
++                    self.assertLess(h.order.index("disable"), h.order.index("detach"))
++                    self.assertEqual(instance.get_status()["owned_settings"], {})
++                    self.assertFalse(instance.get_status()["owned_anchor"])
++                    self.assertFalse(instance.get_status()["output_confirmed"])
++                    self.assertEqual(h.settings.get(external_path), "external-owner")
++                    for path, value in previous.items():
++                        if path != external_path: self.assertEqual(h.settings.get(path), value)
++                    expected = {**previous, external_path: "external-owner"}
++                    self.assertEqual(h.settings.values, expected, "All nineteen owned controls must restore or preserve external ownership")
++                    self.assertIsNone(extension.get_active_instance())
++                    self.assertTrue(all(s.releases == 1 for s in h.subscriptions))
++                    self.assertEqual(len(h.core.teleports), 1, "Partial scheduling never retries")
+         asyncio.run(run())
+ 
+     def test_loss_stage_stop_and_reenable(self):
+--- before/docs/XR_META_SIMULATOR.md
++++ after/docs/XR_META_SIMULATOR.md
+@@ -107,11 +107,28 @@
+ No public native setter fallback is used. This corrects the initial failure where
+ late persistence False and a transient Python prefix did not identify the
+ native persistent-flat settings locations. Startup resolution still needs
+-independent runtime QA. Calibration requires actual native output, a
+-nonzero session and valid finite head pose. One existing `ego.camera` anchor is
+-scheduled per activation; subsequent driver movement uses the native anchor.
+-Pose validity loss alone does not recenter. Output/session/head loss after
+-calibration, source-stage loss and local timeline STOP require explicit restart.
++independent runtime QA. Initial view requires owned active XR and viewport, a
++strictly positive integer native session, an actual head device with valid
++position/orientation flags, finite rigid head pose and the validated existing
++`ego.camera` world matrix. It schedules one total public initial teleport before
++waiting for display output; head pose only gates readiness and never moves ego.
++Ownership and an attempt receipt are recorded before the call, so partial native
++scheduling failure retains cleanup ownership and cannot retry automatically.
++Subsequent driver movement uses the native anchor without another teleport.
++
++Public `initial_view_attempt_count` counts lifetime native call attempts and
++`initial_view_count` counts successful initialization calls. `calibration_count`
++separately counts actual native output confirmations: it increments once only
++when display is true for that initialized connection with current valid finite
++head pose, without a second teleport. `output_confirmed` is cleared on stop;
++the three cumulative counters survive explicit re-enable. Status distinguishes
++`initializing`, `waiting_output` and confirmed `viewing`; failure/stopping/idle
++retain precedence. Display false before confirmation remains waiting, never
++success. Pose validity loss alone does not recenter. Session/head/XR/viewport
++loss after initialization, output loss after confirmation, source-stage loss
++and local timeline STOP require explicit restart. Invalid numeric poses still
++stop safely. Initialization without output still requires inactive-before-detach
++cleanup of its owned anchor.
+ The shared pure Task2 helper is hash-verified and privately loaded without its
+ extension package or bytecode writes in the preserved Task2 directory.
+ 
+@@ -135,3 +152,13 @@
+ or fabricated rendering evidence is made. Owner head-motion input may be needed
+ because the installed CLI has no approved absolute head-pose setter. This
+ source-checkout adapter is not included in the protected baseline simulator ZIP.
++
++The separately owned initial-view diagnostic on the pinned Kit110.3/Meta207
++stack recovered native display and genuine left/right cockpit/highway images
++after one QA public initial teleport, before the previous candidate's separate
++calibration call. This supports the ordering correction; revised-candidate QA
++must make no QA teleport and verify exactly one candidate initialization plus
++separate output confirmation. Native eye-image evidence does not establish
++visible Meta frontend delivery. The installed CLI reported native MP4 recording
++unsupported, while frontend session/layer delivery remains unproved; these
++outcomes do not waive visible delivery, head/driver isolation or scientific QA.

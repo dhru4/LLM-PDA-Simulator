@@ -1,0 +1,213 @@
+{
+  "run_id": "20261003T195646323197Z-ddfd7a7449334c3c96e6efbc1b5a504f",
+  "status": "FAIL",
+  "checks": [
+    {
+      "name": "actual_1103_hash_and_abi",
+      "passed": true,
+      "actual": {
+        "kit_version": "110.3.0+feature.371399.00c488ae.gl",
+        "kit_hash": "00c488ae",
+        "app_name": "llmpda.sim",
+        "app_version": "0.1.1",
+        "python": [
+          3,
+          12,
+          13
+        ],
+        "saveUsdAttributes": true,
+        "ecoMode": true
+      }
+    },
+    {
+      "name": "desktop_default_eco_true",
+      "passed": true,
+      "actual": true
+    },
+    {
+      "name": "native_peer_identity_omni.physx",
+      "passed": true,
+      "actual": {
+        "name": "omni.physx",
+        "enabled_id": "omni.physx-110.3.2",
+        "package_id": "omni.physx-110.3.2+110.3.0.wx64.r.cp312.u7f4",
+        "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.physx-110.3.2+110.3.0.wx64.r.cp312.u7f4"
+      }
+    },
+    {
+      "name": "native_peer_identity_omni.physx.stageupdate",
+      "passed": true,
+      "actual": {
+        "name": "omni.physx.stageupdate",
+        "enabled_id": "omni.physx.stageupdate-110.3.2",
+        "package_id": "omni.physx.stageupdate-110.3.2+110.3.0.wx64.r.cp312.u7f4",
+        "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.physx.stageupdate-110.3.2+110.3.0.wx64.r.cp312.u7f4"
+      }
+    },
+    {
+      "name": "native_peer_identity_omni.hydra.rtx",
+      "passed": true,
+      "actual": {
+        "name": "omni.hydra.rtx",
+        "enabled_id": "omni.hydra.rtx-1.0.4",
+        "package_id": "omni.hydra.rtx-1.0.4+00c488ae.wx64.r",
+        "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.hydra.rtx-1.0.4+00c488ae.wx64.r"
+      }
+    },
+    {
+      "name": "native_peer_identity_omni.usd.schema.render_settings.rtx",
+      "passed": true,
+      "actual": {
+        "name": "omni.usd.schema.render_settings.rtx",
+        "enabled_id": "omni.usd.schema.render_settings.rtx-1.0.3",
+        "package_id": "omni.usd.schema.render_settings.rtx-1.0.3+00c488ae",
+        "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.usd.schema.render_settings.rtx-1.0.3+00c488ae"
+      }
+    },
+    {
+      "name": "native_peer_identity_omni.kit.viewport.utility",
+      "passed": true,
+      "actual": {
+        "name": "omni.kit.viewport.utility",
+        "enabled_id": "omni.kit.viewport.utility-2.1.0",
+        "package_id": "omni.kit.viewport.utility-2.1.0+00c488ae",
+        "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.kit.viewport.utility-2.1.0+00c488ae"
+      }
+    },
+    {
+      "name": "sole_requested_source_extension",
+      "passed": true,
+      "actual": {
+        "id": "llm_pda.simulator-0.8.0",
+        "path": "d:/ov/llm-pda-simulator/extension/llm_pda.simulator"
+      }
+    },
+    {
+      "name": "scene_open",
+      "passed": true,
+      "actual": "D:\\ov\\LLM-PDA-Simulator\\scenes\\highway_v4_physics.usda"
+    },
+    {
+      "name": "scene_identifier",
+      "passed": true,
+      "actual": "D:\\ov\\LLM-PDA-Simulator\\scenes\\highway_v4_physics.usda"
+    },
+    {
+      "name": "required_prims",
+      "passed": true,
+      "actual": {
+        "/World/WizardVehicle1/Vehicle": true,
+        "/World/WizardVehicle1/Vehicle/DriverCamera": true,
+        "/World/WizardVehicle1/Vehicle/SimulatorCabin": true,
+        "/World/WizardVehicle1/Vehicle/ChassisCollision": true,
+        "/World/DrivingDemo/CenterFrontVehicle": true,
+        "/World/DrivingDemo/LeftFrontVehicle": true,
+        "/World/DrivingDemo/LeftRearVehicle": true,
+        "/World/DrivingDemo/RightFrontVehicle": true,
+        "/World/DrivingDemo/RightRearVehicle": true,
+        "/World/DrivingDemo/CenterRearVehicle": true
+      }
+    }
+  ],
+  "cleanup": [
+    {
+      "name": "timeline_inactive",
+      "passed": true,
+      "actual": false
+    },
+    {
+      "name": "source_before_close",
+      "passed": false,
+      "type": "AttributeError",
+      "message": "module 'tools.usd_source_fingerprint' has no attribute 'verify'",
+      "traceback": "Traceback (most recent call last):\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0028/qa_repair_2/kit1103_acceptance/desktop_smoke_probe.py\", line 60, in read_cleanup\n    value=action();passed=predicate(value);STATE['cleanup'].append({'name':name,'passed':passed,'actual':value})\n          ^^^^^^^^\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0028/qa_repair_2/kit1103_acceptance/desktop_smoke_probe.py\", line 137, in <lambda>\n    if USD.get_stage() is not None:read_cleanup('source_before_close',lambda:source(USD.get_stage(),'before_close')[0],lambda value:value['disk']['ok'] and value['loaded']['closure_agrees'])\n                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0028/qa_repair_2/kit1103_acceptance/desktop_smoke_probe.py\", line 47, in source\n    'disk':fingerprint.verify(SNAPSHOT),'loaded':fingerprint.inspect_loaded_stage(SNAPSHOT,stage)}\n           ^^^^^^^^^^^^^^^^^^\nAttributeError: module 'tools.usd_source_fingerprint' has no attribute 'verify'\n"
+    },
+    {
+      "name": "stage_close",
+      "passed": true,
+      "actual": [
+        true,
+        ""
+      ]
+    },
+    {
+      "name": "stage_actually_closed",
+      "passed": true,
+      "actual": true
+    },
+    {
+      "name": "disk_final",
+      "passed": false,
+      "type": "AttributeError",
+      "message": "module 'tools.usd_source_fingerprint' has no attribute 'verify'",
+      "traceback": "Traceback (most recent call last):\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0028/qa_repair_2/kit1103_acceptance/desktop_smoke_probe.py\", line 60, in read_cleanup\n    value=action();passed=predicate(value);STATE['cleanup'].append({'name':name,'passed':passed,'actual':value})\n          ^^^^^^^^\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0028/qa_repair_2/kit1103_acceptance/desktop_smoke_probe.py\", line 144, in <lambda>\n    read_cleanup('disk_final',lambda:fingerprint.verify(SNAPSHOT),lambda value:value['ok'])\n                                     ^^^^^^^^^^^^^^^^^^\nAttributeError: module 'tools.usd_source_fingerprint' has no attribute 'verify'\n"
+    }
+  ],
+  "write_retries": [],
+  "identity": {
+    "kit_version": "110.3.0+feature.371399.00c488ae.gl",
+    "kit_hash": "00c488ae",
+    "app_name": "llmpda.sim",
+    "app_version": "0.1.1",
+    "python": [
+      3,
+      12,
+      13
+    ],
+    "saveUsdAttributes": true,
+    "ecoMode": true
+  },
+  "native_peers": [
+    {
+      "name": "omni.physx",
+      "enabled_id": "omni.physx-110.3.2",
+      "package_id": "omni.physx-110.3.2+110.3.0.wx64.r.cp312.u7f4",
+      "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.physx-110.3.2+110.3.0.wx64.r.cp312.u7f4"
+    },
+    {
+      "name": "omni.physx.stageupdate",
+      "enabled_id": "omni.physx.stageupdate-110.3.2",
+      "package_id": "omni.physx.stageupdate-110.3.2+110.3.0.wx64.r.cp312.u7f4",
+      "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.physx.stageupdate-110.3.2+110.3.0.wx64.r.cp312.u7f4"
+    },
+    {
+      "name": "omni.hydra.rtx",
+      "enabled_id": "omni.hydra.rtx-1.0.4",
+      "package_id": "omni.hydra.rtx-1.0.4+00c488ae.wx64.r",
+      "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.hydra.rtx-1.0.4+00c488ae.wx64.r"
+    },
+    {
+      "name": "omni.usd.schema.render_settings.rtx",
+      "enabled_id": "omni.usd.schema.render_settings.rtx-1.0.3",
+      "package_id": "omni.usd.schema.render_settings.rtx-1.0.3+00c488ae",
+      "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.usd.schema.render_settings.rtx-1.0.3+00c488ae"
+    },
+    {
+      "name": "omni.kit.viewport.utility",
+      "enabled_id": "omni.kit.viewport.utility-2.1.0",
+      "package_id": "omni.kit.viewport.utility-2.1.0+00c488ae",
+      "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.kit.viewport.utility-2.1.0+00c488ae"
+    },
+    {
+      "name": "omni.kit.xr.core",
+      "status": "NOT_ENABLED"
+    },
+    {
+      "name": "omni.kit.xr.system.openxr",
+      "status": "NOT_ENABLED"
+    }
+  ],
+  "failure": {
+    "type": "AttributeError",
+    "message": "module 'tools.usd_source_fingerprint' has no attribute 'verify'",
+    "traceback": "Traceback (most recent call last):\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0028/qa_repair_2/kit1103_acceptance/desktop_smoke_probe.py\", line 111, in main\n    initial,old=source(stage,'opened_paused')\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0028/qa_repair_2/kit1103_acceptance/desktop_smoke_probe.py\", line 47, in source\n    'disk':fingerprint.verify(SNAPSHOT),'loaded':fingerprint.inspect_loaded_stage(SNAPSHOT,stage)}\n           ^^^^^^^^^^^^^^^^^^\nAttributeError: module 'tools.usd_source_fingerprint' has no attribute 'verify'\n"
+  },
+  "app_quit_request": {
+    "monotonic": 99003.703
+  },
+  "post_quit_observed": true,
+  "qa_release": {
+    "before": 2,
+    "after": 0
+  }
+}

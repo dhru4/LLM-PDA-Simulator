@@ -1,0 +1,38 @@
+--- docs/XR_META_SIMULATOR.md
++++ proposal/docs/XR_META_SIMULATOR.md
+@@ -11,6 +11,7 @@
+ 
+ ```powershell
+ python tools/launch_kit1103.py --kit-root D:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release --mode desktop --dry-run
++python tools/launch_kit1103.py --kit-root D:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release --mode desktop
+ python tools/launch_meta_xr_simulator.py --kit-root D:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release --migration-receipt apps/kit1103/application_provenance.json --dry-run
+ python tools/launch_meta_xr_simulator.py --kit-root D:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release --migration-receipt apps/kit1103/application_provenance.json --start-viewing
+ ```
+@@ -66,7 +67,15 @@
+ readbacks fail closed. A changed setting or package while viewing triggers normal
+ owned teardown and records the error; it is never silently rewritten. The routing
+ setting is outside the nineteen per-view settings and is never restored toTrue
+-on disable. A fresh additive desktop process retains the vendor True/default.
++on disable. Direct desktop app and vendor defaults remain True. The explicit
++migration desktop launcher appends exactly one startup
++`--/app/hydra/renderSettings/saveUsdAttributes=false` after its portable-root args.
++This routes renderer-generated/UI render opinions to the process session layer
++instead of automatically serializing them to the active source edit target.
++Scientific world/controller writes and the edit target are unchanged. Launch
++selected migration desktop through the reviewed tool; original110.2 and direct
++app defaults remain unchanged. This prevention candidate still requires native
++authored ISO preservation proof in the previously failed saved case.
+ 
+ `apps/kit1103/application_provenance.json` is self-contained and pinned by the
+ launcher. It records all204 resolved packages, complete installed file hashes,
+@@ -74,7 +83,9 @@
+ identities and the supported isolated kernel location after official staging.
+ Every migration launch validates the exact pinned inputs and graph; wrong roots,
+ changed/incomplete receipts or bytes reject with no110.2 fallback. Its constructor
+-changes only the foundation app path and apps extension-folder path. Static
++changes the foundation app path and apps extension-folder path, retains the
++portable-root args and adds only the desktop startup routing flag. XR argv
++remains unchanged. Static
+ validation/dry-run performs no activation, dependency resolution or installation.
+ The independent root QA authority remains a test input, never a production fallback.
+ 

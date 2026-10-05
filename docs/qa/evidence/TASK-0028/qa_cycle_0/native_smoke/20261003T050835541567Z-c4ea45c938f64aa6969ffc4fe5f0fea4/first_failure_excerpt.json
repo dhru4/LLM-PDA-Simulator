@@ -1,0 +1,27 @@
+{
+  "tier": 2,
+  "assertion": "candidate_start_viewing_native_stage_override_exact_false",
+  "classification": "API_ASSUMPTION_ERROR",
+  "production_location": "app_exts/llmpda.xr.meta_simulator/llmpda_xr_meta_simulator/extension.py:175",
+  "message": "Native stage override is not exactly false: matteObject/overrideStage",
+  "utc": "2026-10-03T05:08:53.230653+00:00",
+  "native_before": {
+    "value": true,
+    "type": "bool"
+  },
+  "carb_transient_before": {
+    "path": "/xr/profile/vr/matteObject/overrideStage",
+    "value": null,
+    "type": "NoneType"
+  },
+  "rejected_native_return": {
+    "status": "NOT_CAPTURED",
+    "reason": "First collector retained pre-activation native getter and exception, not the return inside production guard."
+  },
+  "immediate_post_set_carb_readback": {
+    "status": "NOT_CAPTURED",
+    "reason": "start_viewing raised before successful activation status snapshot."
+  },
+  "resolution_location": "NOT_CAPTURED",
+  "cause_scope": "Exact native resolution mechanism is unresolved; no inference that pre-activation value equals rejected value. No QA settings writes or replacement getter."
+}

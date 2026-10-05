@@ -1,0 +1,519 @@
+{
+  "config": {
+    "generated_app_path": "",
+    "generate_version_lock": true,
+    "registries": [],
+    "command": "precache_exts",
+    "kit_portable": true,
+    "apps": [
+      "D:/ov/kit-app-template-llmpda-1103/source/apps/llmpda.sim.kit",
+      "D:/ov/kit-app-template-llmpda-1103/source/apps/llmpda.sim.xr.kit"
+    ],
+    "ext_folders": [
+      "D:/ov/kit-app-template-llmpda-1103/source/extensions",
+      "D:/ov/kit-app-template-llmpda-1103/source/apps"
+    ],
+    "kit_path": "D:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/$config/kit/kit.exe",
+    "cache_path": "D:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/${config}/extscache",
+    "publish_artifacts": [],
+    "generate_version_lock_overwrite": false,
+    "entry_point": "D:/packman-repo/chk/kit-kernel/110.3.0+feature.windows-x86_64.release/dev/tools/repoman/precache_exts.py:setup_repo_tool",
+    "kit_extra_args": [
+      "--portable-root",
+      "D:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/${config}",
+      "--/app/extensions/generateVersionLockSkipLocalExts=1",
+      "--/exts/omni.kit.registry.nucleus/cachePrune/enabled=false"
+    ],
+    "enabled": true,
+    "kit_parallel_pull": true,
+    "kit_use_urllib_for_http": false,
+    "kit_omit_ext_version": false,
+    "links": {
+      "path": "D:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/${config}/extsbuild",
+      "exts": {
+        "include": [
+          "omni.graph.tools",
+          "omni.ui",
+          "omni.kit.renderer.imgui",
+          "omni.kit.test",
+          "omni.usd.core",
+          "omni.usd.libs"
+        ],
+        "exclude": []
+      }
+    },
+    "kit_env_vars": {
+      "OMNI_TRUSTED_CERTIFICATE": "ALL",
+      "OMNICLIENT_HUB_MODE": "disabled"
+    },
+    "generated_app": {
+      "add_test_deps": true,
+      "default_test_deps": [
+        "omni.kit.test"
+      ]
+    },
+    "usd": {
+      "version_compatibility": {
+        "enable": false,
+        "registries": [
+          {
+            "name": "kit/usd",
+            "url": "omniverse://kit-extensions.ov.nvidia.com/exts/kit/usd/usd/${usd_version}/${usd_variant}"
+          }
+        ]
+      }
+    }
+  },
+  "cache_path_checks": [
+    {
+      "path": "D:\\ov\\kit-app-template-llmpda-1103\\_build\\windows-x86_64\\release\\extscache",
+      "exists": false,
+      "is_symlink": false,
+      "resolved": "D:\\ov\\kit-app-template-llmpda-1103\\_build\\windows-x86_64\\release\\extscache"
+    },
+    {
+      "path": "D:\\ov\\kit-app-template-llmpda-1103\\_build\\windows-x86_64\\release",
+      "exists": true,
+      "is_symlink": false,
+      "resolved": "D:\\ov\\kit-app-template-llmpda-1103\\_build\\windows-x86_64\\release"
+    },
+    {
+      "path": "D:\\ov\\kit-app-template-llmpda-1103\\_build\\windows-x86_64",
+      "exists": true,
+      "is_symlink": false,
+      "resolved": "D:\\ov\\kit-app-template-llmpda-1103\\_build\\windows-x86_64"
+    },
+    {
+      "path": "D:\\ov\\kit-app-template-llmpda-1103\\_build",
+      "exists": true,
+      "is_symlink": false,
+      "resolved": "D:\\ov\\kit-app-template-llmpda-1103\\_build"
+    },
+    {
+      "path": "D:\\ov\\kit-app-template-llmpda-1103",
+      "exists": true,
+      "is_symlink": false,
+      "resolved": "D:\\ov\\kit-app-template-llmpda-1103"
+    }
+  ],
+  "tool_identity": [
+    {
+      "name": "repo_man",
+      "target": "D:\\ov\\kit-app-template-llmpda-1103\\_verification\\packman-isolated\\chk\\repo_man\\2.9.3",
+      "files": [
+        {
+          "relative_path": "LICENSE.txt",
+          "sha256": "7eed5159b14dc495ce3dcd3e74c856bedeeba794515734f4078e366a6a7740fc"
+        },
+        {
+          "relative_path": "omni\\repo\\man\\__init__.py",
+          "sha256": "4ffb85161bce6f98fa3aeea76db3758692db29e355eed88f9db30ca27aca7718"
+        },
+        {
+          "relative_path": "omni\\repo\\man\\ai.py",
+          "sha256": "80b7240af5d5283af4140af42febc063847e28ae118cc099d4b2e69cb408f2f7"
+        },
+        {
+          "relative_path": "omni\\repo\\man\\build_number.py",
+          "sha256": "523a0291c586cf2655a946c0daaf3762c1edfc824863a5810bec7fcd2e197126"
+        },
+        {
+          "relative_path": "omni\\repo\\man\\cache.py",
+          "sha256": "e30f4f98128b4cf9365e6d8a8194f27f2334493fcc008968987b87c6e61d21da"
+        },
+        {
+          "relative_path": "omni\\repo\\man\\cmd_config_overrider.py",
+          "sha256": "542162020a906363e289e0abd9c8020a9715e4ae1cebcf304611f36a2704fda2"
+        },
+        {
+          "relative_path": "omni\\repo\\man\\config.py",
+          "sha256": "32210d78cf9c9a40dfa2840efcd27a1da2304951ba4522140b39f8e36577c2d8"
+        },
+        {
+          "relative_path": "omni\\repo\\man\\configuration.py",
+          "sha256": "18317d9af3fc49bd1b429fca9e92a77d57e03898882d2c74192df99a3fb0e3ad"
+        },
+        {
+          "relative_path": "omni\\repo\\man\\container_utils.py",
+          "sha256": "a2de0bf798f73ced6bd0686818ccaa8646262fdde2543d60b5c30be80b6521d6"
+        },
+        {
+          "relative_path": "omni\\repo\\man\\debugging.py",
+          "sha256": "0cc5c5a9f79424e59604e4e1e8a45782f0021fe8574ca76e996d55b45d3490e7"
+        },
+        {
+          "relative_path": "omni\\repo\\man\\deprecation.py",
+          "sha256": "a77296768400c9144cb088a391e4663e3bc589e51db20631b2f904a08f1df748"
+        },
+        {
+          "relative_path": "omni\\repo\\man\\deps.py",
+          "sha256": "740b67cf0cfacdd8eb1026d15e3a4df6bbb054461afa1ad7451b2371766c3962"
+        },
+        {
+          "relative_path": "omni\\repo\\man\\deps_tool.py",
+          "sha256": "76256184d182f1b395d7f923eb4fa8bfb262f21f764deb994b46370ae129d212"
+        },
+        {
+          "relative_path": "omni\\repo\\man\\entry.py",
+          "sha256": "807d6f98d1001b06fcd5410f9b5151545901072a8b98ec8c7fa646d1f52aeb46"
+        },
+        {
+          "relative_path": "omni\\repo\\man\\exceptions.py",
+          "sha256": "2cc797fb037a66e6f9a85449e49abe5583dc70d1852f2cfe1c658b7f027ad288"
+        },
+        {
+          "relative_path": "omni\\repo\\man\\exceptions_utils.py",
+          "sha256": "be9b1f27a05553baee536cfbc3aa2d35aa70d06e273ee79a532920c76651defd"
+        },
+        {
+          "relative_path": "omni\\repo\\man\\fileutils.py",
+          "sha256": "c240bb3e36285cadde10ba05b60065fadf68ac73c68e01619715809163c8611e"
+        },
+        {
+          "relative_path": "omni\\repo\\man\\guidelines.py",
+          "sha256": "44c32192653e3c6456190b017477ab5a4d8b6b48e0bafe3c9eafc74f1a4a9816"
+        },
+        {
+          "relative_path": "omni\\repo\\man\\log.py",
+          "sha256": "3e1541dd6ce66ca5a45bfd723e6b6db3ec5453308476c26b491cc228c812936b"
+        },
+        {
+          "relative_path": "omni\\repo\\man\\nvenv.py",
+          "sha256": "f5df2be3652a69ed0f54706c419b2cf81b70c6b07763b8291bda71115b8f1a76"
+        },
+        {
+          "relative_path": "omni\\repo\\man\\nvgitlab.py",
+          "sha256": "95e54dd856f0bfc8f562a74b3e7b00a442b95e2d235f525141d2c2a6c41dca5c"
+        },
+        {
+          "relative_path": "omni\\repo\\man\\nvteamcity.py",
+          "sha256": "10646b2a4e427238187b6560612535a283beffab24695985f419e30450d2b94e"
+        },
+        {
+          "relative_path": "omni\\repo\\man\\omni_config.py",
+          "sha256": "7fa3b24890c8ba09073fce2f89b39553df47e1d3e54e91782865dba4666a557f"
+        },
+        {
+          "relative_path": "omni\\repo\\man\\packaging.py",
+          "sha256": "23513c3cd111d4ab20d9951eb577d06e1be470f44534e62352c5bd219318ee94"
+        },
+        {
+          "relative_path": "omni\\repo\\man\\packman_file.py",
+          "sha256": "e514b3101350e1bd82dddfb5502e66567f03dd101824f51defa3138fa68e531e"
+        },
+        {
+          "relative_path": "omni\\repo\\man\\packman_shortcut.py",
+          "sha256": "ec50d5c5f81e3290a864d59fbe1d23fa772b935640c7e7cbe99a7cf0a7af7211"
+        },
+        {
+          "relative_path": "omni\\repo\\man\\poetry.py",
+          "sha256": "c378a92c45803e7fe1791177479875e9e65b0abb654dd9c874cd51db4f25cb57"
+        },
+        {
+          "relative_path": "omni\\repo\\man\\publish.py",
+          "sha256": "5231e7f7d1faf00fbf6a645b3cfcbce7d130b56d9677c0d03006c06706d4a5d0"
+        },
+        {
+          "relative_path": "omni\\repo\\man\\pydeps.py",
+          "sha256": "cbb4d2ee2f0d5a8e2e77f5d242d9053b3fd915a240aa25c824b2e8c5d8afb2b2"
+        },
+        {
+          "relative_path": "omni\\repo\\man\\python_exec.py",
+          "sha256": "569fe3883e688cfbfc49fe1144d4331d10456a12140518cfe6ef5b445b7f79d8"
+        },
+        {
+          "relative_path": "omni\\repo\\man\\slack.py",
+          "sha256": "e41d2c344ad124272fcc60c5c0edefb92322b7734b109ac353fa91a97320474f"
+        },
+        {
+          "relative_path": "omni\\repo\\man\\update.py",
+          "sha256": "d6e4782d39e472c43ca4e62a59ac920d9e0394d50a6fd91ce16efdecbe5dc343"
+        },
+        {
+          "relative_path": "omni\\repo\\man\\upload.py",
+          "sha256": "025417f2a23d14dac2d5472c17f792cd3b5f5389f7191f236df47530198e6390"
+        },
+        {
+          "relative_path": "omni\\repo\\man\\utils.py",
+          "sha256": "110da67be95bd2eee7381e5796891b955c09d415637aa163fb91d4db17bcb5ce"
+        },
+        {
+          "relative_path": "omni\\repo\\man\\uv.py",
+          "sha256": "c3e291c9c06e0a8b617208f4cd353ab9111bc3c74c456dcbb538ad3bc67bd6dd"
+        },
+        {
+          "relative_path": "omni\\repo\\man\\vendor.py",
+          "sha256": "99d1b0642d771596279146808c0e3f4e2e461165f9cdd36e7bb7995be2a7f953"
+        },
+        {
+          "relative_path": "omni\\repo\\man\\version.py",
+          "sha256": "446791ffbd5886cbadd9bd4aaeb6e37ffb3ef72d9b31017e92900c8e6f866d78"
+        },
+        {
+          "relative_path": "repo_tools.toml",
+          "sha256": "929984ff0fe68ca67aa10f0ae7cc9127a0da5fbb235ad77951e55636b80a90bd"
+        },
+        {
+          "relative_path": "requirements.txt",
+          "sha256": "7bc2f9fb411231f25352e48addaa19c1b7f96ee63fae1644f0d49ddebd611948"
+        },
+        {
+          "relative_path": "scripts\\repoman.py",
+          "sha256": "483ca85a2c84e407db6a19c77f11850cf6b9b1c448cc09d8537155c8e7cef3d7"
+        },
+        {
+          "relative_path": "scripts\\repoman_bootstrapper.py",
+          "sha256": "ac621c88ad6cffac5bb92999e2cc5c663da11856d29af690a4fe6381508f3930"
+        },
+        {
+          "relative_path": "tools\\poetry\\approved_packages.txt",
+          "sha256": "89265f1b12dcf54f465d9c530c1989f217f64956b87fec6396782720da9b7dde"
+        },
+        {
+          "relative_path": "tools\\poetry\\requirements_poetry.txt",
+          "sha256": "8c5b9209da7cd5503fa31db6c0aa7482f4e2c34d96f0ecefc82023c330dd3a4b"
+        },
+        {
+          "relative_path": "tools\\update\\approved_packages.txt",
+          "sha256": "5bbbd23dc5857e9252764252aa164a373243caf5d7abbef450e0ea111a258781"
+        },
+        {
+          "relative_path": "tools\\update\\requirements_update.txt",
+          "sha256": "3bb0fdc8a64d1d35fc4c50e3a24e51eea65562ba3abadbd1c7a3ac68109fa701"
+        },
+        {
+          "relative_path": "tools\\uv\\approved_packages.txt",
+          "sha256": "0fa4564436b66c3aea17afd19803163edf95e4dd0a33836ba4026e43b80696ec"
+        },
+        {
+          "relative_path": "tools\\uv\\requirements_uv.txt",
+          "sha256": "cd6bb6f43d88ea2848aefd89b206bf73effb7c35a4eb3903074d0547560072d3"
+        }
+      ]
+    },
+    {
+      "name": "repo_kit_tools",
+      "target": "D:\\ov\\kit-app-template-llmpda-1103\\_verification\\packman-isolated\\chk\\repo_kit_tools\\1.21.4",
+      "files": [
+        {
+          "relative_path": "kit-template\\repo-app.toml",
+          "sha256": "96af9d0816a38bedd69c6ab2699030c7f8c18414b0ea1c32e7716835e9dde6d0"
+        },
+        {
+          "relative_path": "kit-template\\repo-external-app.toml",
+          "sha256": "866c3d2a73e15d6b798c04b750fe1009bd214f55a929160d72e1670b81882270"
+        },
+        {
+          "relative_path": "kit-template\\repo-external.toml",
+          "sha256": "c08560f984b13c4f10df9f5c8043b65d3f18b9008c96b54b17c7a8c2cd124358"
+        },
+        {
+          "relative_path": "kit-template\\repo.toml",
+          "sha256": "e28358b0ddea87e83b67e8d9639fa046e523c40e0130ddd142c83dba6424f6f3"
+        },
+        {
+          "relative_path": "kit-template\\tools\\autopull\\pull_app\\repo.toml",
+          "sha256": "197ae842ae8cc01736d12a35ec62be3fecf341c69b2fce46d5f63289eea75eaf"
+        },
+        {
+          "relative_path": "kit-template\\tools\\autopull\\pull_extensions\\tinypull.py",
+          "sha256": "5353446772dc11e97943766ea3a7ba29b890aef983e69b14fd4a499b9bc4c80a"
+        },
+        {
+          "relative_path": "kit-template\\tools\\autopull\\repo.toml",
+          "sha256": "1ea51b83c82f990037c6d8001a192cac088aa81f8eaa6f57dfaf8c3f7b34e5cb"
+        },
+        {
+          "relative_path": "kit-template\\tools\\ci\\_build.py",
+          "sha256": "df421405cfae00af812b0fcbfc8eb6752fe905c0cf912d9616b823bedf6440d9"
+        },
+        {
+          "relative_path": "kit-template\\tools\\ci\\autoupdate_kit.py",
+          "sha256": "5bbf1220bb0babd2455cf8e293b9a8f70f3cfbce12d11fadd2e421f6c2e7a408"
+        },
+        {
+          "relative_path": "kit-template\\tools\\ci\\build-address-undefined-sanitizers.py",
+          "sha256": "a8584efcef25b7e70bcd9d0d06497e3bc038eefb77c9d14da83cfe981f8a0367"
+        },
+        {
+          "relative_path": "kit-template\\tools\\ci\\build-coverage.py",
+          "sha256": "70863eee903b833104d4c07c043c74e82ca0c9b9100d87231bac6031934010e4"
+        },
+        {
+          "relative_path": "kit-template\\tools\\ci\\build-thread-sanitizer.py",
+          "sha256": "4c269e4fdcee4f941cad281026dd806a74fc6f06a308a3483073a7275437834f"
+        },
+        {
+          "relative_path": "kit-template\\tools\\ci\\build.py",
+          "sha256": "b66b738b31584b94cdab35680aa1e0c66dee924473a1554008510a22c461879b"
+        },
+        {
+          "relative_path": "kit-template\\tools\\ci\\build_number.py",
+          "sha256": "9ecf9995768b900e98ac3f4556d72044eabcb310bec2b522e5565add7d8c08db"
+        },
+        {
+          "relative_path": "kit-template\\tools\\ci\\codesign.py",
+          "sha256": "20dc81d0116b0fe4441c9b617ee031cf7f3fd34abb431102015921fb704864d3"
+        },
+        {
+          "relative_path": "kit-template\\tools\\ci\\publish_docs.py",
+          "sha256": "ed68748ce91b7da1470d49f5220c36fe1350ed760d69b5488a9ec6cf2d41f208"
+        },
+        {
+          "relative_path": "kit-template\\tools\\ci\\publish_extensions.py",
+          "sha256": "a1eea045e7f5d917cb4f10011364b7b39c9fee2ec754786756e51a980aa250a2"
+        },
+        {
+          "relative_path": "kit-template\\tools\\ci\\publish_to_launcher.py",
+          "sha256": "8e74644edcd81ac63d0eb266139e5d20dedcdad30a5cfa09b432da140ae2079e"
+        },
+        {
+          "relative_path": "kit-template\\tools\\ci\\release_new_version.py",
+          "sha256": "c36e1c26d095e95f5692e02886a9dd8e4ecb30960a2cc0fd38c5ab6b2e6b3bb7"
+        },
+        {
+          "relative_path": "kit-template\\tools\\ci\\test-address-sanitizer.py",
+          "sha256": "c6ccd237c0c79ba3f7bfc2eb8fdcd4dbf127ef0d38f12c290dec90a1c28589a9"
+        },
+        {
+          "relative_path": "kit-template\\tools\\ci\\test-coverage.py",
+          "sha256": "27d78953b3c36dfec53ca78c7103216b96b4a7df61ff412659ee659e914a9c57"
+        },
+        {
+          "relative_path": "kit-template\\tools\\ci\\test-thread-sanitizer.py",
+          "sha256": "09415fb445d1b536ddaadff9a522e65730270b51ad06ee4dd3542a5bcc1fb955"
+        },
+        {
+          "relative_path": "kit-template\\tools\\ci\\test.py",
+          "sha256": "2c768177ce0f1d534a9e3c6ff4633daf3b3d22854bc16129cfca0be6e53c7b83"
+        },
+        {
+          "relative_path": "kit-template\\tools\\repoman\\kit_repo_docs.py",
+          "sha256": "56d79f56fc0b47e967cad5339e35b34a8445777f33eb7f1c497a39cadef74bf8"
+        },
+        {
+          "relative_path": "LICENSE.txt",
+          "sha256": "7eed5159b14dc495ce3dcd3e74c856bedeeba794515734f4078e366a6a7740fc"
+        },
+        {
+          "relative_path": "omni\\repo\\kit_tools\\__init__.py",
+          "sha256": "29f731ae5c839c248bc706c5ecbfab2a16f1191dd6fe6386eb884e5c5556042f"
+        },
+        {
+          "relative_path": "omni\\repo\\kit_tools\\bump.py",
+          "sha256": "24c2c07d87d6be53a9b571e4e4ab2d5681d1e027cf5fee1f9e3f121bd0a1da90"
+        },
+        {
+          "relative_path": "omni\\repo\\kit_tools\\checkapi\\__init__.py",
+          "sha256": "c5ece3c150dd277a751b64f20a3b1bbc520e9529c1bc931e74b24f1e2c0ad89b"
+        },
+        {
+          "relative_path": "omni\\repo\\kit_tools\\checkapi\\api_analyzer.py",
+          "sha256": "000fb499c9ad30abdb24dbedd6d830012761488959b7d770eed3b3f9f6a96b6f"
+        },
+        {
+          "relative_path": "omni\\repo\\kit_tools\\checkapi\\checkapi.py",
+          "sha256": "371ea8ad082040b1df785fb65a9a8cdf8463eaafad7b69581b4c636f117b79da"
+        },
+        {
+          "relative_path": "omni\\repo\\kit_tools\\checkapi\\main.py",
+          "sha256": "a9402a89e8effb98ae92b87e4fc953eb4658b5ba0a28b2baf265b38e8777c1b9"
+        },
+        {
+          "relative_path": "omni\\repo\\kit_tools\\kit_autoupdate.py",
+          "sha256": "4506c9049865704f13bbc01fa12c7771d8688545b2b6a5ef8b0a055370e8d58e"
+        },
+        {
+          "relative_path": "omni\\repo\\kit_tools\\launch.py",
+          "sha256": "f36578fbb1176b678a2d9a35edd269f2fcc5bbcbfc88e5699d402a3bfa6408d7"
+        },
+        {
+          "relative_path": "omni\\repo\\kit_tools\\merge_toml_files.py",
+          "sha256": "8cef96c835905fda07c9bd4a20ff08d01521e0cfb67a9108abf41da914e9e1fd"
+        },
+        {
+          "relative_path": "omni\\repo\\kit_tools\\package\\__init__.py",
+          "sha256": "1ccf8c967a42e114c9cf9f67d93971fd3e9af7adad05325c2c92e2002efc8356"
+        },
+        {
+          "relative_path": "omni\\repo\\kit_tools\\package\\data\\upload_kit_artifacts.py",
+          "sha256": "b02349066726390b2aa98f9dbc26f4e0bf9601d5c73c11ad955d5fbd34c2b000"
+        },
+        {
+          "relative_path": "omni\\repo\\kit_tools\\package\\main.py",
+          "sha256": "39b92593905f1012ee7a30d2099d42759c685c8c2e8b133abfd1a833b74aa249"
+        },
+        {
+          "relative_path": "omni\\repo\\kit_tools\\package\\package_container.py",
+          "sha256": "7ba9a3f0facb879cb4709c63aac72188788ecbc6b37b507d19bdd0e7c97ca5c9"
+        },
+        {
+          "relative_path": "omni\\repo\\kit_tools\\package\\utils.py",
+          "sha256": "0035b293591c5235aadc48c5de3a5b9fffd67128a67a4177f61aa30058cdeb5b"
+        },
+        {
+          "relative_path": "omni\\repo\\kit_tools\\pull_app.py",
+          "sha256": "716feee30e2e1a3432f9db86d47062a99b7f0aebd888855cbf803e36eb0131af"
+        },
+        {
+          "relative_path": "omni\\repo\\kit_tools\\pull_extensions.py",
+          "sha256": "414ada133a9cc6b2808e8886c0eb091d47cf0987ee0384147d31b7082ec7f658"
+        },
+        {
+          "relative_path": "omni\\repo\\kit_tools\\scripts\\remove_unused_extensions.py",
+          "sha256": "e24602449b73dc7415ca48280c243c9c477e67ca765bfec1232b24b96c6e4fa1"
+        },
+        {
+          "relative_path": "omni\\repo\\kit_tools\\stage_for_github.py",
+          "sha256": "8222fe6b0dbffc195561f1258a515f4ba4505483030510848deb06e7dd1844ed"
+        },
+        {
+          "relative_path": "omni\\repo\\kit_tools\\tracetools.py",
+          "sha256": "e8c654745fb05661f7bc50589ab5df90ae74f076df6e75cf249f867985d95ca3"
+        },
+        {
+          "relative_path": "omni\\repo\\kit_tools\\utils\\__init__.py",
+          "sha256": "fc28ab35a125be1c63af5f45b1f63b0406221164fbb6d5f310e6ba8a9718bebe"
+        },
+        {
+          "relative_path": "omni\\repo\\kit_tools\\utils\\changelog.py",
+          "sha256": "f5fe1800d35b922d1b2c12b9aeacfd362809e61306d1900ea3ac83ba71ba4a58"
+        },
+        {
+          "relative_path": "omni\\repo\\kit_tools\\utils\\extensions_utils.py",
+          "sha256": "811084db56d25accc5842e6ddb52c1edd686ab89e7a75b4a427ab7608f1ed7e1"
+        },
+        {
+          "relative_path": "omni\\repo\\kit_tools\\utils\\git_utils.py",
+          "sha256": "f2847c4e207386ab52a6342a0e386675d06b5b28b02f4ce406f4e896091605d2"
+        },
+        {
+          "relative_path": "omni\\repo\\kit_tools\\utils\\gitlab_utils.py",
+          "sha256": "6fed30949d89e56fc34e7fd5df34b36dca3ecfe69e0195d0696bd6f13e7e95f3"
+        },
+        {
+          "relative_path": "omni\\repo\\kit_tools\\utils\\time_utils.py",
+          "sha256": "a27a6e87d8d5f0d6cbaf2fc30deb0abe658245170239d152175fdd0d26515873"
+        },
+        {
+          "relative_path": "omni\\repo\\kit_tools\\utils\\toml_utils.py",
+          "sha256": "4c04b68ded9b221cf62903d5e615c173c3769d97b1f057e7f43f91365f6657a4"
+        },
+        {
+          "relative_path": "omni\\repo\\kit_tools\\utils\\url_utils.py",
+          "sha256": "92e53fd5151a9fa6913310a90a735ab870a0542b8b120757de0c78afee324bb2"
+        },
+        {
+          "relative_path": "repo_tools.toml",
+          "sha256": "22379bbb5f4c89d3785ee0e04514aa96bb227642c6503681bdf300ba5845ade5"
+        },
+        {
+          "relative_path": "requirements.txt",
+          "sha256": "7a8c079d2f181d0a1296a0b0e2e9f72d66772f0d5760b53736d63035509c2f7c"
+        }
+      ]
+    }
+  ],
+  "status": "PASS",
+  "native_execution": "NOT_EXECUTED_AT_PREFLIGHT"
+}

@@ -1,0 +1,9 @@
+# Scoped translation observations: PASS; paused PhysX collection gap retained
+
+Signed Independent Omniverse QA Agent /root/qa. Same additional cycle2, Task3 overall IN_PROGRESS, not release/manual readiness.
+
+Owner acknowledged W moved the viewpoint while the vehicle stayed. This is paused head-view isolation, not a vehicle-control defect/request. Physical head delta z=-5.211097717285156 maps to virtual stage delta z=+521.1097717285156, norm gain100, at source/stage/XR MPU.01. Orientation is unchanged; raw matrix prediction residuals are recorded. QA directly reviewed all four before/after genuine1680x1760 eye images: cockpit/highway before, advanced roadway viewpoint after. Root actual frontend observations and owner input acknowledgement are preserved, with no fabricated key duration. Source/ISO100/authored ego-camera/world and paused timeline stayed exact.
+
+**Four actual native Error rows** (also duplicated in console) are preserved. They form two pairs at02:50:44 and02:52:56, corresponding to the ONLY two optional QA public paused-body queries; both returned ret_valFalse. This is TEST_ERROR/NOT_CAPTURED observation methodology, not proven production defect or a waived/zero-error log gate. No physics initialization, step or fallback was performed. Independent actual PhysX isolation is not claimed; the existing later normal-motion fixture must supply it.
+
+Active150.796s within180. Native inactive,19setting restoration, candidate named3→0/QA2→0, source disk closure and stage-close passed. Kit exited naturally0;31 exact owned birth identities/endpoints absent3.344s from conservative actual-call marker, owner Meta/shared profiles retained. No forced cleanup. Existing154/full384 proof is reusable on unchanged source; no full scientific or final desktop-after inference. Remaining carry/reconnect/affected runtime baseline checks are NOT_EXECUTED, pending reviewed existing fixture. No new repair/cycle/feature or further manual input authority.

@@ -1,0 +1,1102 @@
+{
+  "path": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_EARLY_TOR\\20261005T001433022212Z-c7f029d25da94f5d87c788f29ffcd04a\\trial_001_fixed_visual_only_TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S_events.json",
+  "sha256": "b0b557e953799fdd7c7504421562e2418eea40ae42f5cbbc92f82c5bc4528d96",
+  "content": {
+    "schema": "llmpda_trial_events_v1",
+    "software_version": "0.8.0",
+    "participant_id": "QA_TASK0028_EARLY_TOR",
+    "session_id": "20261005T001433022212Z-c7f029d25da94f5d87c788f29ffcd04a",
+    "condition_id": "fixed_visual_only",
+    "trial_number": 1,
+    "run_index": 1,
+    "scenario_name": "TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S",
+    "stage_url": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+    "started_utc": "2026-10-05T00:17:08.205+00:00",
+    "scenario_snapshot": {
+      "schema": "llm_pda_scenario_v2",
+      "software_version": "0.8.0",
+      "scenario_name": "TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S",
+      "random_seed": 3001,
+      "ego_reference_speed_mps": 6.0,
+      "vehicle_length_m": 4.2,
+      "ego": {
+        "automated_on_run": true,
+        "target_lane": "center",
+        "start_z_m": 0.0,
+        "target_speed_mps": 6.0,
+        "lane_hold_enabled": true,
+        "speed_deadband_mps": 0.2,
+        "speed_kp_throttle": 0.06,
+        "speed_kp_brake": 0.12,
+        "speed_feedforward": 0.12,
+        "max_throttle": 0.65,
+        "max_brake": 0.6,
+        "lane_kp": 0.12,
+        "heading_kp": 0.75,
+        "max_steer": 0.22,
+        "positive_steer_world_x_sign": 1.0
+      },
+      "traffic": {
+        "CenterFrontVehicle": {
+          "enabled": false,
+          "lane": "center",
+          "relation": "front",
+          "placement_mode": "Gap",
+          "placement_value": 40.0,
+          "speed_mps": 6.0
+        },
+        "CenterRearVehicle": {
+          "enabled": false,
+          "lane": "center",
+          "relation": "rear",
+          "placement_mode": "Gap",
+          "placement_value": 19.8,
+          "speed_mps": 8.0
+        },
+        "LeftFrontVehicle": {
+          "enabled": false,
+          "lane": "left",
+          "relation": "front",
+          "placement_mode": "Gap",
+          "placement_value": 40.0,
+          "speed_mps": 6.0
+        },
+        "LeftRearVehicle": {
+          "enabled": false,
+          "lane": "left",
+          "relation": "rear",
+          "placement_mode": "Gap",
+          "placement_value": 40.0,
+          "speed_mps": 6.0
+        },
+        "RightFrontVehicle": {
+          "enabled": false,
+          "lane": "right",
+          "relation": "front",
+          "placement_mode": "Gap",
+          "placement_value": 40.0,
+          "speed_mps": 6.0
+        },
+        "RightRearVehicle": {
+          "enabled": false,
+          "lane": "right",
+          "relation": "rear",
+          "placement_mode": "Gap",
+          "placement_value": 40.0,
+          "speed_mps": 6.0
+        }
+      },
+      "events": [
+        {
+          "id": "diagnostic_early_tor",
+          "enabled": true,
+          "trigger": {
+            "type": "time",
+            "value": 3.0
+          },
+          "action": {
+            "type": "tor",
+            "release_automation": true
+          }
+        },
+        {
+          "id": "diagnostic_end",
+          "enabled": true,
+          "trigger": {
+            "type": "after_event",
+            "event_id": "diagnostic_early_tor",
+            "value": 8.0
+          },
+          "action": {
+            "type": "end_trial",
+            "stop_timeline": true
+          }
+        }
+      ]
+    },
+    "condition_snapshot": {
+      "schema": "llm_pda_condition_v1",
+      "software_version": "0.8.0",
+      "condition_id": "fixed_visual_only",
+      "label": "Fixed visual warning",
+      "description": "Example visual-only condition.",
+      "factors": {
+        "delivery": "visual",
+        "message": "fixed"
+      },
+      "extensions": {},
+      "decision": {
+        "provider_id": "fixed",
+        "personalize_delivery": false,
+        "personalize_message": false
+      },
+      "warning": {
+        "enabled": true,
+        "message": {
+          "enabled": true,
+          "text": "TAKE OVER NOW"
+        },
+        "modalities": {
+          "visual_text": {
+            "enabled": true,
+            "duration_s": 4.0
+          },
+          "auditory_tone": {
+            "enabled": false,
+            "frequency_hz": 1000.0,
+            "duration_ms": 500,
+            "intensity": 1.0
+          },
+          "tactile": {
+            "enabled": false,
+            "intensity": 1.0,
+            "duration_ms": 500,
+            "pattern": "single"
+          }
+        }
+      }
+    },
+    "input_detection_thresholds": {
+      "steer": 0.05,
+      "brake": 0.05,
+      "accelerator": 0.1
+    },
+    "scenario_preparation": {
+      "digest": "10afeec850f2185d5815f960a459cf240fdc396a939d71c54584a9e175bab12b",
+      "values": {
+        "planned_hazards": [],
+        "random_seed": 3001,
+        "scenario_digest": "7bbf5c52b931fd7b1319619391dc084a9d5c411e28cb67946346e26301c0fe8b",
+        "scenario_name": "TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S",
+        "scenario_schema": "llm_pda_scenario_v2",
+        "schema": "llm_pda_scenario_preparation_v1"
+      }
+    },
+    "warning_execution": {
+      "mode": "PREPARED",
+      "preparation_status": "PREPARED",
+      "generation": 1,
+      "correlation_id": null,
+      "prepared_utc": "2026-10-05T00:17:06.101+00:00",
+      "plan_digest": "026f2a32e8e32613e886cb4b7d3cc6ff31696c9233249f60e1c0c07da9103d9e",
+      "inputs_digest": "22f1c0ada6be3581653c94d8f25b19b7e7be2432689f40816acabd836ebf7aed",
+      "condition_digest": "61321dc1365376ee59e965d5886dde1dd70f75ebca1d7b5d90b54a75bbb73428",
+      "scenario_digest": "7bbf5c52b931fd7b1319619391dc084a9d5c411e28cb67946346e26301c0fe8b",
+      "preparation_context_digest": "10afeec850f2185d5815f960a459cf240fdc396a939d71c54584a9e175bab12b",
+      "profile_digest": null,
+      "library_digest": null,
+      "provider_policy_digest": null,
+      "requested_scopes": {
+        "delivery": false,
+        "message": false
+      },
+      "message_stimulus_id": null,
+      "delivery_stimulus_id": null,
+      "revision": 0,
+      "parent_plan_digest": null,
+      "update_correlation_id": null,
+      "update_request_digest": null,
+      "update_disclosure_digest": null,
+      "update_sample_manifest_digest": null
+    },
+    "runtime_mode": "PARTICIPANT",
+    "device_bindings": [],
+    "ended_utc": "2026-10-05T00:17:17.656+00:00",
+    "final_state": "COMPLETE",
+    "final_reason": "event:diagnostic_end:end_trial",
+    "duration_s": 11.0,
+    "sample_count": 293,
+    "csv_file": "trial_001_fixed_visual_only_TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S.csv",
+    "events_file": "trial_001_fixed_visual_only_TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S_events.json",
+    "summary": {
+      "tor_time_s": 3.0,
+      "first_driver_input_time_s": null,
+      "first_driver_input_channel": null,
+      "first_driver_input_value": null,
+      "takeover_response_time_s": null
+    },
+    "events": [
+      {
+        "wall_time_utc": "2026-10-05T00:17:08.205+00:00",
+        "trial_time_s": 0.0,
+        "event_type": "state_transition",
+        "details": {
+          "state": "READY",
+          "reason": "trial_reset"
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:08.205+00:00",
+        "trial_time_s": 0.0,
+        "event_type": "state_transition",
+        "details": {
+          "state": "AUTOMATED_DRIVING",
+          "reason": "trial_started"
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:08.205+00:00",
+        "trial_time_s": 0.0,
+        "event_type": "logging_started",
+        "details": {
+          "csv_file": "trial_001_fixed_visual_only_TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S.csv"
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:08.205+00:00",
+        "trial_time_s": 0.0,
+        "event_type": "control_applied",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 1,
+          "fact": "control_applied",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "ego-control-authority",
+          "epoch": 0,
+          "time_s": 0.0,
+          "details": {
+            "operation": "reset"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:08.205+00:00",
+        "trial_time_s": 0.0,
+        "event_type": "control_applied",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 2,
+          "fact": "control_applied",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "ego-control-authority",
+          "epoch": 1,
+          "time_s": 0.0,
+          "details": {
+            "operation": "reset"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:08.205+00:00",
+        "trial_time_s": 0.0,
+        "event_type": "authority_transition",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 3,
+          "fact": "authority_transition",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "automation",
+          "epoch": 1,
+          "time_s": 0.0,
+          "details": {
+            "previous_source_id": "",
+            "reason": "automation_start"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:08.205+00:00",
+        "trial_time_s": 0.0,
+        "event_type": "control_applied",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 4,
+          "fact": "control_applied",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "automation",
+          "epoch": 1,
+          "time_s": 0.0,
+          "details": {
+            "operation": "start_automation"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:08.456+00:00",
+        "trial_time_s": 1.5602,
+        "event_type": "control_applied",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 5,
+          "fact": "control_applied",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "automation",
+          "epoch": 1,
+          "time_s": 1.560228,
+          "details": {
+            "operation": "update"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:08.483+00:00",
+        "trial_time_s": 1.8211,
+        "event_type": "control_applied",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 6,
+          "fact": "control_applied",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "automation",
+          "epoch": 1,
+          "time_s": 1.82111,
+          "details": {
+            "operation": "update"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:08.502+00:00",
+        "trial_time_s": 1.8425,
+        "event_type": "control_applied",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 7,
+          "fact": "control_applied",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "automation",
+          "epoch": 1,
+          "time_s": 1.842486,
+          "details": {
+            "operation": "update"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:08.519+00:00",
+        "trial_time_s": 1.8625,
+        "event_type": "control_applied",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 8,
+          "fact": "control_applied",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "automation",
+          "epoch": 1,
+          "time_s": 1.862505,
+          "details": {
+            "operation": "update"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:08.536+00:00",
+        "trial_time_s": 1.8793,
+        "event_type": "control_applied",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 9,
+          "fact": "control_applied",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "automation",
+          "epoch": 1,
+          "time_s": 1.879307,
+          "details": {
+            "operation": "update"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:08.551+00:00",
+        "trial_time_s": 1.896,
+        "event_type": "control_applied",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 10,
+          "fact": "control_applied",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "automation",
+          "epoch": 1,
+          "time_s": 1.895979,
+          "details": {
+            "operation": "update"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:08.611+00:00",
+        "trial_time_s": 1.9127,
+        "event_type": "control_applied",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 11,
+          "fact": "control_applied",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "automation",
+          "epoch": 1,
+          "time_s": 1.9126560000000001,
+          "details": {
+            "operation": "update"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:08.646+00:00",
+        "trial_time_s": 1.9693,
+        "event_type": "control_applied",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 12,
+          "fact": "control_applied",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "automation",
+          "epoch": 1,
+          "time_s": 1.9693010000000002,
+          "details": {
+            "operation": "update"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:08.680+00:00",
+        "trial_time_s": 2.0255,
+        "event_type": "control_applied",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 13,
+          "fact": "control_applied",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "automation",
+          "epoch": 1,
+          "time_s": 2.025548,
+          "details": {
+            "operation": "update"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:08.695+00:00",
+        "trial_time_s": 2.0422,
+        "event_type": "control_applied",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 14,
+          "fact": "control_applied",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "automation",
+          "epoch": 1,
+          "time_s": 2.042222,
+          "details": {
+            "operation": "update"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:08.717+00:00",
+        "trial_time_s": 2.0589,
+        "event_type": "control_applied",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 15,
+          "fact": "control_applied",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "automation",
+          "epoch": 1,
+          "time_s": 2.0588930000000003,
+          "details": {
+            "operation": "update"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:08.733+00:00",
+        "trial_time_s": 2.0765,
+        "event_type": "control_applied",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 16,
+          "fact": "control_applied",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "automation",
+          "epoch": 1,
+          "time_s": 2.0765080000000005,
+          "details": {
+            "operation": "update"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:08.755+00:00",
+        "trial_time_s": 2.0932,
+        "event_type": "control_applied",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 17,
+          "fact": "control_applied",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "automation",
+          "epoch": 1,
+          "time_s": 2.0931800000000003,
+          "details": {
+            "operation": "update"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:08.814+00:00",
+        "trial_time_s": 2.1164,
+        "event_type": "control_applied",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 18,
+          "fact": "control_applied",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "automation",
+          "epoch": 1,
+          "time_s": 2.116382,
+          "details": {
+            "operation": "update"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:08.865+00:00",
+        "trial_time_s": 2.1725,
+        "event_type": "control_applied",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 19,
+          "fact": "control_applied",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "automation",
+          "epoch": 1,
+          "time_s": 2.172454,
+          "details": {
+            "operation": "update"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:08.923+00:00",
+        "trial_time_s": 2.2254,
+        "event_type": "control_applied",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 20,
+          "fact": "control_applied",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "automation",
+          "epoch": 1,
+          "time_s": 2.2253950000000002,
+          "details": {
+            "operation": "update"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:08.975+00:00",
+        "trial_time_s": 2.2813,
+        "event_type": "control_applied",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 21,
+          "fact": "control_applied",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "automation",
+          "epoch": 1,
+          "time_s": 2.281286,
+          "details": {
+            "operation": "update"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:09.033+00:00",
+        "trial_time_s": 2.3349,
+        "event_type": "control_applied",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 22,
+          "fact": "control_applied",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "automation",
+          "epoch": 1,
+          "time_s": 2.334928,
+          "details": {
+            "operation": "update"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:09.085+00:00",
+        "trial_time_s": 2.3914,
+        "event_type": "control_applied",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 23,
+          "fact": "control_applied",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "automation",
+          "epoch": 1,
+          "time_s": 2.3914120000000003,
+          "details": {
+            "operation": "update"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:09.143+00:00",
+        "trial_time_s": 2.4441,
+        "event_type": "control_applied",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 24,
+          "fact": "control_applied",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "automation",
+          "epoch": 1,
+          "time_s": 2.4441390000000003,
+          "details": {
+            "operation": "update"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:09.198+00:00",
+        "trial_time_s": 2.5017,
+        "event_type": "control_applied",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 25,
+          "fact": "control_applied",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "automation",
+          "epoch": 1,
+          "time_s": 2.5016810000000005,
+          "details": {
+            "operation": "update"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:09.260+00:00",
+        "trial_time_s": 2.56,
+        "event_type": "control_applied",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 26,
+          "fact": "control_applied",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "automation",
+          "epoch": 1,
+          "time_s": 2.5600330000000007,
+          "details": {
+            "operation": "update"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:09.318+00:00",
+        "trial_time_s": 2.6204,
+        "event_type": "control_applied",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 27,
+          "fact": "control_applied",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "automation",
+          "epoch": 1,
+          "time_s": 2.620355000000001,
+          "details": {
+            "operation": "update"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:09.388+00:00",
+        "trial_time_s": 2.682,
+        "event_type": "control_applied",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 28,
+          "fact": "control_applied",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "automation",
+          "epoch": 1,
+          "time_s": 2.682048000000001,
+          "details": {
+            "operation": "update"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:09.439+00:00",
+        "trial_time_s": 2.7478,
+        "event_type": "control_applied",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 29,
+          "fact": "control_applied",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "automation",
+          "epoch": 1,
+          "time_s": 2.7478190000000007,
+          "details": {
+            "operation": "update"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:09.505+00:00",
+        "trial_time_s": 2.8005,
+        "event_type": "control_applied",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 30,
+          "fact": "control_applied",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "automation",
+          "epoch": 1,
+          "time_s": 2.800468000000001,
+          "details": {
+            "operation": "update"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:09.557+00:00",
+        "trial_time_s": 2.8651,
+        "event_type": "control_applied",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 31,
+          "fact": "control_applied",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "automation",
+          "epoch": 1,
+          "time_s": 2.8651180000000007,
+          "details": {
+            "operation": "update"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:09.620+00:00",
+        "trial_time_s": 2.9196,
+        "event_type": "control_applied",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 32,
+          "fact": "control_applied",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "automation",
+          "epoch": 1,
+          "time_s": 2.919613000000001,
+          "details": {
+            "operation": "update"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:09.677+00:00",
+        "trial_time_s": 2.9815,
+        "event_type": "control_applied",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 33,
+          "fact": "control_applied",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "automation",
+          "epoch": 1,
+          "time_s": 2.981541000000001,
+          "details": {
+            "operation": "update"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:09.742+00:00",
+        "trial_time_s": 3.0373,
+        "event_type": "control_applied",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 34,
+          "fact": "control_applied",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "automation",
+          "epoch": 1,
+          "time_s": 3.037259000000001,
+          "details": {
+            "operation": "update"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:09.742+00:00",
+        "trial_time_s": 3.0,
+        "event_type": "takeover_request_issued",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 35,
+          "fact": "takeover_request_issued",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "automation",
+          "epoch": 1,
+          "time_s": 3.0,
+          "details": {
+            "reason": "event:diagnostic_early_tor:tor",
+            "requested_source_id": "keyboard-manual"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:09.743+00:00",
+        "trial_time_s": 3.0,
+        "event_type": "warning_update",
+        "details": {
+          "revision": 0,
+          "plan_digest": "026f2a32e8e32613e886cb4b7d3cc6ff31696c9233249f60e1c0c07da9103d9e",
+          "outcome": "none_requested"
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:09.744+00:00",
+        "trial_time_s": 3.0,
+        "event_type": "warning_plan",
+        "details": {
+          "warning_plan": {
+            "condition_id": "fixed_visual_only",
+            "created_utc": "2026-10-05T00:17:06.100+00:00",
+            "enabled": true,
+            "message": {
+              "enabled": true,
+              "text": "TAKE OVER NOW"
+            },
+            "modalities": {
+              "auditory_tone": {
+                "duration_ms": 500,
+                "enabled": false,
+                "frequency_hz": 1000.0,
+                "intensity": 1.0
+              },
+              "tactile": {
+                "duration_ms": 500,
+                "enabled": false,
+                "intensity": 1.0,
+                "pattern": "single"
+              },
+              "visual_text": {
+                "duration_s": 4.0,
+                "enabled": true
+              }
+            },
+            "provenance": {
+              "decision_provider": "fixed",
+              "delivery_source": "fixed",
+              "message_source": "fixed",
+              "personalize_delivery": false,
+              "personalize_message": false
+            },
+            "schema": "llm_pda_warning_plan_v1",
+            "simulation_time_s": 0.0,
+            "source": "preparation"
+          },
+          "hmi_execution": {
+            "time_s": 3.0,
+            "source": "preparation",
+            "condition_id": "fixed_visual_only",
+            "presented": true,
+            "modalities": [
+              "visual_text"
+            ],
+            "message": "TAKE OVER NOW",
+            "message_text_rendered": true,
+            "approved_audio_playback_call_succeeded": null,
+            "selected_audio_sha256": null,
+            "intended_audio_components": null,
+            "audio_failure_category": null,
+            "backend_status": {
+              "visual_text": true
+            },
+            "warning_plan": {
+              "condition_id": "fixed_visual_only",
+              "created_utc": "2026-10-05T00:17:06.100+00:00",
+              "enabled": true,
+              "message": {
+                "enabled": true,
+                "text": "TAKE OVER NOW"
+              },
+              "modalities": {
+                "auditory_tone": {
+                  "duration_ms": 500,
+                  "enabled": false,
+                  "frequency_hz": 1000.0,
+                  "intensity": 1.0
+                },
+                "tactile": {
+                  "duration_ms": 500,
+                  "enabled": false,
+                  "intensity": 1.0,
+                  "pattern": "single"
+                },
+                "visual_text": {
+                  "duration_s": 4.0,
+                  "enabled": true
+                }
+              },
+              "provenance": {
+                "decision_provider": "fixed",
+                "delivery_source": "fixed",
+                "message_source": "fixed",
+                "personalize_delivery": false,
+                "personalize_message": false
+              },
+              "schema": "llm_pda_warning_plan_v1",
+              "simulation_time_s": 0.0,
+              "source": "preparation"
+            }
+          },
+          "preparation": {
+            "preparation_status": "PREPARED",
+            "generation": 1,
+            "correlation_id": null,
+            "prepared_utc": "2026-10-05T00:17:06.101+00:00",
+            "plan_digest": "026f2a32e8e32613e886cb4b7d3cc6ff31696c9233249f60e1c0c07da9103d9e",
+            "inputs_digest": "22f1c0ada6be3581653c94d8f25b19b7e7be2432689f40816acabd836ebf7aed",
+            "condition_digest": "61321dc1365376ee59e965d5886dde1dd70f75ebca1d7b5d90b54a75bbb73428",
+            "scenario_digest": "7bbf5c52b931fd7b1319619391dc084a9d5c411e28cb67946346e26301c0fe8b",
+            "preparation_context_digest": "10afeec850f2185d5815f960a459cf240fdc396a939d71c54584a9e175bab12b",
+            "profile_digest": null,
+            "library_digest": null,
+            "provider_policy_digest": null,
+            "requested_scopes": {
+              "delivery": false,
+              "message": false
+            },
+            "message_stimulus_id": null,
+            "delivery_stimulus_id": null,
+            "revision": 0,
+            "parent_plan_digest": null,
+            "update_correlation_id": null,
+            "update_request_digest": null,
+            "update_disclosure_digest": null,
+            "update_sample_manifest_digest": null
+          },
+          "execution": {
+            "execution_outcome": "execution_complete",
+            "failure_reason": null,
+            "sealed_plan_digest": "026f2a32e8e32613e886cb4b7d3cc6ff31696c9233249f60e1c0c07da9103d9e",
+            "hmi_input_digest": "026f2a32e8e32613e886cb4b7d3cc6ff31696c9233249f60e1c0c07da9103d9e",
+            "hmi_returned_plan_digest": "026f2a32e8e32613e886cb4b7d3cc6ff31696c9233249f60e1c0c07da9103d9e",
+            "input_digest_matches_seal": true,
+            "returned_plan_matches_input": true,
+            "requested_backends": [
+              "visual_text"
+            ],
+            "backend_status": {
+              "visual_text": true
+            },
+            "revision": 0,
+            "parent_plan_digest": null
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:09.745+00:00",
+        "trial_time_s": 3.0,
+        "event_type": "authority_transition",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 36,
+          "fact": "authority_transition",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "keyboard-manual",
+          "epoch": 1,
+          "time_s": 3.0,
+          "details": {
+            "previous_source_id": "automation",
+            "reason": "tor_release"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:09.745+00:00",
+        "trial_time_s": 3.0,
+        "event_type": "control_applied",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 37,
+          "fact": "control_applied",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "keyboard-manual",
+          "epoch": 1,
+          "time_s": 3.0,
+          "details": {
+            "operation": "release_to_manual"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:09.746+00:00",
+        "trial_time_s": 3.0,
+        "event_type": "state_transition",
+        "details": {
+          "state": "TOR",
+          "reason": "event:diagnostic_early_tor:tor"
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:09.746+00:00",
+        "trial_time_s": 3.0,
+        "event_type": "scheduler_event",
+        "details": {
+          "event_id": "diagnostic_early_tor",
+          "action_type": "tor"
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:09.792+00:00",
+        "trial_time_s": 3.0373,
+        "event_type": "state_transition",
+        "details": {
+          "state": "MANUAL_DRIVING",
+          "reason": "automation_released_after_tor"
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:17.654+00:00",
+        "trial_time_s": 11.0,
+        "event_type": "control_applied",
+        "details": {
+          "schema": "llm_pda_ego_control_provenance_v1",
+          "sequence": 38,
+          "fact": "control_applied",
+          "runtime_mode": "PARTICIPANT",
+          "source_id": "keyboard-manual",
+          "epoch": 1,
+          "time_s": 11.0,
+          "details": {
+            "operation": "release_to_manual"
+          }
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:17.656+00:00",
+        "trial_time_s": 11.0,
+        "event_type": "state_transition",
+        "details": {
+          "state": "COMPLETE",
+          "reason": "event:diagnostic_end:end_trial"
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:17.656+00:00",
+        "trial_time_s": 11.0,
+        "event_type": "scheduler_event",
+        "details": {
+          "event_id": "diagnostic_end",
+          "action_type": "end_trial"
+        }
+      },
+      {
+        "wall_time_utc": "2026-10-05T00:17:17.656+00:00",
+        "trial_time_s": 11.0,
+        "event_type": "logging_stopped",
+        "details": {
+          "final_state": "COMPLETE",
+          "reason": "event:diagnostic_end:end_trial"
+        }
+      }
+    ]
+  }
+}

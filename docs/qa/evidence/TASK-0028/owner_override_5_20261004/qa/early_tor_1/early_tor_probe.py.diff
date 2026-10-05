@@ -1,0 +1,97 @@
+--- used_saved_cases_2_probe
++++ prepared_early_tor_probe
+@@ -1,4 +1,4 @@
+-"""Exact admitted saved-case desktop baseline. No XR/input/source setters."""
++"""Owner-authorized early TOR/HMI desktop diagnostic only. No XR/input/source setters."""
+ import asyncio
+ import copy
+ from datetime import datetime, timezone
+@@ -28,7 +28,7 @@
+ from callback_snapshot import snapshot as named_callback_snapshot
+ import carry_controls_readonly as carry
+ from public_exclusive_binding_r2 import PublicExclusiveBinding
+-from saved_case_semantics import CASES,run_case
++from early_tor_semantics import CASES,run_case
+ OUT=Path(carb.settings.get_settings().get('/llmpdaTask3Qa/out'))
+ RUN=OUT.name
+ STATE={'run_id':RUN,'status':'RUNNING','checks':[],'samples':[],'exceptions':[],'capture_requests':[]}
+@@ -126,6 +126,7 @@
+     for _ in range(n):await APP.next_update_async()
+ 
+ async def run():
++    native_start=time.monotonic()
+     stage=binding=None;before=before_texts=closure=None;last_public_trial=None;exit_code=0
+     manager=APP.get_extension_manager();context=omni.usd.get_context()
+     lifecycle();save()
+@@ -156,6 +157,11 @@
+         check('authored_ISO100_before',before['iso']['composed']==100.0 and any(r['has_default'] and r['default']==100.0 for r in before['iso']['layer_specs']),before['iso'])
+         STATE['complete_enabled_graph']=complete_enabled_graph(manager,json.loads((ROOT/'apps/kit1103/application_provenance.json').read_text()))
+         write('complete_enabled_graph.json',STATE.pop('complete_enabled_graph'))
++        capture_id=manager.get_enabled_extension_id('omni.kit.renderer.capture')
++        check('pinned_capture_already_enabled',capture_id=='omni.kit.renderer.capture-2.0.1',capture_id)
++        capture_path=manager.get_extension_path(capture_id)
++        check('pinned_capture_package_path',Path(capture_path).name=='omni.kit.renderer.capture-2.0.1+00c488ae.wx64.r.cp312',capture_path)
++        write('capture_enabled_identity.json',{'enabled_id':capture_id,'path':capture_path,'public_dict':plain(manager.get_extension_dict(capture_id)),'no_enable_or_install':True})
+         # Exclusive public baseline control recipe, no UI/service duplication.
+         from llm_pda_simulator.scenario_editor import ScenarioEditor
+         from llm_pda_simulator.study_service import StudyService
+@@ -211,12 +217,12 @@
+         from llm_pda_simulator.condition_model import normalize_condition
+         from llm_pda_simulator.scenario_model import normalize_scenario
+         physx=get_physx_interface();timeline=omni.timeline.get_timeline_interface()
+-        fixture=json.loads((Path(__file__).parent/'saved_fixture_receipt.json').read_text())
++        fixture=json.loads((Path(__file__).parent/'early_tor_fixture_receipt.json').read_text())
+         raw_indices=SETTINGS.get('/llmpdaTask3Qa/caseIndices')
+         case_indices=json.loads(raw_indices) if type(raw_indices) is str else plain(raw_indices)
+         STATE['case_index_argument']={'raw_type':type(raw_indices).__name__,'raw':plain(raw_indices)}
+         check('only_exact_admitted_unique_case_indices',type(case_indices) is list and len(set(case_indices))==len(case_indices) and all(type(v) is int and 0<=v<len(CASES) for v in case_indices) and bool(case_indices),case_indices)
+-        STATE['case_indices']=case_indices;fixture_start=time.monotonic()
++        STATE['case_indices']=case_indices;fixture_start=native_start
+         expected_iso=copy.deepcopy(before['protected_iso']);expected_local=before['authored_transforms'][carry.DRIVER]
+         expected_layers=set(before_texts);expected_edit=before['edit_target'];expected_root=before['root']
+         from llm_pda_simulator.omniverse_world_adapter import load_scene_interface_manifest
+@@ -237,7 +243,7 @@
+             check('source_disk_exact_'+label,fingerprint.compare(closure)['ok'],None)
+             return reference
+         def world(playing):
+-            if time.monotonic()-fixture_start>=3000:raise AssertionError('fixture_native3000')
++            if time.monotonic()-fixture_start>=300:raise AssertionError('fixture_native300')
+             check('effective_routing_false_bounded_world',SETTINGS.get('/app/hydra/renderSettings/saveUsdAttributes') is False,None)
+             driver=stage.GetPrimAtPath(carry.DRIVER);cache=UsdGeom.XformCache()
+             iso={'composed':driver.GetAttribute('exposure:iso').Get(),'layer_specs':[{'layer':layer.identifier,'has_default':spec.HasInfo('default'),'default':spec.GetInfo('default')} for layer in stage.GetLayerStack() if (spec:=layer.GetAttributeAtPath(carry.DRIVER+'.exposure:iso')) is not None]}
+@@ -256,32 +262,16 @@
+             # Primitive in-memory receipts only; no full save or serialization.
+             check('first_transition_protected_ISO_'+label,protected_iso(stage,iso)==expected_iso and SETTINGS.get('/app/hydra/renderSettings/saveUsdAttributes') is False,STATE['first_transition_iso'][-1])
+ 
+-        async def desktop_capture():
+-            receipt={'request_utc':utc(),'method':'public viewport.utility.capture_viewport_to_file + wait_for_result(completion_frames=30)','status':'NOT_CAPTURED'}
+-            try:
+-                from omni.kit.viewport.utility import get_active_viewport,capture_viewport_to_file
+-                viewport=get_active_viewport()
+-                if viewport is None or viewport.stage is not stage:raise RuntimeError('No active viewport for exact current stage')
+-                receipt.update(render_product_path=str(viewport.render_product_path),resolution=plain(viewport.resolution),usd_context_name=viewport.usd_context_name)
+-                path=OUT/'ordinary_desktop_color.png'
+-                if path.exists():raise AssertionError('Capture output already exists')
+-                capture=capture_viewport_to_file(viewport,file_path=str(path))
+-                receipt['public_result']=plain(await asyncio.wait_for(capture.wait_for_result(completion_frames=30),timeout=8))
+-                receipt.update(completed_utc=utc(),file_exists=path.is_file(),path=str(path))
+-                if path.is_file():receipt.update(status='COLLECTED_PENDING_VISUAL_REVIEW',sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+-            except Exception as exc:receipt['observation_error']={'type':type(exc).__name__,'message':str(exc)}
+-            emit('ordinary_desktop_color_capture',receipt)
+-
+         STATE['completed_cases']=[]
+         for index in case_indices:
+             # Each finished case owns an immutable checkpoint; raw records still
+             # require independent log/source value review before case PASS.
+-            row=await run_case(binding,index,ROOT,OUT,RUN,fixture['input_hashes'],APP,timeline,emit,check,source_capture,world,normalize_condition,normalize_scenario,first_boundary if index==0 else None,desktop_capture if index==case_indices[0] else None)
++            row=await asyncio.wait_for(run_case(binding,index,ROOT,OUT,RUN,fixture['input_hashes'],APP,timeline,emit,check,source_capture,world,normalize_condition,normalize_scenario,first_boundary,None),timeout=max(.01,300-(time.monotonic()-native_start)))
+             name='case_'+str(index+1).zfill(2)+'_collected.json'
+             if (OUT/name).exists():raise AssertionError('Case checkpoint already exists')
+             write(name,row);STATE['completed_cases'].append(row);save()
+-            print('TASK0028_SAVED_CASE_COLLECTED '+json.dumps(row),flush=True)
+-        STATE['status']='SAVED_CASES_COLLECTED_PENDING_VALUE_LOG_NATIVE_PROCESS_REVIEW'
++            print('TASK0028_EARLY_TOR_COLLECTED '+json.dumps(row),flush=True)
++        STATE['status']='EARLY_TOR_COLLECTED_PENDING_PIXELS_VALUE_LOG_NATIVE_PROCESS_REVIEW'
+     except Exception as exc:
+         exit_code=1;STATE['status']='FAIL_BASELINE';STATE['exceptions'].append({'phase':'runtime','type':type(exc).__name__,'message':str(exc),'traceback':traceback.format_exc()})
+     finally:

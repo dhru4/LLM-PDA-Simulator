@@ -1,0 +1,563 @@
+{
+  "task_id": "TASK-0028",
+  "purpose": "Read-only settings evidence within already-counted repair1, not independent acceptance QA",
+  "signed_role": "Independent Omniverse QA Agent /root/qa",
+  "signed_utc": "2026-10-03T05:28:06.405780+00:00",
+  "field_collection_result": "PASS",
+  "task2_history": "IMMUTABLE",
+  "current_task3_acceptance": "FAIL initial QA0 remains; no repaired candidate acceptance executed",
+  "new_acceptance_verdict_issued": false,
+  "repair_counter_delta": 0,
+  "run": {
+    "run_id": "20261003T052509329131Z-37e6e05bc9a94bec8d5a1fd035dcb464",
+    "out": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\qa_repair_1\\investigation\\native_smoke\\20261003T052509329131Z-37e6e05bc9a94bec8d5a1fd035dcb464"
+  },
+  "checks": [
+    {
+      "name": "scope1273_candidate6_preserved",
+      "passed": true
+    },
+    {
+      "name": "all37_qa0_files_immutable",
+      "passed": true
+    },
+    {
+      "name": "exactly_five_tokens_two_snapshots",
+      "passed": true
+    },
+    {
+      "name": "public_values_locations_types_collected",
+      "passed": true
+    },
+    {
+      "name": "source_and_settings_callback_cleanup_checks",
+      "passed": true
+    },
+    {
+      "name": "nineteen_actual_prior_settings_restored",
+      "passed": true
+    },
+    {
+      "name": "candidate3_to0",
+      "passed": true
+    },
+    {
+      "name": "qa2_to0",
+      "passed": true
+    },
+    {
+      "name": "natural_exit_observed",
+      "passed": true
+    },
+    {
+      "name": "exact_owned_absence",
+      "passed": true
+    },
+    {
+      "name": "owner_meta_preserved",
+      "passed": true
+    },
+    {
+      "name": "registry_unchanged",
+      "passed": true
+    },
+    {
+      "name": "no_capture_or_media",
+      "passed": true
+    }
+  ],
+  "candidate_start_exception": {
+    "type": "RuntimeError",
+    "message": "Native stage override is not exactly false: matteObject/overrideStage",
+    "utc": "2026-10-03T05:25:16.155509+00:00"
+  },
+  "public_getter_methods": [
+    "get_setting",
+    "get_default_setting",
+    "get_setting_location",
+    "get_default_setting_location"
+  ],
+  "snapshots": [
+    {
+      "phase": "before",
+      "utc": "2026-10-03T05:25:16.079933+00:00",
+      "native_enabled": false,
+      "persistence": {
+        "value": true,
+        "type": "bool",
+        "status": "EXECUTED"
+      },
+      "tokens": [
+        {
+          "token": [
+            "profile/persistent/matteObject/overrideStage",
+            "vr"
+          ],
+          "fixed_candidate_write_path": "/xr/profile/vr/matteObject/overrideStage",
+          "actual": {
+            "value": true,
+            "type": "bool",
+            "status": "EXECUTED"
+          },
+          "default": {
+            "value": true,
+            "type": "bool",
+            "status": "EXECUTED"
+          },
+          "location": {
+            "value": "/persistent/xr/matteObject/overrideStage",
+            "type": "str",
+            "status": "EXECUTED"
+          },
+          "default_location": {
+            "value": "/defaults/xr/matteObject/overrideStage",
+            "type": "str",
+            "status": "EXECUTED"
+          },
+          "raw_carb": {
+            "/defaults/xr/matteObject/overrideStage": {
+              "value": true,
+              "type": "bool",
+              "status": "EXECUTED"
+            },
+            "/persistent/xr/matteObject/overrideStage": {
+              "value": true,
+              "type": "bool",
+              "status": "EXECUTED"
+            },
+            "/xr/profile/vr/matteObject/overrideStage": {
+              "value": null,
+              "type": "NoneType",
+              "status": "EXECUTED"
+            }
+          }
+        },
+        {
+          "token": [
+            "profile/persistent/alphaBlend/overrideStage",
+            "vr"
+          ],
+          "fixed_candidate_write_path": "/xr/profile/vr/alphaBlend/overrideStage",
+          "actual": {
+            "value": true,
+            "type": "bool",
+            "status": "EXECUTED"
+          },
+          "default": {
+            "value": true,
+            "type": "bool",
+            "status": "EXECUTED"
+          },
+          "location": {
+            "value": "/persistent/xr/alphaBlend/overrideStage",
+            "type": "str",
+            "status": "EXECUTED"
+          },
+          "default_location": {
+            "value": "/defaults/xr/alphaBlend/overrideStage",
+            "type": "str",
+            "status": "EXECUTED"
+          },
+          "raw_carb": {
+            "/defaults/xr/alphaBlend/overrideStage": {
+              "value": true,
+              "type": "bool",
+              "status": "EXECUTED"
+            },
+            "/persistent/xr/alphaBlend/overrideStage": {
+              "value": true,
+              "type": "bool",
+              "status": "EXECUTED"
+            },
+            "/xr/profile/vr/alphaBlend/overrideStage": {
+              "value": null,
+              "type": "NoneType",
+              "status": "EXECUTED"
+            }
+          }
+        },
+        {
+          "token": [
+            "profile/persistent/alphaBlend/translucencyAsOpacityOverride",
+            "vr"
+          ],
+          "fixed_candidate_write_path": "/xr/profile/vr/alphaBlend/translucencyAsOpacityOverride",
+          "actual": {
+            "value": true,
+            "type": "bool",
+            "status": "EXECUTED"
+          },
+          "default": {
+            "value": true,
+            "type": "bool",
+            "status": "EXECUTED"
+          },
+          "location": {
+            "value": "/persistent/xr/alphaBlend/translucencyAsOpacityOverride",
+            "type": "str",
+            "status": "EXECUTED"
+          },
+          "default_location": {
+            "value": "/defaults/xr/alphaBlend/translucencyAsOpacityOverride",
+            "type": "str",
+            "status": "EXECUTED"
+          },
+          "raw_carb": {
+            "/defaults/xr/alphaBlend/translucencyAsOpacityOverride": {
+              "value": true,
+              "type": "bool",
+              "status": "EXECUTED"
+            },
+            "/persistent/xr/alphaBlend/translucencyAsOpacityOverride": {
+              "value": true,
+              "type": "bool",
+              "status": "EXECUTED"
+            },
+            "/xr/profile/vr/alphaBlend/translucencyAsOpacityOverride": {
+              "value": null,
+              "type": "NoneType",
+              "status": "EXECUTED"
+            }
+          }
+        },
+        {
+          "token": "persistent/system/openxr/runtime",
+          "fixed_candidate_write_path": "/xr/system/openxr/runtime",
+          "actual": {
+            "value": "system",
+            "type": "str",
+            "status": "EXECUTED"
+          },
+          "default": {
+            "value": "system",
+            "type": "str",
+            "status": "EXECUTED"
+          },
+          "location": {
+            "value": "/persistent/xr/system/openxr/runtime",
+            "type": "str",
+            "status": "EXECUTED"
+          },
+          "default_location": {
+            "value": "/defaults/xr/system/openxr/runtime",
+            "type": "str",
+            "status": "EXECUTED"
+          },
+          "raw_carb": {
+            "/defaults/xr/system/openxr/runtime": {
+              "value": "system",
+              "type": "str",
+              "status": "EXECUTED"
+            },
+            "/persistent/xr/system/openxr/runtime": {
+              "value": "system",
+              "type": "str",
+              "status": "EXECUTED"
+            },
+            "/xr/system/openxr/runtime": {
+              "value": null,
+              "type": "NoneType",
+              "status": "EXECUTED"
+            }
+          }
+        },
+        {
+          "token": [
+            "profile/persistent/system/display",
+            "vr"
+          ],
+          "fixed_candidate_write_path": "/xr/profile/vr/system/display",
+          "actual": {
+            "value": "OpenXR",
+            "type": "str",
+            "status": "EXECUTED"
+          },
+          "default": {
+            "value": "OpenXR",
+            "type": "str",
+            "status": "EXECUTED"
+          },
+          "location": {
+            "value": "/persistent/xr/system/display",
+            "type": "str",
+            "status": "EXECUTED"
+          },
+          "default_location": {
+            "value": "/defaults/xr/system/display",
+            "type": "str",
+            "status": "EXECUTED"
+          },
+          "raw_carb": {
+            "/defaults/xr/system/display": {
+              "value": "OpenXR",
+              "type": "str",
+              "status": "EXECUTED"
+            },
+            "/persistent/xr/system/display": {
+              "value": "OpenXR",
+              "type": "str",
+              "status": "EXECUTED"
+            },
+            "/xr/profile/vr/system/display": {
+              "value": null,
+              "type": "NoneType",
+              "status": "EXECUTED"
+            }
+          }
+        }
+      ],
+      "python_profile_prefix": {
+        "status": "NOT_EXECUTED",
+        "reason": "Approved observer-order amendment: get_profile constructor can cache persistence prefix; do not instantiate before production."
+      }
+    },
+    {
+      "phase": "after_or_catch",
+      "utc": "2026-10-03T05:25:16.155509+00:00",
+      "native_enabled": false,
+      "persistence": {
+        "value": false,
+        "type": "bool",
+        "status": "EXECUTED"
+      },
+      "tokens": [
+        {
+          "token": [
+            "profile/persistent/matteObject/overrideStage",
+            "vr"
+          ],
+          "fixed_candidate_write_path": "/xr/profile/vr/matteObject/overrideStage",
+          "actual": {
+            "value": true,
+            "type": "bool",
+            "status": "EXECUTED"
+          },
+          "default": {
+            "value": true,
+            "type": "bool",
+            "status": "EXECUTED"
+          },
+          "location": {
+            "value": "/persistent/xr/matteObject/overrideStage",
+            "type": "str",
+            "status": "EXECUTED"
+          },
+          "default_location": {
+            "value": "/defaults/xr/matteObject/overrideStage",
+            "type": "str",
+            "status": "EXECUTED"
+          },
+          "raw_carb": {
+            "/defaults/xr/matteObject/overrideStage": {
+              "value": true,
+              "type": "bool",
+              "status": "EXECUTED"
+            },
+            "/persistent/xr/matteObject/overrideStage": {
+              "value": true,
+              "type": "bool",
+              "status": "EXECUTED"
+            },
+            "/xr/profile/vr/matteObject/overrideStage": {
+              "value": false,
+              "type": "bool",
+              "status": "EXECUTED"
+            }
+          }
+        },
+        {
+          "token": [
+            "profile/persistent/alphaBlend/overrideStage",
+            "vr"
+          ],
+          "fixed_candidate_write_path": "/xr/profile/vr/alphaBlend/overrideStage",
+          "actual": {
+            "value": true,
+            "type": "bool",
+            "status": "EXECUTED"
+          },
+          "default": {
+            "value": true,
+            "type": "bool",
+            "status": "EXECUTED"
+          },
+          "location": {
+            "value": "/persistent/xr/alphaBlend/overrideStage",
+            "type": "str",
+            "status": "EXECUTED"
+          },
+          "default_location": {
+            "value": "/defaults/xr/alphaBlend/overrideStage",
+            "type": "str",
+            "status": "EXECUTED"
+          },
+          "raw_carb": {
+            "/defaults/xr/alphaBlend/overrideStage": {
+              "value": true,
+              "type": "bool",
+              "status": "EXECUTED"
+            },
+            "/persistent/xr/alphaBlend/overrideStage": {
+              "value": true,
+              "type": "bool",
+              "status": "EXECUTED"
+            },
+            "/xr/profile/vr/alphaBlend/overrideStage": {
+              "value": false,
+              "type": "bool",
+              "status": "EXECUTED"
+            }
+          }
+        },
+        {
+          "token": [
+            "profile/persistent/alphaBlend/translucencyAsOpacityOverride",
+            "vr"
+          ],
+          "fixed_candidate_write_path": "/xr/profile/vr/alphaBlend/translucencyAsOpacityOverride",
+          "actual": {
+            "value": true,
+            "type": "bool",
+            "status": "EXECUTED"
+          },
+          "default": {
+            "value": true,
+            "type": "bool",
+            "status": "EXECUTED"
+          },
+          "location": {
+            "value": "/persistent/xr/alphaBlend/translucencyAsOpacityOverride",
+            "type": "str",
+            "status": "EXECUTED"
+          },
+          "default_location": {
+            "value": "/defaults/xr/alphaBlend/translucencyAsOpacityOverride",
+            "type": "str",
+            "status": "EXECUTED"
+          },
+          "raw_carb": {
+            "/defaults/xr/alphaBlend/translucencyAsOpacityOverride": {
+              "value": true,
+              "type": "bool",
+              "status": "EXECUTED"
+            },
+            "/persistent/xr/alphaBlend/translucencyAsOpacityOverride": {
+              "value": true,
+              "type": "bool",
+              "status": "EXECUTED"
+            },
+            "/xr/profile/vr/alphaBlend/translucencyAsOpacityOverride": {
+              "value": false,
+              "type": "bool",
+              "status": "EXECUTED"
+            }
+          }
+        },
+        {
+          "token": "persistent/system/openxr/runtime",
+          "fixed_candidate_write_path": "/xr/system/openxr/runtime",
+          "actual": {
+            "value": "system",
+            "type": "str",
+            "status": "EXECUTED"
+          },
+          "default": {
+            "value": "system",
+            "type": "str",
+            "status": "EXECUTED"
+          },
+          "location": {
+            "value": "/persistent/xr/system/openxr/runtime",
+            "type": "str",
+            "status": "EXECUTED"
+          },
+          "default_location": {
+            "value": "/defaults/xr/system/openxr/runtime",
+            "type": "str",
+            "status": "EXECUTED"
+          },
+          "raw_carb": {
+            "/defaults/xr/system/openxr/runtime": {
+              "value": "system",
+              "type": "str",
+              "status": "EXECUTED"
+            },
+            "/persistent/xr/system/openxr/runtime": {
+              "value": "system",
+              "type": "str",
+              "status": "EXECUTED"
+            },
+            "/xr/system/openxr/runtime": {
+              "value": "system",
+              "type": "str",
+              "status": "EXECUTED"
+            }
+          }
+        },
+        {
+          "token": [
+            "profile/persistent/system/display",
+            "vr"
+          ],
+          "fixed_candidate_write_path": "/xr/profile/vr/system/display",
+          "actual": {
+            "value": "OpenXR",
+            "type": "str",
+            "status": "EXECUTED"
+          },
+          "default": {
+            "value": "OpenXR",
+            "type": "str",
+            "status": "EXECUTED"
+          },
+          "location": {
+            "value": "/persistent/xr/system/display",
+            "type": "str",
+            "status": "EXECUTED"
+          },
+          "default_location": {
+            "value": "/defaults/xr/system/display",
+            "type": "str",
+            "status": "EXECUTED"
+          },
+          "raw_carb": {
+            "/defaults/xr/system/display": {
+              "value": "OpenXR",
+              "type": "str",
+              "status": "EXECUTED"
+            },
+            "/persistent/xr/system/display": {
+              "value": "OpenXR",
+              "type": "str",
+              "status": "EXECUTED"
+            },
+            "/xr/profile/vr/system/display": {
+              "value": "OpenXR",
+              "type": "str",
+              "status": "EXECUTED"
+            }
+          }
+        }
+      ],
+      "python_profile_prefix": {
+        "value": "/xr/profile/vr/",
+        "type": "str",
+        "status": "EXECUTED"
+      }
+    }
+  ],
+  "snapshot_timing": "Same synchronous production try/catch stack, before any await/async restoration",
+  "before_profile_prefix": "NOT_EXECUTED by approved observer-order amendment",
+  "kit_exit_code": 1,
+  "natural_exit": "NATURAL",
+  "observed_owned_identities": 30,
+  "remaining_owned": [],
+  "owned_endpoints": [],
+  "forced_cleanup": false,
+  "raw_error_line_count": 1,
+  "raw_log_sha256": "17ab989e4259c818dba328a46dd3389bc322114cca371fe802352bea56a285af",
+  "rejected_return_inside_production": "Not intercepted; AFTER catch public re-read True/bool with exact location/raw evidence retained. No monkeypatch.",
+  "native_enable_requested": false,
+  "capture_input_media_later_acceptance": "NOT_EXECUTED",
+  "interpretation": "Observed resolved native paths and values differ from candidate transient write paths after late persistenceFalse. No native cache algorithm or startupFalse repair success inferred."
+}

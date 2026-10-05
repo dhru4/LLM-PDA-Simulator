@@ -1,0 +1,21 @@
+--- preserved/run_desktop_smoke_qa1_r3.py
++++ run_desktop_smoke_qa1_r4.py
+@@ -94,9 +94,16 @@
+                     wrapper['shutdown_timeout']=True;break
+             time.sleep(0.3)
+         wrapper.update(has_exited=proc.poll() is not None,process_exit_code=proc.poll(),termination_kind='NATURAL' if proc.poll() is not None else 'UNRESOLVED',elapsed_seconds=time.monotonic()-start)
++        # Save actual Popen poll result before any fallible cleanup reader.
++        write(out/'wrapper.json',wrapper)
++        try:
++            shared_after=shared_profiles();write(out/'shared_profiles_after.json',shared_after)
++            wrapper['shared_profile_rows_match']=all(row['scope_valid'] for row in shared_after)
++        except Exception as exc:
++            wrapper['shared_profile_rows_match']=False
++            wrapper['shared_profile_collection_error']={'type':type(exc).__name__,'message':str(exc)}
++        write(out/'wrapper.json',wrapper)
+         rows=inventory();write(out/'processes_after.json',rows)
+-        shared_after=shared_profiles();write(out/'shared_profiles_after.json',shared_after)
+-        wrapper['shared_profile_rows_match']=all(row['matches'] for row in shared_after)
+         identities={(r['ProcessId'],r['CreationDate'],r['ExecutablePath']) for r in wrapper['process_history']}
+         wrapper['remaining_owned']=[r for r in rows if (r['ProcessId'],r['CreationDate'],r['ExecutablePath']) in identities]
+         wrapper['owner_meta_after']=[r for r in rows if r['ProcessId']==3308]

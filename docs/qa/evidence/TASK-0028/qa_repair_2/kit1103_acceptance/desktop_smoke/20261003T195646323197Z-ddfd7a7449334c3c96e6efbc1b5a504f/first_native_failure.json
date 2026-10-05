@@ -1,0 +1,29 @@
+{
+  "line": 487,
+  "error": "2026-10-03T19:57:26Z [1,068ms] [Error] [omni.ext.plugin] Failed to resolve extension dependencies. Failure hints:",
+  "context": [
+    "2026-10-03T19:57:26Z [1,068ms] [Error] [omni.ext.plugin] Failed to resolve extension dependencies. Failure hints:",
+    "  * Conflict on omni.physx:",
+    "    - omni.physx.vehicle-110.1.1 depends on omni.physx version =110.1.1",
+    "    - [enable list] depends on omni.physx version =110.3.2",
+    "    - Available packages for omni.physx version =110.1.1:",
+    "      + omni.physx-110.1.1+110.1.0.wx64.r.cp312.u7f4 (registry)",
+    "      - omni.physx-110.3.2+110.3.0.wx64.r.cp312.u7f4 (d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.physx-110.3.2+110.3.0.wx64.r.cp312.u7f4)",
+    "      Platform incompatible packages:",
+    "      - omni.physx-110.1.1+110.1.0.lx64.r.cp312.u7f4 (registry)",
+    "      - omni.physx-110.1.1+110.1.0.la64.r.cp312.u7f4 (registry)",
+    "      - omni.physx-110.1.1+110.1.0.lx64.d.cp312.u7f4 (registry)",
+    "      - omni.physx-110.1.1+110.1.0.wx64.d.cp312.u7f4 (registry)",
+    "      - omni.physx-110.1.1+110.1.0.la64.d.cp312.u7f4 (registry)",
+    "  Synced registries:",
+    "     - kit/prod/default    : found 596 packages ",
+    "     - kit/prod/sdk        : found 499 packages ",
+    "",
+    "2026-10-03T19:57:26Z [1,068ms] [Warning] [omni.kit.app.plugin] Failed to resolve extension dependencies. Trying again without extensions set to autoload: omni.physx.vehicle-110.1.1,llm_pda.simulator-0.8.0",
+    "2026-10-03T19:57:26Z [1,068ms] [Info] [omni.ext.plugin] [ext manager] preferLocalVersions: 1"
+  ],
+  "classification": "ENVIRONMENT_ERROR",
+  "scope": "Shared inherited desktop profile/autoload dependency conflict, not proven scientific regression",
+  "raw_log_sha256": "dc4d67826669fb401e528e217dcc51934f0556730f733911f3cbba543141089e",
+  "no_error_exception_applied": true
+}

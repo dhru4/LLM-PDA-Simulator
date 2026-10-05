@@ -1,0 +1,182 @@
+--- preserved/meta_visible_probe.py
++++ new/meta_visible_probe.py
+@@ -27,6 +27,7 @@
+ import collector
+ from graph_readonly import complete_enabled_graph
+ from callback_snapshot import snapshot as named_callback_snapshot
++from scale_readonly import observe as scale_observe
+ OUT=Path(carb.settings.get_settings().get('/llmpdaTask3Qa/out'))
+ RUN=OUT.name
+ STATE={'run_id':RUN,'status':'RUNNING','checks':[],'samples':[],'exceptions':[],'capture_requests':[]}
+@@ -55,7 +56,9 @@
+             if attempt == 19:
+                 raise
+             time.sleep(0.01)
+-def save(): write('native_evidence.json',STATE)
++def save():
++    begin=time.monotonic();write('native_evidence.json',STATE)
++    STATE.setdefault('evidence_write_timing',[]).append({'seconds':time.monotonic()-begin,'utc':utc()})
+ def check(name,value,observed=None):
+     STATE['checks'].append({'name':name,'passed':bool(value),'observed':plain(observed),'utc':utc()})
+     if not value:
+@@ -64,12 +67,12 @@
+ def lifecycle():
+     dispatcher=carb.eventdispatcher.get_eventdispatcher()
+     def post(event):
+-        STATE['post_quit']={'utc':utc(),'observed':True};save()
++        write('post_quit_receipt.json',{'run_id':RUN,'utc':utc(),'monotonic':time.monotonic(),'observed':True})
+         carb.log_info(f'LLMPDA_TASK3_QA POST_QUIT run_id={RUN}')
+     def pre(event):
+         count=len(OBSERVERS)
+         OBSERVERS.clear()
+-        STATE['qa_release']={'before':count,'after':len(OBSERVERS),'utc':utc()};save()
++        write('qa_release_receipt.json',{'run_id':RUN,'before':count,'after':len(OBSERVERS),'utc':utc(),'monotonic':time.monotonic()})
+         carb.log_info(f'LLMPDA_TASK3_QA PRE_SHUTDOWN run_id={RUN}')
+     OBSERVERS.extend([dispatcher.observe_event(event_name=omni.kit.app.GLOBAL_EVENT_POST_QUIT,on_event=post),dispatcher.observe_event(event_name=omni.kit.app.GLOBAL_EVENT_PRE_SHUTDOWN,on_event=pre)])
+ 
+@@ -115,10 +118,12 @@
+         nonlocal exit_code
+         STATE.setdefault('cleanup',[]).append({'name':name,'passed':passed,'observed':plain(value),'utc':utc()})
+         if not passed:exit_code=1;STATE['status']='FAIL_DIAGNOSTIC'
+-        save()
++        # Detached report is flushed once before quit, not after every cleanup read.
+     def cleanup_read(name,action,predicate=lambda value:True):
+         try:
++            begin=time.monotonic()
+             value=action();cleanup_record(name,value,predicate(value))
++            STATE.setdefault('cleanup_operation_timing',[]).append({'name':name,'seconds':time.monotonic()-begin,'utc':utc()})
+         except Exception as exc:cleanup_record(name,{'type':type(exc).__name__,'message':str(exc)},False)
+     try:
+         await updates(10)
+@@ -145,87 +150,52 @@
+         check('independent19_transient_target_mapping',snapshot['unique_nineteen_targets'] and not snapshot['mapping_errors'],snapshot)
+         original={path:copy.deepcopy(SETTINGS.get(path)) for path in snapshot['resolved_targets']};STATE['settings_before']=plain(original)
+         write('enabled_graph_before_activation.json',complete_enabled_graph(manager,json.loads((ROOT/'apps/kit1103/application_provenance.json').read_text())))
+-        activation=time.monotonic();STATE['activation_request']={'monotonic':activation,'utc':utc(),'bound_seconds':300};save()
++        activation=time.monotonic();STATE['activation_request']={'monotonic':activation,'utc':utc(),'bound_seconds':50};save()
+         accepted=owner.start_viewing()
+         after=collector.snapshot(xrs,SETTINGS,'after_public_start');STATE['resolution_snapshots'].append(after);save()
+         check('public_explicit_start_accepted',accepted is True,accepted)
+         check('native_exact_prevention_false',not collector.native_safety_readbacks(after),after)
+         check('public_owned19_locations',set(owner.get_status()['owned_settings'])==set(original),owner.get_status())
+-        # Lightweight detached public observations; expensive guards only at phases.
+-        phases=[];next_sample=activation;phase_data={};ready=None;ack_seen={}
+-        def phase_boundary(label,values):
+-            begin=time.monotonic()
+-            snap,texts=source(stage,label);same_source(before,snap,before_texts,texts)
+-            cache=UsdGeom.XformCache()
+-            world={p:plain(cache.GetLocalToWorldTransform(stage.GetPrimAtPath(p))) for p in ('/World/WizardVehicle1/Vehicle','/World/WizardVehicle1/Vehicle/DriverCamera')}
+-            if phases:check('head_only_world_unchanged_'+label,world==phase_data['baseline']['world'],world)
+-            anchor=core.get_stage_anchor_prim_path()
+-            transform=plain(core.get_physical_to_virtual_world_transform())
+-            finite=transform is not None and len(transform)==4 and all(len(row)==4 and all(math.isfinite(float(x)) for x in row) for row in transform)
+-            check('head_phase_driver_anchor_'+label,anchor=='/World/WizardVehicle1/Vehicle/DriverCamera',anchor)
+-            check('head_phase_finite_physical_to_virtual_'+label,finite,transform)
+-            values['public_anchor']={'path':anchor,'physical_to_virtual':transform,'finite':finite}
+-            phase_data[label]={'elapsed':time.monotonic()-activation,'source':snap,'native':values,'world':world}
+-            for eye in ('hmdLeft','hmdRight'):
+-                stem=OUT/(label+'_'+eye);core.schedule_capture_display_frame(str(stem),eye,capture_output='color')
+-                STATE['capture_requests'].append({'phase':label,'eye':eye,'stem':str(stem),'utc':utc()})
+-            phases.append(label)
+-            STATE.setdefault('probe_work',[]).append({'operation':'phase_boundary_'+label,'seconds':time.monotonic()-begin,'utc':utc()})
+-            STATE['head_phases']=phase_data;save()
+-        while time.monotonic()-activation<280:
++        # Initial scale/output smoke only; no manual input, trial motion or QA setters.
++        snapshots=0;next_sample=activation;output_recorded=False
++        while time.monotonic()-activation<45:
+             await APP.next_update_async();now=time.monotonic()
+-            if now-activation>=280 or (OUT/'external_stop.json').exists():break
++            if now-activation>=45 or (OUT/'external_stop.json').exists():break
+             if now<next_sample:continue
+             begin=time.monotonic();values=native(owner,core,xrs,openxr)
+-            values['elapsed_since_activation']=now-activation
+-            status=values['adapter']
++            values['elapsed_since_activation']=now-activation;status=values['adapter']
+             check('candidate_no_duplicate_initialization',all(type(status[k]) is int and 0<=status[k]<=1 for k in ('initial_view_attempt_count','initial_view_count','calibration_count')),status)
+             check('no_candidate_runtime_error',not status['runtime_error'] and not status['cleanup_error'],status)
+             check('active_native_prevention_false',all(values['resolved_vr'][k]['value'] is False and values['resolved_vr'][k]['type']=='bool' for k in ('matteObject/overrideStage','alphaBlend/overrideStage','alphaBlend/translucencyAsOpacityOverride')),values['resolved_vr'])
+-            if len(STATE['samples'])>=300:break
++            check('active_scale_true_one',xrs.get_setting(('profile/persistent/scale/relative','vr')) is True and type(xrs.get_setting(('profile/persistent/scale/factor','vr'))) is float and xrs.get_setting(('profile/persistent/scale/factor','vr'))==1.0,{'relative':plain(xrs.get_setting(('profile/persistent/scale/relative','vr'))),'factor':plain(xrs.get_setting(('profile/persistent/scale/factor','vr')))})
++            if len(STATE['samples'])>=50:break
+             STATE['samples'].append(values)
+             STATE.setdefault('probe_work',[]).append({'operation':'light_native_sample','seconds':time.monotonic()-begin,'utc':utc()})
+             if values['session_handle']!=0 and values['xr_enabled'] is True and not (OUT/'native_identity_ready.json').exists():
+                 write('native_identity_ready.json',{'run_id':RUN,'activation_request':STATE['activation_request'],'actual':values})
+                 write('enabled_graph_actual_session.json',complete_enabled_graph(manager,json.loads((ROOT/'apps/kit1103/application_provenance.json').read_text())))
+-            eligible=(values['display_enabled'] is True and values['head'] is not None and type(values['head']['validity_flags']) is int and (values['head']['validity_flags'] & 3)==3 and status['output_confirmed'] is True and all(status[k]==1 for k in ('initial_view_attempt_count','initial_view_count','calibration_count')) and (OUT/'meta_device_identity.json').exists() and json.loads((OUT/'meta_device_identity.json').read_text()).get('verified') is True)
+-            if eligible and not phases and now-activation<270:
+-                phase_boundary('baseline',values)
+-            if phases and ready!=phases[-1] and all((OUT/(phases[-1]+'_'+eye+'.png')).is_file() for eye in ('hmdLeft','hmdRight')):
+-                ready=phases[-1]
+-                write('head_'+ready+'_ready.json',{'run_id':RUN,'phase':ready,'native':phase_data[ready]['native'],'elapsed':time.monotonic()-activation,'utc':utc(),'next_action':'verified rotation' if ready=='baseline' else ('verified translation' if ready=='rotation' else 'none; stop'), 'remaining_budget_seconds':300-(time.monotonic()-activation)})
+-                if ready=='translation':break
+-            nextphase='rotation' if ready=='baseline' else ('translation' if ready=='rotation' else None)
+-            marker=OUT/('head_'+str(nextphase)+'_completed.json')
+-            if eligible and nextphase is not None and marker.exists() and nextphase not in phases and now-activation<270:
+-                ack=json.loads(marker.read_text());check('root_verified_input_'+nextphase,ack.get('phase')==nextphase and ack.get('input_verified') is True,ack)
+-                values['root_input_marker']=ack
+-                previous=phase_data['baseline']['native']['head']['matrix'];current=values['head']['matrix']
+-                if nextphase=='rotation':
+-                    changed=[row[:3] for row in current[:3]]!=[row[:3] for row in previous[:3]]
+-                    component='3x3 orientation vs baseline'
+-                else:
+-                    changed=values['head']['translation']!=phase_data['rotation']['native']['head']['translation']
+-                    component='public Gf.Matrix4d.ExtractTranslation vs prior rotation phase'
+-                if nextphase not in ack_seen:ack_seen[nextphase]=time.monotonic()
+-                if not changed and time.monotonic()-ack_seen[nextphase]<10:
+-                    STATE.setdefault('post_ack_wait',[]).append({'phase':nextphase,'seconds':time.monotonic()-ack_seen[nextphase],'head':values['head'],'utc':utc()})
+-                    next_sample=now+1.0
+-                    continue
+-                check('actual_public_head_pose_changed_'+nextphase,changed,{'baseline':previous,'current':current,'validity_flags':values['head']['validity_flags'],'component':component,'current_translation':values['head']['translation'],'previous_phase_translation':phase_data['rotation']['native']['head']['translation'] if nextphase=='translation' else phase_data['baseline']['native']['head']['translation'],'interpretation':'finite ordinary public device pose; image/UI effect separately reviewed; USD world reads do not assert actual PhysX state'})
+-                phase_boundary(nextphase,values)
+-            next_sample=now+1.0
+-        STATE['head_sequence_complete']=phases==['baseline','rotation','translation'] and ready=='translation'
+-        if not STATE['head_sequence_complete']:
+-            STATE['head_incomplete']={'classification':'NOT_EXECUTED_OR_PARTIAL_INTERVENTION_REQUIRED','phases':phases,'external_stop':(OUT/'external_stop.json').exists(),'budget_elapsed':time.monotonic()-activation}
+-            raise AssertionError('head_phases_missing_actual_verified_input_or_output')
++            eligible=values['display_enabled'] is True and values['head'] is not None and type(values['head']['validity_flags']) is int and values['head']['validity_flags']&3==3 and status['output_confirmed'] is True
++            if eligible and snapshots<3:
++                observation=scale_observe(core,xrs,stage,plain,utc)
++                STATE.setdefault('scale_observations',[]).append(observation)
++                write('scale_observation_'+str(snapshots)+'.json',observation);snapshots+=1
++                check('public_scale_observation_supported_'+str(snapshots),not observation['errors'],observation)
++                snap,texts=source(stage,'active_scale_'+str(snapshots));same_source(before,snap,before_texts,texts)
++            if eligible and not output_recorded:
++                check('candidate_once_initialization_and_output',all(status[k]==1 for k in ('initial_view_attempt_count','initial_view_count','calibration_count')),status)
++                check('actual_driver_anchor',core.get_stage_anchor_prim_path()=='/World/WizardVehicle1/Vehicle/DriverCamera',core.get_stage_anchor_prim_path())
++                for eye in ('hmdLeft','hmdRight'):
++                    stem=OUT/('baseline_'+eye);core.schedule_capture_display_frame(str(stem),eye,capture_output='color')
++                    STATE['capture_requests'].append({'phase':'baseline','eye':eye,'stem':str(stem),'utc':utc()})
++                output_recorded=True
++            next_sample=now+1
+         STATE['active_end_elapsed']=time.monotonic()-activation
+-        if (OUT/'meta_device_identity.json').exists():STATE['actual_device_identity']=json.loads((OUT/'meta_device_identity.json').read_text())
+-        if STATE['active_end_elapsed']>300:raise AssertionError('bounded_active300')
+-        if not STATE.get('actual_device_identity',{}).get('verified'):raise AssertionError('actual_Meta_VR_Glasses_identity')
+-        check('candidate_owned_initial_view_and_confirmed_output',all(owner.get_status()[k]==1 for k in ('initial_view_attempt_count','initial_view_count','calibration_count')) and owner.get_status()['output_confirmed'] is True,owner.get_status())
+-        if not STATE['capture_requests']:raise AssertionError('actual_native_output_and_calibration')
+-        if not all((OUT/(phase+'_'+eye+'.png')).is_file() for phase in ('baseline','rotation','translation') for eye in ('hmdLeft','hmdRight')):raise AssertionError('three_both_eye_png_pairs')
++        if STATE['active_end_elapsed']>50:raise AssertionError('bounded_active50')
++        check('actual_output_and_public_scale',output_recorded and snapshots==3,{'output':output_recorded,'scale_snapshots':snapshots})
++        check('actual_both_eye_files',all((OUT/('baseline_'+eye+'.png')).is_file() for eye in ('hmdLeft','hmdRight')),STATE['capture_requests'])
++        identity=json.loads((OUT/'meta_device_identity.json').read_text()) if (OUT/'meta_device_identity.json').exists() else None
++        STATE['actual_device_identity']=identity
++        check('actual_Meta_VR_Glasses_identity',identity is not None and identity.get('verified') is True,identity)
+     except Exception as exc:
+         exit_code=1;STATE['status']='FAIL_DIAGNOSTIC';STATE['exceptions'].append({'phase':'runtime','type':type(exc).__name__,'message':str(exc),'traceback':traceback.format_exc()})
+         # Record errors without delaying the ordinary native stop request.
+@@ -258,6 +228,12 @@
+             try:
+                 result=await asyncio.wait_for(context.close_stage_async(),timeout=30);cleanup_record('stage_close',result,context.get_stage() is None)
+             except Exception as exc:cleanup_record('stage_close',{'type':type(exc).__name__,'message':str(exc)},False)
+-        if STATE['status']=='RUNNING':STATE['status']='HEAD_OBSERVATIONS_COLLECTED_PENDING_IMAGE_UI_REVIEW_AND_REMAINING_ACCEPTANCE'
+-        STATE['app_quit_request']={'monotonic':time.monotonic(),'utc':utc(),'exit_code':exit_code};save();APP.post_quit(exit_code)
++        if STATE['status']=='RUNNING':STATE['status']='SCALE_OUTPUT_SMOKE_PENDING_IMAGE_UI_LOG_AND_PROCESS_GATES'
++        save()  # Full detached report before the small actual-call interval; never in shutdown callbacks.
++        receipt={'run_id':RUN,'monotonic':time.monotonic(),'utc':utc(),'requested_exit_code':exit_code}
++        write('app_quit_call_begin.json',receipt)
++        receipt['actual_call_before_monotonic']=time.monotonic();receipt['actual_call_before_utc']=utc()
++        APP.post_quit(exit_code)
++        receipt['actual_call_return_monotonic']=time.monotonic();receipt['actual_call_return_utc']=utc()
++        write('app_quit_call_return.json',receipt)
+ asyncio.ensure_future(run())

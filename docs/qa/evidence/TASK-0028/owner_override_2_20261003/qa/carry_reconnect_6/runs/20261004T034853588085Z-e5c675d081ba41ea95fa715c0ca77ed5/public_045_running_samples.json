@@ -1,0 +1,4090 @@
+[
+  {
+    "utc": "2026-10-04T03:49:44.108350+00:00",
+    "trial": {
+      "state": "AUTOMATED_DRIVING",
+      "time_s": 1.60208,
+      "scenario_name": "ego_automation_test",
+      "automation_active": true,
+      "runtime_mode": "PARTICIPANT",
+      "ego_authority_source": "automation",
+      "ego_authority_epoch": 3,
+      "ego_speed_mps": 0.0,
+      "ego_lane": "center",
+      "front_gap_m": null,
+      "front_ttc_s": null,
+      "last_event": "trial_started",
+      "events_fired": [],
+      "participant_id": "QA_TASK0028_MIGRATION",
+      "session_id": "20261004T034853588085Z-e5c675d081ba41ea95fa715c0ca77ed5",
+      "condition_id": "fixed_visual_only",
+      "condition_label": "Fixed visual warning",
+      "decision_provider": "fixed",
+      "trial_number": 2,
+      "logger": {
+        "active": true,
+        "sample_count": 1,
+        "csv_path": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_MIGRATION\\20261004T034853588085Z-e5c675d081ba41ea95fa715c0ca77ed5\\trial_002_fixed_visual_only_ego_automation_test.csv",
+        "last_saved_csv": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_MIGRATION\\20261004T034853588085Z-e5c675d081ba41ea95fa715c0ca77ed5\\trial_001_fixed_visual_only_ego_automation_test.csv",
+        "last_saved_events": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_MIGRATION\\20261004T034853588085Z-e5c675d081ba41ea95fa715c0ca77ed5\\trial_001_fixed_visual_only_ego_automation_test_events.json",
+        "tor_time_s": null,
+        "first_driver_input_time_s": null
+      },
+      "hmi": {
+        "last_warning": null,
+        "history_count": 0,
+        "tactile_backend_connected": false,
+        "audio_last_error": null
+      },
+      "condition": {
+        "active_condition": {
+          "schema": "llm_pda_condition_v1",
+          "software_version": "0.8.0",
+          "condition_id": "fixed_visual_only",
+          "label": "Fixed visual warning",
+          "description": "Example visual-only condition.",
+          "factors": {
+            "delivery": "visual",
+            "message": "fixed"
+          },
+          "extensions": {},
+          "decision": {
+            "provider_id": "fixed",
+            "personalize_delivery": false,
+            "personalize_message": false
+          },
+          "warning": {
+            "enabled": true,
+            "message": {
+              "enabled": true,
+              "text": "TAKE OVER NOW"
+            },
+            "modalities": {
+              "visual_text": {
+                "enabled": true,
+                "duration_s": 4.0
+              },
+              "auditory_tone": {
+                "enabled": false,
+                "frequency_hz": 1000.0,
+                "duration_ms": 500,
+                "intensity": 1.0
+              },
+              "tactile": {
+                "enabled": false,
+                "intensity": 1.0,
+                "duration_ms": 500,
+                "pattern": "single"
+              }
+            }
+          }
+        },
+        "available_provider_ids": [
+          "fixed"
+        ],
+        "last_warning_plan": null
+      }
+    },
+    "actual_physx": {
+      "ret_val": true,
+      "position": [
+        -0.0001854253641795367,
+        60.749061584472656,
+        0.00044851674465462565
+      ],
+      "rotation_xyzw": [
+        4.6720497266505845e-06,
+        -5.089381065019605e-13,
+        1.9327828795212554e-06,
+        0.9999999403953552
+      ],
+      "units": "Raw public global components; declaration does not specify units"
+    },
+    "stage_mpu": 0.01,
+    "iso": {
+      "composed": 100.0,
+      "layer_specs": [
+        {
+          "layer": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+          "has_default": true,
+          "default": 100.0
+        }
+      ]
+    },
+    "loaded_source_layers": [
+      "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda"
+    ],
+    "driver_local": "( (-1, 0, -1.2246467991473532e-16, 0), (0, 1, 0, 0), (1.2246467991473532e-16, 0, -1, 0), (30, 122, -64, 1) )",
+    "driver_usd_world": [
+      [
+        -1.0,
+        0.0,
+        -1.2246467991473532e-16,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        1.2246467991473532e-16,
+        0.0,
+        -1.0,
+        0.0
+      ],
+      [
+        29.99981457463582,
+        182.74906158447266,
+        -63.999551483255345,
+        1.0
+      ]
+    ],
+    "source_edit_target": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+    "native": {
+      "utc": "2026-10-04T03:49:44.108851+00:00",
+      "xr_enabled": true,
+      "display_enabled": true,
+      "viewport_enabled": true,
+      "profile": "vr",
+      "view_config": "stereo",
+      "blend_mode": "opaque",
+      "session_handle": 65537,
+      "head": {
+        "validity_flags": 196623,
+        "matrix": [
+          [
+            1.0,
+            0.0,
+            -4.371138828673793e-08,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            4.371138828673793e-08,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.7000000476837158,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation": [
+          0.0,
+          1.7000000476837158,
+          0.0
+        ],
+        "kind": "public ordinary potentially filtered device pose, no world/gaze attribution"
+      },
+      "adapter": {
+        "viewing": true,
+        "stopping": false,
+        "shutdown": false,
+        "cleanup_error": null,
+        "calibration_count": 1,
+        "initial_view_count": 1,
+        "initial_view_attempt_count": 1,
+        "output_confirmed": true,
+        "driver_path": "/World/WizardVehicle1/Vehicle/DriverCamera",
+        "subscription_count": 3,
+        "owned_anchor": true,
+        "owned_profile": true,
+        "owned_settings": {
+          "/xr/persistence/enabled": false,
+          "/xr/system/openxr/runtime": "system",
+          "/xr/system/display": "OpenXR",
+          "/xr/profile/vr/alphaBlend/mode": "opaque",
+          "/xr/enableNavigationControls": false,
+          "/xr/profile/vr/adjustForUserHeight": false,
+          "/xr/controllers/visible": false,
+          "/xr/profile/vr/tooltips/visible": false,
+          "/xr/profile/vr/gui/layers": null,
+          "/xr/profile/vr/tools/layout": "",
+          "/xr/profile/vr/scale/value": 1.0,
+          "/xr/scale/factor": 1.0,
+          "/xr/scale/relative": true,
+          "/xr/profile/vr/device/requestQuadviewMode": false,
+          "/xr/profile/vr/device/requestARBlendMode": false,
+          "/xr/profile/vr/device/requestTabletMode": false,
+          "/xr/matteObject/overrideStage": false,
+          "/xr/alphaBlend/overrideStage": false,
+          "/xr/alphaBlend/translucencyAsOpacityOverride": false
+        },
+        "runtime_guard": {
+          "kit_version": "110.3.0+feature.371399.00c488ae.gl",
+          "kit_hash": "00c488ae",
+          "routing": false,
+          "peers": {
+            "omni.usd.schema.render_settings.rtx": {
+              "enabled_id": "omni.usd.schema.render_settings.rtx-1.0.3",
+              "package_id": "omni.usd.schema.render_settings.rtx-1.0.3+00c488ae",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.usd.schema.render_settings.rtx-1.0.3+00c488ae"
+            },
+            "omni.kit.viewport.utility": {
+              "enabled_id": "omni.kit.viewport.utility-2.1.0",
+              "package_id": "omni.kit.viewport.utility-2.1.0+00c488ae",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.kit.viewport.utility-2.1.0+00c488ae"
+            },
+            "omni.kit.xr.core": {
+              "enabled_id": "omni.kit.xr.core-109.1.0",
+              "package_id": "omni.kit.xr.core-109.1.0+00c488ae.wx64.r.cp312",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.kit.xr.core-109.1.0+00c488ae.wx64.r.cp312"
+            },
+            "omni.kit.xr.system.openxr": {
+              "enabled_id": "omni.kit.xr.system.openxr-109.1.0",
+              "package_id": "omni.kit.xr.system.openxr-109.1.0+00c488ae.wx64.r.cp312",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.kit.xr.system.openxr-109.1.0+00c488ae.wx64.r.cp312"
+            },
+            "omni.physx.vehicle": {
+              "enabled_id": "omni.physx.vehicle-110.3.2",
+              "package_id": "omni.physx.vehicle-110.3.2+110.3.0.wx64.r.cp312.u7f4",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.physx.vehicle-110.3.2+110.3.0.wx64.r.cp312.u7f4"
+            }
+          }
+        },
+        "runtime_error": null,
+        "status": "viewing"
+      },
+      "resolved_vr": {
+        "system/display": {
+          "value": "OpenXR",
+          "type": "str"
+        },
+        "matteObject/overrideStage": {
+          "value": false,
+          "type": "bool"
+        },
+        "alphaBlend/overrideStage": {
+          "value": false,
+          "type": "bool"
+        },
+        "alphaBlend/translucencyAsOpacityOverride": {
+          "value": false,
+          "type": "bool"
+        },
+        "disableDisplayOutput": {
+          "value": false,
+          "type": "bool"
+        }
+      },
+      "resolved_runtime": "system",
+      "status": {
+        "status/message": "Running XR",
+        "status/error": null,
+        "status/renderResolution": "2 x [848 x 880] ",
+        "status/outputResolution": "2 x [1680 x 1760] ",
+        "status/fps": 1.1806375980377197
+      },
+      "runtime_env": "D:\\MetaXR\\meta_openxr_simulator.json",
+      "hub_env": "disabled"
+    },
+    "scale": {
+      "utc": "2026-10-04T03:49:44.109350+00:00",
+      "errors": [],
+      "source_contract": "https://docs.omniverse.nvidia.com/xr/omniverse-spatial-docs/latest/development/core-concepts.html",
+      "interpretation": "Ordinary potentially filtered physical descriptors versus virtual-world descriptors. Neither is gaze; no setter, transpose or silent unit conversion.",
+      "source_mpu": {
+        "value": 0.01,
+        "type": "float"
+      },
+      "stage_coordinate_mpu": {
+        "value": 0.01,
+        "type": "float"
+      },
+      "xr_coordinate_mpu": {
+        "value": 0.01,
+        "type": "float"
+      },
+      "scale/relative": {
+        "token": [
+          "profile/persistent/scale/relative",
+          "vr"
+        ],
+        "value": true,
+        "type": "bool",
+        "location": "/xr/scale/relative"
+      },
+      "scale/factor": {
+        "token": [
+          "profile/persistent/scale/factor",
+          "vr"
+        ],
+        "value": 1.0,
+        "type": "float",
+        "location": "/xr/scale/factor"
+      },
+      "physical_to_virtual": [
+        [
+          -100.0,
+          0.0,
+          -4.371138857095502e-06,
+          0.0
+        ],
+        [
+          0.0,
+          100.0,
+          0.0,
+          0.0
+        ],
+        [
+          4.371138857095502e-06,
+          0.0,
+          -100.0,
+          0.0
+        ],
+        [
+          30.0,
+          12.0,
+          -64.0,
+          1.0
+        ]
+      ],
+      "head": {
+        "physical": {
+          "validity_flags": 196623,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              1.0,
+              0.0,
+              -4.371138828673793e-08,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              4.371138828673793e-08,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.7000000476837158,
+              0.0,
+              1.0
+            ]
+          ],
+          "translation": [
+            0.0,
+            1.7000000476837158,
+            0.0
+          ]
+        },
+        "virtual_world": {
+          "validity_flags": 196623,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              -1.0,
+              0.0,
+              -2.8421708795129297e-16,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              2.8421708795129297e-16,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              30.0,
+              182.0,
+              -64.0,
+              1.0
+            ]
+          ],
+          "translation": [
+            30.0,
+            182.0,
+            -64.0
+          ]
+        }
+      },
+      "left_eye": {
+        "physical": {
+          "validity_flags": 15,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              1.0,
+              0.0,
+              -4.371138828673793e-08,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              4.371138828673793e-08,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -0.029999999329447746,
+              1.7000000476837158,
+              1.3113415908705406e-09,
+              1.0
+            ]
+          ],
+          "translation": [
+            -0.029999999329447746,
+            1.7000000476837158,
+            1.3113415908705406e-09
+          ]
+        },
+        "virtual_world": {
+          "validity_flags": 15,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              -1.0,
+              0.0,
+              -2.8421708795129297e-16,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              2.8421708795129297e-16,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              33.0,
+              182.0,
+              -64.0,
+              1.0
+            ]
+          ],
+          "translation": [
+            33.0,
+            182.0,
+            -64.0
+          ]
+        }
+      },
+      "right_eye": {
+        "physical": {
+          "validity_flags": 15,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              1.0,
+              0.0,
+              -4.371138828673793e-08,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              4.371138828673793e-08,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.029999999329447746,
+              1.7000000476837158,
+              -1.3113415908705406e-09,
+              1.0
+            ]
+          ],
+          "translation": [
+            0.029999999329447746,
+            1.7000000476837158,
+            -1.3113415908705406e-09
+          ]
+        },
+        "virtual_world": {
+          "validity_flags": 15,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              -1.0,
+              0.0,
+              -2.8421708795129297e-16,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              2.8421708795129297e-16,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              27.0,
+              182.0,
+              -64.0,
+              1.0
+            ]
+          ],
+          "translation": [
+            27.0,
+            182.0,
+            -64.0
+          ]
+        }
+      },
+      "linear_gain": {
+        "row_norms": [
+          100.0000000000001,
+          100.0,
+          100.0000000000001
+        ],
+        "expected_stage_units_per_physical_metre": 100.0,
+        "raw_residuals": [
+          9.947598300641403e-14,
+          0.0,
+          9.947598300641403e-14
+        ],
+        "acceptance": "Raw representation retained; no invented epsilon/accuracy PASS from these numbers or metadata alone."
+      }
+    },
+    "wall_elapsed": 0.062000000005355105,
+    "actual_simulation_time": 1.60208
+  },
+  {
+    "utc": "2026-10-04T03:49:44.625461+00:00",
+    "trial": {
+      "state": "AUTOMATED_DRIVING",
+      "time_s": 2.134574,
+      "scenario_name": "ego_automation_test",
+      "automation_active": true,
+      "runtime_mode": "PARTICIPANT",
+      "ego_authority_source": "automation",
+      "ego_authority_epoch": 3,
+      "ego_speed_mps": 0.03,
+      "ego_lane": "center",
+      "front_gap_m": null,
+      "front_ttc_s": null,
+      "last_event": "trial_started",
+      "events_fired": [],
+      "participant_id": "QA_TASK0028_MIGRATION",
+      "session_id": "20261004T034853588085Z-e5c675d081ba41ea95fa715c0ca77ed5",
+      "condition_id": "fixed_visual_only",
+      "condition_label": "Fixed visual warning",
+      "decision_provider": "fixed",
+      "trial_number": 2,
+      "logger": {
+        "active": true,
+        "sample_count": 9,
+        "csv_path": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_MIGRATION\\20261004T034853588085Z-e5c675d081ba41ea95fa715c0ca77ed5\\trial_002_fixed_visual_only_ego_automation_test.csv",
+        "last_saved_csv": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_MIGRATION\\20261004T034853588085Z-e5c675d081ba41ea95fa715c0ca77ed5\\trial_001_fixed_visual_only_ego_automation_test.csv",
+        "last_saved_events": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_MIGRATION\\20261004T034853588085Z-e5c675d081ba41ea95fa715c0ca77ed5\\trial_001_fixed_visual_only_ego_automation_test_events.json",
+        "tor_time_s": null,
+        "first_driver_input_time_s": null
+      },
+      "hmi": {
+        "last_warning": null,
+        "history_count": 0,
+        "tactile_backend_connected": false,
+        "audio_last_error": null
+      },
+      "condition": {
+        "active_condition": {
+          "schema": "llm_pda_condition_v1",
+          "software_version": "0.8.0",
+          "condition_id": "fixed_visual_only",
+          "label": "Fixed visual warning",
+          "description": "Example visual-only condition.",
+          "factors": {
+            "delivery": "visual",
+            "message": "fixed"
+          },
+          "extensions": {},
+          "decision": {
+            "provider_id": "fixed",
+            "personalize_delivery": false,
+            "personalize_message": false
+          },
+          "warning": {
+            "enabled": true,
+            "message": {
+              "enabled": true,
+              "text": "TAKE OVER NOW"
+            },
+            "modalities": {
+              "visual_text": {
+                "enabled": true,
+                "duration_s": 4.0
+              },
+              "auditory_tone": {
+                "enabled": false,
+                "frequency_hz": 1000.0,
+                "duration_ms": 500,
+                "intensity": 1.0
+              },
+              "tactile": {
+                "enabled": false,
+                "intensity": 1.0,
+                "duration_ms": 500,
+                "pattern": "single"
+              }
+            }
+          }
+        },
+        "available_provider_ids": [
+          "fixed"
+        ],
+        "last_warning_plan": null
+      }
+    },
+    "actual_physx": {
+      "ret_val": true,
+      "position": [
+        -0.01406079065054655,
+        72.94366455078125,
+        0.8190373778343201
+      ],
+      "rotation_xyzw": [
+        -0.00030252555734477937,
+        -0.00023248742218129337,
+        -2.2031939806765877e-05,
+        0.9999998807907104
+      ],
+      "units": "Raw public global components; declaration does not specify units"
+    },
+    "stage_mpu": 0.01,
+    "iso": {
+      "composed": 100.0,
+      "layer_specs": [
+        {
+          "layer": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+          "has_default": true,
+          "default": 100.0
+        }
+      ]
+    },
+    "loaded_source_layers": [
+      "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda"
+    ],
+    "driver_local": "( (-1, 0, -1.2246467991473532e-16, 0), (0, 1, 0, 0), (1.2246467991473532e-16, 0, -1, 0), (30, 122, -64, 1) )",
+    "driver_usd_world": [
+      [
+        -0.9999999109778919,
+        3.9693685792871826e-05,
+        -0.0004200816822046092,
+        0.0
+      ],
+      [
+        3.992330471755858e-05,
+        0.999999849811178,
+        -0.0005466111518427923,
+        0.0
+      ],
+      [
+        0.00042005992210172405,
+        -0.00054662787423132,
+        -0.9999997623737863,
+        0.0
+      ],
+      [
+        30.017691016876256,
+        194.90747123322038,
+        -63.23503152414669,
+        1.0
+      ]
+    ],
+    "source_edit_target": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+    "native": {
+      "utc": "2026-10-04T03:49:44.626461+00:00",
+      "xr_enabled": true,
+      "display_enabled": true,
+      "viewport_enabled": true,
+      "profile": "vr",
+      "view_config": "stereo",
+      "blend_mode": "opaque",
+      "session_handle": 65537,
+      "head": {
+        "validity_flags": 196623,
+        "matrix": [
+          [
+            1.0,
+            0.0,
+            -4.371138828673793e-08,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            4.371138828673793e-08,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.7000000476837158,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation": [
+          0.0,
+          1.7000000476837158,
+          0.0
+        ],
+        "kind": "public ordinary potentially filtered device pose, no world/gaze attribution"
+      },
+      "adapter": {
+        "viewing": true,
+        "stopping": false,
+        "shutdown": false,
+        "cleanup_error": null,
+        "calibration_count": 1,
+        "initial_view_count": 1,
+        "initial_view_attempt_count": 1,
+        "output_confirmed": true,
+        "driver_path": "/World/WizardVehicle1/Vehicle/DriverCamera",
+        "subscription_count": 3,
+        "owned_anchor": true,
+        "owned_profile": true,
+        "owned_settings": {
+          "/xr/persistence/enabled": false,
+          "/xr/system/openxr/runtime": "system",
+          "/xr/system/display": "OpenXR",
+          "/xr/profile/vr/alphaBlend/mode": "opaque",
+          "/xr/enableNavigationControls": false,
+          "/xr/profile/vr/adjustForUserHeight": false,
+          "/xr/controllers/visible": false,
+          "/xr/profile/vr/tooltips/visible": false,
+          "/xr/profile/vr/gui/layers": null,
+          "/xr/profile/vr/tools/layout": "",
+          "/xr/profile/vr/scale/value": 1.0,
+          "/xr/scale/factor": 1.0,
+          "/xr/scale/relative": true,
+          "/xr/profile/vr/device/requestQuadviewMode": false,
+          "/xr/profile/vr/device/requestARBlendMode": false,
+          "/xr/profile/vr/device/requestTabletMode": false,
+          "/xr/matteObject/overrideStage": false,
+          "/xr/alphaBlend/overrideStage": false,
+          "/xr/alphaBlend/translucencyAsOpacityOverride": false
+        },
+        "runtime_guard": {
+          "kit_version": "110.3.0+feature.371399.00c488ae.gl",
+          "kit_hash": "00c488ae",
+          "routing": false,
+          "peers": {
+            "omni.usd.schema.render_settings.rtx": {
+              "enabled_id": "omni.usd.schema.render_settings.rtx-1.0.3",
+              "package_id": "omni.usd.schema.render_settings.rtx-1.0.3+00c488ae",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.usd.schema.render_settings.rtx-1.0.3+00c488ae"
+            },
+            "omni.kit.viewport.utility": {
+              "enabled_id": "omni.kit.viewport.utility-2.1.0",
+              "package_id": "omni.kit.viewport.utility-2.1.0+00c488ae",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.kit.viewport.utility-2.1.0+00c488ae"
+            },
+            "omni.kit.xr.core": {
+              "enabled_id": "omni.kit.xr.core-109.1.0",
+              "package_id": "omni.kit.xr.core-109.1.0+00c488ae.wx64.r.cp312",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.kit.xr.core-109.1.0+00c488ae.wx64.r.cp312"
+            },
+            "omni.kit.xr.system.openxr": {
+              "enabled_id": "omni.kit.xr.system.openxr-109.1.0",
+              "package_id": "omni.kit.xr.system.openxr-109.1.0+00c488ae.wx64.r.cp312",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.kit.xr.system.openxr-109.1.0+00c488ae.wx64.r.cp312"
+            },
+            "omni.physx.vehicle": {
+              "enabled_id": "omni.physx.vehicle-110.3.2",
+              "package_id": "omni.physx.vehicle-110.3.2+110.3.0.wx64.r.cp312.u7f4",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.physx.vehicle-110.3.2+110.3.0.wx64.r.cp312.u7f4"
+            }
+          }
+        },
+        "runtime_error": null,
+        "status": "viewing"
+      },
+      "resolved_vr": {
+        "system/display": {
+          "value": "OpenXR",
+          "type": "str"
+        },
+        "matteObject/overrideStage": {
+          "value": false,
+          "type": "bool"
+        },
+        "alphaBlend/overrideStage": {
+          "value": false,
+          "type": "bool"
+        },
+        "alphaBlend/translucencyAsOpacityOverride": {
+          "value": false,
+          "type": "bool"
+        },
+        "disableDisplayOutput": {
+          "value": false,
+          "type": "bool"
+        }
+      },
+      "resolved_runtime": "system",
+      "status": {
+        "status/message": "Running XR",
+        "status/error": null,
+        "status/renderResolution": "2 x [848 x 880] ",
+        "status/outputResolution": "2 x [1680 x 1760] ",
+        "status/fps": 1.1806375980377197
+      },
+      "runtime_env": "D:\\MetaXR\\meta_openxr_simulator.json",
+      "hub_env": "disabled"
+    },
+    "scale": {
+      "utc": "2026-10-04T03:49:44.626962+00:00",
+      "errors": [],
+      "source_contract": "https://docs.omniverse.nvidia.com/xr/omniverse-spatial-docs/latest/development/core-concepts.html",
+      "interpretation": "Ordinary potentially filtered physical descriptors versus virtual-world descriptors. Neither is gaze; no setter, transpose or silent unit conversion.",
+      "source_mpu": {
+        "value": 0.01,
+        "type": "float"
+      },
+      "stage_coordinate_mpu": {
+        "value": 0.01,
+        "type": "float"
+      },
+      "xr_coordinate_mpu": {
+        "value": 0.01,
+        "type": "float"
+      },
+      "scale/relative": {
+        "token": [
+          "profile/persistent/scale/relative",
+          "vr"
+        ],
+        "value": true,
+        "type": "bool",
+        "location": "/xr/scale/relative"
+      },
+      "scale/factor": {
+        "token": [
+          "profile/persistent/scale/factor",
+          "vr"
+        ],
+        "value": 1.0,
+        "type": "float",
+        "location": "/xr/scale/factor"
+      },
+      "physical_to_virtual": [
+        [
+          -100.0,
+          0.0,
+          -4.371138857095502e-06,
+          0.0
+        ],
+        [
+          0.0,
+          100.0,
+          0.0,
+          0.0
+        ],
+        [
+          4.371138857095502e-06,
+          0.0,
+          -100.0,
+          0.0
+        ],
+        [
+          30.0,
+          12.0,
+          -64.0,
+          1.0
+        ]
+      ],
+      "head": {
+        "physical": {
+          "validity_flags": 196623,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              1.0,
+              0.0,
+              -4.371138828673793e-08,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              4.371138828673793e-08,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.7000000476837158,
+              0.0,
+              1.0
+            ]
+          ],
+          "translation": [
+            0.0,
+            1.7000000476837158,
+            0.0
+          ]
+        },
+        "virtual_world": {
+          "validity_flags": 196623,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              -1.0,
+              0.0,
+              -2.8421708795129297e-16,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              2.8421708795129297e-16,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              30.0,
+              182.0,
+              -64.0,
+              1.0
+            ]
+          ],
+          "translation": [
+            30.0,
+            182.0,
+            -64.0
+          ]
+        }
+      },
+      "left_eye": {
+        "physical": {
+          "validity_flags": 15,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              1.0,
+              0.0,
+              -4.371138828673793e-08,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              4.371138828673793e-08,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -0.029999999329447746,
+              1.7000000476837158,
+              1.3113415908705406e-09,
+              1.0
+            ]
+          ],
+          "translation": [
+            -0.029999999329447746,
+            1.7000000476837158,
+            1.3113415908705406e-09
+          ]
+        },
+        "virtual_world": {
+          "validity_flags": 15,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              -1.0,
+              0.0,
+              -2.8421708795129297e-16,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              2.8421708795129297e-16,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              33.0,
+              182.0,
+              -64.0,
+              1.0
+            ]
+          ],
+          "translation": [
+            33.0,
+            182.0,
+            -64.0
+          ]
+        }
+      },
+      "right_eye": {
+        "physical": {
+          "validity_flags": 15,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              1.0,
+              0.0,
+              -4.371138828673793e-08,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              4.371138828673793e-08,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.029999999329447746,
+              1.7000000476837158,
+              -1.3113415908705406e-09,
+              1.0
+            ]
+          ],
+          "translation": [
+            0.029999999329447746,
+            1.7000000476837158,
+            -1.3113415908705406e-09
+          ]
+        },
+        "virtual_world": {
+          "validity_flags": 15,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              -1.0,
+              0.0,
+              -2.8421708795129297e-16,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              2.8421708795129297e-16,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              27.0,
+              182.0,
+              -64.0,
+              1.0
+            ]
+          ],
+          "translation": [
+            27.0,
+            182.0,
+            -64.0
+          ]
+        }
+      },
+      "linear_gain": {
+        "row_norms": [
+          100.0000000000001,
+          100.0,
+          100.0000000000001
+        ],
+        "expected_stage_units_per_physical_metre": 100.0,
+        "raw_residuals": [
+          9.947598300641403e-14,
+          0.0,
+          9.947598300641403e-14
+        ],
+        "acceptance": "Raw representation retained; no invented epsilon/accuracy PASS from these numbers or metadata alone."
+      }
+    },
+    "wall_elapsed": 0.5779999999940628,
+    "actual_simulation_time": 2.134574
+  },
+  {
+    "utc": "2026-10-04T03:49:45.158888+00:00",
+    "trial": {
+      "state": "AUTOMATED_DRIVING",
+      "time_s": 2.6568520000000007,
+      "scenario_name": "ego_automation_test",
+      "automation_active": true,
+      "runtime_mode": "PARTICIPANT",
+      "ego_authority_source": "automation",
+      "ego_authority_epoch": 3,
+      "ego_speed_mps": 0.07,
+      "ego_lane": "center",
+      "front_gap_m": null,
+      "front_ttc_s": null,
+      "last_event": "trial_started",
+      "events_fired": [],
+      "participant_id": "QA_TASK0028_MIGRATION",
+      "session_id": "20261004T034853588085Z-e5c675d081ba41ea95fa715c0ca77ed5",
+      "condition_id": "fixed_visual_only",
+      "condition_label": "Fixed visual warning",
+      "decision_provider": "fixed",
+      "trial_number": 2,
+      "logger": {
+        "active": true,
+        "sample_count": 18,
+        "csv_path": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_MIGRATION\\20261004T034853588085Z-e5c675d081ba41ea95fa715c0ca77ed5\\trial_002_fixed_visual_only_ego_automation_test.csv",
+        "last_saved_csv": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_MIGRATION\\20261004T034853588085Z-e5c675d081ba41ea95fa715c0ca77ed5\\trial_001_fixed_visual_only_ego_automation_test.csv",
+        "last_saved_events": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_MIGRATION\\20261004T034853588085Z-e5c675d081ba41ea95fa715c0ca77ed5\\trial_001_fixed_visual_only_ego_automation_test_events.json",
+        "tor_time_s": null,
+        "first_driver_input_time_s": null
+      },
+      "hmi": {
+        "last_warning": null,
+        "history_count": 0,
+        "tactile_backend_connected": false,
+        "audio_last_error": null
+      },
+      "condition": {
+        "active_condition": {
+          "schema": "llm_pda_condition_v1",
+          "software_version": "0.8.0",
+          "condition_id": "fixed_visual_only",
+          "label": "Fixed visual warning",
+          "description": "Example visual-only condition.",
+          "factors": {
+            "delivery": "visual",
+            "message": "fixed"
+          },
+          "extensions": {},
+          "decision": {
+            "provider_id": "fixed",
+            "personalize_delivery": false,
+            "personalize_message": false
+          },
+          "warning": {
+            "enabled": true,
+            "message": {
+              "enabled": true,
+              "text": "TAKE OVER NOW"
+            },
+            "modalities": {
+              "visual_text": {
+                "enabled": true,
+                "duration_s": 4.0
+              },
+              "auditory_tone": {
+                "enabled": false,
+                "frequency_hz": 1000.0,
+                "duration_ms": 500,
+                "intensity": 1.0
+              },
+              "tactile": {
+                "enabled": false,
+                "intensity": 1.0,
+                "duration_ms": 500,
+                "pattern": "single"
+              }
+            }
+          }
+        },
+        "available_provider_ids": [
+          "fixed"
+        ],
+        "last_warning_plan": null
+      }
+    },
+    "actual_physx": {
+      "ret_val": true,
+      "position": [
+        -0.048660147935152054,
+        98.5269546508789,
+        3.01686692237854
+      ],
+      "rotation_xyzw": [
+        -0.0006262285751290619,
+        -0.00022272432397585362,
+        -2.0240956928319065e-06,
+        0.9999997019767761
+      ],
+      "units": "Raw public global components; declaration does not specify units"
+    },
+    "stage_mpu": 0.01,
+    "iso": {
+      "composed": 100.0,
+      "layer_specs": [
+        {
+          "layer": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+          "has_default": true,
+          "default": 100.0
+        }
+      ]
+    },
+    "loaded_source_layers": [
+      "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda"
+    ],
+    "driver_local": "( (-1, 0, -1.2246467991473532e-16, 0), (0, 1, 0, 0), (1.2246467991473532e-16, 0, -1, 0), (30, 122, -64, 1) )",
+    "driver_usd_world": [
+      [
+        -0.999999892904162,
+        3.904686853562727e-06,
+        -0.00046279198128707666,
+        0.0
+      ],
+      [
+        4.50687463824943e-06,
+        0.999999153412791,
+        -0.0013012122768470895,
+        0.0
+      ],
+      [
+        0.0004627865086668337,
+        -0.0013012142232381135,
+        -0.9999990463346415,
+        0.0
+      ],
+      [
+        29.981504814450243,
+        220.44345651634654,
+        -61.12793618137526,
+        1.0
+      ]
+    ],
+    "source_edit_target": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+    "native": {
+      "utc": "2026-10-04T03:49:45.159388+00:00",
+      "xr_enabled": true,
+      "display_enabled": true,
+      "viewport_enabled": true,
+      "profile": "vr",
+      "view_config": "stereo",
+      "blend_mode": "opaque",
+      "session_handle": 65537,
+      "head": {
+        "validity_flags": 196623,
+        "matrix": [
+          [
+            1.0,
+            0.0,
+            -4.371138828673793e-08,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            4.371138828673793e-08,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.7000000476837158,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation": [
+          0.0,
+          1.7000000476837158,
+          0.0
+        ],
+        "kind": "public ordinary potentially filtered device pose, no world/gaze attribution"
+      },
+      "adapter": {
+        "viewing": true,
+        "stopping": false,
+        "shutdown": false,
+        "cleanup_error": null,
+        "calibration_count": 1,
+        "initial_view_count": 1,
+        "initial_view_attempt_count": 1,
+        "output_confirmed": true,
+        "driver_path": "/World/WizardVehicle1/Vehicle/DriverCamera",
+        "subscription_count": 3,
+        "owned_anchor": true,
+        "owned_profile": true,
+        "owned_settings": {
+          "/xr/persistence/enabled": false,
+          "/xr/system/openxr/runtime": "system",
+          "/xr/system/display": "OpenXR",
+          "/xr/profile/vr/alphaBlend/mode": "opaque",
+          "/xr/enableNavigationControls": false,
+          "/xr/profile/vr/adjustForUserHeight": false,
+          "/xr/controllers/visible": false,
+          "/xr/profile/vr/tooltips/visible": false,
+          "/xr/profile/vr/gui/layers": null,
+          "/xr/profile/vr/tools/layout": "",
+          "/xr/profile/vr/scale/value": 1.0,
+          "/xr/scale/factor": 1.0,
+          "/xr/scale/relative": true,
+          "/xr/profile/vr/device/requestQuadviewMode": false,
+          "/xr/profile/vr/device/requestARBlendMode": false,
+          "/xr/profile/vr/device/requestTabletMode": false,
+          "/xr/matteObject/overrideStage": false,
+          "/xr/alphaBlend/overrideStage": false,
+          "/xr/alphaBlend/translucencyAsOpacityOverride": false
+        },
+        "runtime_guard": {
+          "kit_version": "110.3.0+feature.371399.00c488ae.gl",
+          "kit_hash": "00c488ae",
+          "routing": false,
+          "peers": {
+            "omni.usd.schema.render_settings.rtx": {
+              "enabled_id": "omni.usd.schema.render_settings.rtx-1.0.3",
+              "package_id": "omni.usd.schema.render_settings.rtx-1.0.3+00c488ae",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.usd.schema.render_settings.rtx-1.0.3+00c488ae"
+            },
+            "omni.kit.viewport.utility": {
+              "enabled_id": "omni.kit.viewport.utility-2.1.0",
+              "package_id": "omni.kit.viewport.utility-2.1.0+00c488ae",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.kit.viewport.utility-2.1.0+00c488ae"
+            },
+            "omni.kit.xr.core": {
+              "enabled_id": "omni.kit.xr.core-109.1.0",
+              "package_id": "omni.kit.xr.core-109.1.0+00c488ae.wx64.r.cp312",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.kit.xr.core-109.1.0+00c488ae.wx64.r.cp312"
+            },
+            "omni.kit.xr.system.openxr": {
+              "enabled_id": "omni.kit.xr.system.openxr-109.1.0",
+              "package_id": "omni.kit.xr.system.openxr-109.1.0+00c488ae.wx64.r.cp312",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.kit.xr.system.openxr-109.1.0+00c488ae.wx64.r.cp312"
+            },
+            "omni.physx.vehicle": {
+              "enabled_id": "omni.physx.vehicle-110.3.2",
+              "package_id": "omni.physx.vehicle-110.3.2+110.3.0.wx64.r.cp312.u7f4",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.physx.vehicle-110.3.2+110.3.0.wx64.r.cp312.u7f4"
+            }
+          }
+        },
+        "runtime_error": null,
+        "status": "viewing"
+      },
+      "resolved_vr": {
+        "system/display": {
+          "value": "OpenXR",
+          "type": "str"
+        },
+        "matteObject/overrideStage": {
+          "value": false,
+          "type": "bool"
+        },
+        "alphaBlend/overrideStage": {
+          "value": false,
+          "type": "bool"
+        },
+        "alphaBlend/translucencyAsOpacityOverride": {
+          "value": false,
+          "type": "bool"
+        },
+        "disableDisplayOutput": {
+          "value": false,
+          "type": "bool"
+        }
+      },
+      "resolved_runtime": "system",
+      "status": {
+        "status/message": "Running XR",
+        "status/error": null,
+        "status/renderResolution": "2 x [848 x 880] ",
+        "status/outputResolution": "2 x [1680 x 1760] ",
+        "status/fps": 16.144350051879883
+      },
+      "runtime_env": "D:\\MetaXR\\meta_openxr_simulator.json",
+      "hub_env": "disabled"
+    },
+    "scale": {
+      "utc": "2026-10-04T03:49:45.159888+00:00",
+      "errors": [],
+      "source_contract": "https://docs.omniverse.nvidia.com/xr/omniverse-spatial-docs/latest/development/core-concepts.html",
+      "interpretation": "Ordinary potentially filtered physical descriptors versus virtual-world descriptors. Neither is gaze; no setter, transpose or silent unit conversion.",
+      "source_mpu": {
+        "value": 0.01,
+        "type": "float"
+      },
+      "stage_coordinate_mpu": {
+        "value": 0.01,
+        "type": "float"
+      },
+      "xr_coordinate_mpu": {
+        "value": 0.01,
+        "type": "float"
+      },
+      "scale/relative": {
+        "token": [
+          "profile/persistent/scale/relative",
+          "vr"
+        ],
+        "value": true,
+        "type": "bool",
+        "location": "/xr/scale/relative"
+      },
+      "scale/factor": {
+        "token": [
+          "profile/persistent/scale/factor",
+          "vr"
+        ],
+        "value": 1.0,
+        "type": "float",
+        "location": "/xr/scale/factor"
+      },
+      "physical_to_virtual": [
+        [
+          -100.0,
+          0.0,
+          -4.371138857095502e-06,
+          0.0
+        ],
+        [
+          0.0,
+          100.0,
+          0.0,
+          0.0
+        ],
+        [
+          4.371138857095502e-06,
+          0.0,
+          -100.0,
+          0.0
+        ],
+        [
+          30.0,
+          12.0,
+          -64.0,
+          1.0
+        ]
+      ],
+      "head": {
+        "physical": {
+          "validity_flags": 196623,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              1.0,
+              0.0,
+              -4.371138828673793e-08,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              4.371138828673793e-08,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.7000000476837158,
+              0.0,
+              1.0
+            ]
+          ],
+          "translation": [
+            0.0,
+            1.7000000476837158,
+            0.0
+          ]
+        },
+        "virtual_world": {
+          "validity_flags": 196623,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              -1.0,
+              0.0,
+              -2.8421708795129297e-16,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              2.8421708795129297e-16,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              30.0,
+              182.0,
+              -64.0,
+              1.0
+            ]
+          ],
+          "translation": [
+            30.0,
+            182.0,
+            -64.0
+          ]
+        }
+      },
+      "left_eye": {
+        "physical": {
+          "validity_flags": 15,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              1.0,
+              0.0,
+              -4.371138828673793e-08,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              4.371138828673793e-08,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -0.029999999329447746,
+              1.7000000476837158,
+              1.3113415908705406e-09,
+              1.0
+            ]
+          ],
+          "translation": [
+            -0.029999999329447746,
+            1.7000000476837158,
+            1.3113415908705406e-09
+          ]
+        },
+        "virtual_world": {
+          "validity_flags": 15,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              -1.0,
+              0.0,
+              -2.8421708795129297e-16,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              2.8421708795129297e-16,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              33.0,
+              182.0,
+              -64.0,
+              1.0
+            ]
+          ],
+          "translation": [
+            33.0,
+            182.0,
+            -64.0
+          ]
+        }
+      },
+      "right_eye": {
+        "physical": {
+          "validity_flags": 15,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              1.0,
+              0.0,
+              -4.371138828673793e-08,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              4.371138828673793e-08,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.029999999329447746,
+              1.7000000476837158,
+              -1.3113415908705406e-09,
+              1.0
+            ]
+          ],
+          "translation": [
+            0.029999999329447746,
+            1.7000000476837158,
+            -1.3113415908705406e-09
+          ]
+        },
+        "virtual_world": {
+          "validity_flags": 15,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              -1.0,
+              0.0,
+              -2.8421708795129297e-16,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              2.8421708795129297e-16,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              27.0,
+              182.0,
+              -64.0,
+              1.0
+            ]
+          ],
+          "translation": [
+            27.0,
+            182.0,
+            -64.0
+          ]
+        }
+      },
+      "linear_gain": {
+        "row_norms": [
+          100.0000000000001,
+          100.0,
+          100.0000000000001
+        ],
+        "expected_stage_units_per_physical_metre": 100.0,
+        "raw_residuals": [
+          9.947598300641403e-14,
+          0.0,
+          9.947598300641403e-14
+        ],
+        "acceptance": "Raw representation retained; no invented epsilon/accuracy PASS from these numbers or metadata alone."
+      }
+    },
+    "wall_elapsed": 1.125,
+    "actual_simulation_time": 2.6568520000000007
+  },
+  {
+    "utc": "2026-10-04T03:49:45.703602+00:00",
+    "trial": {
+      "state": "AUTOMATED_DRIVING",
+      "time_s": 3.1999210000000002,
+      "scenario_name": "ego_automation_test",
+      "automation_active": true,
+      "runtime_mode": "PARTICIPANT",
+      "ego_authority_source": "automation",
+      "ego_authority_epoch": 3,
+      "ego_speed_mps": 0.13,
+      "ego_lane": "center",
+      "front_gap_m": null,
+      "front_ttc_s": null,
+      "last_event": "trial_started",
+      "events_fired": [],
+      "participant_id": "QA_TASK0028_MIGRATION",
+      "session_id": "20261004T034853588085Z-e5c675d081ba41ea95fa715c0ca77ed5",
+      "condition_id": "fixed_visual_only",
+      "condition_label": "Fixed visual warning",
+      "decision_provider": "fixed",
+      "trial_number": 2,
+      "logger": {
+        "active": true,
+        "sample_count": 26,
+        "csv_path": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_MIGRATION\\20261004T034853588085Z-e5c675d081ba41ea95fa715c0ca77ed5\\trial_002_fixed_visual_only_ego_automation_test.csv",
+        "last_saved_csv": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_MIGRATION\\20261004T034853588085Z-e5c675d081ba41ea95fa715c0ca77ed5\\trial_001_fixed_visual_only_ego_automation_test.csv",
+        "last_saved_events": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_MIGRATION\\20261004T034853588085Z-e5c675d081ba41ea95fa715c0ca77ed5\\trial_001_fixed_visual_only_ego_automation_test_events.json",
+        "tor_time_s": null,
+        "first_driver_input_time_s": null
+      },
+      "hmi": {
+        "last_warning": null,
+        "history_count": 0,
+        "tactile_backend_connected": false,
+        "audio_last_error": null
+      },
+      "condition": {
+        "active_condition": {
+          "schema": "llm_pda_condition_v1",
+          "software_version": "0.8.0",
+          "condition_id": "fixed_visual_only",
+          "label": "Fixed visual warning",
+          "description": "Example visual-only condition.",
+          "factors": {
+            "delivery": "visual",
+            "message": "fixed"
+          },
+          "extensions": {},
+          "decision": {
+            "provider_id": "fixed",
+            "personalize_delivery": false,
+            "personalize_message": false
+          },
+          "warning": {
+            "enabled": true,
+            "message": {
+              "enabled": true,
+              "text": "TAKE OVER NOW"
+            },
+            "modalities": {
+              "visual_text": {
+                "enabled": true,
+                "duration_s": 4.0
+              },
+              "auditory_tone": {
+                "enabled": false,
+                "frequency_hz": 1000.0,
+                "duration_ms": 500,
+                "intensity": 1.0
+              },
+              "tactile": {
+                "enabled": false,
+                "intensity": 1.0,
+                "duration_ms": 500,
+                "pattern": "single"
+              }
+            }
+          }
+        },
+        "available_provider_ids": [
+          "fixed"
+        ],
+        "last_warning_plan": null
+      }
+    },
+    "actual_physx": {
+      "ret_val": true,
+      "position": [
+        -0.053441792726516724,
+        109.71665954589844,
+        8.498863220214844
+      ],
+      "rotation_xyzw": [
+        -0.0010956003097817302,
+        -0.00020899467926938087,
+        2.2759619241696782e-05,
+        0.9999993443489075
+      ],
+      "units": "Raw public global components; declaration does not specify units"
+    },
+    "stage_mpu": 0.01,
+    "iso": {
+      "composed": 100.0,
+      "layer_specs": [
+        {
+          "layer": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+          "has_default": true,
+          "default": 100.0
+        }
+      ]
+    },
+    "loaded_source_layers": [
+      "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda"
+    ],
+    "driver_local": "( (-1, 0, -1.2246467991473532e-16, 0), (0, 1, 0, 0), (1.2246467991473532e-16, 0, -1, 0), (30, 122, -64, 1) )",
+    "driver_usd_world": [
+      [
+        -0.9999999153313158,
+        -4.498845982930864e-05,
+        -0.00040903960639296447,
+        0.0
+      ],
+      [
+        -4.411115687961947e-05,
+        0.9999976994912598,
+        -0.0021445433998755533,
+        0.0
+      ],
+      [
+        0.0004091351450983724,
+        -0.0021445251750896377,
+        -0.9999976168072634,
+        0.0
+      ],
+      [
+        29.967358755359935,
+        231.58047892642128,
+        -55.750347362043044,
+        1.0
+      ]
+    ],
+    "source_edit_target": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+    "native": {
+      "utc": "2026-10-04T03:49:45.704103+00:00",
+      "xr_enabled": true,
+      "display_enabled": true,
+      "viewport_enabled": true,
+      "profile": "vr",
+      "view_config": "stereo",
+      "blend_mode": "opaque",
+      "session_handle": 65537,
+      "head": {
+        "validity_flags": 196623,
+        "matrix": [
+          [
+            1.0,
+            0.0,
+            -4.371138828673793e-08,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            4.371138828673793e-08,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.7000000476837158,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation": [
+          0.0,
+          1.7000000476837158,
+          0.0
+        ],
+        "kind": "public ordinary potentially filtered device pose, no world/gaze attribution"
+      },
+      "adapter": {
+        "viewing": true,
+        "stopping": false,
+        "shutdown": false,
+        "cleanup_error": null,
+        "calibration_count": 1,
+        "initial_view_count": 1,
+        "initial_view_attempt_count": 1,
+        "output_confirmed": true,
+        "driver_path": "/World/WizardVehicle1/Vehicle/DriverCamera",
+        "subscription_count": 3,
+        "owned_anchor": true,
+        "owned_profile": true,
+        "owned_settings": {
+          "/xr/persistence/enabled": false,
+          "/xr/system/openxr/runtime": "system",
+          "/xr/system/display": "OpenXR",
+          "/xr/profile/vr/alphaBlend/mode": "opaque",
+          "/xr/enableNavigationControls": false,
+          "/xr/profile/vr/adjustForUserHeight": false,
+          "/xr/controllers/visible": false,
+          "/xr/profile/vr/tooltips/visible": false,
+          "/xr/profile/vr/gui/layers": null,
+          "/xr/profile/vr/tools/layout": "",
+          "/xr/profile/vr/scale/value": 1.0,
+          "/xr/scale/factor": 1.0,
+          "/xr/scale/relative": true,
+          "/xr/profile/vr/device/requestQuadviewMode": false,
+          "/xr/profile/vr/device/requestARBlendMode": false,
+          "/xr/profile/vr/device/requestTabletMode": false,
+          "/xr/matteObject/overrideStage": false,
+          "/xr/alphaBlend/overrideStage": false,
+          "/xr/alphaBlend/translucencyAsOpacityOverride": false
+        },
+        "runtime_guard": {
+          "kit_version": "110.3.0+feature.371399.00c488ae.gl",
+          "kit_hash": "00c488ae",
+          "routing": false,
+          "peers": {
+            "omni.usd.schema.render_settings.rtx": {
+              "enabled_id": "omni.usd.schema.render_settings.rtx-1.0.3",
+              "package_id": "omni.usd.schema.render_settings.rtx-1.0.3+00c488ae",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.usd.schema.render_settings.rtx-1.0.3+00c488ae"
+            },
+            "omni.kit.viewport.utility": {
+              "enabled_id": "omni.kit.viewport.utility-2.1.0",
+              "package_id": "omni.kit.viewport.utility-2.1.0+00c488ae",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.kit.viewport.utility-2.1.0+00c488ae"
+            },
+            "omni.kit.xr.core": {
+              "enabled_id": "omni.kit.xr.core-109.1.0",
+              "package_id": "omni.kit.xr.core-109.1.0+00c488ae.wx64.r.cp312",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.kit.xr.core-109.1.0+00c488ae.wx64.r.cp312"
+            },
+            "omni.kit.xr.system.openxr": {
+              "enabled_id": "omni.kit.xr.system.openxr-109.1.0",
+              "package_id": "omni.kit.xr.system.openxr-109.1.0+00c488ae.wx64.r.cp312",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.kit.xr.system.openxr-109.1.0+00c488ae.wx64.r.cp312"
+            },
+            "omni.physx.vehicle": {
+              "enabled_id": "omni.physx.vehicle-110.3.2",
+              "package_id": "omni.physx.vehicle-110.3.2+110.3.0.wx64.r.cp312.u7f4",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.physx.vehicle-110.3.2+110.3.0.wx64.r.cp312.u7f4"
+            }
+          }
+        },
+        "runtime_error": null,
+        "status": "viewing"
+      },
+      "resolved_vr": {
+        "system/display": {
+          "value": "OpenXR",
+          "type": "str"
+        },
+        "matteObject/overrideStage": {
+          "value": false,
+          "type": "bool"
+        },
+        "alphaBlend/overrideStage": {
+          "value": false,
+          "type": "bool"
+        },
+        "alphaBlend/translucencyAsOpacityOverride": {
+          "value": false,
+          "type": "bool"
+        },
+        "disableDisplayOutput": {
+          "value": false,
+          "type": "bool"
+        }
+      },
+      "resolved_runtime": "system",
+      "status": {
+        "status/message": "Running XR",
+        "status/error": null,
+        "status/renderResolution": "2 x [848 x 880] ",
+        "status/outputResolution": "2 x [1680 x 1760] ",
+        "status/fps": 16.144350051879883
+      },
+      "runtime_env": "D:\\MetaXR\\meta_openxr_simulator.json",
+      "hub_env": "disabled"
+    },
+    "scale": {
+      "utc": "2026-10-04T03:49:45.704603+00:00",
+      "errors": [],
+      "source_contract": "https://docs.omniverse.nvidia.com/xr/omniverse-spatial-docs/latest/development/core-concepts.html",
+      "interpretation": "Ordinary potentially filtered physical descriptors versus virtual-world descriptors. Neither is gaze; no setter, transpose or silent unit conversion.",
+      "source_mpu": {
+        "value": 0.01,
+        "type": "float"
+      },
+      "stage_coordinate_mpu": {
+        "value": 0.01,
+        "type": "float"
+      },
+      "xr_coordinate_mpu": {
+        "value": 0.01,
+        "type": "float"
+      },
+      "scale/relative": {
+        "token": [
+          "profile/persistent/scale/relative",
+          "vr"
+        ],
+        "value": true,
+        "type": "bool",
+        "location": "/xr/scale/relative"
+      },
+      "scale/factor": {
+        "token": [
+          "profile/persistent/scale/factor",
+          "vr"
+        ],
+        "value": 1.0,
+        "type": "float",
+        "location": "/xr/scale/factor"
+      },
+      "physical_to_virtual": [
+        [
+          -100.0,
+          0.0,
+          -4.371138857095502e-06,
+          0.0
+        ],
+        [
+          0.0,
+          100.0,
+          0.0,
+          0.0
+        ],
+        [
+          4.371138857095502e-06,
+          0.0,
+          -100.0,
+          0.0
+        ],
+        [
+          30.0,
+          12.0,
+          -64.0,
+          1.0
+        ]
+      ],
+      "head": {
+        "physical": {
+          "validity_flags": 196623,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              1.0,
+              0.0,
+              -4.371138828673793e-08,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              4.371138828673793e-08,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.7000000476837158,
+              0.0,
+              1.0
+            ]
+          ],
+          "translation": [
+            0.0,
+            1.7000000476837158,
+            0.0
+          ]
+        },
+        "virtual_world": {
+          "validity_flags": 196623,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              -1.0,
+              0.0,
+              -2.8421708795129297e-16,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              2.8421708795129297e-16,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              30.0,
+              182.0,
+              -64.0,
+              1.0
+            ]
+          ],
+          "translation": [
+            30.0,
+            182.0,
+            -64.0
+          ]
+        }
+      },
+      "left_eye": {
+        "physical": {
+          "validity_flags": 15,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              1.0,
+              0.0,
+              -4.371138828673793e-08,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              4.371138828673793e-08,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -0.029999999329447746,
+              1.7000000476837158,
+              1.3113415908705406e-09,
+              1.0
+            ]
+          ],
+          "translation": [
+            -0.029999999329447746,
+            1.7000000476837158,
+            1.3113415908705406e-09
+          ]
+        },
+        "virtual_world": {
+          "validity_flags": 15,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              -1.0,
+              0.0,
+              -2.8421708795129297e-16,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              2.8421708795129297e-16,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              33.0,
+              182.0,
+              -64.0,
+              1.0
+            ]
+          ],
+          "translation": [
+            33.0,
+            182.0,
+            -64.0
+          ]
+        }
+      },
+      "right_eye": {
+        "physical": {
+          "validity_flags": 15,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              1.0,
+              0.0,
+              -4.371138828673793e-08,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              4.371138828673793e-08,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.029999999329447746,
+              1.7000000476837158,
+              -1.3113415908705406e-09,
+              1.0
+            ]
+          ],
+          "translation": [
+            0.029999999329447746,
+            1.7000000476837158,
+            -1.3113415908705406e-09
+          ]
+        },
+        "virtual_world": {
+          "validity_flags": 15,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              -1.0,
+              0.0,
+              -2.8421708795129297e-16,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              2.8421708795129297e-16,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              27.0,
+              182.0,
+              -64.0,
+              1.0
+            ]
+          ],
+          "translation": [
+            27.0,
+            182.0,
+            -64.0
+          ]
+        }
+      },
+      "linear_gain": {
+        "row_norms": [
+          100.0000000000001,
+          100.0,
+          100.0000000000001
+        ],
+        "expected_stage_units_per_physical_metre": 100.0,
+        "raw_residuals": [
+          9.947598300641403e-14,
+          0.0,
+          9.947598300641403e-14
+        ],
+        "acceptance": "Raw representation retained; no invented epsilon/accuracy PASS from these numbers or metadata alone."
+      }
+    },
+    "wall_elapsed": 1.6560000000026776,
+    "actual_simulation_time": 3.1999210000000002
+  },
+  {
+    "utc": "2026-10-04T03:49:46.247979+00:00",
+    "trial": {
+      "state": "AUTOMATED_DRIVING",
+      "time_s": 3.74478,
+      "scenario_name": "ego_automation_test",
+      "automation_active": true,
+      "runtime_mode": "PARTICIPANT",
+      "ego_authority_source": "automation",
+      "ego_authority_epoch": 3,
+      "ego_speed_mps": 0.21,
+      "ego_lane": "center",
+      "front_gap_m": null,
+      "front_ttc_s": null,
+      "last_event": "trial_started",
+      "events_fired": [],
+      "participant_id": "QA_TASK0028_MIGRATION",
+      "session_id": "20261004T034853588085Z-e5c675d081ba41ea95fa715c0ca77ed5",
+      "condition_id": "fixed_visual_only",
+      "condition_label": "Fixed visual warning",
+      "decision_provider": "fixed",
+      "trial_number": 2,
+      "logger": {
+        "active": true,
+        "sample_count": 34,
+        "csv_path": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_MIGRATION\\20261004T034853588085Z-e5c675d081ba41ea95fa715c0ca77ed5\\trial_002_fixed_visual_only_ego_automation_test.csv",
+        "last_saved_csv": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_MIGRATION\\20261004T034853588085Z-e5c675d081ba41ea95fa715c0ca77ed5\\trial_001_fixed_visual_only_ego_automation_test.csv",
+        "last_saved_events": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_MIGRATION\\20261004T034853588085Z-e5c675d081ba41ea95fa715c0ca77ed5\\trial_001_fixed_visual_only_ego_automation_test_events.json",
+        "tor_time_s": null,
+        "first_driver_input_time_s": null
+      },
+      "hmi": {
+        "last_warning": null,
+        "history_count": 0,
+        "tactile_backend_connected": false,
+        "audio_last_error": null
+      },
+      "condition": {
+        "active_condition": {
+          "schema": "llm_pda_condition_v1",
+          "software_version": "0.8.0",
+          "condition_id": "fixed_visual_only",
+          "label": "Fixed visual warning",
+          "description": "Example visual-only condition.",
+          "factors": {
+            "delivery": "visual",
+            "message": "fixed"
+          },
+          "extensions": {},
+          "decision": {
+            "provider_id": "fixed",
+            "personalize_delivery": false,
+            "personalize_message": false
+          },
+          "warning": {
+            "enabled": true,
+            "message": {
+              "enabled": true,
+              "text": "TAKE OVER NOW"
+            },
+            "modalities": {
+              "visual_text": {
+                "enabled": true,
+                "duration_s": 4.0
+              },
+              "auditory_tone": {
+                "enabled": false,
+                "frequency_hz": 1000.0,
+                "duration_ms": 500,
+                "intensity": 1.0
+              },
+              "tactile": {
+                "enabled": false,
+                "intensity": 1.0,
+                "duration_ms": 500,
+                "pattern": "single"
+              }
+            }
+          }
+        },
+        "available_provider_ids": [
+          "fixed"
+        ],
+        "last_warning_plan": null
+      }
+    },
+    "actual_physx": {
+      "ret_val": true,
+      "position": [
+        -0.05573403835296631,
+        107.35755920410156,
+        17.517526626586914
+      ],
+      "rotation_xyzw": [
+        -0.0014061409747228026,
+        -0.00022282083227764815,
+        8.337775398103986e-06,
+        0.9999989867210388
+      ],
+      "units": "Raw public global components; declaration does not specify units"
+    },
+    "stage_mpu": 0.01,
+    "iso": {
+      "composed": 100.0,
+      "layer_specs": [
+        {
+          "layer": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+          "has_default": true,
+          "default": 100.0
+        }
+      ]
+    },
+    "loaded_source_layers": [
+      "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda"
+    ],
+    "driver_local": "( (-1, 0, -1.2246467991473532e-16, 0), (0, 1, 0, 0), (1.2246467991473532e-16, 0, -1, 0), (30, 122, -64, 1) )",
+    "driver_usd_world": [
+      [
+        -0.9999999005820542,
+        -1.7300425492130187e-05,
+        -0.0004455744347147665,
+        0.0
+      ],
+      [
+        -1.6047399209974926e-05,
+        0.9999960461651445,
+        -0.0028120093454901147,
+        0.0
+      ],
+      [
+        0.00044562132194520064,
+        -0.0028120019156150904,
+        -0.9999959470252187,
+        0.0
+      ],
+      [
+        29.97082496100953,
+        229.17762772641458,
+        -46.811911890135434,
+        1.0
+      ]
+    ],
+    "source_edit_target": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+    "native": {
+      "utc": "2026-10-04T03:49:46.248479+00:00",
+      "xr_enabled": true,
+      "display_enabled": true,
+      "viewport_enabled": true,
+      "profile": "vr",
+      "view_config": "stereo",
+      "blend_mode": "opaque",
+      "session_handle": 65537,
+      "head": {
+        "validity_flags": 196623,
+        "matrix": [
+          [
+            1.0,
+            0.0,
+            -4.371138828673793e-08,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            4.371138828673793e-08,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.7000000476837158,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation": [
+          0.0,
+          1.7000000476837158,
+          0.0
+        ],
+        "kind": "public ordinary potentially filtered device pose, no world/gaze attribution"
+      },
+      "adapter": {
+        "viewing": true,
+        "stopping": false,
+        "shutdown": false,
+        "cleanup_error": null,
+        "calibration_count": 1,
+        "initial_view_count": 1,
+        "initial_view_attempt_count": 1,
+        "output_confirmed": true,
+        "driver_path": "/World/WizardVehicle1/Vehicle/DriverCamera",
+        "subscription_count": 3,
+        "owned_anchor": true,
+        "owned_profile": true,
+        "owned_settings": {
+          "/xr/persistence/enabled": false,
+          "/xr/system/openxr/runtime": "system",
+          "/xr/system/display": "OpenXR",
+          "/xr/profile/vr/alphaBlend/mode": "opaque",
+          "/xr/enableNavigationControls": false,
+          "/xr/profile/vr/adjustForUserHeight": false,
+          "/xr/controllers/visible": false,
+          "/xr/profile/vr/tooltips/visible": false,
+          "/xr/profile/vr/gui/layers": null,
+          "/xr/profile/vr/tools/layout": "",
+          "/xr/profile/vr/scale/value": 1.0,
+          "/xr/scale/factor": 1.0,
+          "/xr/scale/relative": true,
+          "/xr/profile/vr/device/requestQuadviewMode": false,
+          "/xr/profile/vr/device/requestARBlendMode": false,
+          "/xr/profile/vr/device/requestTabletMode": false,
+          "/xr/matteObject/overrideStage": false,
+          "/xr/alphaBlend/overrideStage": false,
+          "/xr/alphaBlend/translucencyAsOpacityOverride": false
+        },
+        "runtime_guard": {
+          "kit_version": "110.3.0+feature.371399.00c488ae.gl",
+          "kit_hash": "00c488ae",
+          "routing": false,
+          "peers": {
+            "omni.usd.schema.render_settings.rtx": {
+              "enabled_id": "omni.usd.schema.render_settings.rtx-1.0.3",
+              "package_id": "omni.usd.schema.render_settings.rtx-1.0.3+00c488ae",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.usd.schema.render_settings.rtx-1.0.3+00c488ae"
+            },
+            "omni.kit.viewport.utility": {
+              "enabled_id": "omni.kit.viewport.utility-2.1.0",
+              "package_id": "omni.kit.viewport.utility-2.1.0+00c488ae",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.kit.viewport.utility-2.1.0+00c488ae"
+            },
+            "omni.kit.xr.core": {
+              "enabled_id": "omni.kit.xr.core-109.1.0",
+              "package_id": "omni.kit.xr.core-109.1.0+00c488ae.wx64.r.cp312",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.kit.xr.core-109.1.0+00c488ae.wx64.r.cp312"
+            },
+            "omni.kit.xr.system.openxr": {
+              "enabled_id": "omni.kit.xr.system.openxr-109.1.0",
+              "package_id": "omni.kit.xr.system.openxr-109.1.0+00c488ae.wx64.r.cp312",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.kit.xr.system.openxr-109.1.0+00c488ae.wx64.r.cp312"
+            },
+            "omni.physx.vehicle": {
+              "enabled_id": "omni.physx.vehicle-110.3.2",
+              "package_id": "omni.physx.vehicle-110.3.2+110.3.0.wx64.r.cp312.u7f4",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.physx.vehicle-110.3.2+110.3.0.wx64.r.cp312.u7f4"
+            }
+          }
+        },
+        "runtime_error": null,
+        "status": "viewing"
+      },
+      "resolved_vr": {
+        "system/display": {
+          "value": "OpenXR",
+          "type": "str"
+        },
+        "matteObject/overrideStage": {
+          "value": false,
+          "type": "bool"
+        },
+        "alphaBlend/overrideStage": {
+          "value": false,
+          "type": "bool"
+        },
+        "alphaBlend/translucencyAsOpacityOverride": {
+          "value": false,
+          "type": "bool"
+        },
+        "disableDisplayOutput": {
+          "value": false,
+          "type": "bool"
+        }
+      },
+      "resolved_runtime": "system",
+      "status": {
+        "status/message": "Running XR",
+        "status/error": null,
+        "status/renderResolution": "2 x [848 x 880] ",
+        "status/outputResolution": "2 x [1680 x 1760] ",
+        "status/fps": 14.677103996276855
+      },
+      "runtime_env": "D:\\MetaXR\\meta_openxr_simulator.json",
+      "hub_env": "disabled"
+    },
+    "scale": {
+      "utc": "2026-10-04T03:49:46.248979+00:00",
+      "errors": [],
+      "source_contract": "https://docs.omniverse.nvidia.com/xr/omniverse-spatial-docs/latest/development/core-concepts.html",
+      "interpretation": "Ordinary potentially filtered physical descriptors versus virtual-world descriptors. Neither is gaze; no setter, transpose or silent unit conversion.",
+      "source_mpu": {
+        "value": 0.01,
+        "type": "float"
+      },
+      "stage_coordinate_mpu": {
+        "value": 0.01,
+        "type": "float"
+      },
+      "xr_coordinate_mpu": {
+        "value": 0.01,
+        "type": "float"
+      },
+      "scale/relative": {
+        "token": [
+          "profile/persistent/scale/relative",
+          "vr"
+        ],
+        "value": true,
+        "type": "bool",
+        "location": "/xr/scale/relative"
+      },
+      "scale/factor": {
+        "token": [
+          "profile/persistent/scale/factor",
+          "vr"
+        ],
+        "value": 1.0,
+        "type": "float",
+        "location": "/xr/scale/factor"
+      },
+      "physical_to_virtual": [
+        [
+          -100.0,
+          0.0,
+          -4.371138857095502e-06,
+          0.0
+        ],
+        [
+          0.0,
+          100.0,
+          0.0,
+          0.0
+        ],
+        [
+          4.371138857095502e-06,
+          0.0,
+          -100.0,
+          0.0
+        ],
+        [
+          30.0,
+          12.0,
+          -64.0,
+          1.0
+        ]
+      ],
+      "head": {
+        "physical": {
+          "validity_flags": 196623,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              1.0,
+              0.0,
+              -4.371138828673793e-08,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              4.371138828673793e-08,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.7000000476837158,
+              0.0,
+              1.0
+            ]
+          ],
+          "translation": [
+            0.0,
+            1.7000000476837158,
+            0.0
+          ]
+        },
+        "virtual_world": {
+          "validity_flags": 196623,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              -1.0,
+              0.0,
+              -2.8421708795129297e-16,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              2.8421708795129297e-16,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              30.0,
+              182.0,
+              -64.0,
+              1.0
+            ]
+          ],
+          "translation": [
+            30.0,
+            182.0,
+            -64.0
+          ]
+        }
+      },
+      "left_eye": {
+        "physical": {
+          "validity_flags": 15,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              1.0,
+              0.0,
+              -4.371138828673793e-08,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              4.371138828673793e-08,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -0.029999999329447746,
+              1.7000000476837158,
+              1.3113415908705406e-09,
+              1.0
+            ]
+          ],
+          "translation": [
+            -0.029999999329447746,
+            1.7000000476837158,
+            1.3113415908705406e-09
+          ]
+        },
+        "virtual_world": {
+          "validity_flags": 15,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              -1.0,
+              0.0,
+              -2.8421708795129297e-16,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              2.8421708795129297e-16,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              33.0,
+              182.0,
+              -64.0,
+              1.0
+            ]
+          ],
+          "translation": [
+            33.0,
+            182.0,
+            -64.0
+          ]
+        }
+      },
+      "right_eye": {
+        "physical": {
+          "validity_flags": 15,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              1.0,
+              0.0,
+              -4.371138828673793e-08,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              4.371138828673793e-08,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.029999999329447746,
+              1.7000000476837158,
+              -1.3113415908705406e-09,
+              1.0
+            ]
+          ],
+          "translation": [
+            0.029999999329447746,
+            1.7000000476837158,
+            -1.3113415908705406e-09
+          ]
+        },
+        "virtual_world": {
+          "validity_flags": 15,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              -1.0,
+              0.0,
+              -2.8421708795129297e-16,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              2.8421708795129297e-16,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              27.0,
+              182.0,
+              -64.0,
+              1.0
+            ]
+          ],
+          "translation": [
+            27.0,
+            182.0,
+            -64.0
+          ]
+        }
+      },
+      "linear_gain": {
+        "row_norms": [
+          100.0000000000001,
+          100.0,
+          100.0000000000001
+        ],
+        "expected_stage_units_per_physical_metre": 100.0,
+        "raw_residuals": [
+          9.947598300641403e-14,
+          0.0,
+          9.947598300641403e-14
+        ],
+        "acceptance": "Raw representation retained; no invented epsilon/accuracy PASS from these numbers or metadata alone."
+      }
+    },
+    "wall_elapsed": 2.202999999994063,
+    "actual_simulation_time": 3.74478
+  },
+  {
+    "utc": "2026-10-04T03:49:46.781220+00:00",
+    "trial": {
+      "state": "AUTOMATED_DRIVING",
+      "time_s": 4.277620000000001,
+      "scenario_name": "ego_automation_test",
+      "automation_active": true,
+      "runtime_mode": "PARTICIPANT",
+      "ego_authority_source": "automation",
+      "ego_authority_epoch": 3,
+      "ego_speed_mps": 0.3,
+      "ego_lane": "center",
+      "front_gap_m": null,
+      "front_ttc_s": null,
+      "last_event": "trial_started",
+      "events_fired": [],
+      "participant_id": "QA_TASK0028_MIGRATION",
+      "session_id": "20261004T034853588085Z-e5c675d081ba41ea95fa715c0ca77ed5",
+      "condition_id": "fixed_visual_only",
+      "condition_label": "Fixed visual warning",
+      "decision_provider": "fixed",
+      "trial_number": 2,
+      "logger": {
+        "active": true,
+        "sample_count": 42,
+        "csv_path": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_MIGRATION\\20261004T034853588085Z-e5c675d081ba41ea95fa715c0ca77ed5\\trial_002_fixed_visual_only_ego_automation_test.csv",
+        "last_saved_csv": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_MIGRATION\\20261004T034853588085Z-e5c675d081ba41ea95fa715c0ca77ed5\\trial_001_fixed_visual_only_ego_automation_test.csv",
+        "last_saved_events": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_MIGRATION\\20261004T034853588085Z-e5c675d081ba41ea95fa715c0ca77ed5\\trial_001_fixed_visual_only_ego_automation_test_events.json",
+        "tor_time_s": null,
+        "first_driver_input_time_s": null
+      },
+      "hmi": {
+        "last_warning": null,
+        "history_count": 0,
+        "tactile_backend_connected": false,
+        "audio_last_error": null
+      },
+      "condition": {
+        "active_condition": {
+          "schema": "llm_pda_condition_v1",
+          "software_version": "0.8.0",
+          "condition_id": "fixed_visual_only",
+          "label": "Fixed visual warning",
+          "description": "Example visual-only condition.",
+          "factors": {
+            "delivery": "visual",
+            "message": "fixed"
+          },
+          "extensions": {},
+          "decision": {
+            "provider_id": "fixed",
+            "personalize_delivery": false,
+            "personalize_message": false
+          },
+          "warning": {
+            "enabled": true,
+            "message": {
+              "enabled": true,
+              "text": "TAKE OVER NOW"
+            },
+            "modalities": {
+              "visual_text": {
+                "enabled": true,
+                "duration_s": 4.0
+              },
+              "auditory_tone": {
+                "enabled": false,
+                "frequency_hz": 1000.0,
+                "duration_ms": 500,
+                "intensity": 1.0
+              },
+              "tactile": {
+                "enabled": false,
+                "intensity": 1.0,
+                "duration_ms": 500,
+                "pattern": "single"
+              }
+            }
+          }
+        },
+        "available_provider_ids": [
+          "fixed"
+        ],
+        "last_warning_plan": null
+      }
+    },
+    "actual_physx": {
+      "ret_val": true,
+      "position": [
+        -0.05932930111885071,
+        99.22767639160156,
+        31.338260650634766
+      ],
+      "rotation_xyzw": [
+        -0.0016725525492802262,
+        -0.0002231944672530517,
+        -3.0710589271620847e-06,
+        0.9999985694885254
+      ],
+      "units": "Raw public global components; declaration does not specify units"
+    },
+    "stage_mpu": 0.01,
+    "iso": {
+      "composed": 100.0,
+      "layer_specs": [
+        {
+          "layer": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+          "has_default": true,
+          "default": 100.0
+        }
+      ]
+    },
+    "loaded_source_layers": [
+      "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda"
+    ],
+    "driver_local": "( (-1, 0, -1.2246467991473532e-16, 0), (0, 1, 0, 0), (1.2246467991473532e-16, 0, -1, 0), (30, 122, -64, 1) )",
+    "driver_usd_world": [
+      [
+        -0.9999998998678857,
+        5.406718614150504e-06,
+        -0.0004474762407151662,
+        0.0
+      ],
+      [
+        6.9071547458051e-06,
+        0.9999943780713546,
+        -0.0033531743133775435,
+        0.0
+      ],
+      [
+        0.0004474555953656938,
+        -0.00335317706840475,
+        -0.9999942779771482,
+        0.0
+      ],
+      [
+        29.970147525900106,
+        221.0122249823705,
+        -33.05703611891333,
+        1.0
+      ]
+    ],
+    "source_edit_target": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+    "native": {
+      "utc": "2026-10-04T03:49:46.782221+00:00",
+      "xr_enabled": true,
+      "display_enabled": true,
+      "viewport_enabled": true,
+      "profile": "vr",
+      "view_config": "stereo",
+      "blend_mode": "opaque",
+      "session_handle": 65537,
+      "head": {
+        "validity_flags": 196623,
+        "matrix": [
+          [
+            1.0,
+            0.0,
+            -4.371138828673793e-08,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            4.371138828673793e-08,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.7000000476837158,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation": [
+          0.0,
+          1.7000000476837158,
+          0.0
+        ],
+        "kind": "public ordinary potentially filtered device pose, no world/gaze attribution"
+      },
+      "adapter": {
+        "viewing": true,
+        "stopping": false,
+        "shutdown": false,
+        "cleanup_error": null,
+        "calibration_count": 1,
+        "initial_view_count": 1,
+        "initial_view_attempt_count": 1,
+        "output_confirmed": true,
+        "driver_path": "/World/WizardVehicle1/Vehicle/DriverCamera",
+        "subscription_count": 3,
+        "owned_anchor": true,
+        "owned_profile": true,
+        "owned_settings": {
+          "/xr/persistence/enabled": false,
+          "/xr/system/openxr/runtime": "system",
+          "/xr/system/display": "OpenXR",
+          "/xr/profile/vr/alphaBlend/mode": "opaque",
+          "/xr/enableNavigationControls": false,
+          "/xr/profile/vr/adjustForUserHeight": false,
+          "/xr/controllers/visible": false,
+          "/xr/profile/vr/tooltips/visible": false,
+          "/xr/profile/vr/gui/layers": null,
+          "/xr/profile/vr/tools/layout": "",
+          "/xr/profile/vr/scale/value": 1.0,
+          "/xr/scale/factor": 1.0,
+          "/xr/scale/relative": true,
+          "/xr/profile/vr/device/requestQuadviewMode": false,
+          "/xr/profile/vr/device/requestARBlendMode": false,
+          "/xr/profile/vr/device/requestTabletMode": false,
+          "/xr/matteObject/overrideStage": false,
+          "/xr/alphaBlend/overrideStage": false,
+          "/xr/alphaBlend/translucencyAsOpacityOverride": false
+        },
+        "runtime_guard": {
+          "kit_version": "110.3.0+feature.371399.00c488ae.gl",
+          "kit_hash": "00c488ae",
+          "routing": false,
+          "peers": {
+            "omni.usd.schema.render_settings.rtx": {
+              "enabled_id": "omni.usd.schema.render_settings.rtx-1.0.3",
+              "package_id": "omni.usd.schema.render_settings.rtx-1.0.3+00c488ae",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.usd.schema.render_settings.rtx-1.0.3+00c488ae"
+            },
+            "omni.kit.viewport.utility": {
+              "enabled_id": "omni.kit.viewport.utility-2.1.0",
+              "package_id": "omni.kit.viewport.utility-2.1.0+00c488ae",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.kit.viewport.utility-2.1.0+00c488ae"
+            },
+            "omni.kit.xr.core": {
+              "enabled_id": "omni.kit.xr.core-109.1.0",
+              "package_id": "omni.kit.xr.core-109.1.0+00c488ae.wx64.r.cp312",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.kit.xr.core-109.1.0+00c488ae.wx64.r.cp312"
+            },
+            "omni.kit.xr.system.openxr": {
+              "enabled_id": "omni.kit.xr.system.openxr-109.1.0",
+              "package_id": "omni.kit.xr.system.openxr-109.1.0+00c488ae.wx64.r.cp312",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.kit.xr.system.openxr-109.1.0+00c488ae.wx64.r.cp312"
+            },
+            "omni.physx.vehicle": {
+              "enabled_id": "omni.physx.vehicle-110.3.2",
+              "package_id": "omni.physx.vehicle-110.3.2+110.3.0.wx64.r.cp312.u7f4",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.physx.vehicle-110.3.2+110.3.0.wx64.r.cp312.u7f4"
+            }
+          }
+        },
+        "runtime_error": null,
+        "status": "viewing"
+      },
+      "resolved_vr": {
+        "system/display": {
+          "value": "OpenXR",
+          "type": "str"
+        },
+        "matteObject/overrideStage": {
+          "value": false,
+          "type": "bool"
+        },
+        "alphaBlend/overrideStage": {
+          "value": false,
+          "type": "bool"
+        },
+        "alphaBlend/translucencyAsOpacityOverride": {
+          "value": false,
+          "type": "bool"
+        },
+        "disableDisplayOutput": {
+          "value": false,
+          "type": "bool"
+        }
+      },
+      "resolved_runtime": "system",
+      "status": {
+        "status/message": "Running XR",
+        "status/error": null,
+        "status/renderResolution": "2 x [848 x 880] ",
+        "status/outputResolution": "2 x [1680 x 1760] ",
+        "status/fps": 14.677103996276855
+      },
+      "runtime_env": "D:\\MetaXR\\meta_openxr_simulator.json",
+      "hub_env": "disabled"
+    },
+    "scale": {
+      "utc": "2026-10-04T03:49:46.782720+00:00",
+      "errors": [],
+      "source_contract": "https://docs.omniverse.nvidia.com/xr/omniverse-spatial-docs/latest/development/core-concepts.html",
+      "interpretation": "Ordinary potentially filtered physical descriptors versus virtual-world descriptors. Neither is gaze; no setter, transpose or silent unit conversion.",
+      "source_mpu": {
+        "value": 0.01,
+        "type": "float"
+      },
+      "stage_coordinate_mpu": {
+        "value": 0.01,
+        "type": "float"
+      },
+      "xr_coordinate_mpu": {
+        "value": 0.01,
+        "type": "float"
+      },
+      "scale/relative": {
+        "token": [
+          "profile/persistent/scale/relative",
+          "vr"
+        ],
+        "value": true,
+        "type": "bool",
+        "location": "/xr/scale/relative"
+      },
+      "scale/factor": {
+        "token": [
+          "profile/persistent/scale/factor",
+          "vr"
+        ],
+        "value": 1.0,
+        "type": "float",
+        "location": "/xr/scale/factor"
+      },
+      "physical_to_virtual": [
+        [
+          -100.0,
+          0.0,
+          -4.371138857095502e-06,
+          0.0
+        ],
+        [
+          0.0,
+          100.0,
+          0.0,
+          0.0
+        ],
+        [
+          4.371138857095502e-06,
+          0.0,
+          -100.0,
+          0.0
+        ],
+        [
+          30.0,
+          12.0,
+          -64.0,
+          1.0
+        ]
+      ],
+      "head": {
+        "physical": {
+          "validity_flags": 196623,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              1.0,
+              0.0,
+              -4.371138828673793e-08,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              4.371138828673793e-08,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.7000000476837158,
+              0.0,
+              1.0
+            ]
+          ],
+          "translation": [
+            0.0,
+            1.7000000476837158,
+            0.0
+          ]
+        },
+        "virtual_world": {
+          "validity_flags": 196623,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              -1.0,
+              0.0,
+              -2.8421708795129297e-16,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              2.8421708795129297e-16,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              30.0,
+              182.0,
+              -64.0,
+              1.0
+            ]
+          ],
+          "translation": [
+            30.0,
+            182.0,
+            -64.0
+          ]
+        }
+      },
+      "left_eye": {
+        "physical": {
+          "validity_flags": 15,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              1.0,
+              0.0,
+              -4.371138828673793e-08,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              4.371138828673793e-08,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -0.029999999329447746,
+              1.7000000476837158,
+              1.3113415908705406e-09,
+              1.0
+            ]
+          ],
+          "translation": [
+            -0.029999999329447746,
+            1.7000000476837158,
+            1.3113415908705406e-09
+          ]
+        },
+        "virtual_world": {
+          "validity_flags": 15,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              -1.0,
+              0.0,
+              -2.8421708795129297e-16,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              2.8421708795129297e-16,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              33.0,
+              182.0,
+              -64.0,
+              1.0
+            ]
+          ],
+          "translation": [
+            33.0,
+            182.0,
+            -64.0
+          ]
+        }
+      },
+      "right_eye": {
+        "physical": {
+          "validity_flags": 15,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              1.0,
+              0.0,
+              -4.371138828673793e-08,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              4.371138828673793e-08,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.029999999329447746,
+              1.7000000476837158,
+              -1.3113415908705406e-09,
+              1.0
+            ]
+          ],
+          "translation": [
+            0.029999999329447746,
+            1.7000000476837158,
+            -1.3113415908705406e-09
+          ]
+        },
+        "virtual_world": {
+          "validity_flags": 15,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              -1.0,
+              0.0,
+              -2.8421708795129297e-16,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              2.8421708795129297e-16,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              27.0,
+              182.0,
+              -64.0,
+              1.0
+            ]
+          ],
+          "translation": [
+            27.0,
+            182.0,
+            -64.0
+          ]
+        }
+      },
+      "linear_gain": {
+        "row_norms": [
+          100.0000000000001,
+          100.0,
+          100.0000000000001
+        ],
+        "expected_stage_units_per_physical_metre": 100.0,
+        "raw_residuals": [
+          9.947598300641403e-14,
+          0.0,
+          9.947598300641403e-14
+        ],
+        "acceptance": "Raw representation retained; no invented epsilon/accuracy PASS from these numbers or metadata alone."
+      }
+    },
+    "wall_elapsed": 2.7339999999967404,
+    "actual_simulation_time": 4.277620000000001
+  },
+  {
+    "utc": "2026-10-04T03:49:47.291767+00:00",
+    "trial": {
+      "state": "AUTOMATED_DRIVING",
+      "time_s": 4.800447000000001,
+      "scenario_name": "ego_automation_test",
+      "automation_active": true,
+      "runtime_mode": "PARTICIPANT",
+      "ego_authority_source": "automation",
+      "ego_authority_epoch": 3,
+      "ego_speed_mps": 0.43,
+      "ego_lane": "center",
+      "front_gap_m": null,
+      "front_ttc_s": null,
+      "last_event": "trial_started",
+      "events_fired": [],
+      "participant_id": "QA_TASK0028_MIGRATION",
+      "session_id": "20261004T034853588085Z-e5c675d081ba41ea95fa715c0ca77ed5",
+      "condition_id": "fixed_visual_only",
+      "condition_label": "Fixed visual warning",
+      "decision_provider": "fixed",
+      "trial_number": 2,
+      "logger": {
+        "active": true,
+        "sample_count": 50,
+        "csv_path": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_MIGRATION\\20261004T034853588085Z-e5c675d081ba41ea95fa715c0ca77ed5\\trial_002_fixed_visual_only_ego_automation_test.csv",
+        "last_saved_csv": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_MIGRATION\\20261004T034853588085Z-e5c675d081ba41ea95fa715c0ca77ed5\\trial_001_fixed_visual_only_ego_automation_test.csv",
+        "last_saved_events": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_MIGRATION\\20261004T034853588085Z-e5c675d081ba41ea95fa715c0ca77ed5\\trial_001_fixed_visual_only_ego_automation_test_events.json",
+        "tor_time_s": null,
+        "first_driver_input_time_s": null
+      },
+      "hmi": {
+        "last_warning": null,
+        "history_count": 0,
+        "tactile_backend_connected": false,
+        "audio_last_error": null
+      },
+      "condition": {
+        "active_condition": {
+          "schema": "llm_pda_condition_v1",
+          "software_version": "0.8.0",
+          "condition_id": "fixed_visual_only",
+          "label": "Fixed visual warning",
+          "description": "Example visual-only condition.",
+          "factors": {
+            "delivery": "visual",
+            "message": "fixed"
+          },
+          "extensions": {},
+          "decision": {
+            "provider_id": "fixed",
+            "personalize_delivery": false,
+            "personalize_message": false
+          },
+          "warning": {
+            "enabled": true,
+            "message": {
+              "enabled": true,
+              "text": "TAKE OVER NOW"
+            },
+            "modalities": {
+              "visual_text": {
+                "enabled": true,
+                "duration_s": 4.0
+              },
+              "auditory_tone": {
+                "enabled": false,
+                "frequency_hz": 1000.0,
+                "duration_ms": 500,
+                "intensity": 1.0
+              },
+              "tactile": {
+                "enabled": false,
+                "intensity": 1.0,
+                "duration_ms": 500,
+                "pattern": "single"
+              }
+            }
+          }
+        },
+        "available_provider_ids": [
+          "fixed"
+        ],
+        "last_warning_plan": null
+      }
+    },
+    "actual_physx": {
+      "ret_val": true,
+      "position": [
+        -0.0665668174624443,
+        93.24732971191406,
+        49.10935592651367
+      ],
+      "rotation_xyzw": [
+        -0.0015347215812653303,
+        -0.00022317617549560964,
+        -4.66801520815352e-06,
+        0.9999988079071045
+      ],
+      "units": "Raw public global components; declaration does not specify units"
+    },
+    "stage_mpu": 0.01,
+    "iso": {
+      "composed": 100.0,
+      "layer_specs": [
+        {
+          "layer": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+          "has_default": true,
+          "default": 100.0
+        }
+      ]
+    },
+    "loaded_source_layers": [
+      "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda"
+    ],
+    "driver_local": "( (-1, 0, -1.2246467991473532e-16, 0), (0, 1, 0, 0), (1.2246467991473532e-16, 0, -1, 0), (30, 122, -64, 1) )",
+    "driver_usd_world": [
+      [
+        -0.9999999012119742,
+        8.61610202625269e-06,
+        -0.00044441175114097843,
+        0.0
+      ],
+      [
+        9.97418440114371e-06,
+        0.9999953303760859,
+        -0.0030559984519542413,
+        0.0
+      ],
+      [
+        0.0004443833451107835,
+        -0.0030560025827029436,
+        -0.9999952316744601,
+        0.0
+      ],
+      [
+        29.9630876034808,
+        215.05091736944277,
+        -15.249838359255975,
+        1.0
+      ]
+    ],
+    "source_edit_target": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+    "native": {
+      "utc": "2026-10-04T03:49:47.292767+00:00",
+      "xr_enabled": true,
+      "display_enabled": true,
+      "viewport_enabled": true,
+      "profile": "vr",
+      "view_config": "stereo",
+      "blend_mode": "opaque",
+      "session_handle": 65537,
+      "head": {
+        "validity_flags": 196623,
+        "matrix": [
+          [
+            1.0,
+            0.0,
+            -4.371138828673793e-08,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            4.371138828673793e-08,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.7000000476837158,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation": [
+          0.0,
+          1.7000000476837158,
+          0.0
+        ],
+        "kind": "public ordinary potentially filtered device pose, no world/gaze attribution"
+      },
+      "adapter": {
+        "viewing": true,
+        "stopping": false,
+        "shutdown": false,
+        "cleanup_error": null,
+        "calibration_count": 1,
+        "initial_view_count": 1,
+        "initial_view_attempt_count": 1,
+        "output_confirmed": true,
+        "driver_path": "/World/WizardVehicle1/Vehicle/DriverCamera",
+        "subscription_count": 3,
+        "owned_anchor": true,
+        "owned_profile": true,
+        "owned_settings": {
+          "/xr/persistence/enabled": false,
+          "/xr/system/openxr/runtime": "system",
+          "/xr/system/display": "OpenXR",
+          "/xr/profile/vr/alphaBlend/mode": "opaque",
+          "/xr/enableNavigationControls": false,
+          "/xr/profile/vr/adjustForUserHeight": false,
+          "/xr/controllers/visible": false,
+          "/xr/profile/vr/tooltips/visible": false,
+          "/xr/profile/vr/gui/layers": null,
+          "/xr/profile/vr/tools/layout": "",
+          "/xr/profile/vr/scale/value": 1.0,
+          "/xr/scale/factor": 1.0,
+          "/xr/scale/relative": true,
+          "/xr/profile/vr/device/requestQuadviewMode": false,
+          "/xr/profile/vr/device/requestARBlendMode": false,
+          "/xr/profile/vr/device/requestTabletMode": false,
+          "/xr/matteObject/overrideStage": false,
+          "/xr/alphaBlend/overrideStage": false,
+          "/xr/alphaBlend/translucencyAsOpacityOverride": false
+        },
+        "runtime_guard": {
+          "kit_version": "110.3.0+feature.371399.00c488ae.gl",
+          "kit_hash": "00c488ae",
+          "routing": false,
+          "peers": {
+            "omni.usd.schema.render_settings.rtx": {
+              "enabled_id": "omni.usd.schema.render_settings.rtx-1.0.3",
+              "package_id": "omni.usd.schema.render_settings.rtx-1.0.3+00c488ae",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.usd.schema.render_settings.rtx-1.0.3+00c488ae"
+            },
+            "omni.kit.viewport.utility": {
+              "enabled_id": "omni.kit.viewport.utility-2.1.0",
+              "package_id": "omni.kit.viewport.utility-2.1.0+00c488ae",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.kit.viewport.utility-2.1.0+00c488ae"
+            },
+            "omni.kit.xr.core": {
+              "enabled_id": "omni.kit.xr.core-109.1.0",
+              "package_id": "omni.kit.xr.core-109.1.0+00c488ae.wx64.r.cp312",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.kit.xr.core-109.1.0+00c488ae.wx64.r.cp312"
+            },
+            "omni.kit.xr.system.openxr": {
+              "enabled_id": "omni.kit.xr.system.openxr-109.1.0",
+              "package_id": "omni.kit.xr.system.openxr-109.1.0+00c488ae.wx64.r.cp312",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.kit.xr.system.openxr-109.1.0+00c488ae.wx64.r.cp312"
+            },
+            "omni.physx.vehicle": {
+              "enabled_id": "omni.physx.vehicle-110.3.2",
+              "package_id": "omni.physx.vehicle-110.3.2+110.3.0.wx64.r.cp312.u7f4",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.physx.vehicle-110.3.2+110.3.0.wx64.r.cp312.u7f4"
+            }
+          }
+        },
+        "runtime_error": null,
+        "status": "viewing"
+      },
+      "resolved_vr": {
+        "system/display": {
+          "value": "OpenXR",
+          "type": "str"
+        },
+        "matteObject/overrideStage": {
+          "value": false,
+          "type": "bool"
+        },
+        "alphaBlend/overrideStage": {
+          "value": false,
+          "type": "bool"
+        },
+        "alphaBlend/translucencyAsOpacityOverride": {
+          "value": false,
+          "type": "bool"
+        },
+        "disableDisplayOutput": {
+          "value": false,
+          "type": "bool"
+        }
+      },
+      "resolved_runtime": "system",
+      "status": {
+        "status/message": "Running XR",
+        "status/error": null,
+        "status/renderResolution": "2 x [848 x 880] ",
+        "status/outputResolution": "2 x [1680 x 1760] ",
+        "status/fps": 15.009381294250488
+      },
+      "runtime_env": "D:\\MetaXR\\meta_openxr_simulator.json",
+      "hub_env": "disabled"
+    },
+    "scale": {
+      "utc": "2026-10-04T03:49:47.293267+00:00",
+      "errors": [],
+      "source_contract": "https://docs.omniverse.nvidia.com/xr/omniverse-spatial-docs/latest/development/core-concepts.html",
+      "interpretation": "Ordinary potentially filtered physical descriptors versus virtual-world descriptors. Neither is gaze; no setter, transpose or silent unit conversion.",
+      "source_mpu": {
+        "value": 0.01,
+        "type": "float"
+      },
+      "stage_coordinate_mpu": {
+        "value": 0.01,
+        "type": "float"
+      },
+      "xr_coordinate_mpu": {
+        "value": 0.01,
+        "type": "float"
+      },
+      "scale/relative": {
+        "token": [
+          "profile/persistent/scale/relative",
+          "vr"
+        ],
+        "value": true,
+        "type": "bool",
+        "location": "/xr/scale/relative"
+      },
+      "scale/factor": {
+        "token": [
+          "profile/persistent/scale/factor",
+          "vr"
+        ],
+        "value": 1.0,
+        "type": "float",
+        "location": "/xr/scale/factor"
+      },
+      "physical_to_virtual": [
+        [
+          -100.0,
+          0.0,
+          -4.371138857095502e-06,
+          0.0
+        ],
+        [
+          0.0,
+          100.0,
+          0.0,
+          0.0
+        ],
+        [
+          4.371138857095502e-06,
+          0.0,
+          -100.0,
+          0.0
+        ],
+        [
+          30.0,
+          12.0,
+          -64.0,
+          1.0
+        ]
+      ],
+      "head": {
+        "physical": {
+          "validity_flags": 196623,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              1.0,
+              0.0,
+              -4.371138828673793e-08,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              4.371138828673793e-08,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.7000000476837158,
+              0.0,
+              1.0
+            ]
+          ],
+          "translation": [
+            0.0,
+            1.7000000476837158,
+            0.0
+          ]
+        },
+        "virtual_world": {
+          "validity_flags": 196623,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              -1.0,
+              0.0,
+              -2.8421708795129297e-16,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              2.8421708795129297e-16,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              30.0,
+              182.0,
+              -64.0,
+              1.0
+            ]
+          ],
+          "translation": [
+            30.0,
+            182.0,
+            -64.0
+          ]
+        }
+      },
+      "left_eye": {
+        "physical": {
+          "validity_flags": 15,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              1.0,
+              0.0,
+              -4.371138828673793e-08,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              4.371138828673793e-08,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              -0.029999999329447746,
+              1.7000000476837158,
+              1.3113415908705406e-09,
+              1.0
+            ]
+          ],
+          "translation": [
+            -0.029999999329447746,
+            1.7000000476837158,
+            1.3113415908705406e-09
+          ]
+        },
+        "virtual_world": {
+          "validity_flags": 15,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              -1.0,
+              0.0,
+              -2.8421708795129297e-16,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              2.8421708795129297e-16,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              33.0,
+              182.0,
+              -64.0,
+              1.0
+            ]
+          ],
+          "translation": [
+            33.0,
+            182.0,
+            -64.0
+          ]
+        }
+      },
+      "right_eye": {
+        "physical": {
+          "validity_flags": 15,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              1.0,
+              0.0,
+              -4.371138828673793e-08,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              4.371138828673793e-08,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.029999999329447746,
+              1.7000000476837158,
+              -1.3113415908705406e-09,
+              1.0
+            ]
+          ],
+          "translation": [
+            0.029999999329447746,
+            1.7000000476837158,
+            -1.3113415908705406e-09
+          ]
+        },
+        "virtual_world": {
+          "validity_flags": 15,
+          "position_orientation_valid": true,
+          "matrix": [
+            [
+              -1.0,
+              0.0,
+              -2.8421708795129297e-16,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              2.8421708795129297e-16,
+              0.0,
+              -1.0,
+              0.0
+            ],
+            [
+              27.0,
+              182.0,
+              -64.0,
+              1.0
+            ]
+          ],
+          "translation": [
+            27.0,
+            182.0,
+            -64.0
+          ]
+        }
+      },
+      "linear_gain": {
+        "row_norms": [
+          100.0000000000001,
+          100.0,
+          100.0000000000001
+        ],
+        "expected_stage_units_per_physical_metre": 100.0,
+        "raw_residuals": [
+          9.947598300641403e-14,
+          0.0,
+          9.947598300641403e-14
+        ],
+        "acceptance": "Raw representation retained; no invented epsilon/accuracy PASS from these numbers or metadata alone."
+      }
+    },
+    "wall_elapsed": 3.25,
+    "actual_simulation_time": 4.800447000000001
+  }
+]

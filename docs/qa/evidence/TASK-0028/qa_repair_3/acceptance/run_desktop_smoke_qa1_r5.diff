@@ -1,0 +1,26 @@
+--- preserved/run_desktop_smoke_qa1_r4.py
++++ run_desktop_smoke_qa1_r5.py
+@@ -50,7 +50,13 @@
+     return rows
+ 
+ def main():
+-    assert json.loads((HERE/'tier1_summary.json').read_text())['status']=='PASS'
++    tier1_path=HERE/'tier1_qa1_summary.json'
++    tier1=json.loads(tier1_path.read_text(encoding='utf-8'))
++    assert tier1['status']=='PASS' and tier1['gate_result']=='PRE_QA_READY'
++    assert tier1['gate_required_count']==136
++    assert tier1['expected_anchor_digest']=='85bf0b54455ef68012c7957690b506f731a1c181e0a26f99672f0168d9498124'
++    assert tier1['source_checkpoint_matches'] is True
++    tier1_sha256=hashlib.sha256(tier1_path.read_bytes()).hexdigest()
+     run=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')+'-'+uuid.uuid4().hex
+     out=HERE/'desktop_smoke'/run;out.mkdir(parents=True)
+     before=inventory();write(out/'processes_before.json',before)
+@@ -67,7 +73,7 @@
+     assert os.environ.copy()==parent_env and env['OMNICLIENT_HUB_MODE']=='disabled'
+     profile=launcher.prepare_profile()  # actual launch boundary, never dry-run
+     write(out/'profile_admission.json',{'path':str(profile),'marker_sha256':hashlib.sha256((profile/launcher.PROFILE_MARKER).read_bytes()).hexdigest(),'marker':json.loads((profile/launcher.PROFILE_MARKER).read_text()),'parent_unchanged':os.environ.copy()==parent_env})
+-    write(out/'launch.json',{'run_id':run,'argv':command,'environment_overrides':{'OMNICLIENT_HUB_MODE':'disabled'},
++    write(out/'launch.json',{'run_id':run,'argv':command,'fresh_tier1_receipt':str(tier1_path),'fresh_tier1_sha256':tier1_sha256,'environment_overrides':{'OMNICLIENT_HUB_MODE':'disabled'},
+                            'parent_relevant_env':{k:parent_env.get(k) for k in ('XR_RUNTIME_JSON','OMNICLIENT_HUB_MODE')},
+                            'utc':datetime.now(timezone.utc).isoformat()})
+     write(HERE/'current_native_run.json',{'run_id':run,'out':str(out)})

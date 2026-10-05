@@ -1,0 +1,595 @@
+{
+  "signed_by": "Independent Omniverse QA /root/qa",
+  "utc": "2026-10-05T00:28:13.730320+00:00",
+  "logs": [
+    {
+      "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_5_20261004\\qa\\early_tor_1\\runs\\20261005T001433022212Z-c7f029d25da94f5d87c788f29ffcd04a\\kit_console.log",
+      "sha256": "5be7b6b415c6b4dab151d12e761d885959f81e3d20a47a168dda376c7ca092ab",
+      "native_error_hits": []
+    },
+    {
+      "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_5_20261004\\qa\\early_tor_1\\runs\\20261005T001433022212Z-c7f029d25da94f5d87c788f29ffcd04a\\kit_run.log",
+      "sha256": "444073b5d2d4e2b21e7c850cd171c0cce2994387b556f2734897934b650f82fb",
+      "native_error_hits": []
+    }
+  ],
+  "images": {
+    "01_early_TOR_fixed_visual_only_AFTER_KitUI.png": {
+      "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_5_20261004\\qa\\early_tor_1\\runs\\20261005T001433022212Z-c7f029d25da94f5d87c788f29ffcd04a\\01_early_TOR_fixed_visual_only_AFTER_KitUI.png",
+      "sha256": "b94dbe8590fb80c155caa9374f5e7e63475ed766b96115ac3ba98d242e271858",
+      "bytes": 267171
+    },
+    "01_early_TOR_fixed_visual_only_BEFORE_KitUI.png": {
+      "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_5_20261004\\qa\\early_tor_1\\runs\\20261005T001433022212Z-c7f029d25da94f5d87c788f29ffcd04a\\01_early_TOR_fixed_visual_only_BEFORE_KitUI.png",
+      "sha256": "c60e7323c9d322127f9297e6e828073646ef4821ee5cea1407eeea299b132832",
+      "bytes": 150586
+    },
+    "01_early_TOR_fixed_visual_only_DURING_KitUI.png": {
+      "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_5_20261004\\qa\\early_tor_1\\runs\\20261005T001433022212Z-c7f029d25da94f5d87c788f29ffcd04a\\01_early_TOR_fixed_visual_only_DURING_KitUI.png",
+      "sha256": "0e79816e73e748b4abc486bb6a5809db8efcf90e1dc214a0120d393636aec457",
+      "bytes": 261259
+    }
+  },
+  "pixel_review": "Independently viewed all three images: BEFORE/AFTER no participant warning; DURING native participant warning window visibly contains TAKE OVER NOW over a colored real desktop driving scene. Before scene still loading is not claimed as rendered desktop proof.",
+  "mechanism": "Actual AUTO at1.560228s -> TOR at3.037259s, native logger TOR3.0 exactly once, MANUAL_DRIVING and COMPLETE11.00518s. Automation true -> false, automation -> keyboard-manual; no physical keyboard input. One sealed plan, matching input/returned digest, visual backend/presented/message rendered true.",
+  "observations_path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_5_20261004\\qa\\early_tor_1\\runs\\20261005T001433022212Z-c7f029d25da94f5d87c788f29ffcd04a\\public_017_01_early_TOR_fixed_visual_only_actual_TOR_observations.json",
+  "qa_fault": {
+    "name": "01_early_TOR_fixed_visual_only_owned_last_saved_events",
+    "passed": false,
+    "observed": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_EARLY_TOR\\20261005T001433022212Z-c7f029d25da94f5d87c788f29ffcd04a\\trial_001_fixed_visual_only_TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S_events.json",
+    "utc": "2026-10-05T00:17:21.640351+00:00"
+  },
+  "qa_fault_classification": "QA_TEST_ERROR: diagnostic context reserves QA_TASK0028_EARLY_TOR while binder asserts its separate QA_TASK0028_MIGRATION subtree. Actual saved event path and metadata match the requested unique diagnostic context. This path assertion is not production TOR failure.",
+  "current_exit_code": 1,
+  "forced_termination": false,
+  "raw_all_owned_absent_within_30s": false,
+  "raw_shutdown_timeout": true,
+  "actual_first_absence_seconds": 5.891,
+  "actual_first_absence_poll": 1,
+  "actual_owned_processes_and_endpoints": 0,
+  "interpretation": "Natural exit1 was explicitly requested by the failed QA assertion. Aggregate shutdown flags combine the exit0 predicate; actual identities/endpoints absent5.891s is independent and not a leak. Current natural0 is NOT claimed; unaffected actual production natural0 proof is reused from the completed additional4 run.",
+  "owner_meta_preserved": true,
+  "cleanup": [
+    {
+      "name": "ordinary_public_ABORT_logger_inactive",
+      "passed": true,
+      "observed": {
+        "state": "ABORTED",
+        "time_s": 11.005180000000012,
+        "scenario_name": "TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S",
+        "automation_active": false,
+        "runtime_mode": "PARTICIPANT",
+        "ego_authority_source": "keyboard-manual",
+        "ego_authority_epoch": 1,
+        "ego_speed_mps": 0.0,
+        "ego_lane": "center",
+        "front_gap_m": null,
+        "front_ttc_s": null,
+        "last_event": "researcher_abort",
+        "events_fired": [
+          "diagnostic_early_tor",
+          "diagnostic_end"
+        ],
+        "participant_id": "QA_TASK0028_EARLY_TOR",
+        "session_id": "20261005T001433022212Z-c7f029d25da94f5d87c788f29ffcd04a",
+        "condition_id": "fixed_visual_only",
+        "condition_label": "Fixed visual warning",
+        "decision_provider": "fixed",
+        "trial_number": 1,
+        "logger": {
+          "active": false,
+          "sample_count": 293,
+          "csv_path": null,
+          "last_saved_csv": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_EARLY_TOR\\20261005T001433022212Z-c7f029d25da94f5d87c788f29ffcd04a\\trial_001_fixed_visual_only_TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S.csv",
+          "last_saved_events": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_EARLY_TOR\\20261005T001433022212Z-c7f029d25da94f5d87c788f29ffcd04a\\trial_001_fixed_visual_only_TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S_events.json",
+          "tor_time_s": 3.0,
+          "first_driver_input_time_s": null
+        },
+        "hmi": {
+          "last_warning": {
+            "time_s": 3.0,
+            "source": "preparation",
+            "condition_id": "fixed_visual_only",
+            "presented": true,
+            "modalities": [
+              "visual_text"
+            ],
+            "message": "TAKE OVER NOW",
+            "message_text_rendered": true,
+            "approved_audio_playback_call_succeeded": null,
+            "selected_audio_sha256": null,
+            "intended_audio_components": null,
+            "audio_failure_category": null,
+            "backend_status": {
+              "visual_text": true
+            },
+            "warning_plan": {
+              "condition_id": "fixed_visual_only",
+              "created_utc": "2026-10-05T00:17:06.100+00:00",
+              "enabled": true,
+              "message": {
+                "enabled": true,
+                "text": "TAKE OVER NOW"
+              },
+              "modalities": {
+                "auditory_tone": {
+                  "duration_ms": 500,
+                  "enabled": false,
+                  "frequency_hz": 1000.0,
+                  "intensity": 1.0
+                },
+                "tactile": {
+                  "duration_ms": 500,
+                  "enabled": false,
+                  "intensity": 1.0,
+                  "pattern": "single"
+                },
+                "visual_text": {
+                  "duration_s": 4.0,
+                  "enabled": true
+                }
+              },
+              "provenance": {
+                "decision_provider": "fixed",
+                "delivery_source": "fixed",
+                "message_source": "fixed",
+                "personalize_delivery": false,
+                "personalize_message": false
+              },
+              "schema": "llm_pda_warning_plan_v1",
+              "simulation_time_s": 0.0,
+              "source": "preparation"
+            }
+          },
+          "history_count": 1,
+          "tactile_backend_connected": false,
+          "audio_last_error": null
+        },
+        "condition": {
+          "active_condition": {
+            "schema": "llm_pda_condition_v1",
+            "software_version": "0.8.0",
+            "condition_id": "fixed_visual_only",
+            "label": "Fixed visual warning",
+            "description": "Example visual-only condition.",
+            "factors": {
+              "delivery": "visual",
+              "message": "fixed"
+            },
+            "extensions": {},
+            "decision": {
+              "provider_id": "fixed",
+              "personalize_delivery": false,
+              "personalize_message": false
+            },
+            "warning": {
+              "enabled": true,
+              "message": {
+                "enabled": true,
+                "text": "TAKE OVER NOW"
+              },
+              "modalities": {
+                "visual_text": {
+                  "enabled": true,
+                  "duration_s": 4.0
+                },
+                "auditory_tone": {
+                  "enabled": false,
+                  "frequency_hz": 1000.0,
+                  "duration_ms": 500,
+                  "intensity": 1.0
+                },
+                "tactile": {
+                  "enabled": false,
+                  "intensity": 1.0,
+                  "duration_ms": 500,
+                  "pattern": "single"
+                }
+              }
+            }
+          },
+          "available_provider_ids": [
+            "fixed"
+          ],
+          "last_warning_plan": null
+        }
+      },
+      "utc": "2026-10-05T00:17:23.453405+00:00"
+    },
+    {
+      "name": "public_QA_service_all_independent_cleanup_records",
+      "passed": true,
+      "observed": [
+        {
+          "name": "ordinary_qa_abort",
+          "status": "PASS",
+          "value": null
+        },
+        {
+          "name": "public_trial_status_after_abort",
+          "status": "PASS",
+          "value": {
+            "state": "ABORTED",
+            "time_s": 11.005180000000012,
+            "scenario_name": "TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S",
+            "automation_active": false,
+            "runtime_mode": "PARTICIPANT",
+            "ego_authority_source": "keyboard-manual",
+            "ego_authority_epoch": 1,
+            "ego_speed_mps": 0.0,
+            "ego_lane": "center",
+            "front_gap_m": null,
+            "front_ttc_s": null,
+            "last_event": "researcher_abort",
+            "events_fired": [
+              "diagnostic_early_tor",
+              "diagnostic_end"
+            ],
+            "participant_id": "QA_TASK0028_EARLY_TOR",
+            "session_id": "20261005T001433022212Z-c7f029d25da94f5d87c788f29ffcd04a",
+            "condition_id": "fixed_visual_only",
+            "condition_label": "Fixed visual warning",
+            "decision_provider": "fixed",
+            "trial_number": 1,
+            "logger": {
+              "active": false,
+              "sample_count": 293,
+              "csv_path": null,
+              "last_saved_csv": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_EARLY_TOR\\20261005T001433022212Z-c7f029d25da94f5d87c788f29ffcd04a\\trial_001_fixed_visual_only_TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S.csv",
+              "last_saved_events": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_EARLY_TOR\\20261005T001433022212Z-c7f029d25da94f5d87c788f29ffcd04a\\trial_001_fixed_visual_only_TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S_events.json",
+              "tor_time_s": 3.0,
+              "first_driver_input_time_s": null
+            },
+            "hmi": {
+              "last_warning": {
+                "time_s": 3.0,
+                "source": "preparation",
+                "condition_id": "fixed_visual_only",
+                "presented": true,
+                "modalities": [
+                  "visual_text"
+                ],
+                "message": "TAKE OVER NOW",
+                "message_text_rendered": true,
+                "approved_audio_playback_call_succeeded": null,
+                "selected_audio_sha256": null,
+                "intended_audio_components": null,
+                "audio_failure_category": null,
+                "backend_status": {
+                  "visual_text": true
+                },
+                "warning_plan": {
+                  "condition_id": "fixed_visual_only",
+                  "created_utc": "2026-10-05T00:17:06.100+00:00",
+                  "enabled": true,
+                  "message": {
+                    "enabled": true,
+                    "text": "TAKE OVER NOW"
+                  },
+                  "modalities": {
+                    "auditory_tone": {
+                      "duration_ms": 500,
+                      "enabled": false,
+                      "frequency_hz": 1000.0,
+                      "intensity": 1.0
+                    },
+                    "tactile": {
+                      "duration_ms": 500,
+                      "enabled": false,
+                      "intensity": 1.0,
+                      "pattern": "single"
+                    },
+                    "visual_text": {
+                      "duration_s": 4.0,
+                      "enabled": true
+                    }
+                  },
+                  "provenance": {
+                    "decision_provider": "fixed",
+                    "delivery_source": "fixed",
+                    "message_source": "fixed",
+                    "personalize_delivery": false,
+                    "personalize_message": false
+                  },
+                  "schema": "llm_pda_warning_plan_v1",
+                  "simulation_time_s": 0.0,
+                  "source": "preparation"
+                }
+              },
+              "history_count": 1,
+              "tactile_backend_connected": false,
+              "audio_last_error": null
+            },
+            "condition": {
+              "active_condition": {
+                "schema": "llm_pda_condition_v1",
+                "software_version": "0.8.0",
+                "condition_id": "fixed_visual_only",
+                "label": "Fixed visual warning",
+                "description": "Example visual-only condition.",
+                "factors": {
+                  "delivery": "visual",
+                  "message": "fixed"
+                },
+                "extensions": {},
+                "decision": {
+                  "provider_id": "fixed",
+                  "personalize_delivery": false,
+                  "personalize_message": false
+                },
+                "warning": {
+                  "enabled": true,
+                  "message": {
+                    "enabled": true,
+                    "text": "TAKE OVER NOW"
+                  },
+                  "modalities": {
+                    "visual_text": {
+                      "enabled": true,
+                      "duration_s": 4.0
+                    },
+                    "auditory_tone": {
+                      "enabled": false,
+                      "frequency_hz": 1000.0,
+                      "duration_ms": 500,
+                      "intensity": 1.0
+                    },
+                    "tactile": {
+                      "enabled": false,
+                      "intensity": 1.0,
+                      "duration_ms": 500,
+                      "pattern": "single"
+                    }
+                  }
+                }
+              },
+              "available_provider_ids": [
+                "fixed"
+              ],
+              "last_warning_plan": null
+            }
+          }
+        },
+        {
+          "name": "public_qa_shutdown",
+          "status": "PASS",
+          "value": null
+        },
+        {
+          "name": "closed_manager_detached",
+          "status": "PASS",
+          "value": {
+            "schema": "llm_pda_runtime_status_v2",
+            "state": "aborted",
+            "epoch": 0,
+            "event_sequence": 4,
+            "plan_digest": null,
+            "runtime_mode": "PARTICIPANT",
+            "manager_attached": false,
+            "closed": true
+          }
+        },
+        {
+          "name": "project_callbacks_workers_logger_released",
+          "status": "PASS",
+          "value": {
+            "named": {
+              "rows": [
+                {
+                  "stream": "update",
+                  "expected_name": "LLM-PDA Scenario Manager M8",
+                  "named_count": 0,
+                  "matches": [],
+                  "status": "CAPTURED",
+                  "utc": "2026-10-05T00:17:23.526689+00:00"
+                }
+              ],
+              "captured": true,
+              "named_total": 0,
+              "holder_references_retained": false
+            },
+            "logger_after_ordinary_abort_before_shutdown": {
+              "active": false,
+              "sample_count": 293,
+              "csv_path": null,
+              "last_saved_csv": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_EARLY_TOR\\20261005T001433022212Z-c7f029d25da94f5d87c788f29ffcd04a\\trial_001_fixed_visual_only_TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S.csv",
+              "last_saved_events": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_EARLY_TOR\\20261005T001433022212Z-c7f029d25da94f5d87c788f29ffcd04a\\trial_001_fixed_visual_only_TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S_events.json",
+              "tor_time_s": 3.0,
+              "first_driver_input_time_s": null
+            },
+            "status": {
+              "schema": "llm_pda_runtime_status_v2",
+              "state": "aborted",
+              "epoch": 0,
+              "event_sequence": 4,
+              "plan_digest": null,
+              "runtime_mode": "PARTICIPANT",
+              "manager_attached": false,
+              "closed": true
+            },
+            "worker_scope": "Selected fixed provider; no external transport configured/created by this fixture. No general private worker-count claim."
+          }
+        },
+        {
+          "name": "source_after_shutdown",
+          "status": "PASS",
+          "value": {
+            "label": "after_service_shutdown",
+            "utc": "2026-10-05T00:17:23.552331+00:00",
+            "source_serializations": {
+              "D:\\ov\\LLM-PDA-Simulator\\scenes\\highway_v4_physics.usda": "95a42672fc4afa843f9f8d0fcb572e461ecca1a7775ad333a0c41a6976c13d99"
+            },
+            "edit_target": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+            "root": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+            "authored_transforms": {
+              "/World/WizardVehicle1/Vehicle": "( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 60, 0, 1) )",
+              "/World/WizardVehicle1/Vehicle/DriverCamera": "( (-1, 0, -1.2246467991473532e-16, 0), (0, 1, 0, 0), (1.2246467991473532e-16, 0, -1, 0), (30, 122, -64, 1) )"
+            },
+            "timeline_playing": false,
+            "iso": {
+              "composed": 100.0,
+              "layer_specs": [
+                {
+                  "layer": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+                  "has_default": true,
+                  "default": 100.0
+                }
+              ]
+            },
+            "protected_iso": {
+              "composed": 100.0,
+              "layer_specs": [
+                {
+                  "layer": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+                  "has_default": true,
+                  "default": 100.0
+                }
+              ]
+            },
+            "runtime_layer_record": {
+              "artifact": "runtime_layers_006_after_service_shutdown.json",
+              "sha256": "9748f336a61d38ba5c6d12d76752fd0eb367f2d221f59adbe096801a590490cb",
+              "exact_session_layer": "anon:00000232E20C1680"
+            }
+          }
+        },
+        {
+          "name": "disk_closure_after_shutdown",
+          "status": "PASS",
+          "value": {
+            "ok": true,
+            "changed": [],
+            "deleted": [],
+            "added": [],
+            "removed": [],
+            "closure_error": null
+          }
+        },
+        {
+          "name": "owner_meta_preserved",
+          "status": "PASS",
+          "value": {
+            "ProcessId": 27884,
+            "ExecutablePath": "D:\\MetaXR\\MetaXRSimulator.exe",
+            "CreationDate": "2026-10-03T18:34:44.0260680-07:00"
+          }
+        },
+        {
+          "name": "pre_release_inventory",
+          "status": "PASS",
+          "value": {
+            "editor": [
+              2023558414256
+            ],
+            "service": [
+              2096207133872
+            ],
+            "runtime": [
+              2096207132864
+            ],
+            "manager": [
+              2096207133008
+            ]
+          }
+        }
+      ],
+      "utc": "2026-10-05T00:17:25.421628+00:00"
+    },
+    {
+      "name": "public_QA_service_named_callback_release",
+      "passed": true,
+      "observed": {
+        "before": {
+          "rows": [
+            {
+              "stream": "update",
+              "expected_name": "LLM-PDA Scenario Manager M8",
+              "named_count": 1,
+              "matches": [
+                {
+                  "name": "LLM-PDA Scenario Manager M8",
+                  "enabled": true
+                }
+              ],
+              "status": "CAPTURED",
+              "utc": "2026-10-05T00:17:23.523647+00:00"
+            }
+          ],
+          "captured": true,
+          "named_total": 1,
+          "holder_references_retained": false
+        },
+        "after": {
+          "rows": [
+            {
+              "stream": "update",
+              "expected_name": "LLM-PDA Scenario Manager M8",
+              "named_count": 0,
+              "matches": [],
+              "status": "CAPTURED",
+              "utc": "2026-10-05T00:17:25.421628+00:00"
+            }
+          ],
+          "captured": true,
+          "named_total": 0,
+          "holder_references_retained": false
+        }
+      },
+      "utc": "2026-10-05T00:17:25.422164+00:00"
+    },
+    {
+      "name": "effective_routing_false_after_service",
+      "passed": true,
+      "observed": false,
+      "utc": "2026-10-05T00:17:25.422164+00:00"
+    },
+    {
+      "name": "source_disk_frozen_closure",
+      "passed": true,
+      "observed": {
+        "ok": true,
+        "changed": [],
+        "deleted": [],
+        "added": [],
+        "removed": [],
+        "closure_error": null
+      },
+      "utc": "2026-10-05T00:17:25.427291+00:00"
+    },
+    {
+      "name": "stage_close",
+      "passed": true,
+      "observed": [
+        true,
+        ""
+      ],
+      "utc": "2026-10-05T00:17:25.641887+00:00"
+    }
+  ],
+  "qa_release": {
+    "run_id": "20261005T001433022212Z-c7f029d25da94f5d87c788f29ffcd04a",
+    "before": 2,
+    "after": 0,
+    "utc": "2026-10-05T00:17:26.109013+00:00",
+    "monotonic": 200979.968
+  },
+  "preservation": {
+    "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_5_20261004\\orchestrator\\final_preservation.json",
+    "sha256": "4a31372adfe3419f8282f177bea63fe5546f15b621ddabda58804b0282bb8e7f",
+    "groups": {
+      "prior_evidence": {
+        "count": 3249,
+        "mismatches": []
+      },
+      "candidate": {
+        "count": 9,
+        "mismatches": []
+      },
+      "protected": {
+        "count": 1273,
+        "mismatches": []
+      }
+    }
+  },
+  "remaining_conditions": "SKIPPED_OWNER_NARROWED_SCOPE; no fresh audio/tactile/disabled-condition or heard-audio claim."
+}

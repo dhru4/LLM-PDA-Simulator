@@ -1,0 +1,53 @@
+--- preserved
++++ run_desktop_smoke_owner_r7.py
+@@ -65,7 +65,7 @@
+     assert not any(r['Name'].lower() in ('kit.exe','omniclienthub.exe') for r in before),'Preexisting Kit/Hub: stop before launch'
+     launcher.validate_receipt(KIT)
+     command=launcher.build_command(KIT,'desktop')
+-    command.extend(['--/log/file='+str(out/'kit_run.log'),'--/llmpdaTask3Qa/out='+str(out),'--exec',str(HERE/'desktop_smoke_probe_qa1_r3.py')])
++    command.extend(['--/log/file='+str(out/'kit_run.log'),'--/llmpdaTask3Qa/out='+str(out),'--exec',str(HERE/'desktop_smoke_probe_owner_r4.py')])
+     shared_before=shared_profiles();write(out/'shared_profiles_before.json',shared_before)
+     assert all(row['matches'] for row in shared_before),shared_before
+     parent_env=os.environ.copy()
+@@ -109,14 +109,39 @@
+             wrapper['shared_profile_rows_match']=False
+             wrapper['shared_profile_collection_error']={'type':type(exc).__name__,'message':str(exc)}
+         write(out/'wrapper.json',wrapper)
+-        rows=inventory();write(out/'processes_after.json',rows)
++        rows=inventory()
++        identities_for_deadline={(r['ProcessId'],r['CreationDate'],r['ExecutablePath']) for r in wrapper['process_history']}
++        quit_request=None
++        if (out/'native_evidence.json').exists():quit_request=json.loads((out/'native_evidence.json').read_text()).get('app_quit_request')
++        wrapper['owned_shutdown_samples']=[]
++        if quit_request:
++            deadline=quit_request['monotonic']+30
++            while True:
++                now=time.monotonic()
++                remaining=[r for r in rows if (r['ProcessId'],r['CreationDate'],r['ExecutablePath']) in identities_for_deadline]
++                ids=[r['ProcessId'] for r in remaining]
++                code='$taskOwnedIds=@('+','.join(str(v) for v in ids)+'); @(Get-NetTCPConnection -ErrorAction SilentlyContinue | Where-Object {$_.OwningProcess -in $taskOwnedIds}) | Select-Object LocalAddress,LocalPort,State,OwningProcess | ConvertTo-Json -Depth 3 -Compress'
++                endpoint_proc=subprocess.run(['powershell','-NoProfile','-Command',code],capture_output=True,text=True,timeout=5)
++                if endpoint_proc.returncode:raise RuntimeError('QA_TEST_ERROR owned endpoint observation: '+endpoint_proc.stderr)
++                endpoints=json.loads(endpoint_proc.stdout) if endpoint_proc.stdout.strip() else []
++                if isinstance(endpoints,dict):endpoints=[endpoints]
++                sample={'quit_elapsed_seconds':now-quit_request['monotonic'],'observed_monotonic':now,'actual_poll':proc.poll(),'remaining_owned':remaining,'owned_endpoints':endpoints}
++                wrapper['owned_shutdown_samples'].append(sample);write(out/'wrapper.json',wrapper)
++                wrapper['all_owned_absent_within_30s']=not remaining and not endpoints and time.monotonic()<=deadline
++                if wrapper['all_owned_absent_within_30s'] or time.monotonic()>=deadline:break
++                time.sleep(min(.5,max(0,deadline-time.monotonic())))
++                rows=inventory()
++        else:
++            wrapper['all_owned_absent_within_30s']=False
++            wrapper['shutdown_deadline_observation']='NOT_CAPTURED: no native quit request'
++        write(out/'processes_after.json',rows)
+         identities={(r['ProcessId'],r['CreationDate'],r['ExecutablePath']) for r in wrapper['process_history']}
+         wrapper['remaining_owned']=[r for r in rows if (r['ProcessId'],r['CreationDate'],r['ExecutablePath']) in identities]
+         wrapper['owner_meta_after']=[r for r in rows if r['ProcessId']==3308]
+         wrapper['owner_meta_preserved']=wrapper['owner_meta_after']==owner
+         write(out/'wrapper.json',wrapper)
+         print(json.dumps({k:wrapper[k] for k in ('run_id','kit_pid','has_exited','process_exit_code','termination_kind','owner_meta_preserved')}),flush=True)
+-        return 0 if wrapper['has_exited'] and wrapper['process_exit_code']==0 and not wrapper['remaining_owned'] and wrapper['owner_meta_preserved'] and wrapper['shared_profile_rows_match'] else 1
++        return 0 if wrapper['has_exited'] and wrapper['process_exit_code']==0 and not wrapper['remaining_owned'] and wrapper['owner_meta_preserved'] and wrapper['shared_profile_rows_match'] and wrapper['all_owned_absent_within_30s'] else 1
+ 
+ if __name__=='__main__': raise SystemExit(main())
+ 

@@ -1,0 +1,9 @@
+# Root native UI observation — no projection evidence
+
+Target: the existing owner Meta XR Simulator window returned by supported Computer Use, app process:D:\MetaXR\MetaXRSimulator.exe, window395486. Associated attempted observation run20261003T225808267821Z-690931666799492b9022d29b6056eafc, Kit30928. No runtime or application settings were changed.
+
+Root used the computer-use skill and @oai/sky through node_repl. Initial window activation returned `computer-use request timed out: activate_window` after10seconds. Root refreshed list_windows, recovered the uniquely returned same Meta window and retried once. Activation and state capture then succeeded. The unoccluded screenshot showed the Meta ready-for-your-application screen, runtime enabled, record disabled. A following fresh screenshot/accessibility state again showed that screen and disabled Inputs/link/immersive navigation. No Graphics panel/layers/swapchains/eye images were exposed in those captures. Root did not click disabled controls or change profile/refresh rate/layers.
+
+The UI calls did not retain independent UTC timestamps that tie their capture to the active native interval; coordination/message and host-activation delays may have missed that interval. Consequently these screenshots are NOT evidence of current-session compositor state, successful rendering, empty submitted layers, or a failed frontend connection. Actual Graphics Details are NOT_CAPTURED. The supported CLI/native timestamped evidence is separate; its layer-list timeouts must not be converted into empty-layer observations. No additional diagnostic launch is authorized solely by this UI collection limit.
+
+All native UI actions were limited to selecting/activating/reading the existing owner window. No browser action, terminal UI, production change, vendor change or source-USD edit occurred.

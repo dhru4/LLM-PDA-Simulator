@@ -1,0 +1,360 @@
+{
+  "trial": {
+    "state": "READY",
+    "time_s": 0.0,
+    "scenario_name": "ego_automation_test",
+    "automation_active": false,
+    "runtime_mode": "PARTICIPANT",
+    "ego_authority_source": null,
+    "ego_authority_epoch": 2,
+    "ego_speed_mps": null,
+    "ego_lane": null,
+    "front_gap_m": null,
+    "front_ttc_s": null,
+    "last_event": "trial_reset",
+    "events_fired": [],
+    "participant_id": "QA_TASK0028_MIGRATION",
+    "session_id": "20261004T192322383135Z-13f7949022f8413393977575bff766d8",
+    "condition_id": "fixed_visual_only",
+    "condition_label": "Fixed visual warning",
+    "decision_provider": "fixed",
+    "trial_number": 1,
+    "logger": {
+      "active": false,
+      "sample_count": 4410,
+      "csv_path": null,
+      "last_saved_csv": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_MIGRATION\\20261004T192322383135Z-13f7949022f8413393977575bff766d8\\trial_001_fixed_visual_only_ego_automation_test.csv",
+      "last_saved_events": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_MIGRATION\\20261004T192322383135Z-13f7949022f8413393977575bff766d8\\trial_001_fixed_visual_only_ego_automation_test_events.json",
+      "tor_time_s": null,
+      "first_driver_input_time_s": null
+    },
+    "hmi": {
+      "last_warning": null,
+      "history_count": 0,
+      "tactile_backend_connected": false,
+      "audio_last_error": null
+    },
+    "condition": {
+      "active_condition": {
+        "schema": "llm_pda_condition_v1",
+        "software_version": "0.8.0",
+        "condition_id": "fixed_visual_only",
+        "label": "Fixed visual warning",
+        "description": "Example visual-only condition.",
+        "factors": {
+          "delivery": "visual",
+          "message": "fixed"
+        },
+        "extensions": {},
+        "decision": {
+          "provider_id": "fixed",
+          "personalize_delivery": false,
+          "personalize_message": false
+        },
+        "warning": {
+          "enabled": true,
+          "message": {
+            "enabled": true,
+            "text": "TAKE OVER NOW"
+          },
+          "modalities": {
+            "visual_text": {
+              "enabled": true,
+              "duration_s": 4.0
+            },
+            "auditory_tone": {
+              "enabled": false,
+              "frequency_hz": 1000.0,
+              "duration_ms": 500,
+              "intensity": 1.0
+            },
+            "tactile": {
+              "enabled": false,
+              "intensity": 1.0,
+              "duration_ms": 500,
+              "pattern": "single"
+            }
+          }
+        }
+      },
+      "available_provider_ids": [
+        "fixed"
+      ],
+      "last_warning_plan": null
+    }
+  },
+  "source": {
+    "artifact": "raw_source_003_01_ego_automation_test_fixed_visual_only_after_reset.json",
+    "sha256": "ce6b73e4ca502fbf796013e5b2d4fd78db37417e42ea79a6f9b659e351c2d7a6",
+    "facts": {
+      "label": "01_ego_automation_test_fixed_visual_only_after_reset",
+      "utc": "2026-10-04T19:26:24.861036+00:00",
+      "source_serializations": {
+        "D:\\ov\\LLM-PDA-Simulator\\scenes\\highway_v4_physics.usda": "95a42672fc4afa843f9f8d0fcb572e461ecca1a7775ad333a0c41a6976c13d99"
+      },
+      "edit_target": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+      "root": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+      "authored_transforms": {
+        "/World/WizardVehicle1/Vehicle": "( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 60, 0, 1) )",
+        "/World/WizardVehicle1/Vehicle/DriverCamera": "( (-1, 0, -1.2246467991473532e-16, 0), (0, 1, 0, 0), (1.2246467991473532e-16, 0, -1, 0), (30, 122, -64, 1) )"
+      },
+      "timeline_playing": false,
+      "iso": {
+        "composed": 100.0,
+        "layer_specs": [
+          {
+            "layer": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+            "has_default": true,
+            "default": 100.0
+          }
+        ]
+      },
+      "protected_iso": {
+        "composed": 100.0,
+        "layer_specs": [
+          {
+            "layer": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+            "has_default": true,
+            "default": 100.0
+          }
+        ]
+      },
+      "runtime_layer_record": {
+        "artifact": "runtime_layers_005_01_ego_automation_test_fixed_visual_only_after_reset.json",
+        "sha256": "6bc14b7385a2bfe5ec49307f59cfe5948d1acd5576541baa797da59a410a880a",
+        "exact_session_layer": "anon:0000050A2C0C1800"
+      }
+    }
+  },
+  "world": {
+    "utc": "2026-10-04T19:26:24.923669+00:00",
+    "timeline_playing": false,
+    "stage_mpu": 0.01,
+    "iso": {
+      "composed": 100.0,
+      "layer_specs": [
+        {
+          "layer": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+          "has_default": true,
+          "default": 100.0
+        }
+      ]
+    },
+    "driver_local": "( (-1, 0, -1.2246467991473532e-16, 0), (0, 1, 0, 0), (1.2246467991473532e-16, 0, -1, 0), (30, 122, -64, 1) )",
+    "ego_usd_world": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        60.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "driver_usd_world": [
+      [
+        -1.0,
+        0.0,
+        -1.2246467991473532e-16,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        1.2246467991473532e-16,
+        0.0,
+        -1.0,
+        0.0
+      ],
+      [
+        30.0,
+        182.0,
+        -64.0,
+        1.0
+      ]
+    ],
+    "traffic_usd_world": {
+      "/World/DrivingDemo/CenterFrontVehicle": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          2400.0,
+          1.0
+        ]
+      ],
+      "/World/DrivingDemo/CenterRearVehicle": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -2400.0,
+          1.0
+        ]
+      ],
+      "/World/DrivingDemo/LeftFrontVehicle": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -350.0,
+          0.0,
+          3400.0,
+          1.0
+        ]
+      ],
+      "/World/DrivingDemo/LeftRearVehicle": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -350.0,
+          0.0,
+          -3400.0,
+          1.0
+        ]
+      ],
+      "/World/DrivingDemo/RightFrontVehicle": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          350.0,
+          0.0,
+          3800.0,
+          1.0
+        ]
+      ],
+      "/World/DrivingDemo/RightRearVehicle": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          350.0,
+          0.0,
+          -4000.0,
+          1.0
+        ]
+      ]
+    },
+    "actual_physx": {
+      "status": "NOT_EXECUTED",
+      "reason": "Paused; do not initialize physics or query uninitialized body"
+    }
+  },
+  "comparison": "Whole values retained for independent source/normal-writer review; no key-based equivalence or raw source rewriting."
+}

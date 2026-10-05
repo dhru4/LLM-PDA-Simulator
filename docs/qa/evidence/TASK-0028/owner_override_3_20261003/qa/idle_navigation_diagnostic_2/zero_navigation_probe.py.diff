@@ -1,0 +1,62 @@
+--- diagnostic1/zero_navigation_probe.py
++++ diagnostic2/zero_navigation_probe.py
+@@ -1,7 +1,7 @@
+ """Probe-owned current public pre-sync zero navigation; no native import at load.
+ 
+ Callback retains counters/times only: no event payload, IO, source serialization,
+-GC, waits, creates/destroys frames, settings or source writes. Root r2 authority.
++GC, waits, creates/destroys frames, settings or source writes. Root r3 authority.
+ """
+ import math
+ import time
+@@ -13,6 +13,9 @@
+         self.edit_target=stage.GetEditTarget().GetLayer().identifier
+         self.session=openxr.get_session_handle()
+         if type(self.session) is not int or self.session<=0:raise ValueError('Current typed native session required')
++        if type(event_type) is not int:raise ValueError('Public pre-sync member must be declared int; no conversion')
++        self.event_type=event_type
++        self.first_event_type=self.last_event_type=None
+         self.name,self.deadline=name,deadline
+         self.stream=core.get_message_bus()
+         self.subscription=None
+@@ -22,7 +25,7 @@
+         self.loss=self.error=self.unsubscribe_error=None
+         self.guard()
+         self.subscription=self.stream.create_subscription_to_pop_by_type(
+-            event_type,self.on_event,order=0,name=name)
++            event_type,self.on_event,order=-1,name=name)
+         self.enabled=True
+ 
+     def guard(self):
+@@ -48,11 +51,19 @@
+             raise ValueError('Head matrix missing/nonfinite')
+ 
+     def on_event(self,event):
+-        # Do not inspect/retain event or payload. One call per eligible delivery.
++        # Read only primitive public event.type; never retain event/payload.
++        # One all-zero call per eligible delivery.
+         now=time.monotonic();self.deliveries+=1
+         if self.first_delivery is None:self.first_delivery=now
+         self.last_delivery=now
++        actual_type=event.type
++        receipt={'python_type':type(actual_type).__module__+'.'+type(actual_type).__qualname__,
++                 'value':actual_type if type(actual_type) is int else None}
++        if self.first_event_type is None:self.first_event_type=receipt
++        self.last_event_type=receipt
+         if not self.enabled:return
++        if type(actual_type) is not int or actual_type!=self.event_type:
++            self.enabled=False;self.error={'type':'UnsupportedEventType','message':'Delivered public type unsupported/mismatched; no conversion'};return
+         if self.in_call:
+             self.enabled=False;self.error={'type':'ReentrantDelivery','message':'No reentrant scheduling allowed'};return
+         try:self.guard()
+@@ -70,7 +81,9 @@
+         finally:self.in_call=False
+ 
+     def snapshot(self):
+-        return {'name':self.name,'phase_literal':'xr.pre_sync_update','order_requested':0,
++        return {'name':self.name,'phase_member':'XRCoreEventType.pre_sync_update','order_requested':-1,
++                'public_member':{'python_type':type(self.event_type).__module__+'.'+type(self.event_type).__qualname__,'value':self.event_type},
++                'first_event_type':self.first_event_type,'last_event_type':self.last_event_type,
+                 'session':self.session,'owned_handle_count':int(self.subscription is not None),
+                 'enabled':self.enabled,'deliveries':self.deliveries,'attempts':self.attempts,'calls':self.calls,
+                 'first_delivery_monotonic':self.first_delivery,'last_delivery_monotonic':self.last_delivery,

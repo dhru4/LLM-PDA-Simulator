@@ -1,0 +1,9 @@
+2026-10-04T04:56:51Z [38,234ms] [Error] [asyncio] Exception in callback MetaSimulatorExtension._stop_done(<Task finishe...> result=None>)
+handle: <Handle MetaSimulatorExtension._stop_done(<Task finishe...> result=None>)>
+Traceback (most recent call last):
+  File "d:\ov\kit-app-template-llmpda-1103\_build\windows-x86_64\release\kit\python\Lib\asyncio\events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "d:/ov/llm-pda-simulator/app_exts/llmpda.xr.meta_simulator/llmpda_xr_meta_simulator/extension.py", line 330, in _stop_done
+    if self._stop_task is task:
+       ^^^^^^^^^^^^^^^
+AttributeError: 'MetaSimulatorExtension' object has no attribute '_stop_task'

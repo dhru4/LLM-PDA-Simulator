@@ -1,0 +1,37 @@
+--- used_r1_250000
++++ successor_r2_1000000
+@@ -9,9 +9,10 @@
+ import inspect
+ import threading
+ import traceback
++import time
+ from pathlib import Path
+ 
+-CAP = 250000
++CAP = 1000000
+ ROLES = ('editor', 'service', 'runtime', 'manager')
+ PARTICIPANT = 'QA_TASK0028_MIGRATION'
+ CONTROLS = frozenset(('prepare_trial', 'prepare_warning', 'run', 'reset_trial', 'abort_trial', 'complete_trial'))
+@@ -60,12 +61,14 @@
+     def inventory(self, phase):
+         self.thread_guard()
+         self.provenance()
++        collection_begin = time.monotonic()
+         objects = gc.get_objects()  # no collect/referrers; capped whole snapshot
+         rows = {r: [] for r in ROLES}
+         ids = {r: [] for r in ROLES}
+         editors = []
+         obj = None
+         try:
++            self.emit('inventory_resource_budget', {'phase':phase,'actual_count':len(objects),'cap':CAP,'collection_seconds':time.monotonic()-collection_begin,'complete_snapshot':True,'truncated':False})
+             if len(objects) > CAP:
+                 raise AdmissionUnavailable('Inventory exceeds cap; no truncated admission')
+             for obj in objects:
+@@ -92,6 +95,7 @@
+                 raise AdmissionUnavailable('Exactly one public ScenarioEditor required, including stale objects')
+             return editors[0], ids
+         finally:
++            self.emit('inventory_scan_timing', {'phase':phase,'actual_count':len(objects),'cap':CAP,'elapsed_seconds':time.monotonic()-collection_begin,'truncated':False})
+             obj = None
+             objects.clear()
+             editors.clear()

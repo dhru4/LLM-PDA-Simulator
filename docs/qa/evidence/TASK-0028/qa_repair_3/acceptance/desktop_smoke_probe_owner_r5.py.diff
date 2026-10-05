@@ -1,0 +1,48 @@
+--- preserved
++++ desktop_smoke_probe_owner_r5.py
+@@ -53,13 +53,19 @@
+         if m:matched.append(i);lines[i]=m.group(1)+'<OWNER_DESKTOP_PRESENTATION_ONLY>'+m.group(2)
+     if len(matched)!=1:raise RuntimeError('QA_TEST_ERROR: exact presentation resolution line ambiguous')
+     return ''.join(lines)
+-def viewport_observation():
++def viewport_observation(stage):
+     try:
+         from omni.kit.viewport.utility import get_active_viewport
+         viewport=get_active_viewport()
+         if viewport is None:return {'status':'NOT_CAPTURED','reason':'No public active viewport'}
+-        return {'status':'OBSERVED','render_product_path':str(viewport.render_product_path),
+-                'resolution':list(viewport.resolution),'full_resolution':list(viewport.full_resolution)}
++        product=str(viewport.render_product_path)
++        resolution=list(viewport.resolution);full_resolution=list(viewport.full_resolution)
++        same_stage=viewport.stage==stage and viewport.usd_context.get_stage()==stage
++        same_context=viewport.usd_context==USD
++        positive_dimensions=all(type(v) is int and v>0 for v in resolution+full_resolution) and len(resolution)==2 and len(full_resolution)==2
++        return {'status':'OBSERVED','render_product_path':product,'resolution':resolution,'full_resolution':full_resolution,
++                'same_stage':same_stage,'same_context':same_context,'context_name':viewport.usd_context_name,
++                'owned_exact_presentation':product==DESKTOP_PRESENTATION_ATTRIBUTE.rsplit('.',1)[0] and same_stage and same_context and positive_dimensions}
+     except Exception as exc:return {'status':'NOT_CAPTURED','type':type(exc).__name__,'reason':str(exc)}
+ 
+ def source(stage,label):
+@@ -68,12 +74,13 @@
+     facts={'label':label,'layers':{p:hashlib.sha256(text.encode()).hexdigest() for p,text in texts.items()},
+            'edit_target':stage.GetEditTarget().GetLayer().identifier,'root':stage.GetRootLayer().identifier,
+            'authored_local':{p:str(UsdGeom.Xformable(stage.GetPrimAtPath(p)).GetLocalTransformation()) for p in REQUIRED[:2]},
+-           'desktop_presentation':{'attribute':DESKTOP_PRESENTATION_ATTRIBUTE,'composed':list(stage.GetAttributeAtPath(DESKTOP_PRESENTATION_ATTRIBUTE).Get()),'viewport':viewport_observation()},
++           'desktop_presentation':{'attribute':DESKTOP_PRESENTATION_ATTRIBUTE,'composed':list(stage.GetAttributeAtPath(DESKTOP_PRESENTATION_ATTRIBUTE).Get()),'viewport':viewport_observation(stage)},
+            'iso':{'composed':iso.Get(),'type':str(iso.GetTypeName()),'has_authored_value':iso.HasAuthoredValueOpinion(),
+             'layer_specs':[{'layer':layer.identifier,'has_default':spec.HasInfo('default'),'default':spec.GetInfo('default')} for layer in stage.GetLayerStack() if (spec:=layer.GetAttributeAtPath(iso.GetPath())) is not None]},
+            'disk':fingerprint.compare(SNAPSHOT),'loaded':fingerprint.inspect_loaded_stage(SNAPSHOT,stage)}
+     write('source_'+label+'.json',facts);return facts,texts
+ def source_equal(before,after,old,new,label):
++    check('public_viewport_owns_presentation_'+label,after['desktop_presentation']['viewport'].get('owned_exact_presentation') is True,after['desktop_presentation'])
+     keys=('edit_target','root','authored_local','iso')
+     source_texts_agree=set(old)==set(new) and all(comparison_copy(old[p])==comparison_copy(new[p]) if Path(p)==SCENE else old[p]==new[p] for p in old)
+     passed=source_texts_agree and all(before[k]==after[k] for k in keys) and after['disk']['ok'] and after['loaded']['closure_agrees']
+@@ -196,6 +203,7 @@
+         check('scene_identifier',Path(stage.GetRootLayer().realPath).resolve()==SCENE,str(stage.GetRootLayer().realPath))
+         prims={p:stage.GetPrimAtPath(p).IsValid() for p in REQUIRED};check('required_prims',all(prims.values()),prims)
+         initial,old=source(stage,'opened_paused')
++        check('public_viewport_owns_startup_presentation',initial['desktop_presentation']['viewport'].get('owned_exact_presentation') is True,initial['desktop_presentation'])
+         # Independent read-only anonymous copy canonicalizes original disk bytes;
+         # no existing layer Import/Save/metadata or edit-target write is performed.
+         disk_layer=Sdf.Layer.OpenAsAnonymous(str(SCENE));disk_text=disk_layer.ExportToString()

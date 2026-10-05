@@ -1,0 +1,139 @@
+--- before/D:\ov\LLM-PDA-Simulator\scenes\highway_v4_physics.usda
++++ after_service_shutdown/D:\ov\LLM-PDA-Simulator\scenes\highway_v4_physics.usda
+@@ -113,8 +113,10 @@
+             vector3f physics:angularVelocity = (0, 0, 0)
+             point3f physics:centerOfMass = (0, -48, 0)
+             float3 physics:diagonalInertia = (32455080, 35516880, 7960680)
++            bool physics:kinematicEnabled = 0
+             float physics:mass = 2041.2
+             quatf physics:principalAxes = (1, 0, 0, 0)
++            bool physics:rigidBodyEnabled = 1
+             vector3f physics:velocity = (0, 0, 0)
+             bool physxRigidBody:disableGravity = 1
+             float physxRigidBody:sleepThreshold = 52.5
+@@ -19195,9 +19197,10 @@
+             prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsCollisionAPI"]
+         )
+         {
+-            bool physics:collisionEnabled = 1
++            bool physics:collisionEnabled = 0
+             bool physics:kinematicEnabled = 1
+             bool physics:rigidBodyEnabled = 1
++            token visibility = "invisible"
+             double3 xformOp:translate = (0, 0, 2400)
+             uniform token[] xformOpOrder = ["xformOp:translate"]
+ 
+@@ -19205,7 +19208,7 @@
+                 prepend apiSchemas = ["PhysicsCollisionAPI"]
+             )
+             {
+-                bool physics:collisionEnabled = 1
++                bool physics:collisionEnabled = 0
+                 double size = 1
+                 token visibility = "invisible"
+                 float3 xformOp:scale = (180, 120, 420)
+@@ -19412,9 +19415,10 @@
+             prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsCollisionAPI"]
+         )
+         {
+-            bool physics:collisionEnabled = 1
++            bool physics:collisionEnabled = 0
+             bool physics:kinematicEnabled = 1
+             bool physics:rigidBodyEnabled = 1
++            token visibility = "invisible"
+             double3 xformOp:translate = (0, 0, -2400)
+             uniform token[] xformOpOrder = ["xformOp:translate"]
+ 
+@@ -19422,7 +19426,7 @@
+                 prepend apiSchemas = ["PhysicsCollisionAPI"]
+             )
+             {
+-                bool physics:collisionEnabled = 1
++                bool physics:collisionEnabled = 0
+                 double size = 1
+                 token visibility = "invisible"
+                 float3 xformOp:scale = (180, 120, 420)
+@@ -19629,9 +19633,10 @@
+             prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsCollisionAPI"]
+         )
+         {
+-            bool physics:collisionEnabled = 1
++            bool physics:collisionEnabled = 0
+             bool physics:kinematicEnabled = 1
+             bool physics:rigidBodyEnabled = 1
++            token visibility = "invisible"
+             double3 xformOp:translate = (-350, 0, 3400)
+             uniform token[] xformOpOrder = ["xformOp:translate"]
+ 
+@@ -19639,7 +19644,7 @@
+                 prepend apiSchemas = ["PhysicsCollisionAPI"]
+             )
+             {
+-                bool physics:collisionEnabled = 1
++                bool physics:collisionEnabled = 0
+                 double size = 1
+                 token visibility = "invisible"
+                 float3 xformOp:scale = (180, 120, 420)
+@@ -19846,9 +19851,10 @@
+             prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsCollisionAPI"]
+         )
+         {
+-            bool physics:collisionEnabled = 1
++            bool physics:collisionEnabled = 0
+             bool physics:kinematicEnabled = 1
+             bool physics:rigidBodyEnabled = 1
++            token visibility = "invisible"
+             double3 xformOp:translate = (-350, 0, -3400)
+             uniform token[] xformOpOrder = ["xformOp:translate"]
+ 
+@@ -19856,7 +19862,7 @@
+                 prepend apiSchemas = ["PhysicsCollisionAPI"]
+             )
+             {
+-                bool physics:collisionEnabled = 1
++                bool physics:collisionEnabled = 0
+                 double size = 1
+                 token visibility = "invisible"
+                 float3 xformOp:scale = (180, 120, 420)
+@@ -20063,9 +20069,10 @@
+             prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsCollisionAPI"]
+         )
+         {
+-            bool physics:collisionEnabled = 1
++            bool physics:collisionEnabled = 0
+             bool physics:kinematicEnabled = 1
+             bool physics:rigidBodyEnabled = 1
++            token visibility = "invisible"
+             double3 xformOp:translate = (350, 0, 3800)
+             uniform token[] xformOpOrder = ["xformOp:translate"]
+ 
+@@ -20073,7 +20080,7 @@
+                 prepend apiSchemas = ["PhysicsCollisionAPI"]
+             )
+             {
+-                bool physics:collisionEnabled = 1
++                bool physics:collisionEnabled = 0
+                 double size = 1
+                 token visibility = "invisible"
+                 float3 xformOp:scale = (180, 120, 420)
+@@ -20280,9 +20287,10 @@
+             prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsCollisionAPI"]
+         )
+         {
+-            bool physics:collisionEnabled = 1
++            bool physics:collisionEnabled = 0
+             bool physics:kinematicEnabled = 1
+             bool physics:rigidBodyEnabled = 1
++            token visibility = "invisible"
+             double3 xformOp:translate = (350, 0, -4000)
+             uniform token[] xformOpOrder = ["xformOp:translate"]
+ 
+@@ -20290,7 +20298,7 @@
+                 prepend apiSchemas = ["PhysicsCollisionAPI"]
+             )
+             {
+-                bool physics:collisionEnabled = 1
++                bool physics:collisionEnabled = 0
+                 double size = 1
+                 token visibility = "invisible"
+                 float3 xformOp:scale = (180, 120, 420)

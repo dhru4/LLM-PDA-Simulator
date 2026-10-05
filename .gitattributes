@@ -7,3 +7,14 @@
 *.yml text eol=lf
 *.yaml text eol=lf
 *.zip binary
+
+# Preserve the exact byte hashes of the validated XR Task 3 artifacts.
+app_exts/llmpda.xr.meta_simulator/** -text
+apps/kit1103/** -text
+tools/launch_kit1103.py -text
+tools/launch_meta_xr_simulator.py -text
+tests/test_kit1103_migration.py -text
+tests/test_meta_xr_simulator.py -text
+docs/XR_META_SIMULATOR.md -text
+docs/tasks/active/TASK-0028-xr-task-03-meta-xr-simulator.md -text
+docs/qa/evidence/TASK-0028/** -text

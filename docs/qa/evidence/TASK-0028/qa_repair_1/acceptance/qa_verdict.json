@@ -1,0 +1,117 @@
+{
+  "task_id": "TASK-0028",
+  "qa_cycle": 1,
+  "repair_design": "repair1 r2",
+  "verdict": "FAIL",
+  "signed_role": "Independent Omniverse QA Agent /root/qa",
+  "signed_utc": "2026-10-03T06:01:53.335463+00:00",
+  "classification": "API_ASSUMPTION_ERROR",
+  "first_failure": {
+    "tier": 2,
+    "assertion": "source_immutable_active_0",
+    "classification": "API_ASSUMPTION_ERROR",
+    "utc_recorded": "2026-10-03T05:58:38.613220+00:00",
+    "message": "Paused loaded source DriverCamera exposure:iso authored value 100 was cleared after system/OpenXR activation.",
+    "before": {
+      "label": "just_before_activation",
+      "utc": "2026-10-03T05:58:27.698483+00:00",
+      "source_serializations": {
+        "D:\\ov\\LLM-PDA-Simulator\\scenes\\highway_v4_physics.usda": "2ca7aae65e103ce7dd6f5fc0a5835e6c4ae099c1c34e7e94351e7070addaa573"
+      },
+      "edit_target": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+      "root": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+      "authored_transforms": {
+        "/World/WizardVehicle1/Vehicle": "( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 60, 0, 1) )",
+        "/World/WizardVehicle1/Vehicle/DriverCamera": "( (-1, 0, -1.2246467991473532e-16, 0), (0, 1, 0, 0), (1.2246467991473532e-16, 0, -1, 0), (30, 122, -64, 1) )"
+      },
+      "timeline_playing": false
+    },
+    "first_active": {
+      "label": "active_0",
+      "utc": "2026-10-03T05:58:38.356345+00:00",
+      "source_serializations": {
+        "D:\\ov\\LLM-PDA-Simulator\\scenes\\highway_v4_physics.usda": "0d3fa1388e08fdd76521bc260e7cd75a725d827b757f9001d05ba395c1902b1d"
+      },
+      "edit_target": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+      "root": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+      "authored_transforms": {
+        "/World/WizardVehicle1/Vehicle": "( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 60, 0, 1) )",
+        "/World/WizardVehicle1/Vehicle/DriverCamera": "( (-1, 0, -1.2246467991473532e-16, 0), (0, 1, 0, 0), (1.2246467991473532e-16, 0, -1, 0), (30, 122, -64, 1) )"
+      },
+      "timeline_playing": false
+    },
+    "after_disable": {
+      "label": "after_disable_request",
+      "utc": "2026-10-03T05:58:40.015122+00:00",
+      "source_serializations": {
+        "D:\\ov\\LLM-PDA-Simulator\\scenes\\highway_v4_physics.usda": "0d3fa1388e08fdd76521bc260e7cd75a725d827b757f9001d05ba395c1902b1d"
+      },
+      "edit_target": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+      "root": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+      "authored_transforms": {
+        "/World/WizardVehicle1/Vehicle": "( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 60, 0, 1) )",
+        "/World/WizardVehicle1/Vehicle/DriverCamera": "( (-1, 0, -1.2246467991473532e-16, 0), (0, 1, 0, 0), (1.2246467991473532e-16, 0, -1, 0), (30, 122, -64, 1) )"
+      },
+      "timeline_playing": false
+    },
+    "attribute_path": "/World/WizardVehicle1/Vehicle/DriverCamera.exposure:iso",
+    "exact_diff_file": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\qa_repair_1\\acceptance\\native_smoke\\20261003T055821050308Z-5fff2eeaf49b40e48ced93cfbd390cda\\source_failure.diff",
+    "writer_identity": "UNRESOLVED; renderer/XR activation correlated, exact supported control/writer requires Research. No QA USD writes."
+  },
+  "tier1": "PASS",
+  "tier2": "FAIL",
+  "tier3": "NOT_EXECUTED",
+  "tier4": "NOT_EXECUTED",
+  "run_id": "20261003T055821050308Z-5fff2eeaf49b40e48ced93cfbd390cda",
+  "kit_pid": 22956,
+  "raw_log": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\qa_repair_1\\acceptance\\native_smoke\\20261003T055821050308Z-5fff2eeaf49b40e48ced93cfbd390cda\\kit_run.log",
+  "raw_log_sha256": "369a48941f80d7ef58fecfee2bfdb80a6b17da30e34699af6c59ef77af7d760c",
+  "native_safety_readbacks": "PASS exactFalse before enable",
+  "nineteen_unique_actual_targets": "PASS",
+  "nineteen_post_set_receipts": "PASS actual raw types/values match public ownership at each set return",
+  "post_enable_gui_delta": {
+    "/xr/profile/vr/gui/layers": {
+      "owned": null,
+      "actual": [
+        "controllers",
+        "tooltips"
+      ]
+    }
+  },
+  "settings_restored_count": "NOT_CAPTURED",
+  "native_inactive_before_restore": "NOT_CAPTURED",
+  "candidate_callbacks_released": "NOT_CAPTURED",
+  "cleanup_collection_gap": "The cleanup source assertion raised before later restoration/release checks; no evidence substitution or relaunch.",
+  "qa_callbacks": {
+    "before": 2,
+    "after": 0,
+    "utc": "2026-10-03T05:58:45.796824+00:00"
+  },
+  "natural_exit": "NATURAL",
+  "kit_exit_code": 1,
+  "forced_cleanup": false,
+  "observed_owned_identities": 31,
+  "remaining_owned": [],
+  "owned_endpoints": [],
+  "owner_meta_preserved": true,
+  "active_runtime": "D:\\MetaXR\\meta_openxr_simulator.json",
+  "previous_active_runtime": null,
+  "source_disk": "PASS exact frozen/protected source bytes; loaded authoring FAIL distinct from disk",
+  "protected_rows": 1273,
+  "candidate_rows": 6,
+  "earlier_qa_immutable_rows": 68,
+  "first_attempt_immutable_files": 11,
+  "captures_requested": 0,
+  "metavr_live_queries": "NOT_EXECUTED",
+  "both_eye_scene": "NOT_EXECUTED",
+  "compositor_delivery": "NOT_EXECUTED",
+  "head_motion_ego_isolation": "NOT_EXECUTED",
+  "actual_physx_driver_carry": "NOT_EXECUTED",
+  "desktop_after": "NOT_EXECUTED strict tier stop",
+  "repeat_sessions_tracking_edges": "NOT_EXECUTED",
+  "raw_error_line_count": 2,
+  "new_exceptions_or_waivers": false,
+  "project_repair_count_consumed_by_qa": 0,
+  "own_tooling_errors": "First attempt ownership timing assumption and WinError5 preserved as TEST_ERROR, not project defects.",
+  "route_recommendation": "Research: exact supported public prevention of camera exposure source authoring; no camera rewrite, vendor patch, waiver or QA gate weakening. Then reviewed bounded Implementation and fresh PreQA."
+}

@@ -1,0 +1,45 @@
+# Faithful desktop baseline: sole service binding
+
+RECOMMEND_DESIGN_REVIEW for a separately frozen QA admission procedure; no production edit, native launch or private vendor API. Same repair2/3. This supplements the baseline-first plan and does not approve old TASK0024 fixture changes.
+
+## Exact current project ownership
+
+Protected extension `extension.py:40–43` creates one ScenarioEditor and stores it in `_scenario_editor`. ScenarioEditor public fields `manager` and `manager_stage` beginNone (`scenario_editor.py:64–65`). Normal project-internal `_ensure_manager:153–167` reuses the same stage owner or shuts down the old owner on stage replacement, then calls public `StudyService.for_stage(stage)`. Public factory `study_service.py:90–91` delegates public `PlatformRuntime.for_stage`; default factory in `platform_runtime.py:101–105` constructs one ScenarioManager. This is the existing native runtime assembly, not a mock.
+
+Public StudyService facade supports prepare_trial/run/prepare_warning/preparation_status/reset_trial/abort_trial/complete_trial/trial_status/active_scenario/status/events/shutdown (`study_service.py:377–489`), with explicit current-GUI compatibility surface. `configured_output_location:263–266` reads existing experiments root; it does not reconfigure the logger.
+
+No public active-extension-service getter exists. No stage-global singleton exists in StudyService/PlatformRuntime. Each ScenarioManager creates its own ActorOwnershipRegistry (`scenario_manager.py:130`), its own ego/traffic/perception/HMI/logger and update subscription (`:140–199`); a second factory is a duplicate owner, even with an identical stage and run_id. Do not assume ActorOwnershipRegistry prevents two separate managers.
+
+ScenarioEditor UI polling does not create a service automatically: `_on_ui_update`/`_refresh_monitor:1140–1198` only reads manager when present and shuts down an existing manager on stage replacement. Actual service creation is triggered by GUI actions calling `_ensure_manager`. There is no generic Connect button. PREPARE WARNING, START TRIAL, UPDATE TRAFFIC WARNING and RESET TRIAL can create the service; external Test Connection also does, but is inappropriate for a fixed/no-warning admission step.
+
+## Read-only project test visibility
+
+Root may approve a single bounded standard-Python `gc.get_objects()` inventory filtered by exact project class/type/module/source provenance to locate the existing live extension and its editor. This is explicitly Python white-box observation of project-owned objects, not a newly public product API or a vendor extension-manager singleton probe. Do not access `omni.ext._impl` registries, native private interfaces, gc referrers, arbitrary frame locals or vendor object internals.
+
+Inspect only protected class/source identity, expected project extension root, `_scenario_editor` identity, public editor.manager/manager_stage, current public USD stage identity, and exact project StudyService/PlatformRuntime/ScenarioManager object identity/count. No assignments, monkeypatches, private project helper invocation, source writes or automatic fallback construction. Cap one inventory to250,000 objects, emit only class/count/opaqueidentity/file hashes and detached public statuses; absence/overflow/ambiguous owners fails admission. No gc.collect. Release inventory references immediately; borrowing the actual service retains one explicit reference through the approved run. Revalidate before every public control command and after stage/re-enable events; no reuse across shutdown/stage replacement.
+
+Exact-type identities plus protected source hashes are required; stale closed objects do not count as live, but classify their public closed state explicitly rather than silently ignoring ambiguity. A manager reachable through the actual editor is the preferred sole-owner provenance. No `_ensure_manager` call is proposed after root's direction to avoid private method invocation.
+
+## Automatic public-factory option and its limit
+
+Calling `StudyService.for_stage(current_stage)` once on the main update thread, with no manager_factory injection, faithfully uses the normal factory. It can be the sole QA-owned service only if admission observes no existing stage-bound service/runtime/manager and actual editor.managerNone, AND root explicitly establishes an exclusive test interval in which the owner/QA will issue no UI service-creating actions. No legacy controllers or competing collectors may be active. Existing UI poll alone does not create a manager, so no spontaneous project path conflicts.
+
+This does not attach the new service to editor.manager. There is no public app-level exclusive lease that prevents a later owner UI action creating another service. Therefore read-only admission alone cannot guarantee sole ownership against concurrent human UI control. Do not call it a safe unconditional automatic binding. If root approves an exclusive no-UI-action protocol, record it and monitor editor.manager and project owner counts continuously; any violation fails/ordinarily shuts down the QA-owned service, preserves the actual failure and stops the tier. Monitoring is detection, not prevention. Do not hide/disable GUI, assign editor.manager, or replace callbacks to manufacture exclusivity.
+
+QA owns factory-created service lifecycle and must invoke public abort/finalize/shutdown in finally and prove released owners/subscriptions/workers/logger state before any later UI creation. Do not let extension shutdown be assumed to own this unbound QA service. Test UI startup/lifecycle separately and state clearly that this run exercises the unchanged public backend facade, not mouse-button wiring. Required UI-specific acceptance may still need owner evidence.
+
+## Owner-assisted admission when exclusive automatic interval is not approved
+
+After the unchanged normal desktop app and saved scene are ready and timeline paused, owner sets fresh developer participant/session/trial identity in the existing Trial Setup, chooses an existing fixed/no-warning condition with external provider disabled, and presses **PREPARE WARNING** once. This creates the editor's existing service via the normal factory without START or timeline driving. Do not use external Test Connection; do not invent a Connect control. Verify actual preparation result and logger reservation separately; the identity must be fresh to avoid participant data.
+
+QA borrows `editor.manager` by the approved read-only project observation above, confirms exact current stage and single live owner, then uses only public StudyService operations on that object. Do not create another service. Extension/editor owns final shutdown; QA public abort/finalize actions remain scoped to the approved trials and all lifecycle observations are independent. No borrowed-manager reassignment or scientific edit-target change.
+
+## Faithful trial and logging inputs
+
+Use exact saved scenario/condition JSON bytes and hashes, normalized through existing public project contracts only; retain trigger timings, traffic, warning modalities/intensity/message, TOR/authority thresholds and logger configuration. No shortened-trigger or backend substitution fixture is baseline equivalence. Public `prepare_trial(... runtime_mode=PARTICIPANT, warning_execution_mode=PREPARED)` plus `prepare_warning(context)` then `run(context)` preserves native service behavior; explicit LIVE_EXTERNAL cases use approved fixture/config separately, not silently substitute modes.
+
+Fresh developer context: participant_id `QA_TASK0028_MIGRATION`, unique session_id per run, unique trial_number per case, exact saved condition_id. Existing logger root is obtained through public configured_output_location(), canonically verified against the root-approved experiments directory (normally `C:/Users/Dhru/LLM_PDA_Simulator_Data/experiments`). Root must authorize writes only to the new unique QA participant/session subtree; no logger EXPERIMENT_DIR patch or scenario logging-path edit. Require the subtree absent before first reservation. Read and copy only current public logger paths under that owned subtree after finalization; do not move/delete existing participant data. No existing identity overwritten or interpreted as QA-owned merely by filename.
+
+Record actual service receipts/events/public status and source/physics/ego/HMI/TOR/logging results at simulation-time/frame boundaries. UI/editor-internal calls and binding are not public remote-control capabilities and must never be exposed to future browser/XR commands. Full baseline-first coverage and numerical authority remain root/QA owned; missing observer/control evidence is not a baseline defect or waived PASS.
+
+Research recommendation: prefer borrowing the owner-created editor service if root declines an explicit exclusive QA-only backend interval. No production getter, duplicate manager or private helper invocation. Actual input capability may require the single owner PREPARE WARNING action described above. No native run has occurred for this proposal.

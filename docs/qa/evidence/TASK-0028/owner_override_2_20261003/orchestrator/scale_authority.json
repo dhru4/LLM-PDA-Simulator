@@ -1,0 +1,26 @@
+{
+  "schema": "task3_scale_override2_authority_v1",
+  "task_id": "TASK-0028",
+  "approval_reference": "2026-10-03-researcher-approved-xr-task3-extra-cycle-2",
+  "owner_authorization_path": "docs/qa/evidence/TASK-0028/owner_override_2_20261003/orchestrator/owner_authorization.md",
+  "owner_authorization_sha256": "c593e39b2a28e3d073bf0a0b852bf1a8b5a2f25f29a633a17bfcb5124035c5c7",
+  "design_path": "docs/qa/evidence/TASK-0028/owner_override_2_20261003/research/metric-scale-correction-design-r1.md",
+  "design_sha256": "260f039ef1dc3a55f571d8b4cc2266e8240a760f9e4548d8b2c64007216546ba",
+  "scope_before_sha256": {
+    "app_exts/llmpda.xr.meta_simulator/llmpda_xr_meta_simulator/extension.py": "c10633ece83077f3c8034a6ebdb1695ff27668b9997771ac138f22f0e929d0ea",
+    "tests/test_meta_xr_simulator.py": "65e8d531561c770113926a89e493e7e3e2ec7472cee321309cffdd326e41c88c",
+    "docs/XR_META_SIMULATOR.md": "a5662110f15cc9622c4f7c1536e7a28792efba5de34de53877ff6a672960da3e",
+    "tests/test_kit1103_migration.py": "a3c429e460eb6e76448547ce2d81ec7d6baae471d5a9ca550791306568a59fc7"
+  },
+  "approved_adapter_sha256": "efd8e11834e93d19658be6a6b168ca483923af9e95a30b6bd492e8ec0dffdbc5",
+  "adapter_proposal_path": "docs/qa/evidence/TASK-0028/owner_override_2_20261003/orchestrator/extension.proposed.py",
+  "approved_migration_test_sha256": "785251e3c74a5bbfe5d8ee16ad65d23d90ddbad515e7f85550e106be41acc262",
+  "migration_test_proposal_path": "docs/qa/evidence/TASK-0028/owner_override_2_20261003/orchestrator/test_kit1103_migration.proposed.py",
+  "approved_correction": "Only existing VR_VALUES scale/relative False to True. Factor/value 1.0, source units, initial-view/lifecycle/19-setting ownership and all other production bytes unchanged.",
+  "test_reconciliation": "Preserve historical B3 and previous c106 adapter checks against frozen historical copies; current source must equal the exact new Root-approved hash. No dual-hash whitelist or exception.",
+  "focused_test": "test_metric_stage_relative_scale_and_restoration",
+  "focused_test_contract": "Independent True/bool and 1.0/float expectations for both allowed native mappings, scale writes before enable, exactly 19 owned settings, exact original restoration and preservation of externally changed scale values; do not derive expected values from VR_VALUES.",
+  "protected": "Task2, prior evidence/anchors, source USD/ISO/physics/scenarios/TOR/HMI/logger/governance, runtime/vendor/GPU baseline, all other existing contracts and existing acceptance scope.",
+  "validation": "Existing required validators, full units/build/application checks, successor frozen readiness and independent existing Task3 runtime acceptance. Mock values never prove rendering or metric gain. No new feature or acceptance requirement.",
+  "cycles": "Original3/3 TRIPPED and extra1 FAIL preserved; exactly one newly owner-authorized additional cycle2 ACTIVE. No further cycle."
+}

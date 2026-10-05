@@ -1,0 +1,48 @@
+--- preserved_previous_wrapper
++++ normal_owner_wrapper
+@@ -28,11 +28,12 @@
+     if p.returncode: raise RuntimeError(p.stderr)
+     rows=json.loads(p.stdout)
+     for row in rows:
+-        if row['ProcessId']==20940 and row['CreationDate']=='2026-10-03T18:21:26.8961200-07:00' and row['ExecutablePath'] is None:
+-            result=read_path(20940)
++        if row['ProcessId']==27884 and row['CreationDate']=='2026-10-03T18:34:44.0260680-07:00' and row['ExecutablePath'] is None:
++            result=read_path(27884)
+             OWNER_PATH_READS.append({'utc':datetime.now(timezone.utc).isoformat(),'cim_executable_path':None,'birth':row['CreationDate'],'public_path_read':result})
+-            if result['path'] is None or not result['handle_closed']:raise RuntimeError('Owner image path unavailable: '+str(result))
+-            row['ExecutablePath']=result['path']
++            # Process may disappear after CIM snapshot; retain UNKNOWN and continue cleanup.
++            # Initial launch still requires exact executable/birth below.
++            if result['path'] is not None and result['handle_closed']:row['ExecutablePath']=result['path']
+     return rows
+ 
+ UIAPP_GENERATED_LOGICAL = 'C:/Users/Dhru/AppData/Local/ov/data/Kit/llmpda.sim/0.1/exts/3/omni.kit.uiapp-0.0.0+00c488ae/config/extension.gen.toml'
+@@ -81,8 +82,8 @@
+     run=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')+'-'+uuid.uuid4().hex
+     out=HERE/'runs'/run;out.mkdir(parents=True)
+     before=inventory();write(out/'processes_before.json',before)
+-    owner=[r for r in before if r['ProcessId']==20940]
+-    assert len(owner)==1 and Path(owner[0]['ExecutablePath']).resolve()==Path('D:/MetaXR/MetaXRSimulator.exe').resolve() and owner[0]['CreationDate']== '2026-10-03T18:21:26.8961200-07:00',owner
++    owner=[r for r in before if r['ProcessId']==27884]
++    assert len(owner)==1 and Path(owner[0]['ExecutablePath']).resolve()==Path('D:/MetaXR/MetaXRSimulator.exe').resolve() and owner[0]['CreationDate']== '2026-10-03T18:34:44.0260680-07:00',owner
+     assert not any(r['Name'].lower() in ('kit.exe','omniclienthub.exe') for r in before),'Preexisting Kit/Hub: stop before launch'
+     runtime=launcher.validate_inputs(KIT,launcher.DEFAULT_RUNTIME_MANIFEST,ROOT/'scenes/highway_v4_interface.json')
+     command=launcher.build_command(KIT,ROOT/'scenes/highway_v4_interface.json',migration_receipt=migration.DEFAULT_RECEIPT)
+@@ -94,7 +95,7 @@
+     assert os.environ.copy()==parent_env and env['OMNICLIENT_HUB_MODE']=='disabled'
+     profile=migration.prepare_profile()  # actual launch boundary, never dry-run
+     write(out/'profile_admission.json',{'path':str(profile),'marker_sha256':hashlib.sha256((profile/migration.PROFILE_MARKER).read_bytes()).hexdigest(),'marker':json.loads((profile/migration.PROFILE_MARKER).read_text()),'parent_unchanged':os.environ.copy()==parent_env})
+-    write(out/'launch.json',{'run_id':run,'argv':command,'root_readiness':str(root_gate_path),'root_gate_sha256':root_gate_sha256,'anchor_digest_independent':anchor_digest,'fresh_tier1_receipt':str(tier1_path),'fresh_tier1_sha256':tier1_sha256,'environment_overrides':{k:env[k] for k in ('OMNICLIENT_HUB_MODE','XR_RUNTIME_JSON')},
++    write(out/'launch.json',{'run_id':run,'argv':command,'owner_frontend_identity':owner[0],'root_readiness':str(root_gate_path),'root_gate_sha256':root_gate_sha256,'anchor_digest_independent':anchor_digest,'fresh_tier1_receipt':str(tier1_path),'fresh_tier1_sha256':tier1_sha256,'environment_overrides':{k:env[k] for k in ('OMNICLIENT_HUB_MODE','XR_RUNTIME_JSON')},
+                            'parent_relevant_env':{k:parent_env.get(k) for k in ('XR_RUNTIME_JSON','OMNICLIENT_HUB_MODE')},
+                            'utc':datetime.now(timezone.utc).isoformat()})
+     write(HERE/'current_native_run.json',{'run_id':run,'out':str(out)})
+@@ -174,7 +175,7 @@
+         write(out/'processes_after.json',rows)
+         identities={(r['ProcessId'],r['CreationDate'],r['ExecutablePath']) for r in wrapper['process_history']}
+         wrapper['remaining_owned']=[r for r in rows if (r['ProcessId'],r['CreationDate'],r['ExecutablePath']) in identities]
+-        wrapper['owner_meta_after']=[r for r in rows if r['ProcessId']==20940]
++        wrapper['owner_meta_after']=[r for r in rows if r['ProcessId']==27884]
+         wrapper['owner_meta_preserved']=wrapper['owner_meta_after']==owner
+         wrapper['owner_public_path_readbacks']=OWNER_PATH_READS
+         write(out/'wrapper.json',wrapper)

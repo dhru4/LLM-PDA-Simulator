@@ -1,0 +1,58 @@
+--- preserved_auto_wrapper
++++ manual_wrapper
+@@ -8,6 +8,8 @@
+ import time
+ import uuid
+ import threading
++from owner_process_path import read_path
++OWNER_PATH_READS=[]
+ from collect_identity import collect_identity
+ from collect_layer import collect_layer
+ 
+@@ -24,7 +26,14 @@
+     code="Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name,ExecutablePath,@{N='CreationDate';E={$_.CreationDate.ToString('o')}} | ConvertTo-Json -Depth 4 -Compress"
+     p=subprocess.run(['powershell','-NoProfile','-Command',code],capture_output=True,text=True,timeout=20)
+     if p.returncode: raise RuntimeError(p.stderr)
+-    return json.loads(p.stdout)
++    rows=json.loads(p.stdout)
++    for row in rows:
++        if row['ProcessId']==20940 and row['CreationDate']=='2026-10-03T18:21:26.8961200-07:00' and row['ExecutablePath'] is None:
++            result=read_path(20940)
++            OWNER_PATH_READS.append({'utc':datetime.now(timezone.utc).isoformat(),'cim_executable_path':None,'birth':row['CreationDate'],'public_path_read':result})
++            if result['path'] is None or not result['handle_closed']:raise RuntimeError('Owner image path unavailable: '+str(result))
++            row['ExecutablePath']=result['path']
++    return rows
+ 
+ UIAPP_GENERATED_LOGICAL = 'C:/Users/Dhru/AppData/Local/ov/data/Kit/llmpda.sim/0.1/exts/3/omni.kit.uiapp-0.0.0+00c488ae/config/extension.gen.toml'
+ UIAPP_GENERATED_CANONICAL = 'C:/Users/Dhru/AppData/Local/ov/data/exts/v2/omni.kit.uiapp-9c47f1d908b37db2/config/extension.gen.toml'
+@@ -72,8 +81,8 @@
+     run=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')+'-'+uuid.uuid4().hex
+     out=HERE/'runs'/run;out.mkdir(parents=True)
+     before=inventory();write(out/'processes_before.json',before)
+-    owner=[r for r in before if r['ProcessId']==3308]
+-    assert len(owner)==1 and Path(owner[0]['ExecutablePath']).resolve()==Path('D:/MetaXR/MetaXRSimulator.exe').resolve() and owner[0]['CreationDate'].startswith('2026-10-02T21:16:22'),owner
++    owner=[r for r in before if r['ProcessId']==20940]
++    assert len(owner)==1 and Path(owner[0]['ExecutablePath']).resolve()==Path('D:/MetaXR/MetaXRSimulator.exe').resolve() and owner[0]['CreationDate']== '2026-10-03T18:21:26.8961200-07:00',owner
+     assert not any(r['Name'].lower() in ('kit.exe','omniclienthub.exe') for r in before),'Preexisting Kit/Hub: stop before launch'
+     runtime=launcher.validate_inputs(KIT,launcher.DEFAULT_RUNTIME_MANIFEST,ROOT/'scenes/highway_v4_interface.json')
+     command=launcher.build_command(KIT,ROOT/'scenes/highway_v4_interface.json',migration_receipt=migration.DEFAULT_RECEIPT)
+@@ -96,7 +105,7 @@
+         print(json.dumps({'run':run,'pid':proc.pid,'out':str(out)}),flush=True)
+         start=time.monotonic();last_inventory=0;observed=set();meta_thread=None;identity_thread=None;layer_thread=None
+         before_identities={(r['ProcessId'],r['CreationDate'],r['ExecutablePath']) for r in before}
+-        while proc.poll() is None and time.monotonic()-start<240:
++        while proc.poll() is None and time.monotonic()-start<420:
+             if time.monotonic()-last_inventory>2:
+                 rows=inventory();owned_rows=[r for r in rows if r['ProcessId']==proc.pid and r['Name'].lower()=='kit.exe' and (r['ProcessId'],r['CreationDate'],r['ExecutablePath']) not in before_identities]
+                 from datetime import datetime as birth_parser
+@@ -165,8 +174,9 @@
+         write(out/'processes_after.json',rows)
+         identities={(r['ProcessId'],r['CreationDate'],r['ExecutablePath']) for r in wrapper['process_history']}
+         wrapper['remaining_owned']=[r for r in rows if (r['ProcessId'],r['CreationDate'],r['ExecutablePath']) in identities]
+-        wrapper['owner_meta_after']=[r for r in rows if r['ProcessId']==3308]
++        wrapper['owner_meta_after']=[r for r in rows if r['ProcessId']==20940]
+         wrapper['owner_meta_preserved']=wrapper['owner_meta_after']==owner
++        wrapper['owner_public_path_readbacks']=OWNER_PATH_READS
+         write(out/'wrapper.json',wrapper)
+         if identity_thread is not None:
+             identity_thread.join(timeout=26);wrapper['identity_collector_joined']=not identity_thread.is_alive()

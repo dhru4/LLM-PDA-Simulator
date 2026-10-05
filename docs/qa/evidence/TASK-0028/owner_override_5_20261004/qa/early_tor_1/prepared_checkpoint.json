@@ -1,0 +1,40 @@
+{
+  "status": "PREPARATION_ONLY_NOT_NATIVE_AUTHORITY",
+  "files": {
+    "carry_controls_readonly.py": "531c0206862dd91c03a67212991b8df5c7ffd6acf7b502cd2d25ce27a1fe9b0c",
+    "callback_snapshot.py": "2010c076cbd103ac6b72b78c078707f61fbbd8ea6c5dd6067468b3a185ddd9b7",
+    "graph_readonly.py": "fdfbb2c94e9e57b9369fa6586b7f78c35341146ecd9fddf6a45cd00635e0b70f",
+    "public_exclusive_binding_r2.py": "e151c6d3a9fa99faeccd351a3389b2ccf90b923cd2a26bf11095acaf099a74e4",
+    "public_binding_receipt.json": "e010bfd69282662f029663690abe5d1d61eba8cbb09c6f6b5c73354927a52b9b",
+    "owner_process_path.py": "f12167160230ea32daa5120cd34f81073192ede3dfbb63146a8af27c346b0aae",
+    "early_tor_probe.py": "c748e3315ad5db695428d5a1a524f3f971c02a2872c3e9f315d73bb1efcf901b",
+    "early_tor_semantics.py": "0eb58cf3c3fb58c1b7b1fb8fa03c97ae4d4c94fd51e42ab32e9f10ca134a2cb0",
+    "early_tor_fixture.json": "4995f0847781c07cb4df471c636c973df63aba05ba09ada45dc8aa5ae3fd93a2",
+    "early_tor_fixture_receipt.json": "3706bb1ae655bbead46c29a58be21e4195f296a5577ff9d5df2543283d15267e",
+    "run_early_tor.py": "586b1f57550794384eb86795c31b48e3f675e4f20f83b2502806fa880bda8ab8"
+  },
+  "condition_pins": {
+    "conditions/fixed_visual_only.json": "6bc38a3f67e337cd6a0f1cf726d154170497a4d1b01e42f969e8227833a7cb94",
+    "conditions/fixed_audio_only.json": "e4437f83d306eb88d5828070f41462e19e340cd42303caf45ede60717321bce1",
+    "conditions/fixed_visual_audio.json": "963a8da7eeca03552bc43e226a00e6a50dec8bc58143f269531266168174c428",
+    "conditions/no_warning_control.json": "69077a68268736516ee488bef570c0d6d09c2993aa528c605d33215be1272089"
+  },
+  "fixture_sha256": "4995f0847781c07cb4df471c636c973df63aba05ba09ada45dc8aa5ae3fd93a2",
+  "compile": "PASS_NON_IMPORTING",
+  "fixture_derivation": "Only diagnostic name and exact approved two events; every other raw base value unchanged",
+  "required_root_authority_schema": {
+    "result": "READY_FOR_FOCUSED_QA",
+    "production_readiness": "PASS_REUSED",
+    "case_indices": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "production_anchor_canonical": "b19fe0e63edaca6003efb54014500da2532fca93b5db24358558c02fee920533",
+    "production_gate_sha256": "fe4e460869775e0734b70b7bbcb8eae9e3677adfacac0e7e79a4888cd0e133a9",
+    "prepared_files": "Exact checkpoint files dictionary including wrapper; no circular authority checksum",
+    "source_pins": "Exact nine unchanged production pins"
+  },
+  "command": "Python312 -B run_early_tor.py <old actual Root168 gate2 path> <Root diagnostic authority path> <independently supplied authority SHA> \"[0,1,2,3]\""
+}

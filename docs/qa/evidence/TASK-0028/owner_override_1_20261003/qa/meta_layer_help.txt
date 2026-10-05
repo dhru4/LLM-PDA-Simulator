@@ -1,0 +1,56 @@
+Inspect and toggle compositor layers
+
+Usage: metavr.exe xrsim layer [OPTIONS] <COMMAND>
+
+Commands:
+  toggle  Enable or disable a compositor layer
+  list    List compositor layers
+  help    Print this message or the help of the given subcommand(s)
+
+Options:
+  -d, --device <DEVICE>
+          Target device ID (also reads HZDB_DEVICE env var)
+          
+          [env: HZDB_DEVICE=]
+
+      --port <PORT>
+          Frontend gRPC port
+          
+          [default: 33794]
+
+      --format <FORMAT>
+          Output format (defaults to the `output_format` config setting, else table)
+
+          Possible values:
+          - table: Human-readable table format (default)
+          - json:  JSON format for machine processing
+          - plain: Plain text, minimal output for scripting
+
+      --runtime-addr <RUNTIME_ADDR>
+          Direct runtime gRPC address, skipping frontend discovery
+
+      --json
+          Output in JSON format (shorthand for --format json)
+
+      --timeout <TIMEOUT>
+          Connection timeout in seconds
+          
+          [default: 5]
+
+      --color <COLOR>
+          When to use colored output (defaults to the `color` config setting + tty)
+          
+          [default: auto]
+          [possible values: auto, always, never]
+
+      --markdown-help
+          Print help in markdown format
+
+  -v, --verbose...
+          Increase logging verbosity
+
+  -q, --quiet...
+          Decrease logging verbosity
+
+  -h, --help
+          Print help (see a summary with '-h')

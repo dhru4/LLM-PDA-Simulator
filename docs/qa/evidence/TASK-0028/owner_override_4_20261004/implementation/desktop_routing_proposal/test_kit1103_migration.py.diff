@@ -1,0 +1,106 @@
+--- tests/test_kit1103_migration.py
++++ proposal/tests/test_kit1103_migration.py
+@@ -141,8 +141,10 @@
+                 self.assertEqual(after[changes[1]], str(APP))
+                 self.assertNotIn(str(ROOT / 'apps'), after)
+                 self.assertEqual(after[len(before) - 3:len(before)], before[-3:])
+-                self.assertEqual(after[len(before):], ['--portable-root', str(migration.PORTABLE_ROOT)])
+-                self.assertEqual(len(after), len(before) + 2)
++                tail = ['--portable-root', str(migration.PORTABLE_ROOT)]
++                if mode == 'desktop': tail.append('--/app/hydra/renderSettings/saveUsdAttributes=false')
++                self.assertEqual(after[len(before):], tail)
++                self.assertEqual(len(after), len(before) + len(tail))
+                 self.assertNotIn('llmpda.xr.streaming', after)
+                 self.assertFalse(any('renderer' in arg or 'ecoMode' in arg for arg in after))
+             with patch.object(meta.subprocess, 'Popen', side_effect=AssertionError('No dry-run process')):
+@@ -159,6 +161,58 @@
+         legacy = meta.build_command(Path('legacy'), meta_helpers.MANIFEST)
+         base = launch_simulator.build_command(Path('legacy'), 'xr')
+         self.assertEqual(legacy[:len(base)], base)
++
++    def _before_desktop_routing_command(self, mode):
++        before = ROOT / 'docs/qa/evidence/TASK-0028/owner_override_4_20261004/before_source/tools/launch_kit1103.py'
++        self.assertEqual(sha(before), 'c9961b8f1018756c6700ab8eed0102c2ac585ab66b1eb2e776fbb70a5f053ebb')
++        function = next(n for n in ast.parse(before.read_text()).body
++                        if isinstance(n, ast.FunctionDef) and n.name == 'build_command')
++        namespace = dict(Path=Path, ROOT=ROOT, DEFAULT_RECEIPT=migration.DEFAULT_RECEIPT,
++                         PORTABLE_ROOT=migration.PORTABLE_ROOT, launch_simulator=launch_simulator,
++                         validate_receipt=lambda *a, **k: self.receipt, validate_profile=lambda: None)
++        exec(compile(ast.Module(body=[function], type_ignores=[]), str(before), 'exec'), namespace)
++        return namespace['build_command'](RUNTIME, mode)
++
++    def test_desktop_migration_routes_render_opinions_at_startup(self):
++        flag = '--/app/hydra/renderSettings/saveUsdAttributes=false'
++        with patch.object(migration, 'validate_receipt', return_value=self.receipt):
++            expected = self._before_desktop_routing_command('desktop') + [flag]
++            self.assertEqual(migration.build_command(RUNTIME, 'desktop'), expected)
++            self.assertEqual(expected.count(flag), 1)
++            with patch.object(migration, 'prepare_profile') as prepare, patch.object(migration.subprocess, 'Popen') as popen:
++                with patch('sys.stdout', new_callable=io.StringIO) as output:
++                    self.assertEqual(migration.main(['--kit-root', str(RUNTIME), '--mode', 'desktop', '--dry-run']), 0)
++                self.assertEqual(json.loads(output.getvalue())['argv'], expected)
++                prepare.assert_not_called(); popen.assert_not_called()
++
++    def test_desktop_routing_does_not_change_original_or_xr_launch(self):
++        inputs = self.receipt['source_inputs'] + self.receipt['apps']
++        hashes = {str(ROOT / e['path']): sha(ROOT / e['path']) for e in inputs}
++        hashes[str(migration.DEFAULT_RECEIPT)] = sha(migration.DEFAULT_RECEIPT)
++        parent = dict(migration.os.environ)
++        with patch.object(migration, 'validate_receipt', return_value=self.receipt):
++            self.assertEqual(migration.build_command(RUNTIME, 'xr'), self._before_desktop_routing_command('xr'))
++            for mode in ('desktop', 'xr'):
++                command = launch_simulator.build_command(RUNTIME, mode)
++                self.assertNotIn('--/app/hydra/renderSettings/saveUsdAttributes=false', command)
++                self.assertEqual(command, launch_simulator.build_command(RUNTIME, mode))
++        self.assertEqual(dict(migration.os.environ), parent)
++        self.assertEqual({p: sha(p) for p in hashes}, hashes)
++        for entry in inputs: self.assertEqual(sha(ROOT / entry['path']), entry['sha256'])
++
++    def test_desktop_routing_override_is_unique_and_nonpersistent(self):
++        flag = '--/app/hydra/renderSettings/saveUsdAttributes=false'
++        marker = migration.PORTABLE_ROOT / migration.PROFILE_MARKER
++        before = marker.read_bytes()
++        with patch.object(migration, 'validate_receipt', return_value=self.receipt):
++            command = migration.build_command(RUNTIME, 'desktop')
++            self.assertEqual(command, migration.build_command(RUNTIME, 'desktop'))
++            self.assertEqual(command, self._before_desktop_routing_command('desktop') + [flag])
++            self.assertEqual(command.count(flag), 1)
++            self.assertFalse(any(arg.startswith('--/persistent/') or 'settings/persistent' in arg
++                                 or 'resetUser' in arg or 'loadUserConfig' in arg for arg in command))
++            with self.assertRaises(ValueError): migration.build_command(RUNTIME, 'unsupported')
++        self.assertEqual(marker.read_bytes(), before)
+ 
+     def test_wrong_runtime_or_incomplete_receipt_fails_closed(self):
+         for root in (Path('D:/ov/kit-app-template/_build/windows-x86_64/release'), Path('missing-release')):
+@@ -308,7 +362,8 @@
+         self.assertNotIn('hydra', desktop['settings']['app'])
+         schema = next(p for p in self.receipt['resolved_packages'] if p['id'] == 'omni.usd.schema.render_settings.rtx-1.0.3+00c488ae')
+         self.assertIs(tomllib.loads((Path(schema['target']) / 'config/extension.toml').read_text())['settings']['app']['hydra']['renderSettings']['saveUsdAttributes'], True)
+-        # This is an independent-process configuration proof, not a native desktop-after run.
++        # Direct app/schema defaults stay True; the migration desktop CLI supplies process False.
++        # These configuration assertions are not a native desktop-after run.
+ 
+     def test_adapter_rejects_wrong_runtime_schema_or_routing_before_native_acquisition(self):
+         cases = ('build', 'legacy', 'hash', 'platform', 'abi', 'python', 'schema', 'viewport', 'xr', 'openxr', 'path', 'missing', 'getter')
+@@ -363,7 +418,9 @@
+             for mode in ('desktop', 'xr'):
+                 first = migration.build_command(RUNTIME, mode)
+                 self.assertEqual(first, migration.build_command(RUNTIME, mode))
+-                self.assertEqual(first[-2:], ['--portable-root', str(migration.PORTABLE_ROOT)])
++                tail = ['--portable-root', str(migration.PORTABLE_ROOT)]
++                if mode == 'desktop': tail.append('--/app/hydra/renderSettings/saveUsdAttributes=false')
++                self.assertEqual(first[-len(tail):], tail)
+                 self.assertFalse(any('reset' in arg or 'loadUserConfig' in arg or 'settings/persistent' in arg for arg in first))
+             with patch.object(migration, 'prepare_profile', side_effect=AssertionError('Dry-run must not prepare profile')):
+                 with patch.object(migration.subprocess, 'Popen', side_effect=AssertionError('Dry-run must not launch')):
+@@ -520,7 +577,9 @@
+                     for mode in ('desktop', 'xr'):
+                         command = migration.build_command(RUNTIME, mode)
+                         self.assertEqual(command, migration.build_command(RUNTIME, mode))
+-                        self.assertEqual(command[-2:], ['--portable-root', str(root)])
++                        tail = ['--portable-root', str(root)]
++                        if mode == 'desktop': tail.append('--/app/hydra/renderSettings/saveUsdAttributes=false')
++                        self.assertEqual(command[-len(tail):], tail)
+                         with patch.object(migration.subprocess, 'Popen', side_effect=AssertionError('No dry-run launch')), \
+                              patch.object(migration, 'prepare_profile', side_effect=AssertionError('No dry-run creation')), \
+                              patch('sys.stdout', new_callable=io.StringIO) as output:

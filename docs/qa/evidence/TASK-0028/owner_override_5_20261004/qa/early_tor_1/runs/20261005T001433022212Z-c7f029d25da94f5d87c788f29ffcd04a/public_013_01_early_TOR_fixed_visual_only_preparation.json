@@ -1,0 +1,450 @@
+{
+  "context": {
+    "participant_id": "QA_TASK0028_EARLY_TOR",
+    "session_id": "20261005T001433022212Z-c7f029d25da94f5d87c788f29ffcd04a",
+    "trial_number": 1,
+    "condition_id": "fixed_visual_only"
+  },
+  "preparation": {
+    "status": "PREPARED",
+    "generation": 1,
+    "reason": null,
+    "preparation_status": "PREPARED",
+    "correlation_id": null,
+    "prepared_utc": "2026-10-05T00:17:06.101+00:00",
+    "plan_digest": "026f2a32e8e32613e886cb4b7d3cc6ff31696c9233249f60e1c0c07da9103d9e",
+    "inputs_digest": "22f1c0ada6be3581653c94d8f25b19b7e7be2432689f40816acabd836ebf7aed",
+    "condition_digest": "61321dc1365376ee59e965d5886dde1dd70f75ebca1d7b5d90b54a75bbb73428",
+    "scenario_digest": "7bbf5c52b931fd7b1319619391dc084a9d5c411e28cb67946346e26301c0fe8b",
+    "preparation_context_digest": "10afeec850f2185d5815f960a459cf240fdc396a939d71c54584a9e175bab12b",
+    "profile_digest": null,
+    "library_digest": null,
+    "provider_policy_digest": null,
+    "requested_scopes": {
+      "delivery": false,
+      "message": false
+    },
+    "message_stimulus_id": null,
+    "delivery_stimulus_id": null
+  },
+  "selected": {
+    "scenario": {
+      "schema": "llm_pda_scenario_v2",
+      "software_version": "0.8.0",
+      "scenario_name": "TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S",
+      "random_seed": 3001,
+      "ego_reference_speed_mps": 6.0,
+      "vehicle_length_m": 4.2,
+      "ego": {
+        "automated_on_run": true,
+        "target_lane": "center",
+        "start_z_m": 0.0,
+        "target_speed_mps": 6.0,
+        "lane_hold_enabled": true,
+        "speed_deadband_mps": 0.2,
+        "speed_kp_throttle": 0.06,
+        "speed_kp_brake": 0.12,
+        "speed_feedforward": 0.12,
+        "max_throttle": 0.65,
+        "max_brake": 0.6,
+        "lane_kp": 0.12,
+        "heading_kp": 0.75,
+        "max_steer": 0.22,
+        "positive_steer_world_x_sign": 1.0
+      },
+      "traffic": {
+        "CenterFrontVehicle": {
+          "enabled": false,
+          "lane": "center",
+          "relation": "front",
+          "placement_mode": "Gap",
+          "placement_value": 40.0,
+          "speed_mps": 6.0
+        },
+        "CenterRearVehicle": {
+          "enabled": false,
+          "lane": "center",
+          "relation": "rear",
+          "placement_mode": "Gap",
+          "placement_value": 19.8,
+          "speed_mps": 8.0
+        },
+        "LeftFrontVehicle": {
+          "enabled": false,
+          "lane": "left",
+          "relation": "front",
+          "placement_mode": "Gap",
+          "placement_value": 40.0,
+          "speed_mps": 6.0
+        },
+        "LeftRearVehicle": {
+          "enabled": false,
+          "lane": "left",
+          "relation": "rear",
+          "placement_mode": "Gap",
+          "placement_value": 40.0,
+          "speed_mps": 6.0
+        },
+        "RightFrontVehicle": {
+          "enabled": false,
+          "lane": "right",
+          "relation": "front",
+          "placement_mode": "Gap",
+          "placement_value": 40.0,
+          "speed_mps": 6.0
+        },
+        "RightRearVehicle": {
+          "enabled": false,
+          "lane": "right",
+          "relation": "rear",
+          "placement_mode": "Gap",
+          "placement_value": 40.0,
+          "speed_mps": 6.0
+        }
+      },
+      "events": [
+        {
+          "id": "diagnostic_early_tor",
+          "enabled": true,
+          "trigger": {
+            "type": "time",
+            "value": 3.0
+          },
+          "action": {
+            "type": "tor",
+            "release_automation": true
+          }
+        },
+        {
+          "id": "diagnostic_end",
+          "enabled": true,
+          "trigger": {
+            "type": "after_event",
+            "event_id": "diagnostic_early_tor",
+            "value": 8.0
+          },
+          "action": {
+            "type": "end_trial",
+            "stop_timeline": true
+          }
+        }
+      ]
+    },
+    "condition": {
+      "schema": "llm_pda_condition_v1",
+      "software_version": "0.8.0",
+      "condition_id": "fixed_visual_only",
+      "label": "Fixed visual warning",
+      "description": "Example visual-only condition.",
+      "factors": {
+        "delivery": "visual",
+        "message": "fixed"
+      },
+      "extensions": {},
+      "decision": {
+        "provider_id": "fixed",
+        "personalize_delivery": false,
+        "personalize_message": false
+      },
+      "warning": {
+        "enabled": true,
+        "message": {
+          "enabled": true,
+          "text": "TAKE OVER NOW"
+        },
+        "modalities": {
+          "visual_text": {
+            "enabled": true,
+            "duration_s": 4.0
+          },
+          "auditory_tone": {
+            "enabled": false,
+            "frequency_hz": 1000.0,
+            "duration_ms": 500,
+            "intensity": 1.0
+          },
+          "tactile": {
+            "enabled": false,
+            "intensity": 1.0,
+            "duration_ms": 500,
+            "pattern": "single"
+          }
+        }
+      }
+    },
+    "provider_policy_digest": null
+  },
+  "source": {
+    "artifact": "raw_source_001_01_early_TOR_fixed_visual_only_prepared.json",
+    "sha256": "47b7c26b71981d4996bc34878067058e374eb87620c439ac7561a47d88ca9578",
+    "facts": {
+      "label": "01_early_TOR_fixed_visual_only_prepared",
+      "utc": "2026-10-05T00:17:06.129650+00:00",
+      "source_serializations": {
+        "D:\\ov\\LLM-PDA-Simulator\\scenes\\highway_v4_physics.usda": "95a42672fc4afa843f9f8d0fcb572e461ecca1a7775ad333a0c41a6976c13d99"
+      },
+      "edit_target": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+      "root": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+      "authored_transforms": {
+        "/World/WizardVehicle1/Vehicle": "( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 60, 0, 1) )",
+        "/World/WizardVehicle1/Vehicle/DriverCamera": "( (-1, 0, -1.2246467991473532e-16, 0), (0, 1, 0, 0), (1.2246467991473532e-16, 0, -1, 0), (30, 122, -64, 1) )"
+      },
+      "timeline_playing": false,
+      "iso": {
+        "composed": 100.0,
+        "layer_specs": [
+          {
+            "layer": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+            "has_default": true,
+            "default": 100.0
+          }
+        ]
+      },
+      "protected_iso": {
+        "composed": 100.0,
+        "layer_specs": [
+          {
+            "layer": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+            "has_default": true,
+            "default": 100.0
+          }
+        ]
+      },
+      "runtime_layer_record": {
+        "artifact": "runtime_layers_003_01_early_TOR_fixed_visual_only_prepared.json",
+        "sha256": "579075572e55d9af450494141103f47ffa212f95b0e7081fcd335f561ef5b3fe",
+        "exact_session_layer": "anon:00000232E20C1680"
+      }
+    }
+  },
+  "world": {
+    "utc": "2026-10-05T00:17:06.186642+00:00",
+    "timeline_playing": false,
+    "stage_mpu": 0.01,
+    "iso": {
+      "composed": 100.0,
+      "layer_specs": [
+        {
+          "layer": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+          "has_default": true,
+          "default": 100.0
+        }
+      ]
+    },
+    "driver_local": "( (-1, 0, -1.2246467991473532e-16, 0), (0, 1, 0, 0), (1.2246467991473532e-16, 0, -1, 0), (30, 122, -64, 1) )",
+    "ego_usd_world": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        60.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "driver_usd_world": [
+      [
+        -1.0,
+        0.0,
+        -1.2246467991473532e-16,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        1.2246467991473532e-16,
+        0.0,
+        -1.0,
+        0.0
+      ],
+      [
+        30.0,
+        182.0,
+        -64.0,
+        1.0
+      ]
+    ],
+    "traffic_usd_world": {
+      "/World/DrivingDemo/CenterFrontVehicle": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          2400.0,
+          1.0
+        ]
+      ],
+      "/World/DrivingDemo/CenterRearVehicle": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -2400.0,
+          1.0
+        ]
+      ],
+      "/World/DrivingDemo/LeftFrontVehicle": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -350.0,
+          0.0,
+          3400.0,
+          1.0
+        ]
+      ],
+      "/World/DrivingDemo/LeftRearVehicle": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -350.0,
+          0.0,
+          -3400.0,
+          1.0
+        ]
+      ],
+      "/World/DrivingDemo/RightFrontVehicle": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          350.0,
+          0.0,
+          3800.0,
+          1.0
+        ]
+      ],
+      "/World/DrivingDemo/RightRearVehicle": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          350.0,
+          0.0,
+          -4000.0,
+          1.0
+        ]
+      ]
+    },
+    "actual_physx": {
+      "status": "NOT_EXECUTED",
+      "reason": "Paused; do not initialize physics or query uninitialized body"
+    }
+  }
+}

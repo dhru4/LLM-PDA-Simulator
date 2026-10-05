@@ -1,0 +1,289 @@
+--- tools/launch_kit1103.py
++++ proposal/tools/launch_kit1103.py
+@@ -8,14 +8,14 @@
+ import json
+ import os
+ from pathlib import Path
+-import struct
+-import stat
++import struct
++import stat
+ import subprocess
+ import sys
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ DEFAULT_RECEIPT = ROOT / 'apps/kit1103/application_provenance.json'
+-PROVENANCE_SHA256 = '2ff26dbe769d44e7c04fcac47ad6dcd42b4cf3a5a3de8847b9f7dbf969e46151'
++PROVENANCE_SHA256 = '2ff26dbe769d44e7c04fcac47ad6dcd42b4cf3a5a3de8847b9f7dbf969e46151'
+ KIT_BUILD = '110.3.0+feature.371399.00c488ae.gl'
+ KIT_HASH = '00c488ae'
+ RESOLUTION_SHA256 = '58c2eb230be7fc53750cdaa27a4412222a4869899db159964b76d7812ad6f13f'
+@@ -100,121 +100,121 @@
+ def runtime_identity():
+     return sys.platform, struct.calcsize('P'), tuple(sys.version_info[:3])
+ 
+-def _reject_reparse(path):
++def _reject_reparse(path):
+     if path.is_symlink() or (path.exists() and getattr(path.lstat(), 'st_file_attributes', 0) & 0x400):
+-        raise ValueError(f'Portable profile reparse path is unsupported: {path}')
+-
+-def _profile_registry_policy():
+-    # No caller allowlist: policy bytes must pass the production provenance pin.
+-    policies = load_provenance()['profile_registry_packages']
+-    if len(policies) != 1: raise ValueError('Unsupported profile registry policy')
+-    return policies[0]
+-
+-def _identity(path):
+-    value = path.lstat()
+-    return (value.st_dev, value.st_ino, value.st_mode, value.st_size,
+-            value.st_ctime_ns, value.st_mtime_ns,
+-            getattr(value, 'st_file_attributes', None), getattr(value, 'st_reparse_tag', None))
+-
+-def _is_reparse(value):
+-    return bool(getattr(value, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+-
+-def _inspect_registry_junction(path, policy):
+-    before = _identity(path)
+-    value = path.lstat()
+-    if (not _is_reparse(value) or not stat.S_ISDIR(value.st_mode)
+-            or not getattr(value, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_DIRECTORY
+-            or getattr(value, 'st_reparse_tag', None) != policy['required_reparse_tag']):
+-        raise ValueError(f'Approved package entry must be an exact mount-point directory junction: {path}')
+-    target = Path(policy['canonical_target'])
+-    boundary = Path(policy['physical_ancestor_boundary'])
+-    if path.resolve() != target.absolute():
+-        raise ValueError(f'Profile registry target changed: {path}')
+-    link = str(path.readlink())
+-    if target != boundary / target.name:
+-        raise ValueError('Unsupported physical registry boundary')
+-    for part in (target, boundary):
+-        _reject_reparse(part)
+-        if not stat.S_ISDIR(part.lstat().st_mode): raise ValueError('Registry target is not a physical directory')
+-    if target.resolve() != target.absolute():
+-        raise ValueError('Physical registry target has redirected ancestors')
+-    target_identity, boundary_identity = _identity(target), _identity(boundary)
+-    directories, files, hashes = set(), set(), {}
+-    expected = {entry['path']: entry for entry in policy['files']}
+-    stack = [target]
+-    while stack:
+-        directory = stack.pop()
+-        for entry in sorted(directory.iterdir()):
+-            value = entry.lstat()  # Inspect before descending; never follow nested links.
+-            relative = entry.relative_to(target).as_posix()
+-            if _is_reparse(value) or stat.S_ISLNK(value.st_mode):
+-                raise ValueError(f'Nested registry reparse entry: {entry}')
+-            if stat.S_ISDIR(value.st_mode):
+-                if relative not in policy['directories']: raise ValueError(f'Unexpected registry directory: {entry}')
+-                directories.add(relative); stack.append(entry)
+-            elif stat.S_ISREG(value.st_mode):
+-                pin = expected.get(relative)
+-                if pin is None or value.st_size != pin['bytes']:
+-                    raise ValueError(f'Unexpected registry payload: {entry}')
+-                before_file = _identity(entry)
+-                digest = file_sha256(entry)
+-                if digest not in pin['sha256'] or _identity(entry) != before_file:
+-                    raise ValueError(f'Registry payload changed: {entry}')
+-                files.add(relative); hashes[relative] = digest
+-            else:
+-                raise ValueError(f'Unsupported registry payload type: {entry}')
+-    if directories != set(policy['directories']) or files != set(expected):
+-        raise ValueError('Registry payload inventory is incomplete')
+-    if (_identity(path) != before or str(path.readlink()) != link
+-            or path.resolve() != target.absolute()):
+-        raise ValueError('Registry junction identity or target changed during validation')
+-    _reject_reparse(target)
+-    _reject_reparse(boundary)
+-    if _identity(target) != target_identity or _identity(boundary) != boundary_identity:
+-        raise ValueError('Physical registry directory identity changed during validation')
+-    return {'mode': 'junction', 'target': target.as_posix(), 'reparse_tag': policy['required_reparse_tag'], 'files': hashes}
+-
+-def inspect_profile(portable_root=PORTABLE_ROOT):
+-    """Detached read-only facts for the pinned root and exact registry mounts."""
+-    path = Path(portable_root)
++        raise ValueError(f'Portable profile reparse path is unsupported: {path}')
++
++def _profile_registry_policy():
++    # No caller allowlist: policy bytes must pass the production provenance pin.
++    policies = load_provenance()['profile_registry_packages']
++    if len(policies) != 1: raise ValueError('Unsupported profile registry policy')
++    return policies[0]
++
++def _identity(path):
++    value = path.lstat()
++    return (value.st_dev, value.st_ino, value.st_mode, value.st_size,
++            value.st_ctime_ns, value.st_mtime_ns,
++            getattr(value, 'st_file_attributes', None), getattr(value, 'st_reparse_tag', None))
++
++def _is_reparse(value):
++    return bool(getattr(value, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
++
++def _inspect_registry_junction(path, policy):
++    before = _identity(path)
++    value = path.lstat()
++    if (not _is_reparse(value) or not stat.S_ISDIR(value.st_mode)
++            or not getattr(value, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_DIRECTORY
++            or getattr(value, 'st_reparse_tag', None) != policy['required_reparse_tag']):
++        raise ValueError(f'Approved package entry must be an exact mount-point directory junction: {path}')
++    target = Path(policy['canonical_target'])
++    boundary = Path(policy['physical_ancestor_boundary'])
++    if path.resolve() != target.absolute():
++        raise ValueError(f'Profile registry target changed: {path}')
++    link = str(path.readlink())
++    if target != boundary / target.name:
++        raise ValueError('Unsupported physical registry boundary')
++    for part in (target, boundary):
++        _reject_reparse(part)
++        if not stat.S_ISDIR(part.lstat().st_mode): raise ValueError('Registry target is not a physical directory')
++    if target.resolve() != target.absolute():
++        raise ValueError('Physical registry target has redirected ancestors')
++    target_identity, boundary_identity = _identity(target), _identity(boundary)
++    directories, files, hashes = set(), set(), {}
++    expected = {entry['path']: entry for entry in policy['files']}
++    stack = [target]
++    while stack:
++        directory = stack.pop()
++        for entry in sorted(directory.iterdir()):
++            value = entry.lstat()  # Inspect before descending; never follow nested links.
++            relative = entry.relative_to(target).as_posix()
++            if _is_reparse(value) or stat.S_ISLNK(value.st_mode):
++                raise ValueError(f'Nested registry reparse entry: {entry}')
++            if stat.S_ISDIR(value.st_mode):
++                if relative not in policy['directories']: raise ValueError(f'Unexpected registry directory: {entry}')
++                directories.add(relative); stack.append(entry)
++            elif stat.S_ISREG(value.st_mode):
++                pin = expected.get(relative)
++                if pin is None or value.st_size != pin['bytes']:
++                    raise ValueError(f'Unexpected registry payload: {entry}')
++                before_file = _identity(entry)
++                digest = file_sha256(entry)
++                if digest not in pin['sha256'] or _identity(entry) != before_file:
++                    raise ValueError(f'Registry payload changed: {entry}')
++                files.add(relative); hashes[relative] = digest
++            else:
++                raise ValueError(f'Unsupported registry payload type: {entry}')
++    if directories != set(policy['directories']) or files != set(expected):
++        raise ValueError('Registry payload inventory is incomplete')
++    if (_identity(path) != before or str(path.readlink()) != link
++            or path.resolve() != target.absolute()):
++        raise ValueError('Registry junction identity or target changed during validation')
++    _reject_reparse(target)
++    _reject_reparse(boundary)
++    if _identity(target) != target_identity or _identity(boundary) != boundary_identity:
++        raise ValueError('Physical registry directory identity changed during validation')
++    return {'mode': 'junction', 'target': target.as_posix(), 'reparse_tag': policy['required_reparse_tag'], 'files': hashes}
++
++def inspect_profile(portable_root=PORTABLE_ROOT):
++    """Detached read-only facts for the pinned root and exact registry mounts."""
++    path = Path(portable_root)
+     if not path.is_absolute() or path.absolute() != PORTABLE_ROOT.absolute():
+         raise ValueError('Portable profile requires the exact pinned root')
+     for part in (path, *path.parents):
+         _reject_reparse(part)
+         if part == PORTABLE_ROOT.parents[1]: break
+-    if path.resolve() != PORTABLE_ROOT.absolute():
+-        raise ValueError('Portable profile escapes its pinned root')
+-    policy = _profile_registry_policy()
+-    facts = {name: {'relative_path': name, 'mode': 'absent'} for name in policy['allowed_relative_paths']}
+-    if path.exists():
+-        if not path.is_dir(): raise ValueError('Portable profile is not a directory')
+-        marker = path / PROFILE_MARKER
+-        _reject_reparse(marker)
+-        if not marker.is_file() or marker.read_bytes() != PROFILE_MARKER_BYTES:
+-            raise ValueError('Portable profile lacks exact task ownership; never adopt or reset old data')
+-        root_identity, marker_identity = _identity(path), _identity(marker)
+-        stack = [path]
+-        while stack:
+-            directory = stack.pop()
+-            for entry in sorted(directory.iterdir()):
+-                value = entry.lstat()
+-                relative = entry.relative_to(path).as_posix()
+-                if relative in facts:
+-                    facts[relative].update(_inspect_registry_junction(entry, policy))
+-                elif _is_reparse(value) or stat.S_ISLNK(value.st_mode):
+-                    raise ValueError(f'Portable profile reparse path is unsupported: {entry}')
+-                elif stat.S_ISDIR(value.st_mode): stack.append(entry)
+-                elif not stat.S_ISREG(value.st_mode): raise ValueError(f'Unsupported profile entry: {entry}')
+-        if (_identity(path) != root_identity or _identity(marker) != marker_identity
+-                or marker.read_bytes() != PROFILE_MARKER_BYTES):
+-            raise ValueError('Profile root or ownership marker changed during validation')
+-    return {'path': path.as_posix(), 'mode': 'owned' if path.exists() else 'absent',
+-            'registry_packages': list(facts.values())}
+-
+-def validate_profile(portable_root=PORTABLE_ROOT):
+-    inspect_profile(portable_root)
+-    path = Path(portable_root)
+-    return path
++    if path.resolve() != PORTABLE_ROOT.absolute():
++        raise ValueError('Portable profile escapes its pinned root')
++    policy = _profile_registry_policy()
++    facts = {name: {'relative_path': name, 'mode': 'absent'} for name in policy['allowed_relative_paths']}
++    if path.exists():
++        if not path.is_dir(): raise ValueError('Portable profile is not a directory')
++        marker = path / PROFILE_MARKER
++        _reject_reparse(marker)
++        if not marker.is_file() or marker.read_bytes() != PROFILE_MARKER_BYTES:
++            raise ValueError('Portable profile lacks exact task ownership; never adopt or reset old data')
++        root_identity, marker_identity = _identity(path), _identity(marker)
++        stack = [path]
++        while stack:
++            directory = stack.pop()
++            for entry in sorted(directory.iterdir()):
++                value = entry.lstat()
++                relative = entry.relative_to(path).as_posix()
++                if relative in facts:
++                    facts[relative].update(_inspect_registry_junction(entry, policy))
++                elif _is_reparse(value) or stat.S_ISLNK(value.st_mode):
++                    raise ValueError(f'Portable profile reparse path is unsupported: {entry}')
++                elif stat.S_ISDIR(value.st_mode): stack.append(entry)
++                elif not stat.S_ISREG(value.st_mode): raise ValueError(f'Unsupported profile entry: {entry}')
++        if (_identity(path) != root_identity or _identity(marker) != marker_identity
++                or marker.read_bytes() != PROFILE_MARKER_BYTES):
++            raise ValueError('Profile root or ownership marker changed during validation')
++    return {'path': path.as_posix(), 'mode': 'owned' if path.exists() else 'absent',
++            'registry_packages': list(facts.values())}
++
++def validate_profile(portable_root=PORTABLE_ROOT):
++    inspect_profile(portable_root)
++    path = Path(portable_root)
++    return path
+ 
+ def prepare_profile(portable_root=PORTABLE_ROOT):
+     """Actual-launch boundary only: create a new exclusive task-owned root."""
+@@ -228,9 +228,9 @@
+             return validate_profile(path)
+         with (path / PROFILE_MARKER).open('xb') as stream:
+             stream.write(PROFILE_MARKER_BYTES)
+-    result = validate_profile(path)
+-    print(json.dumps({'profile_admission': inspect_profile(path)}, sort_keys=True))
+-    return result
++    result = validate_profile(path)
++    print(json.dumps({'profile_admission': inspect_profile(path)}, sort_keys=True))
++    return result
+ 
+ def build_child_environment(parent=None):
+     environment = dict(os.environ if parent is None else parent)
+@@ -285,7 +285,10 @@
+     index = command.index(str(apps))
+     assert command[index - 1] == '--ext-folder'
+     command[index] = str(apps / 'kit1103')
+-    return command + ['--portable-root', str(PORTABLE_ROOT)]
++    command += ['--portable-root', str(PORTABLE_ROOT)]
++    if mode == 'desktop':
++        command.append('--/app/hydra/renderSettings/saveUsdAttributes=false')
++    return command
+ 
+ def main(argv=None):
+     parser = argparse.ArgumentParser(description=__doc__)
+@@ -297,9 +300,9 @@
+     try:
+         command = build_command(args.kit_root, args.mode, receipt=args.migration_receipt)
+         if args.dry_run:
+-            print(json.dumps({'argv': command, 'migration_receipt': str(args.migration_receipt.resolve()),
+-                              'environment_overrides': {'OMNICLIENT_HUB_MODE': 'disabled'},
+-                              'profile_admission': inspect_profile()}, indent=2))
++            print(json.dumps({'argv': command, 'migration_receipt': str(args.migration_receipt.resolve()),
++                              'environment_overrides': {'OMNICLIENT_HUB_MODE': 'disabled'},
++                              'profile_admission': inspect_profile()}, indent=2))
+             return 0
+         return launch(command)
+     except (ValueError, OSError, KeyError, TypeError) as exc:

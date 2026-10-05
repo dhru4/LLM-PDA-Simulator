@@ -1,0 +1,88 @@
+--- xr_prepared/D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda
++++ xr_running_end/D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda
+@@ -110,14 +110,14 @@
+             }
+         )
+         {
+-            vector3f physics:angularVelocity = (0, 0, 0)
++            vector3f physics:angularVelocity = (-0.053781487, 0.00014353254, -0.00527419)
+             point3f physics:centerOfMass = (0, -48, 0)
+             float3 physics:diagonalInertia = (32455080, 35516880, 7960680)
+             bool physics:kinematicEnabled = 0
+             float physics:mass = 2041.2
+             quatf physics:principalAxes = (1, 0, 0, 0)
+             bool physics:rigidBodyEnabled = 1
+-            vector3f physics:velocity = (0, 0, 0)
++            vector3f physics:velocity = (-0.04757687, -58.81287, 121.67353)
+             bool physxRigidBody:disableGravity = 1
+             float physxRigidBody:sleepThreshold = 52.5
+             float physxRigidBody:stabilizationThreshold = 10.5
+@@ -134,7 +134,7 @@
+             float[] physxVehicleAutoGearBox:upRatios = [0.7, 0.7, 0.7, 0.7]
+             float physxVehicleBrakes:brakes0:maxBrakeTorque = 60178976
+             float physxVehicleClutch:strength = 127628.16
+-            float physxVehicleController:accelerator = 0
++            float physxVehicleController:accelerator = 0.40699586
+             float physxVehicleController:brake = 0
+             float physxVehicleController:brake0 = 0
+             float physxVehicleController:brake1 = 0
+@@ -159,9 +159,9 @@
+             float[] physxVehicleSteering:angleMultipliers = [1, 1]
+             float physxVehicleSteering:maxSteerAngle = 0.5235988
+             int[] physxVehicleSteering:wheels = [0, 1]
+-            quatf xformOp:orient = (1, 0, 0, 0)
++            quatf xformOp:orient = (0.99999857, -0.0016787526, -0.00022274516, -0.0000037060993)
+             float3 xformOp:scale = (1, 1, 1)
+-            float3 xformOp:translate = (0, 60, 0)
++            float3 xformOp:translate = (-0.059973694, 98.24747, 33.370106)
+             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+ 
+             def Xform "LeftWheel1References" (
+@@ -185,9 +185,9 @@
+                 int physxVehicleWheelAttachment:index = 0
+                 point3f physxVehicleWheelAttachment:suspensionFramePosition = (90, -41.625, 136.5)
+                 vector3f physxVehicleWheelAttachment:suspensionTravelDirection = (-0, -1, -0)
+-                quatf xformOp:orient = (1, 0, 0, 0)
++                quatf xformOp:orient = (0.51843953, 0.8551143, -1.4112513e-7, 2.2430103e-7)
+                 float3 xformOp:scale = (1, 1, 1)
+-                float3 xformOp:translate = (90, -60, 136.5)
++                float3 xformOp:translate = (89.99992, -62.26758, 136.5003)
+                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+ 
+                 def Cylinder "Render"
+@@ -220,9 +220,9 @@
+                 int physxVehicleWheelAttachment:index = 1
+                 point3f physxVehicleWheelAttachment:suspensionFramePosition = (-90, -41.625, 136.5)
+                 vector3f physxVehicleWheelAttachment:suspensionTravelDirection = (-0, -1, -0)
+-                quatf xformOp:orient = (1, 0, 0, 0)
++                quatf xformOp:orient = (0.46708614, 0.88421184, -1.276618e-7, 2.3219984e-7)
+                 float3 xformOp:scale = (1, 1, 1)
+-                float3 xformOp:translate = (-90, -60, 136.5)
++                float3 xformOp:translate = (-90.00007, -62.268757, 136.5002)
+                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+ 
+                 def Cylinder "Render"
+@@ -255,9 +255,9 @@
+                 int physxVehicleWheelAttachment:index = 2
+                 point3f physxVehicleWheelAttachment:suspensionFramePosition = (90, -41.625, -136.5)
+                 vector3f physxVehicleWheelAttachment:suspensionTravelDirection = (-0, -1, -0)
+-                quatf xformOp:orient = (1, 0, 0, 0)
++                quatf xformOp:orient = (0.9011058, 0.43359917, -2.406629e-7, 1.10914755e-7)
+                 float3 xformOp:scale = (1, 1, 1)
+-                float3 xformOp:translate = (90, -60, -136.5)
++                float3 xformOp:translate = (90.00007, -61.35102, -136.49971)
+                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+ 
+                 def Cylinder "Render"
+@@ -290,9 +290,9 @@
+                 int physxVehicleWheelAttachment:index = 3
+                 point3f physxVehicleWheelAttachment:suspensionFramePosition = (-90, -41.625, -136.5)
+                 vector3f physxVehicleWheelAttachment:suspensionTravelDirection = (-0, -1, -0)
+-                quatf xformOp:orient = (1, 0, 0, 0)
++                quatf xformOp:orient = (0.90123624, 0.4333281, -2.4070368e-7, 1.1084147e-7)
+                 float3 xformOp:scale = (1, 1, 1)
+-                float3 xformOp:translate = (-90, -60, -136.5)
++                float3 xformOp:translate = (-89.99992, -61.352196, -136.49982)
+                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+ 
+                 def Cylinder "Render"

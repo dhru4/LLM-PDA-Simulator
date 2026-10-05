@@ -1,0 +1,3 @@
+# Evidence preparation correction
+
+Initial acquire.py failed at line88 `assert raw.count(b'[dependencies]\n') == 1`: approved app bytes use CRLF. All before snapshots/backups were saved; external apps had been copied exactly from frozen project apps, but no vehicle dependency insertion or resolver invocation occurred. Candidate files remained unchanged. Original helper is preserved. continue_resolution.py verifies captured identities and uses the actual existing header line ending for the exact one-entry insertion. This corrects an evidence-tool assertion without changing the approved dependency or acquisition scope; no new repair cycle.

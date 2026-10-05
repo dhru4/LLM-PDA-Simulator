@@ -1,0 +1,24 @@
+--- preserved
++++ corrected
+@@ -3,7 +3,7 @@
+ from datetime import datetime,timezone
+ from pathlib import Path
+ ROOT=Path('D:/ov/LLM-PDA-Simulator');HERE=Path(__file__).resolve().parent
+-OUT=HERE/'offline_desktop_routing_1';OUT.mkdir(exist_ok=False)
++OUT=HERE/'offline_desktop_routing_2';OUT.mkdir(exist_ok=False)
+ EXPECTED='b19fe0e63edaca6003efb54014500da2532fca93b5db24358558c02fee920533'
+ def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+ def read(p):return json.loads(Path(p).read_text(encoding='utf-8-sig'))
+@@ -16,7 +16,11 @@
+ anchor=read(anchor_path);assert canonical(anchor)==EXPECTED
+ tuple_expected={'task_id':'TASK-0028','task_revision':'xr-task-03-desktop-routing-override4','trust_design_revision':'xr-task-03-desktop-routing-override4','source_commit':'663bc46017d6ddff83acb283a8615e2e9c90b546','researcher_approval_reference':'2026-10-04-researcher-approved-xr-task3-extra-cycle-4'}
+ assert {k:anchor[k] for k in tuple_expected}==tuple_expected
+-assert canonical(anchor['obligations'])==gate['candidate_obligation_digest']=='d60a3c6641fb51aaf3b2556815bbff34840ee1c11cb82fd4d457baa6048b7c47'
++sys.path.insert(0,str(ROOT))
++from tools.qa.qa_harness import parse_pre_qa_manifest,pre_qa_obligation_digest
++frozen=parse_pre_qa_manifest(ROOT/'docs/tasks/active/TASK-0028-xr-task-03-meta-xr-simulator.md')
++assert frozen['obligations']==anchor['obligations']
++assert pre_qa_obligation_digest(frozen)==gate['candidate_obligation_digest']=='d60a3c6641fb51aaf3b2556815bbff34840ee1c11cb82fd4d457baa6048b7c47'
+ old=read(anchor_path.with_name('xr-task-03-moving-ego-anchor-override3-preqa-anchor.json'))
+ assert canonical(old)=='b07d7f492cc878f0e3be2561487d6cd3c6bbae3bee5ee32e3e96f6c669fc2de8'
+ new_by_id={o['requirement_id']:o for o in anchor['obligations']}

@@ -1,0 +1,237 @@
+[
+  {
+    "name": "ordinary_qa_abort",
+    "status": "PASS",
+    "value": null
+  },
+  {
+    "name": "public_trial_status_after_abort",
+    "status": "PASS",
+    "value": {
+      "state": "ABORTED",
+      "time_s": 0.0,
+      "scenario_name": "m7_hmi_demo",
+      "automation_active": false,
+      "runtime_mode": "PARTICIPANT",
+      "ego_authority_source": "keyboard-manual",
+      "ego_authority_epoch": 18,
+      "ego_speed_mps": null,
+      "ego_lane": null,
+      "front_gap_m": null,
+      "front_ttc_s": null,
+      "last_event": "researcher_abort",
+      "events_fired": [],
+      "participant_id": "QA_TASK0028_MIGRATION",
+      "session_id": "20261004T194533037591Z-66c6ab82629448dbbe70d31356136079",
+      "condition_id": "fixed_visual_only",
+      "condition_label": "Fixed visual warning",
+      "decision_provider": "fixed",
+      "trial_number": 12,
+      "logger": {
+        "active": false,
+        "sample_count": 3825,
+        "csv_path": null,
+        "last_saved_csv": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_MIGRATION\\20261004T194533037591Z-66c6ab82629448dbbe70d31356136079\\trial_012_fixed_visual_only_m7_hmi_demo.csv",
+        "last_saved_events": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_MIGRATION\\20261004T194533037591Z-66c6ab82629448dbbe70d31356136079\\trial_012_fixed_visual_only_m7_hmi_demo_events.json",
+        "tor_time_s": null,
+        "first_driver_input_time_s": null
+      },
+      "hmi": {
+        "last_warning": null,
+        "history_count": 0,
+        "tactile_backend_connected": false,
+        "audio_last_error": null
+      },
+      "condition": {
+        "active_condition": {
+          "schema": "llm_pda_condition_v1",
+          "software_version": "0.8.0",
+          "condition_id": "fixed_visual_only",
+          "label": "Fixed visual warning",
+          "description": "Example visual-only condition.",
+          "factors": {
+            "delivery": "visual",
+            "message": "fixed"
+          },
+          "extensions": {},
+          "decision": {
+            "provider_id": "fixed",
+            "personalize_delivery": false,
+            "personalize_message": false
+          },
+          "warning": {
+            "enabled": true,
+            "message": {
+              "enabled": true,
+              "text": "TAKE OVER NOW"
+            },
+            "modalities": {
+              "visual_text": {
+                "enabled": true,
+                "duration_s": 4.0
+              },
+              "auditory_tone": {
+                "enabled": false,
+                "frequency_hz": 1000.0,
+                "duration_ms": 500,
+                "intensity": 1.0
+              },
+              "tactile": {
+                "enabled": false,
+                "intensity": 1.0,
+                "duration_ms": 500,
+                "pattern": "single"
+              }
+            }
+          }
+        },
+        "available_provider_ids": [
+          "fixed"
+        ],
+        "last_warning_plan": null
+      }
+    }
+  },
+  {
+    "name": "public_qa_shutdown",
+    "status": "PASS",
+    "value": null
+  },
+  {
+    "name": "closed_manager_detached",
+    "status": "PASS",
+    "value": {
+      "schema": "llm_pda_runtime_status_v2",
+      "state": "aborted",
+      "epoch": 9,
+      "event_sequence": 39,
+      "plan_digest": null,
+      "runtime_mode": "PARTICIPANT",
+      "manager_attached": false,
+      "closed": true
+    }
+  },
+  {
+    "name": "project_callbacks_workers_logger_released",
+    "status": "PASS",
+    "value": {
+      "named": {
+        "rows": [
+          {
+            "stream": "update",
+            "expected_name": "LLM-PDA Scenario Manager M8",
+            "named_count": 0,
+            "matches": [],
+            "status": "CAPTURED",
+            "utc": "2026-10-04T20:10:36.533031+00:00"
+          }
+        ],
+        "captured": true,
+        "named_total": 0,
+        "holder_references_retained": false
+      },
+      "logger_after_ordinary_abort_before_shutdown": {
+        "active": false,
+        "sample_count": 3825,
+        "csv_path": null,
+        "last_saved_csv": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_MIGRATION\\20261004T194533037591Z-66c6ab82629448dbbe70d31356136079\\trial_012_fixed_visual_only_m7_hmi_demo.csv",
+        "last_saved_events": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_MIGRATION\\20261004T194533037591Z-66c6ab82629448dbbe70d31356136079\\trial_012_fixed_visual_only_m7_hmi_demo_events.json",
+        "tor_time_s": null,
+        "first_driver_input_time_s": null
+      },
+      "status": {
+        "schema": "llm_pda_runtime_status_v2",
+        "state": "aborted",
+        "epoch": 9,
+        "event_sequence": 39,
+        "plan_digest": null,
+        "runtime_mode": "PARTICIPANT",
+        "manager_attached": false,
+        "closed": true
+      },
+      "worker_scope": "Selected fixed provider; no external transport configured/created by this fixture. No general private worker-count claim."
+    }
+  },
+  {
+    "name": "source_after_shutdown",
+    "status": "PASS",
+    "value": {
+      "label": "after_service_shutdown",
+      "utc": "2026-10-04T20:10:36.557434+00:00",
+      "source_serializations": {
+        "D:\\ov\\LLM-PDA-Simulator\\scenes\\highway_v4_physics.usda": "161fb8d80612424bbe2249e183a4bf00f0df8485a6e4237cfc812364b5c37afa"
+      },
+      "edit_target": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+      "root": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+      "authored_transforms": {
+        "/World/WizardVehicle1/Vehicle": "( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 60, 0, 1) )",
+        "/World/WizardVehicle1/Vehicle/DriverCamera": "( (-1, 0, -1.2246467991473532e-16, 0), (0, 1, 0, 0), (1.2246467991473532e-16, 0, -1, 0), (30, 122, -64, 1) )"
+      },
+      "timeline_playing": false,
+      "iso": {
+        "composed": 100.0,
+        "layer_specs": [
+          {
+            "layer": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+            "has_default": true,
+            "default": 100.0
+          }
+        ]
+      },
+      "protected_iso": {
+        "composed": 100.0,
+        "layer_specs": [
+          {
+            "layer": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+            "has_default": true,
+            "default": 100.0
+          }
+        ]
+      },
+      "runtime_layer_record": {
+        "artifact": "runtime_layers_031_after_service_shutdown.json",
+        "sha256": "e2e5608d5041f6f1c174120615f99f00fb3024a75a13cff80eabbe559c16383a",
+        "exact_session_layer": "anon:0000022AF40C1680"
+      }
+    }
+  },
+  {
+    "name": "disk_closure_after_shutdown",
+    "status": "PASS",
+    "value": {
+      "ok": true,
+      "changed": [],
+      "deleted": [],
+      "added": [],
+      "removed": [],
+      "closure_error": null
+    }
+  },
+  {
+    "name": "owner_meta_preserved",
+    "status": "PASS",
+    "value": {
+      "ProcessId": 27884,
+      "ExecutablePath": "D:\\MetaXR\\MetaXRSimulator.exe",
+      "CreationDate": "2026-10-03T18:34:44.0260680-07:00"
+    }
+  },
+  {
+    "name": "pre_release_inventory",
+    "status": "PASS",
+    "value": {
+      "editor": [
+        1977666807776
+      ],
+      "service": [
+        2047010634208
+      ],
+      "runtime": [
+        2047010633200
+      ],
+      "manager": [
+        2047010633440
+      ]
+    }
+  }
+]

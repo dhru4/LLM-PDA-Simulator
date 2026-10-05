@@ -1,0 +1,46 @@
+{
+  "checks": [
+    {
+      "name": "targeted_migration_1",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_kit1103_migration.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "seconds": 107.829,
+      "log": "targeted_migration_1.log"
+    },
+    {
+      "name": "validate_project",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/validate_project.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.171,
+      "log": "validate_project.log"
+    },
+    {
+      "name": "validate_applications",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/validate_applications.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.079,
+      "log": "validate_applications.log"
+    }
+  ],
+  "native_acceptance": "NOT_EXECUTED",
+  "source_frozen": true,
+  "full_units_build_usd_dryruns_this_revision": "NOT_REPLAYED per Root-approved scoped validation; unchanged input pins supplied separately",
+  "implementation_ready_for_pre_qa": true,
+  "gate_owner": "Orchestrator"
+}

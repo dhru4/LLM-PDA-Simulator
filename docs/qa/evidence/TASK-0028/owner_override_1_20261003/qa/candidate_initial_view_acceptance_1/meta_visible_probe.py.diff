@@ -1,0 +1,51 @@
+--- preserved_submission/meta_visible_probe.py
++++ new_candidate_QA/meta_visible_probe.py
+@@ -123,6 +123,7 @@
+         from omni.kit.xr.system import openxr
+         core=XRCore.get_singleton();xrs=XRSettings.get_singleton();owner=candidate.get_active_instance()
+         check('idle_public_candidate_three_callbacks',owner is not None and owner.get_status()['subscription_count']==3 and not owner.get_status()['viewing'],owner.get_status() if owner else None)
++        check('fresh_candidate_initial_counts_zero',all(owner.get_status()[k]==0 for k in ('initial_view_attempt_count','initial_view_count','calibration_count')) and owner.get_status()['output_confirmed'] is False,owner.get_status())
+         check('task2_not_enabled',not manager.get_enabled_extension_id('llmpda.xr.streaming'),None)
+         check('startup_exact_routing_false',SETTINGS.get('/app/hydra/renderSettings/saveUsdAttributes') is False,SETTINGS.get('/app/hydra/renderSettings/saveUsdAttributes'))
+         check('native_inactive_before',core.is_xr_enabled() is False,core.is_xr_enabled())
+@@ -168,11 +169,14 @@
+             values.update(source=snap,elapsed_since_activation=now-activation)
+             STATE['samples'].append(values);save()
+             check('active_native_override_false',all(values['resolved_vr'][k]['value'] is False and values['resolved_vr'][k]['type']=='bool' for k in ('matteObject/overrideStage','alphaBlend/overrideStage','alphaBlend/translucencyAsOpacityOverride')),values['resolved_vr'])
++            status=owner.get_status()
++            check('candidate_no_duplicate_initialization',all(type(status[k]) is int and 0<=status[k]<=1 for k in ('initial_view_attempt_count','initial_view_count','calibration_count')),status)
++            check('output_confirmation_requires_single_initial_view',status['output_confirmed'] is False or (status['output_confirmed'] is True and all(status[k]==1 for k in ('initial_view_attempt_count','initial_view_count','calibration_count'))),status)
+             check('public_candidate_no_runtime_cleanup_error',not owner.get_status()['runtime_error'] and not owner.get_status()['cleanup_error'],owner.get_status())
+             if values['session_handle']!=0 and values['xr_enabled'] is True and not (OUT/'native_identity_ready.json').exists():
+                 write('enabled_graph_actual_session.json',complete_enabled_graph(manager,json.loads((ROOT/'apps/kit1103/application_provenance.json').read_text())))
+                 write('native_identity_ready.json',{'run_id':RUN,'activation_request':STATE['activation_request'],'actual':values,'purpose':'Fresh instance independent Meta VR Glasses public runtime status'})
+-            if values['display_enabled'] is True and values['session_handle']!=0 and owner.get_status()['calibration_count']==1 and not STATE['capture_requests'] and (OUT/'meta_device_identity.json').exists() and json.loads((OUT/'meta_device_identity.json').read_text()).get('verified') is True:
++            if values['display_enabled'] is True and values['session_handle']!=0 and all(owner.get_status()[k]==1 for k in ('initial_view_attempt_count','initial_view_count','calibration_count')) and owner.get_status()['output_confirmed'] is True and not STATE['capture_requests'] and (OUT/'meta_device_identity.json').exists() and json.loads((OUT/'meta_device_identity.json').read_text()).get('verified') is True:
+                 for eye in ('hmdLeft','hmdRight'):
+                     path=OUT/eye;core.schedule_capture_display_frame(str(path),eye,capture_output='color')
+                     STATE['capture_requests'].append({'eye':eye,'stem':str(path),'utc':utc()})
+@@ -183,6 +187,7 @@
+         if (OUT/'meta_device_identity.json').exists():STATE['actual_device_identity']=json.loads((OUT/'meta_device_identity.json').read_text())
+         if STATE['active_end_elapsed']>50:raise AssertionError('bounded_active50')
+         if not STATE.get('actual_device_identity',{}).get('verified'):raise AssertionError('actual_Meta_VR_Glasses_identity')
++        check('candidate_owned_initial_view_and_confirmed_output',all(owner.get_status()[k]==1 for k in ('initial_view_attempt_count','initial_view_count','calibration_count')) and owner.get_status()['output_confirmed'] is True,owner.get_status())
+         if not STATE['capture_requests']:raise AssertionError('actual_native_output_and_calibration')
+         if not all((OUT/(eye+'.png')).is_file() for eye in ('hmdLeft','hmdRight')):raise AssertionError('both_eye_png_files')
+     except Exception as exc:
+@@ -192,7 +197,7 @@
+         if owner is not None:
+             try:
+                 STATE['native_disable_request']={'utc':utc(),'monotonic':time.monotonic()}
+-                pending=owner.stop_viewing('QA bounded Meta VR Glasses comparison end')
++                pending=owner.stop_viewing('QA bounded candidate initial-view smoke end')
+                 save()
+                 if pending is not None:await asyncio.wait_for(asyncio.shield(pending),timeout=30)
+                 cleanup_read('native_inactive',core.is_xr_enabled,lambda value:value is False)
+@@ -214,6 +219,6 @@
+             try:
+                 result=await asyncio.wait_for(context.close_stage_async(),timeout=30);cleanup_record('stage_close',result,context.get_stage() is None)
+             except Exception as exc:cleanup_record('stage_close',{'type':type(exc).__name__,'message':str(exc)},False)
+-        if STATE['status']=='RUNNING':STATE['status']='PASS_DIAGNOSTIC_NATIVE_PENDING_REAL_MEDIA_REVIEW'
++        if STATE['status']=='RUNNING':STATE['status']='NATIVE_SMOKE_PASS_PENDING_META_VISUAL_AND_REMAINING_ACCEPTANCE'
+         STATE['app_quit_request']={'monotonic':time.monotonic(),'utc':utc(),'exit_code':exit_code};save();APP.post_quit(exit_code)
+ asyncio.ensure_future(run())

@@ -1,0 +1,42 @@
+--- diagnostic1/meta_visible_probe.py
++++ diagnostic2/meta_visible_probe.py
+@@ -32,6 +32,7 @@
+ import moving_source_readonly as moving
+ from public_exclusive_binding_r2 import PublicExclusiveBinding
+ from zero_navigation_probe import ZeroNavigationProbe
++from omni.kit.xr.core import XRCoreEventType
+ OUT=Path(carb.settings.get_settings().get('/llmpdaTask3Qa/out'))
+ RUN=OUT.name
+ STATE={'run_id':RUN,'status':'RUNNING','checks':[],'samples':[],'exceptions':[],'capture_requests':[]}
+@@ -212,7 +213,7 @@
+         for path in sorted(set(opened_texts)|set(factory_texts)):
+             changes.extend(difflib.unified_diff(opened_texts.get(path,'').splitlines(True),factory_texts.get(path,'').splitlines(True),fromfile='raw_opened/'+path,tofile='normal_public_factory/'+path))
+         (OUT/'exact_public_factory_source_delta.diff').write_text(''.join(changes))
+-        write('factory_source_attribution.json',{'raw_before':opened_facts,'raw_after':factory_facts,'only_exact_four_zero_defaults':factory_ok,'expected_comparison_texts':expected_texts,'writer':'Pinned protected StudyService→PlatformRuntime→ScenarioManager→EgoController.__init__83/_zero_controls102–118','actual_USD_mutation_by_QA':'NONE; expected detached strings only, actual source never normalized or rewritten'})
++        write('factory_source_attribution.json',{'raw_before':opened_facts,'raw_after':factory_facts,'only_exact_four_zero_defaults':factory_ok,'expected_comparison_texts':expected_texts,'writer':'Pinned protected StudyService -> PlatformRuntime -> ScenarioManager -> EgoController.__init__83/_zero_controls102-118','actual_USD_mutation_by_QA':'NONE; expected detached strings only, actual source never normalized or rewritten'})
+         check('only_exact_public_factory_four_zero_defaults',factory_ok,factory_facts)
+         check('disk_exact_after_public_factory',fingerprint.compare(closure)['ok'],fingerprint.compare(closure))
+         # Freeze the entire real post-factory canonical source, including all four
+@@ -304,8 +305,21 @@
+         pre_refresh=scale_observe(core,xrs,stage,plain,utc)
+         check('pre_refresh_pose_readable',not pre_refresh['errors'],pre_refresh['errors'])
+         emit('pre_refresh_scale',pre_refresh)
++        timing_members={name:getattr(XRCoreEventType,name) for name in
++            ('pre_sync_update','post_sync_update','post_layer_update','post_device_events_update')}
++        timing_receipt={name:{'python_type':type(value).__module__+'.'+type(value).__qualname__,
++            'value':value if type(value) is int else None,'declared_int_supported':type(value) is int}
++            for name,value in timing_members.items()}
++        emit('current_public_timing_members',timing_receipt)
++        if not all(type(value) is int for value in timing_members.values()):
++            STATE['current_event_phase']='NOT_EXECUTED_UNSUPPORTED_PUBLIC_MEMBER_TYPE'
++            raise RuntimeError('Current declared public timing member is not an int; no conversion/fallback')
++        if any(timing_members['pre_sync_update']==value for name,value in timing_members.items()
++                if name!='pre_sync_update'):
++            STATE['current_event_phase']='NOT_EXECUTED_PRE_SYNC_ALIAS'
++            raise RuntimeError('Current pre-sync member aliases another timing phase; no scheduling')
+         refresh=ZeroNavigationProbe(core,owner,openxr,context,stage,carry.DRIVER,
+-            carb.events.type_from_string('xr.pre_sync_update'),'TASK0028_QA_PRESYNC_ZERO_'+RUN,fixture_begin+240)
++            XRCoreEventType.pre_sync_update,'TASK0028_QA_PRESYNC_ZERO_'+RUN,fixture_begin+240)
+         STATE['controlled_navigation']=refresh.snapshot()
+         for _ in range(3):
+             await APP.next_update_async();binding.update_guard();hard_guard()

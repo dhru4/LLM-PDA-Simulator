@@ -1,0 +1,199 @@
+[
+  {
+    "name": "ordinary_qa_abort",
+    "status": "PASS",
+    "value": null
+  },
+  {
+    "name": "public_trial_status_after_abort",
+    "status": "PASS",
+    "value": {
+      "state": "ABORTED",
+      "time_s": 8.205165000000001,
+      "scenario_name": "ego_automation_test",
+      "automation_active": false,
+      "runtime_mode": "PARTICIPANT",
+      "ego_authority_source": "keyboard-manual",
+      "ego_authority_epoch": 3,
+      "ego_speed_mps": 0.01,
+      "ego_lane": "center",
+      "front_gap_m": null,
+      "front_ttc_s": null,
+      "last_event": "researcher_abort",
+      "events_fired": [],
+      "participant_id": "QA_TASK0028_MIGRATION",
+      "session_id": "20261004T034853588085Z-e5c675d081ba41ea95fa715c0ca77ed5",
+      "condition_id": "fixed_visual_only",
+      "condition_label": "Fixed visual warning",
+      "decision_provider": "fixed",
+      "trial_number": 2,
+      "logger": {
+        "active": false,
+        "sample_count": 56,
+        "csv_path": null,
+        "last_saved_csv": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_MIGRATION\\20261004T034853588085Z-e5c675d081ba41ea95fa715c0ca77ed5\\trial_002_fixed_visual_only_ego_automation_test.csv",
+        "last_saved_events": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_MIGRATION\\20261004T034853588085Z-e5c675d081ba41ea95fa715c0ca77ed5\\trial_002_fixed_visual_only_ego_automation_test_events.json",
+        "tor_time_s": null,
+        "first_driver_input_time_s": null
+      },
+      "hmi": {
+        "last_warning": null,
+        "history_count": 0,
+        "tactile_backend_connected": false,
+        "audio_last_error": null
+      },
+      "condition": {
+        "active_condition": {
+          "schema": "llm_pda_condition_v1",
+          "software_version": "0.8.0",
+          "condition_id": "fixed_visual_only",
+          "label": "Fixed visual warning",
+          "description": "Example visual-only condition.",
+          "factors": {
+            "delivery": "visual",
+            "message": "fixed"
+          },
+          "extensions": {},
+          "decision": {
+            "provider_id": "fixed",
+            "personalize_delivery": false,
+            "personalize_message": false
+          },
+          "warning": {
+            "enabled": true,
+            "message": {
+              "enabled": true,
+              "text": "TAKE OVER NOW"
+            },
+            "modalities": {
+              "visual_text": {
+                "enabled": true,
+                "duration_s": 4.0
+              },
+              "auditory_tone": {
+                "enabled": false,
+                "frequency_hz": 1000.0,
+                "duration_ms": 500,
+                "intensity": 1.0
+              },
+              "tactile": {
+                "enabled": false,
+                "intensity": 1.0,
+                "duration_ms": 500,
+                "pattern": "single"
+              }
+            }
+          }
+        },
+        "available_provider_ids": [
+          "fixed"
+        ],
+        "last_warning_plan": null
+      }
+    }
+  },
+  {
+    "name": "public_qa_shutdown",
+    "status": "PASS",
+    "value": null
+  },
+  {
+    "name": "closed_manager_detached",
+    "status": "PASS",
+    "value": {
+      "schema": "llm_pda_runtime_status_v2",
+      "state": "aborted",
+      "epoch": 1,
+      "event_sequence": 7,
+      "plan_digest": null,
+      "runtime_mode": "PARTICIPANT",
+      "manager_attached": false,
+      "closed": true
+    }
+  },
+  {
+    "name": "project_callbacks_workers_logger_released",
+    "status": "FAIL",
+    "value": {
+      "named": {
+        "rows": [
+          {
+            "stream": "update",
+            "expected_name": "LLM-PDA Scenario Manager M8",
+            "named_count": 0,
+            "matches": [],
+            "status": "CAPTURED",
+            "utc": "2026-10-04T03:49:56.371738+00:00"
+          }
+        ],
+        "captured": true,
+        "named_total": 0,
+        "holder_references_retained": false
+      },
+      "logger_after_ordinary_abort_before_shutdown": {
+        "active": true,
+        "sample_count": 55,
+        "csv_path": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_MIGRATION\\20261004T034853588085Z-e5c675d081ba41ea95fa715c0ca77ed5\\trial_002_fixed_visual_only_ego_automation_test.csv",
+        "last_saved_csv": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_MIGRATION\\20261004T034853588085Z-e5c675d081ba41ea95fa715c0ca77ed5\\trial_001_fixed_visual_only_ego_automation_test.csv",
+        "last_saved_events": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_MIGRATION\\20261004T034853588085Z-e5c675d081ba41ea95fa715c0ca77ed5\\trial_001_fixed_visual_only_ego_automation_test_events.json",
+        "tor_time_s": null,
+        "first_driver_input_time_s": null
+      },
+      "status": {
+        "schema": "llm_pda_runtime_status_v2",
+        "state": "aborted",
+        "epoch": 1,
+        "event_sequence": 7,
+        "plan_digest": null,
+        "runtime_mode": "PARTICIPANT",
+        "manager_attached": false,
+        "closed": true
+      },
+      "worker_scope": "Selected fixed provider; no external transport configured/created by this fixture. No general private worker-count claim."
+    }
+  },
+  {
+    "name": "source_after_shutdown",
+    "status": "ERROR",
+    "type": "AssertionError",
+    "message": "source_immutable_after_service_shutdown",
+    "traceback": "Traceback (most recent call last):\n  File \"D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_2_20261003\\qa\\carry_reconnect_6\\public_exclusive_binding_r2.py\", line 170, in collect\n    value = action()\n            ^^^^^^^^\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0028/owner_override_2_20261003/qa/carry_reconnect_6/meta_visible_probe.py\", line 353, in final_source_reader\n    facts,texts=source(stage,'after_service_shutdown');same_source(before,facts,before_texts,texts)\n                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0028/owner_override_2_20261003/qa/carry_reconnect_6/meta_visible_probe.py\", line 98, in same_source\n    check('source_immutable_'+current['label'],same,current)\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0028/owner_override_2_20261003/qa/carry_reconnect_6/meta_visible_probe.py\", line 69, in check\n    raise AssertionError(name)\nAssertionError: source_immutable_after_service_shutdown\n"
+  },
+  {
+    "name": "disk_closure_after_shutdown",
+    "status": "PASS",
+    "value": {
+      "ok": true,
+      "changed": [],
+      "deleted": [],
+      "added": [],
+      "removed": [],
+      "closure_error": null
+    }
+  },
+  {
+    "name": "owner_meta_preserved",
+    "status": "PASS",
+    "value": {
+      "ProcessId": 27884,
+      "ExecutablePath": "D:\\MetaXR\\MetaXRSimulator.exe",
+      "CreationDate": "2026-10-03T18:34:44.0260680-07:00"
+    }
+  },
+  {
+    "name": "pre_release_inventory",
+    "status": "PASS",
+    "value": {
+      "editor": [
+        1917110431920
+      ],
+      "service": [
+        1989269597376
+      ],
+      "runtime": [
+        1989269596368
+      ],
+      "manager": []
+    }
+  }
+]

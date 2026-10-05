@@ -1,0 +1,35 @@
+--- preserved
++++ run_desktop_smoke_owner_r8.py
+@@ -65,7 +65,7 @@
+     assert not any(r['Name'].lower() in ('kit.exe','omniclienthub.exe') for r in before),'Preexisting Kit/Hub: stop before launch'
+     launcher.validate_receipt(KIT)
+     command=launcher.build_command(KIT,'desktop')
+-    command.extend(['--/log/file='+str(out/'kit_run.log'),'--/llmpdaTask3Qa/out='+str(out),'--exec',str(HERE/'desktop_smoke_probe_owner_r4.py')])
++    command.extend(['--/log/file='+str(out/'kit_run.log'),'--/llmpdaTask3Qa/out='+str(out),'--exec',str(HERE/'desktop_smoke_probe_owner_r5.py')])
+     shared_before=shared_profiles();write(out/'shared_profiles_before.json',shared_before)
+     assert all(row['matches'] for row in shared_before),shared_before
+     parent_env=os.environ.copy()
+@@ -119,15 +119,20 @@
+             while True:
+                 now=time.monotonic()
+                 remaining=[r for r in rows if (r['ProcessId'],r['CreationDate'],r['ExecutablePath']) in identities_for_deadline]
+-                ids=[r['ProcessId'] for r in remaining]
++                ids=[identity[0] for identity in identities_for_deadline]
++                identity_by_pid={r['ProcessId']:(r['CreationDate'],r['ExecutablePath']) for r in rows}
++                identity_discrimination=[{'pid':identity[0],'expected_birth':identity[1],'expected_executable':identity[2],'current':identity_by_pid.get(identity[0]),'classification':'same_owned_birth' if identity_by_pid.get(identity[0])==(identity[1],identity[2]) else ('PID_REUSED' if identity[0] in identity_by_pid else 'ABSENT')} for identity in identities_for_deadline]
+                 code='$taskOwnedIds=@('+','.join(str(v) for v in ids)+'); @(Get-NetTCPConnection -ErrorAction SilentlyContinue | Where-Object {$_.OwningProcess -in $taskOwnedIds}) | Select-Object LocalAddress,LocalPort,State,OwningProcess | ConvertTo-Json -Depth 3 -Compress'
+                 endpoint_proc=subprocess.run(['powershell','-NoProfile','-Command',code],capture_output=True,text=True,timeout=5)
+                 if endpoint_proc.returncode:raise RuntimeError('QA_TEST_ERROR owned endpoint observation: '+endpoint_proc.stderr)
+                 endpoints=json.loads(endpoint_proc.stdout) if endpoint_proc.stdout.strip() else []
+                 if isinstance(endpoints,dict):endpoints=[endpoints]
+-                sample={'quit_elapsed_seconds':now-quit_request['monotonic'],'observed_monotonic':now,'actual_poll':proc.poll(),'remaining_owned':remaining,'owned_endpoints':endpoints}
++                completion=time.monotonic()
++                possible_owned_endpoints=[e for e in endpoints if identity_by_pid.get(e['OwningProcess'])==next((identity[1:] for identity in identities_for_deadline if identity[0]==e['OwningProcess']),None)]
++                ambiguous_endpoints=[e for e in endpoints if e['OwningProcess'] not in identity_by_pid]
++                sample={'quit_elapsed_seconds':completion-quit_request['monotonic'],'sample_begin_monotonic':now,'post_endpoint_query_monotonic':completion,'actual_poll':proc.poll(),'remaining_owned':remaining,'queried_all_observed_owned_ids':ids,'identity_discrimination':identity_discrimination,'all_queried_endpoint_rows':endpoints,'owned_endpoints':possible_owned_endpoints,'ambiguous_endpoints':ambiguous_endpoints}
+                 wrapper['owned_shutdown_samples'].append(sample);write(out/'wrapper.json',wrapper)
+-                wrapper['all_owned_absent_within_30s']=not remaining and not endpoints and time.monotonic()<=deadline
++                wrapper['all_owned_absent_within_30s']=not remaining and not possible_owned_endpoints and not ambiguous_endpoints and completion<=deadline
+                 if wrapper['all_owned_absent_within_30s'] or time.monotonic()>=deadline:break
+                 time.sleep(min(.5,max(0,deadline-time.monotonic())))
+                 rows=inventory()

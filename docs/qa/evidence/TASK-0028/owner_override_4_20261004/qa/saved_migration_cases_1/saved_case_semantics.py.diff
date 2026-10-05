@@ -1,0 +1,36 @@
+--- immutable_extra3/saved_case_semantics.py
++++ prepared_extra4/saved_case_semantics.py
+@@ -17,7 +17,7 @@
+     if hashlib.sha256(data).hexdigest()!=hashes[relative]:raise AssertionError('Saved input hash mismatch: '+relative)
+     return json.loads(data)
+ 
+-async def run_case(binding,index,root,out,run_id,hashes,app,timeline,emit,check,source_capture,world,normalize_condition,normalize_scenario):
++async def run_case(binding,index,root,out,run_id,hashes,app,timeline,emit,check,source_capture,world,normalize_condition,normalize_scenario,boundary=None):
+     scenario_id,condition_id,legacy=CASES[index]
+     label=str(index+1).zfill(2)+'_'+scenario_id+'_'+condition_id+('_rawNone' if legacy else '')
+     scenario=exact(root,'scenarios/'+scenario_id+'.json',hashes)
+@@ -47,11 +47,15 @@
+     initial=source_capture(label+'_prepared')
+     initial_world=world(False)
+     emit(label+'_prepared_boundary',{'source':initial,'world':initial_world,'preparation':prep})
+-    for _ in range(2):
++    if boundary is not None:boundary('prepared_before_drain')
++    for drain_index in range(2):
+         await app.next_update_async();binding.update_guard()
+         paused=binding.read('trial_status')
+         check(label+'_paused_zero_before_run',not timeline.is_playing() and paused['time_s']==0.0,paused['time_s'])
++        if boundary is not None:boundary('paused_drain_'+str(drain_index+1))
++    if boundary is not None:boundary('before_guarded_control_request_not_method_entry')
+     binding.control('run',ctx)
++    if boundary is not None:boundary('guarded_control_return')
+     check(label+'_public_running',binding.read('status').to_dict()['state']=='running',None)
+     started=time.monotonic();previous=None;first=None;samples=[];events=[];hmi_records=[]
+     next_sample=started;last_fired=[];completed=False;first_world=None;last_world=None;monotonic_checked=0
+@@ -64,6 +68,7 @@
+         previous=sim
+         if first is None:
+             first=sim
++            if boundary is not None:boundary('first_playing_update')
+             # Retain actual first dt; no synthetic time/relative interval substitution.
+             emit(label+'_first_app_time',{'time_s':sim,'wall_elapsed':now-started})
+         fired=actual['events_fired']

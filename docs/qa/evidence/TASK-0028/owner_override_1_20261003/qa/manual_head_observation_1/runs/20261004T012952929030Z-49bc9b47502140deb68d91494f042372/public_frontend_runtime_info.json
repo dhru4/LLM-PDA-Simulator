@@ -1,0 +1,48 @@
+[
+  {
+    "label": "frontend_discovery",
+    "argv": [
+      "C:/Users/Dhru/.metavr/bin/metavr.exe",
+      "xrsim",
+      "--format",
+      "json",
+      "--timeout",
+      "3",
+      "runtime",
+      "info"
+    ],
+    "utc_begin": "2026-10-04T01:34:45.904604+00:00",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "Error: XR Simulator is running but no app is connected. Launch an XR application first.\n",
+    "seconds": 1.1720000000059372,
+    "utc_end": "2026-10-04T01:34:47.067165+00:00"
+  },
+  {
+    "label": "direct_current_runtime",
+    "argv": [
+      "C:/Users/Dhru/.metavr/bin/metavr.exe",
+      "xrsim",
+      "--runtime-addr",
+      "[::1]:54524",
+      "--format",
+      "json",
+      "--timeout",
+      "3",
+      "runtime",
+      "info"
+    ],
+    "utc_begin": "2026-10-04T01:34:47.067165+00:00",
+    "exit": 0,
+    "stdout": "{\n  \"latency_ms\": 1.25,\n  \"runtime_connected\": true,\n  \"url\": \"https://developer.oculus.com/documentation/xrsim-hardcoded/documentation/\",\n  \"version\": \"207.0.0.18.123 (Public)\"\n}\n",
+    "stderr": "",
+    "data": {
+      "latency_ms": 1.25,
+      "runtime_connected": true,
+      "url": "https://developer.oculus.com/documentation/xrsim-hardcoded/documentation/",
+      "version": "207.0.0.18.123 (Public)"
+    },
+    "seconds": 1.1560000000026776,
+    "utc_end": "2026-10-04T01:34:48.221503+00:00"
+  }
+]

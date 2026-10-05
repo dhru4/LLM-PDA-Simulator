@@ -1,0 +1,479 @@
+{
+  "signed_by": "Independent Omniverse QA Agent /root/qa",
+  "utc": "2026-10-04T04:59:54.681265+00:00",
+  "scope": "One unchanged-candidate controlled diagnostic; not repaired-candidate acceptance",
+  "diagnostic_collection": "PASS",
+  "zero_navigation_carry_hypothesis": "FAIL",
+  "persisting_original_criterion": "AC5 FAIL",
+  "classification": "API_ASSUMPTION_ERROR_ZERO_NAVIGATION_HYPOTHESIS_NOT_EFFECTIVE",
+  "raw_status": "FAIL_DIAGNOSTIC",
+  "run_id": "20261004T045557639395Z-cfb746352e384e5fbffe29e18813807d",
+  "first_failure": {
+    "name": "actual_virtual_eye_travel",
+    "passed": false,
+    "observed": {
+      "before": [
+        33.0,
+        182.0,
+        -64.0
+      ],
+      "after": [
+        33.0,
+        182.0,
+        -64.0
+      ],
+      "actual_PhysX_before": {
+        "ret_val": true,
+        "position": [
+          -0.0001854253641795367,
+          60.749061584472656,
+          0.00044851674465462565
+        ],
+        "rotation_xyzw": [
+          4.6720497266505845e-06,
+          -5.089381065019605e-13,
+          1.9327828795212554e-06,
+          0.9999999403953552
+        ],
+        "units": "Raw public global components; declaration does not specify units"
+      },
+      "actual_PhysX_after": {
+        "ret_val": true,
+        "position": [
+          -0.06088682636618614,
+          97.31913757324219,
+          35.45245361328125
+        ],
+        "rotation_xyzw": [
+          -0.0016785546904429793,
+          -0.00022310529311653227,
+          -3.6595806705008727e-06,
+          0.9999985694885254
+        ],
+        "units": "Raw public global components; declaration does not specify units"
+      },
+      "interpretation": "Correspondence/image review required; changed values alone are not PASS"
+    },
+    "utc": "2026-10-04T04:56:41.860315+00:00"
+  },
+  "timing_members": {
+    "pre_sync_update": {
+      "python_type": "builtins.int",
+      "value": 5310400332753717324,
+      "declared_int_supported": true
+    },
+    "post_sync_update": {
+      "python_type": "builtins.int",
+      "value": 18274194292111662869,
+      "declared_int_supported": true
+    },
+    "post_layer_update": {
+      "python_type": "builtins.int",
+      "value": 3174917962158866249,
+      "declared_int_supported": true
+    },
+    "post_device_events_update": {
+      "python_type": "builtins.int",
+      "value": 18274194292111662869,
+      "declared_int_supported": true
+    }
+  },
+  "paused_delivery": {
+    "name": "TASK0028_QA_PRESYNC_ZERO_20261004T045557639395Z-cfb746352e384e5fbffe29e18813807d",
+    "phase_member": "XRCoreEventType.pre_sync_update",
+    "order_requested": -1,
+    "public_member": {
+      "python_type": "builtins.int",
+      "value": 5310400332753717324
+    },
+    "first_event_type": {
+      "python_type": "builtins.int",
+      "value": 5310400332753717324
+    },
+    "last_event_type": {
+      "python_type": "builtins.int",
+      "value": 5310400332753717324
+    },
+    "session": 65537,
+    "owned_handle_count": 1,
+    "enabled": true,
+    "deliveries": 3,
+    "attempts": 3,
+    "calls": 3,
+    "first_delivery_monotonic": 131332.625,
+    "last_delivery_monotonic": 131332.765,
+    "first_call_monotonic": 131332.625,
+    "last_call_monotonic": 131332.765,
+    "loss": null,
+    "error": null,
+    "unsubscribe_error": null,
+    "arguments": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "final_subscription": {
+    "name": "TASK0028_QA_PRESYNC_ZERO_20261004T045557639395Z-cfb746352e384e5fbffe29e18813807d",
+    "phase_member": "XRCoreEventType.pre_sync_update",
+    "order_requested": -1,
+    "public_member": {
+      "python_type": "builtins.int",
+      "value": 5310400332753717324
+    },
+    "first_event_type": {
+      "python_type": "builtins.int",
+      "value": 5310400332753717324
+    },
+    "last_event_type": {
+      "python_type": "builtins.int",
+      "value": 5310400332753717324
+    },
+    "session": 65537,
+    "owned_handle_count": 0,
+    "enabled": false,
+    "deliveries": 54,
+    "attempts": 54,
+    "calls": 54,
+    "first_delivery_monotonic": 131332.625,
+    "last_delivery_monotonic": 131338.937,
+    "first_call_monotonic": 131332.625,
+    "last_call_monotonic": 131338.953,
+    "loss": null,
+    "error": null,
+    "unsubscribe_error": null,
+    "arguments": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "running_summary": [
+    {
+      "utc": "2026-10-04T04:56:37.483461+00:00",
+      "time_s": 1.612938,
+      "actual_physx": {
+        "ret_val": true,
+        "position": [
+          -0.0001854253641795367,
+          60.749061584472656,
+          0.00044851674465462565
+        ],
+        "rotation_xyzw": [
+          4.6720497266505845e-06,
+          -5.089381065019605e-13,
+          1.9327828795212554e-06,
+          0.9999999403953552
+        ],
+        "units": "Raw public global components; declaration does not specify units"
+      },
+      "driver_usd_world": [
+        [
+          -1.0,
+          0.0,
+          -1.2246467991473532e-16,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.2246467991473532e-16,
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          29.99981457463582,
+          182.74906158447266,
+          -63.999551483255345,
+          1.0
+        ]
+      ],
+      "driver_xr_public_world": [
+        [
+          -1.0,
+          0.0,
+          -1.2246468525851679e-16,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.2246468525851679e-16,
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          29.999814987182617,
+          182.74905395507812,
+          -63.999549865722656,
+          1.0
+        ]
+      ]
+    },
+    {
+      "utc": "2026-10-04T04:56:40.650638+00:00",
+      "time_s": 4.800622999999999,
+      "actual_physx": {
+        "ret_val": true,
+        "position": [
+          -0.06088682636618614,
+          97.31913757324219,
+          35.45245361328125
+        ],
+        "rotation_xyzw": [
+          -0.0016785546904429793,
+          -0.00022310529311653227,
+          -3.6595806705008727e-06,
+          0.9999985694885254
+        ],
+        "units": "Raw public global components; declaration does not specify units"
+      },
+      "driver_usd_world": [
+        [
+          -0.9999999006405589,
+          6.563748000380207e-06,
+          -0.00044573062445222005,
+          0.0
+        ],
+        [
+          8.058426969372516e-06,
+          0.9999943772909093,
+          -0.003353404483243636,
+          0.0
+        ],
+        [
+          0.00044570610733661456,
+          -0.003353407741938926,
+          -0.9999942779849204,
+          0.0
+        ],
+        [
+          29.96861851181038,
+          219.10363659480902,
+          -28.942923605975807,
+          1.0
+        ]
+      ],
+      "driver_xr_public_world": [
+        [
+          -0.9999998807907104,
+          6.563747774634976e-06,
+          -0.00044573063496500254,
+          0.0
+        ],
+        [
+          8.058426828938536e-06,
+          0.9999943971633911,
+          -0.0033534045796841383,
+          0.0
+        ],
+        [
+          0.0004457061004359275,
+          -0.0033534078393131495,
+          -0.9999942779541016,
+          0.0
+        ],
+        [
+          29.968618392944336,
+          219.1036376953125,
+          -28.94292449951172,
+          1.0
+        ]
+      ]
+    }
+  ],
+  "sample_count": 7,
+  "images": [
+    {
+      "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_3_20261003\\qa\\idle_navigation_diagnostic_3\\runs\\20261004T045557639395Z-cfb746352e384e5fbffe29e18813807d\\carry_before_hmdLeft.png",
+      "sha256": "078ad7f846cf576dbe37169d740e9e06ef1c5341b1985d3b78a259bff0bce4f9",
+      "phase": "carry_before",
+      "eye": "hmdLeft"
+    },
+    {
+      "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_3_20261003\\qa\\idle_navigation_diagnostic_3\\runs\\20261004T045557639395Z-cfb746352e384e5fbffe29e18813807d\\carry_before_hmdRight.png",
+      "sha256": "12701bbb045f49cd2b61ed321a1c90843fac81c3792c7e7246eb747f2eeb2502",
+      "phase": "carry_before",
+      "eye": "hmdRight"
+    },
+    {
+      "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_3_20261003\\qa\\idle_navigation_diagnostic_3\\runs\\20261004T045557639395Z-cfb746352e384e5fbffe29e18813807d\\carry_after_hmdLeft.png",
+      "sha256": "1fe32309b2a840ee40a340d3d1e20417ce0a1bd2e80308bd26d2d383602d29d2",
+      "phase": "carry_after",
+      "eye": "hmdLeft"
+    },
+    {
+      "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_3_20261003\\qa\\idle_navigation_diagnostic_3\\runs\\20261004T045557639395Z-cfb746352e384e5fbffe29e18813807d\\carry_after_hmdRight.png",
+      "sha256": "3d39d323237fedf17978240636aa53d51ebde350b980c907e269e051b20d4cf6",
+      "phase": "carry_after",
+      "eye": "hmdRight"
+    }
+  ],
+  "capture_requests": [
+    {
+      "phase": "carry_before",
+      "eye": "hmdLeft",
+      "stem": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_3_20261003\\qa\\idle_navigation_diagnostic_3\\runs\\20261004T045557639395Z-cfb746352e384e5fbffe29e18813807d\\carry_before_hmdLeft",
+      "utc": "2026-10-04T04:56:34.913078+00:00"
+    },
+    {
+      "phase": "carry_before",
+      "eye": "hmdRight",
+      "stem": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_3_20261003\\qa\\idle_navigation_diagnostic_3\\runs\\20261004T045557639395Z-cfb746352e384e5fbffe29e18813807d\\carry_before_hmdRight",
+      "utc": "2026-10-04T04:56:34.913078+00:00"
+    },
+    {
+      "phase": "carry_after",
+      "eye": "hmdLeft",
+      "stem": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_3_20261003\\qa\\idle_navigation_diagnostic_3\\runs\\20261004T045557639395Z-cfb746352e384e5fbffe29e18813807d\\carry_after_hmdLeft",
+      "utc": "2026-10-04T04:56:41.399030+00:00"
+    },
+    {
+      "phase": "carry_after",
+      "eye": "hmdRight",
+      "stem": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_3_20261003\\qa\\idle_navigation_diagnostic_3\\runs\\20261004T045557639395Z-cfb746352e384e5fbffe29e18813807d\\carry_after_hmdRight",
+      "utc": "2026-10-04T04:56:41.399571+00:00"
+    }
+  ],
+  "image_review": "All four genuine images independently viewed. Colored stereo cockpit/highway initially. AFTER both eyes show large cockpit/dashboard/pillar/mirror displacement while physical head and driver-local camera stayed unchanged; driver-follow remains unproven/failed. Image capture occurs after last running sample; no simultaneous-pose claim.",
+  "guards": "Existing exact physical head, driver-local camera, ISO/edit target, one initial view, whole paused source and source disk guards passed.",
+  "moving_source_writer_attribution": "PENDING_REVIEW_AFTER_NATIVE_EXIT",
+  "moving_source_limit": "PENDING_REVIEW_AFTER_NATIVE_EXIT is blocking for scientific/source acceptance; matching mutation keys is not value/writer equivalence. Raw full records retained; no source/scientific PASS inferred.",
+  "cleanup": [
+    {
+      "name": "probe_named_subscription_one_to_zero",
+      "passed": true
+    },
+    {
+      "name": "actual_public_logger_after_abort",
+      "passed": true
+    },
+    {
+      "name": "native_inactive",
+      "passed": true
+    },
+    {
+      "name": "public_after_stop",
+      "passed": true
+    },
+    {
+      "name": "actual19_settings_restore",
+      "passed": true
+    },
+    {
+      "name": "public_named_candidate_callbacks_three_to_zero",
+      "passed": true
+    },
+    {
+      "name": "public_candidate_disabled",
+      "passed": true
+    },
+    {
+      "name": "public_QA_service_all_independent_cleanup_records",
+      "passed": true
+    },
+    {
+      "name": "public_QA_service_named_callback_release",
+      "passed": true
+    },
+    {
+      "name": "source_disk_frozen_closure",
+      "passed": true
+    },
+    {
+      "name": "stage_close",
+      "passed": true
+    }
+  ],
+  "natural_exit": 1,
+  "forced": false,
+  "first_actual_owned_absence": {
+    "quit_elapsed_seconds": 5.077999999979511,
+    "post_endpoint_query_monotonic": 131355.593,
+    "actual_poll": 1
+  },
+  "raw_exit0_combined_flag": false,
+  "raw_shutdown_timeout": true,
+  "shutdown_interpretation": "Natural assertion exit1; exact owned processes/endpoints absent within30s. Raw combined exit0 predicate FAIL retained; not a natural0 PASS or process leak.",
+  "owner_meta_preserved": true,
+  "profile_scope_valid": true,
+  "native_error_rows": [
+    {
+      "line": 6495,
+      "text": "2026-10-04T04:56:51Z [38,234ms] [Error] [asyncio] Exception in callback MetaSimulatorExtension._stop_done(<Task finishe...> result=None>)"
+    }
+  ],
+  "source9": [
+    {
+      "path": "app_exts/llmpda.xr.meta_simulator/llmpda_xr_meta_simulator/extension.py",
+      "sha256": "efd8e11834e93d19658be6a6b168ca483923af9e95a30b6bd492e8ec0dffdbc5",
+      "actual": "efd8e11834e93d19658be6a6b168ca483923af9e95a30b6bd492e8ec0dffdbc5"
+    },
+    {
+      "path": "tests/test_meta_xr_simulator.py",
+      "sha256": "b84424465c7c135e157abb252f726200f2336c9450e94d627aa58852328084b0",
+      "actual": "b84424465c7c135e157abb252f726200f2336c9450e94d627aa58852328084b0"
+    },
+    {
+      "path": "tests/test_kit1103_migration.py",
+      "sha256": "785251e3c74a5bbfe5d8ee16ad65d23d90ddbad515e7f85550e106be41acc262",
+      "actual": "785251e3c74a5bbfe5d8ee16ad65d23d90ddbad515e7f85550e106be41acc262"
+    },
+    {
+      "path": "docs/XR_META_SIMULATOR.md",
+      "sha256": "23f60a67c8ac55d741cfd45a300903b15b14d0c404fd483313b843e9153f2662",
+      "actual": "23f60a67c8ac55d741cfd45a300903b15b14d0c404fd483313b843e9153f2662"
+    },
+    {
+      "path": "apps/kit1103/application_provenance.json",
+      "sha256": "2ff26dbe769d44e7c04fcac47ad6dcd42b4cf3a5a3de8847b9f7dbf969e46151",
+      "actual": "2ff26dbe769d44e7c04fcac47ad6dcd42b4cf3a5a3de8847b9f7dbf969e46151"
+    },
+    {
+      "path": "apps/kit1103/llmpda.sim.kit",
+      "sha256": "2e1542554eb135f57d1302fda026b66251efc9d9bcade43c4f9edb0954e0137d",
+      "actual": "2e1542554eb135f57d1302fda026b66251efc9d9bcade43c4f9edb0954e0137d"
+    },
+    {
+      "path": "apps/kit1103/llmpda.sim.xr.kit",
+      "sha256": "55e8b93a223617bb5834f998c49ee8ebf403257763a3599ad5d188e19bf3fa55",
+      "actual": "55e8b93a223617bb5834f998c49ee8ebf403257763a3599ad5d188e19bf3fa55"
+    },
+    {
+      "path": "tools/launch_kit1103.py",
+      "sha256": "c9961b8f1018756c6700ab8eed0102c2ac585ab66b1eb2e776fbb70a5f053ebb",
+      "actual": "c9961b8f1018756c6700ab8eed0102c2ac585ab66b1eb2e776fbb70a5f053ebb"
+    },
+    {
+      "path": "tools/launch_meta_xr_simulator.py",
+      "sha256": "009f2634ddf4c3b2f0c6c0c4283dbf4bb7b4b96cc2b5da700f1c49bf679634ad",
+      "actual": "009f2634ddf4c3b2f0c6c0c4283dbf4bb7b4b96cc2b5da700f1c49bf679634ad"
+    }
+  ],
+  "prior_task3_preservation": {
+    "count": 1932,
+    "mismatches": []
+  },
+  "reuse": "Old154 explicit trusted91ca90 digest and existing r7 complete partial XR-off reference; no gate/reference/prior-QA rerun.",
+  "not_executed": [
+    "Reconnect",
+    "Current final desktop-after",
+    "Remaining applicable migration baseline"
+  ],
+  "full_task_acceptance": "NOT_ISSUED; prior AC5 failure remains",
+  "next": "Hold further native and production activity for Root/Research result review. No new cycle or production correction inferred."
+}

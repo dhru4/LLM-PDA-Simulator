@@ -1,0 +1,9 @@
+# Head-observation attempt1 — preserved QA coordination error
+
+Required rotation/translation **NOT_EXECUTED**. Root sent zero head keys; it inspected the Help section instead of actual Input bindings and could not verify bindings by the fixed deadline. This is a QA/UI-method fault, cost0, not a candidate defect or established owner-intervention requirement. Observation ended110.047s after activation; ordinary stop requested00:13:02.573Z. Root's later external stop00:13:08.296Z remains preserved with actual timestamps.
+
+Actual scene-color delivery **PASS in this observed scope**: independent QA viewed the genuine baseline eye image and both contemporaneous Root Meta frontend screenshots (`root_meta_visible_baseline.png`00:11:26 and `root_meta_visible_connected.png`00:12:35). Screenshots show the existing road/cockpit/traffic, Meta VR Glasses90fps configured, Left eye preview and keyboard/mouse Connected. They do not prove head effects, achieved90Hz, or uninterrupted delivery between snapshots. Public head pose99 lightweight samples; finite physical-to-virtual and exact DriverCamera anchor recorded. No UI head inputs or QA setters were made.
+
+Source/ISO/ego-camera remained exact at before/baseline/after-stop boundaries, disk closure passed. Native inactive, original19 settings/types restored, public candidate named subscriptions3→0, singleton disabled, QA observers2→0 and stage close all passed. Natural Kit exit1 is the explicit missing-head-phase QA assertion, not a zero-exit PASS. All33 exact owned births/endpoints absent20.922s after quit, within30; ownerMeta and shared profile scope preserved. No Error/Fatal/Traceback in native logs. No forced cleanup/Hub.
+
+Original artifacts/helper bytes remain unchanged. Root explicitly authorized one identical bounded retry to correct navigation; no new project repair, candidate change, acceptance waiver or fullTask3PASS. Signed: Independent Omniverse QA Agent.
