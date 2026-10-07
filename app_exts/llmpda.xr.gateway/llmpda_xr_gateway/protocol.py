@@ -1,8 +1,9 @@
-"""Transport-neutral, bounded v1 messages. No business object is accepted here."""
+"""Transport-neutral, bounded pinned v1/v2 messages; no business inputs."""
 from dataclasses import dataclass
 import json
 import math
 import re
+import unicodedata
 from types import MappingProxyType
 
 MAX_MESSAGE = 2048
@@ -15,13 +16,17 @@ HEX = re.compile(r"[0-9a-f]{32}\Z", re.ASCII)
 GRANT = re.compile(r"[A-Za-z0-9_-]{43}\Z", re.ASCII)
 CODES = frozenset({"invalid", "unauthorized", "unavailable", "expired", "replay",
                    "busy", "limit", "stale", "not_ready", "rejected", "internal"})
+V2_CODES = CODES | {"unknown_selection", "invalid_state", "load_failed"}
+REASONS = frozenset({"none", "unavailable", "no_selection", "invalid_state", "not_prepared", "stale", "not_ready", "unauthorized"})
+FLAGS = frozenset({"connected", "scenarioLoaded", "ready", "running", "completed", "aborted", "startAllowed", "resetAllowed"})
+OUTCOMES = {"status": "status", "select": "selected", "START": "started", "RESET": "reset", "ABORT": "aborted"}
 STATES = frozenset({"UNAVAILABLE", "EMPTY", "LOADED", "VALIDATED", "PREFLIGHTED",
                     "RESOLVED", "ARMED", "RUNNING", "FINALIZED", "ABORTED", "FAULTED"})
 
 
 class ProtocolError(ValueError):
     def __init__(self, code="invalid"):
-        self.code = code if code in CODES else "invalid"
+        self.code = code if code in V2_CODES else "invalid"
         super().__init__(self.code)
 
 
@@ -31,6 +36,47 @@ def integer(value, low=0, high=MAX_SEQUENCE):
 
 def matches(pattern, value):
     return isinstance(value, str) and pattern.fullmatch(value) is not None
+
+
+def profile(version):
+    if type(version) is not int or version not in (1, 2):
+        raise ProtocolError()
+    return version
+
+
+def safe_text(value, maximum=80):
+    if not isinstance(value, str) or not 1 <= len(value) <= maximum:
+        raise ProtocolError()
+    try:
+        if len(value.encode("utf-8", "strict")) > 160:
+            raise ProtocolError()
+    except UnicodeError:
+        raise ProtocolError() from None
+    obvious_uri = re.search(
+        r"(?<![A-Za-z0-9+.-])(?:file|data|javascript|http|https|ws|wss|mailto|urn|ftp|ftps|tel|sms|about|blob):",
+        value, re.IGNORECASE | re.ASCII)
+    if (any(unicodedata.category(c) in {"Cc", "Cf", "Cs"} for c in value) or
+            any(c in value for c in "/\\<>") or "://" in value or obvious_uri or re.match(r"[A-Za-z]:", value)):
+        raise ProtocolError()
+
+
+def safe_status(value):
+    exact(value, FLAGS | {"selected_id", "reason"})
+    if any(type(value[name]) is not bool for name in FLAGS):
+        raise ProtocolError()
+    if value["selected_id"] is not None and not matches(ID, value["selected_id"]):
+        raise ProtocolError()
+    if value["reason"] not in REASONS:
+        raise ProtocolError()
+
+
+def catalog_entry(value):
+    exact(value, {"id", "label", "description"} if "description" in value else {"id", "label"})
+    if not matches(ID, value["id"]):
+        raise ProtocolError()
+    safe_text(value["label"])
+    if "description" in value:
+        safe_text(value["description"], 160)
 
 
 def exact(value, keys):
@@ -71,9 +117,13 @@ class Message:
     request_id: str
     sequence: int
     payload: object
+    version: int = 1
 
 
-def _payload(kind, payload, server):
+def _payload(kind, payload, server, version=1):
+    if server and version == 2:
+        _v2_response(kind, payload)
+        return
     if kind == "hello":
         exact(payload, {"grant", "client_nonce"})
         if not matches(GRANT, payload["grant"]) or not matches(HEX, payload["client_nonce"]):
@@ -127,8 +177,41 @@ def _payload(kind, payload, server):
         raise ProtocolError()
 
 
-def decode(raw, *, server=False):
+def _v2_response(kind, payload):
+    if kind == "error":
+        exact(payload, {"code", "host_revision", "status"})
+        if payload["code"] not in V2_CODES:
+            raise ProtocolError()
+        safe_status(payload["status"])
+    elif kind == "result" and "commands" in payload:
+        exact(payload, {"version", "commands", "host_revision"})
+        if type(payload["version"]) is not int or payload["version"] != 2:
+            raise ProtocolError()
+        commands = payload["commands"]
+        if type(commands) is not list or len(commands) > 6 or any(x not in COMMANDS for x in commands) or len(set(commands)) != len(commands):
+            raise ProtocolError()
+    elif kind == "result" and "entries" in payload:
+        exact(payload, {"entries", "next_cursor", "host_revision"})
+        if type(payload["entries"]) is not list or len(payload["entries"]) > 2:
+            raise ProtocolError()
+        for entry in payload["entries"]:
+            catalog_entry(entry)
+        if payload["next_cursor"] is not None and not integer(payload["next_cursor"], 0, 63):
+            raise ProtocolError()
+    elif kind == "result":
+        exact(payload, {"outcome", "host_revision", "status"})
+        if payload["outcome"] not in OUTCOMES.values():
+            raise ProtocolError()
+        safe_status(payload["status"])
+    else:
+        raise ProtocolError()
+    if not integer(payload["host_revision"]):
+        raise ProtocolError()
+
+
+def decode(raw, *, server=False, version=1):
     try:
+        profile(version)
         if isinstance(raw, str):
             raw = raw.encode("utf-8", "strict")
         if type(raw) is not bytes or len(raw) > MAX_MESSAGE:
@@ -140,7 +223,7 @@ def decode(raw, *, server=False):
         keys = {"version", "type", "client_id", "session_id", "request_id", "sequence", "payload"}
         if type(value) is not dict or set(value) not in (keys, keys | {"timestamp"}):
             raise ProtocolError()
-        if type(value["version"]) is not int or value["version"] != 1:
+        if type(value["version"]) is not int or value["version"] != version:
             raise ProtocolError()
         if not matches(ID, value["client_id"]) or not matches(HEX, value["request_id"]):
             raise ProtocolError()
@@ -159,7 +242,7 @@ def decode(raw, *, server=False):
         payload = value["payload"]
         if len(compact(payload).encode("utf-8")) > MAX_PAYLOAD:
             raise ProtocolError()
-        _payload(kind, payload, server)
+        _payload(kind, payload, server, version)
         if "timestamp" in value:
             stamp = value["timestamp"]
             exact(stamp, {"clock_domain", "value"})
@@ -167,13 +250,13 @@ def decode(raw, *, server=False):
             if stamp["clock_domain"] != "browser_monotonic_ms" or type(number) not in (int, float) or not math.isfinite(number) or number < 0:
                 raise ProtocolError()
         return Message(kind, value["client_id"], value["session_id"], value["request_id"],
-                       value["sequence"], MappingProxyType(payload))
+                       value["sequence"], MappingProxyType(payload), version)
     except (ValueError, TypeError, UnicodeError, OverflowError, RecursionError):
         raise ProtocolError() from None
 
 
-def encode(kind, client_id, session_id, request_id, sequence, payload):
-    raw = compact(dict(version=1, type=kind, client_id=client_id, session_id=session_id,
+def encode(kind, client_id, session_id, request_id, sequence, payload, *, version=1):
+    raw = compact(dict(version=profile(version), type=kind, client_id=client_id, session_id=session_id,
                        request_id=request_id, sequence=sequence, payload=payload))
-    decode(raw, server=True)
+    decode(raw, server=True, version=version)
     return raw

@@ -4,7 +4,7 @@ import secrets
 import threading
 import time
 from dataclasses import dataclass, field
-from .protocol import COMMANDS, GRANT, ID, ProtocolError, matches, encode
+from .protocol import COMMANDS, GRANT, ID, ProtocolError, matches, encode, profile
 
 
 class Bucket:
@@ -28,10 +28,12 @@ class Enrollment:
     sequence: int = 1
     host_sequence: int = 0
     ids: set = field(default_factory=set)
+    protocol_version: int = 1
 
 
 class Sessions:
-    def __init__(self, grant, client_id, permissions, *, clock=time.monotonic):
+    def __init__(self, grant, client_id, permissions, *, clock=time.monotonic, protocol_version=1):
+        self.protocol_version = profile(protocol_version)
         if not matches(GRANT, grant) or not matches(ID, client_id) or not set(permissions) <= COMMANDS:
             raise ProtocolError()
         self.clock, self.grant, self.client_id = clock, grant, client_id
@@ -45,6 +47,8 @@ class Sessions:
     def enroll(self, message, upgraded_at):
         with self.lock:
             now = self.clock()
+            if message.version != self.protocol_version:
+                raise ProtocolError()
             if now - upgraded_at >= 3 or now - self.born >= 900 or not self.grant:
                 raise ProtocolError("expired")
             if message.type != "hello" or message.client_id != self.client_id or not hmac.compare_digest(message.payload["grant"], self.grant):
@@ -59,7 +63,7 @@ class Sessions:
             self.nonces.add(nonce)
             self.generation += 1
             self.current = Enrollment(secrets.token_hex(16), self.generation, now,
-                                      ids={message.request_id})
+                                      ids={message.request_id}, protocol_version=self.protocol_version)
             return self.current
 
     def valid(self, generation):
@@ -72,6 +76,8 @@ class Sessions:
             if not self.valid(generation):
                 raise ProtocolError("expired")
             session = self.current
+            if message.version != self.protocol_version or session.protocol_version != self.protocol_version:
+                raise ProtocolError()
             if message.client_id != self.client_id or message.session_id != session.session_id:
                 raise ProtocolError("unauthorized")
             if message.type == "hello" or message.sequence <= session.sequence or message.request_id in session.ids:
@@ -87,9 +93,11 @@ class Sessions:
         with self.lock:
             if not self.valid(generation):
                 raise ProtocolError("expired")
+            if message.version != self.protocol_version:
+                raise ProtocolError()
             self.current.host_sequence += 1
             return encode("error" if error else "result", self.client_id, self.current.session_id,
-                          message.request_id, self.current.host_sequence, payload)
+                          message.request_id, self.current.host_sequence, payload, version=self.protocol_version)
 
     def retire(self, generation=None):
         with self.lock:

@@ -1,0 +1,21 @@
+{
+  "review_type": "QA-only static contract review before native execution",
+  "candidate_changed": false,
+  "references": ["research/design-r1.md", "orchestrator/qa_scope.json", "clients/xr_gateway/participant_client.js", "clients/xr_gateway/wss_transport.js", "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/participant.py", "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/host.py", "extension/llm_pda.simulator/llm_pda_simulator/platform_runtime.py", "extension/llm_pda.simulator/llm_pda_simulator/scenario_manager.py"],
+  "reviewed_expectations": [
+    "No-service status specifically requires correlated unauthorized error with exact connected/unavailable safe view, no generic-error acceptance",
+    "Production ParticipantClient updates view on structured errors before rejecting their Promise; closing RESET/ABORT result returns then clears view",
+    "Initial local warning preparation populates required participant/session/trial/condition identity; no success/readiness assumption before preparation",
+    "Fresh repeat invokes existing prepare once: one public RuntimeEvent increment, old warning invalidated; stale repeat invokes none",
+    "Unknown selection preserves binding; invalid path fails request encoding without business call; native network malformed inputs remain required in Tier4",
+    "Invalid local ego lane fixture is validation-only and never STARTed; existing prepare failure may retain applied world and must clear selected binding/readiness",
+    "Actual scheduled COMPLETE can retain runtime RUNNING, so resetAllowed true but START/reselection reject until RESET",
+    "Context mismatch via normal local warning preparation revises safe readiness; configured context is not silently rewritten",
+    "Existing set_warning_execution_mode is allowed when stopped and invalidates prepared warning; LIVE_EXTERNAL START must deny",
+    "Permissions change only in ephemeral operator config with public disable/re-enable; ready can remain true while START permission absent",
+    "Local approved source reprepare must retire selection/session without constructing another service",
+    "Exact reset time/events/HMI/perception/transforms remains required after three updates; no relaxed numerical tolerance",
+    "Both public render barriers remain bounded at30s, native process240s, baseline20sim/120wall/3000updates; no fixed-delay shutdown workaround"
+  ],
+  "runtime_validation": "NOT_EXECUTED at review creation; this review is not QA PASS"
+}

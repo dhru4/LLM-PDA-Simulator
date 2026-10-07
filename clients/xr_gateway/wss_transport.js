@@ -1,4 +1,4 @@
-import { SUBPROTOCOL, COMMANDS, envelope, validate } from './protocol.js';
+import { COMMANDS, OUTCOMES, envelope, validate, profile, subprotocol } from './protocol.js';
 
 function nonce() {
   const data = new Uint8Array(16); globalThis.crypto.getRandomValues(data);
@@ -6,11 +6,12 @@ function nonce() {
 }
 
 export class WssTransport {
-  constructor({endpoint, clientId, grant, WebSocketClass = globalThis.WebSocket}) {
+  constructor({endpoint, clientId, grant, WebSocketClass = globalThis.WebSocket, protocolVersion = 1}) {
+    this.protocolVersion = profile(protocolVersion);
     const url = new URL(endpoint);
     if (url.protocol !== 'wss:' || url.pathname !== '/xr-control' || url.search || url.hash || url.username || url.password) throw new Error('invalid');
     // Validate enrollment before retaining its secret in memory.
-    envelope('hello',clientId,null,nonce(),1,{grant,client_nonce:nonce()});
+    envelope('hello',clientId,null,nonce(),1,{grant,client_nonce:nonce()},this.protocolVersion);
     this.endpoint = endpoint; this.clientId = clientId; this.grant = grant;
     this.WebSocketClass = WebSocketClass; this.socket = null; this.generation = 0;
     this.pending = new Map(); this.sessionId = null; this.sequence = 0; this.hostSequence = 0;
@@ -27,7 +28,11 @@ export class WssTransport {
     if (old) { old.onopen = old.onmessage = old.onerror = old.onclose = null; old.close(); }
     for (const item of this.pending.values()) { clearTimeout(item.timer); item.reject(new Error(code)); }
     this.pending.clear();
+    this._disconnected();
   }
+
+  _disconnected() {}
+  _received(_message) {}
 
   connect() {
     this._disconnect();
@@ -35,7 +40,7 @@ export class WssTransport {
     this.sequence = this.hostSequence = 0;
     const generation = this.generation;
     // Standard browser constructor: no custom headers, URL grant or cookies.
-    const socket = new this.WebSocketClass(this.endpoint, SUBPROTOCOL);
+    const socket = new this.WebSocketClass(this.endpoint, subprotocol(this.protocolVersion));
     this.socket = socket;
     return new Promise((resolve,reject) => {
       this.connectReject = reject;
@@ -52,7 +57,7 @@ export class WssTransport {
       socket.onmessage = event => {
         if (generation !== this.generation) return;
         try {
-          const message = validate(event.data,true);
+          const message = validate(event.data,true,this.protocolVersion);
           const item = this.pending.get(message.request_id);
           if (!item || message.client_id !== this.clientId || message.sequence <= this.hostSequence || (this.sessionId && message.session_id !== this.sessionId)) throw new Error('replay');
           if (item.type === 'hello') {
@@ -61,9 +66,11 @@ export class WssTransport {
           } else if (message.type === 'result') {
             const hasEntries = Object.hasOwn(message.payload,'entries');
             if (Object.hasOwn(message.payload,'commands') || hasEntries !== (item.type === 'catalog')) throw new Error('invalid');
+            if (this.protocolVersion === 2 && item.type !== 'catalog' && message.payload.outcome !== OUTCOMES[item.type]) throw new Error('invalid');
           }
           this.hostSequence = message.sequence; this.hostRevision = message.payload.host_revision;
           this.pending.delete(message.request_id); clearTimeout(item.timer);
+          this._received(message);
           if (message.type === 'error') item.reject(new Error(message.payload.code)); else item.resolve(message.payload);
           if (message.type === 'result' && ['RESET','ABORT'].includes(item.type)) this._disconnect();
         } catch { this._disconnect('invalid'); }
@@ -79,7 +86,7 @@ export class WssTransport {
     if (!this.socket || this.socket.readyState !== 1 || this.pending.size >= 32 || this.sequence >= 256) return Promise.reject(new Error('limit'));
     const requestId = nonce();
     let wire;
-    try { wire = envelope(type,this.clientId,this.sessionId,requestId,++this.sequence,payload); }
+    try { wire = envelope(type,this.clientId,this.sessionId,requestId,++this.sequence,payload,this.protocolVersion); }
     catch { return Promise.reject(new Error('invalid')); }
     return new Promise((resolve,reject) => {
       const timer = setTimeout(() => this._disconnect('expired'),3000);

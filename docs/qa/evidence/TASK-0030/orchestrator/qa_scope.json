@@ -1,0 +1,44 @@
+{
+  "task_id": "TASK-0030",
+  "task_class": "CLASS_C",
+  "general_full_regression_triggers": ["architecture_boundary_change", "major_schema_change", "multiple_interacting_subsystems", "researcher_request"],
+  "source_commit": "3d071404066b6849c418d2b956b7f9f753851a9f",
+  "required_stages": ["offline_static_unit_JS_build", "native_minimal_smoke", "full_applicable_native_regression_and_participant_round_trip", "security_resource_lifecycle_adversarial"],
+  "required_feature_evidence": [
+    "Pinned v2 production participant client with verified TLS into native Kit, same editor-owned StudyService",
+    "Exact safe fields on hello, catalog, status, select, START, RESET, ABORT, every structured error; private source/context/error canaries absent",
+    "No-service/no-selection/unprepared/prepared/running/natural-complete/aborted/unavailable and permission-aware flags",
+    "Approved stable IDs and optional description; no arbitrary path, researcher configuration or raw runtime state",
+    "Valid selection once, unknown ID preserving binding, malformed/path/type rejection before business call, running selection rejection",
+    "Repeated fresh selection prepares once again and invalidates prior warning; stale repeat performs zero mutation",
+    "Existing service load failure safely rejects, clears gateway binding and leaves false readiness without gateway rollback",
+    "Natural TrialState COMPLETE while RuntimeState RUNNING projects completed true, running/startAllowed false; reselect requires existing RESET",
+    "Freshness under local preparation/context/source/permission/stage changes, conservative LIVE_EXTERNAL v2 START denial",
+    "Real START admission and rejected START agree with permission/preparation/authority checks; transient failures return safe rejection"
+  ],
+  "required_regression_evidence": [
+    "All four required commands and legacy/new JS suites freshly pass; existing Task4 tests unchanged",
+    "Native original scene/ego, deterministic traffic/perception/TOR/HMI and safe actual complete/reset/abort logging",
+    "Exact post-update RESET restores time0/events-empty/transient HMI/perception and transforms after subsequent updates",
+    "TLS/auth/HTTP/frame/payload/depth/rate/queue/TTL/replay/single-session bounds and pinned subprotocol/envelope version rejection",
+    "Live Kit sentinel positive controls and zero forbidden client-selected events dispatched by WSS",
+    "Three disconnect/reconnect and disable/re-enable cycles, one owned subscription, no mutation replay or stale readiness",
+    "Stage recovery borrows replacement existing owner; clean worker/socket/subscription shutdown and desktop service usability"
+  ],
+  "current_task_diagnostic_admission": {
+    "scenario_path": "docs/qa/evidence/TASK-0028/owner_override_5_20261004/qa/early_tor_1/early_tor_fixture.json",
+    "scenario_sha256": "4995f0847781c07cb4df471c636c973df63aba05ba09ada45dc8aa5ae3fd93a2",
+    "fixed_visual_only_sha256": "6bc38a3f67e337cd6a0f1cf726d154170497a4d1b01e42f969e8227833a7cb94",
+    "no_warning_control_sha256": "69077a68268736516ee488bef570c0d6d09c2993aa528c605d33215be1272089",
+    "authority": "Root Task5 native baseline/terminal projection validation; fresh synthetic context, unchanged saved Conditions, no forced TOR/end or inherited waiver",
+    "invalid_bundle": "Private QA-only malformed local host bundle for existing load validation rejection; no trial executed with that invalid input"
+  },
+  "client_runtime_admission": {
+    "runtime": "Node24 production participant/client ES modules, diagnostic WebSocket adapter with exact HTTPS Origin and compression disabled",
+    "trust": "Ephemeral public CA through NODE_EXTRA_CA_CERTS, certificate verification enabled; no persistent truststore change",
+    "claim": "Native Kit/client control channel round-trip only; browser/headset/CloudXR media NOT_EXECUTED"
+  },
+  "exclusions": ["No core/science/USD/physics/governance/accepted evidence changes", "No acceptance of Task2", "No claim WSS disables NVIDIA stock CloudXR relay", "No automatic participant mutation retry", "No secrets in URL, logs or tracked evidence"],
+  "initial_qa_cycle": 0,
+  "maximum_repair_cycles": 3
+}

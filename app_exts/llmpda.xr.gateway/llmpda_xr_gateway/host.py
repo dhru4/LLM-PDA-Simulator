@@ -2,7 +2,8 @@
 from dataclasses import dataclass
 import hashlib
 import json
-from .protocol import COMMANDS, ID, ProtocolError, matches
+from .protocol import COMMANDS, ID, OUTCOMES, ProtocolError, matches, profile
+from . import participant
 
 
 # The simulator's existing RuntimeState values are lowercase. Wire labels are
@@ -50,14 +51,17 @@ class Bundle:
     warning_execution_mode: str
     context_json: str
     warning_acknowledged: bool
+    description: str | None = None
 
     @classmethod
     def from_local(cls, value):
         required = {"id", "label", "scenario", "condition", "runtime_mode",
                     "warning_execution_mode", "context", "warning_acknowledged"}
-        if set(value) != required or not matches(ID, value["id"]):
+        if set(value) not in (required, required | {"description"}) or not matches(ID, value["id"]):
             raise ProtocolError()
         if not isinstance(value["label"], str) or not 1 <= len(value["label"]) <= 80:
+            raise ProtocolError()
+        if "description" in value and not isinstance(value["description"], str):
             raise ProtocolError()
         if value["runtime_mode"] not in {"AUTHORING", "PARTICIPANT", "VALIDATION", "REPLAY"} or value["warning_execution_mode"] not in {"PREPARED", "LIVE_EXTERNAL"}:
             raise ProtocolError()
@@ -68,11 +72,13 @@ class Bundle:
         return cls(value["id"], value["label"], canonical(value["scenario"]),
                    canonical(value["condition"]), value["runtime_mode"],
                    value["warning_execution_mode"], canonical(value["context"]),
-                   value["warning_acknowledged"])
+                   value["warning_acknowledged"], value.get("description"))
 
 
 class Host:
-    def __init__(self, accessor):
+    def __init__(self, accessor, *, protocol_version=1):
+        self.protocol_version = profile(protocol_version)
+        self.participant_observation = participant.Observation()
         self.accessor = accessor
         self.service = self.stage = None
         self.catalog = ()
@@ -96,6 +102,8 @@ class Host:
             raise ProtocolError()
         if len({x.id for x in approved_catalog}) != len(approved_catalog):
             raise ProtocolError()
+        if self.protocol_version == 2:
+            participant.validate_catalog(approved_catalog)
         self.service, self.stage = service, stage
         self.catalog = tuple(approved_catalog)
         self.context_supplier, self.permission_policy = context_supplier, permission_policy
@@ -127,6 +135,13 @@ class Host:
                     token(status.runtime_mode), service.warning_execution_mode, bool(service.is_applied))
         observation = (boundary, state, status.plan_digest, preparation.get("status"),
                        preparation.get("generation"), artifact_key)
+        if self.protocol_version == 2:
+            self.participant_observation = participant.capture(
+                service, state, self.selected, context, sources, preparation, artifact,
+                source_digest == self.selection_sources, context_digest == self.selection_context, permissions)
+            # Local preparation can populate previously empty public identity.
+            # Reobserve/revise without retiring the approved selection/session.
+            observation += (self.participant_observation,)
         return status, preparation, artifact, context, source_digest, context_digest, permissions, boundary, observation
 
     def _ready(self, status, preparation, artifact, source_digest, context_digest):
@@ -160,7 +175,8 @@ class Host:
             self.observation, self.boundary = observation, boundary
             self.snapshot = dict(host_revision=self.revision, state=state_label(status.state),
                                  epoch=status.epoch, selected_id=self.selected.id if self.selected else None,
-                                 ready=self._ready(status, preparation, artifact, sd, cd))
+                                 ready=(participant.project(self.participant_observation, connected=True, permissions=permissions)["ready"]
+                                        if self.protocol_version == 2 else self._ready(status, preparation, artifact, sd, cd)))
             return rotate
         except Exception:
             rotate = self.observation is not None
@@ -168,11 +184,16 @@ class Host:
                 self.revision += 1
             self.selected = None
             self.observation = self.boundary = None
+            self.participant_observation = participant.Observation()
             self.snapshot = self._unavailable()
             return rotate
 
-    def execute(self, message):
+    def execute(self, message, *, session_valid=False, session_permissions=frozenset()):
         """Caller must observe immediately before this method on the Kit thread."""
+        if message.version != self.protocol_version:
+            raise ProtocolError()
+        if self.protocol_version == 2:
+            return self._execute_participant(message, session_valid, session_permissions)
         kind = message.type
         if self.snapshot["state"] == "UNAVAILABLE":
             raise ProtocolError("unavailable")
@@ -228,3 +249,78 @@ class Host:
         self.revision += 1
         self.observe(owned=True)
         return dict(self.snapshot)
+
+    def participant_status(self, session_valid, session_permissions):
+        return participant.project(self.participant_observation, connected=session_valid,
+                                   permissions=session_permissions)
+
+    def _participant_result(self, kind, session_valid, session_permissions):
+        return dict(outcome=OUTCOMES[kind], host_revision=self.revision,
+                    status=self.participant_status(session_valid, session_permissions))
+
+    def _execute_participant(self, message, session_valid, session_permissions):
+        kind = message.type
+        permissions = frozenset(self.permission_policy()) & frozenset(session_permissions)
+        if not session_valid or kind not in permissions:
+            raise ProtocolError("unauthorized")
+        if kind == "status":
+            return self._participant_result(kind, session_valid, session_permissions)
+        if not self.participant_observation.available:
+            raise ProtocolError("unavailable")
+        if kind == "catalog":
+            cursor = message.payload["cursor"]
+            return dict(entries=[participant.entry(x) for x in self.catalog[cursor:cursor + 2]],
+                        next_cursor=cursor + 2 if cursor + 2 < len(self.catalog) else None,
+                        host_revision=self.revision)
+        if message.payload["host_revision"] != self.revision:
+            raise ProtocolError("stale")
+        view = self.participant_status(session_valid, session_permissions)
+        if kind == "select":
+            bundle = next((x for x in self.catalog if x.id == message.payload["selection_id"]), None)
+            if bundle is None:
+                raise ProtocolError("unknown_selection")
+            if not participant.selection_allowed(self.participant_observation):
+                raise ProtocolError("invalid_state")
+        elif kind == "START" and not view["startAllowed"]:
+            raise ProtocolError("not_ready")
+        elif kind == "RESET" and not view["resetAllowed"]:
+            raise ProtocolError("invalid_state")
+        elif kind == "ABORT" and (not self.participant_observation.coherent or
+                                  self.participant_observation.runtime not in {"ARMED", "RUNNING", "FINALIZED"}):
+            raise ProtocolError("invalid_state")
+        elif kind not in {"START", "RESET", "ABORT", "select"}:
+            raise ProtocolError()
+        try:
+            if kind == "select":
+                # Each admitted selection reprepares once, including the same ID.
+                self.selected = None
+                self.selection_sources = self.selection_context = None
+                result = self.service.prepare_trial(json.loads(bundle.scenario_json), json.loads(bundle.condition_json),
+                                                    runtime_mode=bundle.runtime_mode,
+                                                    warning_execution_mode=bundle.warning_execution_mode)
+                if not result or result[0] is not True:
+                    raise ProtocolError("load_failed")
+                self.selected = bundle
+                self.selection_sources = digest(self.service.warning_preparation_sources())
+                self.selection_context = digest(self.context_supplier(bundle))
+            elif kind == "START":
+                self.service.start(self.context_supplier(self.selected))
+            elif kind == "RESET":
+                if self.service.reset() is False:
+                    raise ProtocolError("rejected")
+                self.selected = None
+                self.selection_sources = self.selection_context = None
+            elif kind == "ABORT":
+                self.service.abort()
+                self.selected = None
+                self.selection_sources = self.selection_context = None
+        except Exception:
+            if kind == "select":
+                self.selected = None
+                self.selection_sources = self.selection_context = None
+            self.revision += 1
+            self.observe(owned=True)
+            raise ProtocolError("load_failed" if kind == "select" else "rejected") from None
+        self.revision += 1
+        self.observe(owned=True)
+        return self._participant_result(kind, session_valid, session_permissions)

@@ -6,10 +6,14 @@ import ssl
 import threading
 import time
 from urllib.parse import urlsplit
-from .protocol import ProtocolError
+from .protocol import ProtocolError, profile
 from .session import Bucket
 
 SUBPROTOCOL = "llmpda.xr.control.v1"
+
+
+def subprotocol(version=1):
+    return "llmpda.xr.control.v" + str(profile(version))
 
 
 def quiet_logger():
@@ -20,12 +24,12 @@ def quiet_logger():
     return logger
 
 
-def server_protocol(origins):
+def server_protocol(origins, version=1):
     import websockets
     if websockets.__version__ != "12.0":
         raise ProtocolError("unavailable")
     from websockets.server import ServerProtocol
-    return ServerProtocol(origins=list(origins), subprotocols=[SUBPROTOCOL],
+    return ServerProtocol(origins=list(origins), subprotocols=[subprotocol(version)],
                           extensions=[], max_size=2048, logger=quiet_logger())
 
 
@@ -49,11 +53,11 @@ class HeaderGuard:
         return result
 
 
-def validate_upgrade(request, authority, origins):
+def validate_upgrade(request, authority, origins, version=1):
     if request.path != "/xr-control":
         raise ProtocolError()
     for name, allowed in (("Host", {authority}), ("Origin", set(origins)),
-                          ("Sec-WebSocket-Protocol", {SUBPROTOCOL})):
+                          ("Sec-WebSocket-Protocol", {subprotocol(version)})):
         values = request.headers.get_all(name)
         if len(values) != 1 or values[0] not in allowed:
             raise ProtocolError("unauthorized")
@@ -63,7 +67,10 @@ def validate_upgrade(request, authority, origins):
 
 class WssServer:
     def __init__(self, dispatcher, *, address="127.0.0.1", port, authority, origins,
-                 certificate, private_key, lan_approved=False, clock=time.monotonic):
+                 certificate, private_key, lan_approved=False, clock=time.monotonic, protocol_version=1):
+        self.protocol_version = profile(protocol_version)
+        if dispatcher.sessions.protocol_version != self.protocol_version:
+            raise ProtocolError()
         if address not in {"127.0.0.1", "::1"} and not lan_approved:
             raise ProtocolError("unauthorized")
         if not origins or len(origins) > 8:
@@ -78,7 +85,7 @@ class WssServer:
         self.context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         self.context.minimum_version = ssl.TLSVersion.TLSv1_2
         self.context.load_cert_chain(certificate, private_key)
-        server_protocol(self.origins)  # Fail before acquiring resources on dependency mismatch.
+        server_protocol(self.origins, self.protocol_version)  # Fail before acquiring resources on dependency mismatch.
         self.stop = threading.Event()
         self.lock = threading.RLock()
         self.slots = threading.BoundedSemaphore(2)
@@ -161,7 +168,7 @@ class WssServer:
             sock.do_handshake()  # Socket timeout bounds the entire stdlib handshake.
             tls_at = self.clock()
             sock.settimeout(.1)
-            protocol = server_protocol(self.origins)
+            protocol = server_protocol(self.origins, self.protocol_version)
             guard, upgraded = HeaderGuard(), None
             frame_started = None
             pending_frame_bytes = 0
@@ -218,7 +225,7 @@ class WssServer:
                     raise ProtocolError("limit")
                 for event in events:
                     if isinstance(event, Request):
-                        validate_upgrade(event, self.authority, self.origins)
+                        validate_upgrade(event, self.authority, self.origins, self.protocol_version)
                         response = protocol.accept(event)
                         protocol.send_response(response)
                         if response.status_code != 101:

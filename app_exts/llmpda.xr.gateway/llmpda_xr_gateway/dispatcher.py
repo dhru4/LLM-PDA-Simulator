@@ -5,6 +5,7 @@ import threading
 import time
 from .protocol import MUTATIONS, ProtocolError, decode
 from .session import Bucket
+from .participant import project
 
 
 @dataclass(frozen=True)
@@ -25,9 +26,12 @@ class Reply:
 class Dispatcher:
     def __init__(self, host, sessions, *, clock=time.monotonic):
         self.host, self.sessions, self.clock = host, sessions, clock
+        if host.protocol_version != sessions.protocol_version:
+            raise ProtocolError()
         self.incoming, self.outgoing = queue.Queue(32), queue.Queue(32)
         self.lock = threading.RLock()
         self.snapshot = dict(host.snapshot)
+        self.participant_observation = host.participant_observation
         self.rate = Bucket(16, 8, clock())
         self.pending = None
         self.closing_generation = None
@@ -53,11 +57,17 @@ class Dispatcher:
             raise ProtocolError("limit") from None
 
     def _error(self, message, generation, code):
+        if self.sessions.protocol_version == 2:
+            status = project(self.participant_observation, connected=self.sessions.valid(generation),
+                             permissions=self.sessions.permissions)
+            self._reply(message, generation, dict(code=code, host_revision=self.snapshot["host_revision"],
+                                                 status=status), error=True)
+            return
         self._reply(message, generation, dict(code=code, host_revision=self.snapshot["host_revision"],
                                              state=self.snapshot["state"]), error=True)
 
     def receive(self, raw, generation=None, *, upgraded_at=None):
-        message = decode(raw)
+        message = decode(raw, version=self.sessions.protocol_version)
         with self.lock:
             now = self.clock()
             if generation is not None and generation == self.closing_generation:
@@ -67,7 +77,7 @@ class Dispatcher:
                 generation = enrolled.generation
                 self.rate = Bucket(16, 8, now)
                 self.rate.take(1, now)
-                self._reply(message, generation, dict(version=1, commands=sorted(self.sessions.permissions),
+                self._reply(message, generation, dict(version=self.sessions.protocol_version, commands=sorted(self.sessions.permissions),
                                                      host_revision=self.snapshot["host_revision"]))
                 return generation
             if not self.rate.take(1, now):
@@ -96,6 +106,7 @@ class Dispatcher:
             if self.host.observe():
                 self.invalidate()
             self.snapshot = dict(self.host.snapshot)
+            self.participant_observation = self.host.participant_observation
             mutations = reads = 0
             for _ in range(5):
                 # Inspect only the queue head; preserve request ordering.
@@ -117,13 +128,16 @@ class Dispatcher:
                     self.invalidate()
                     break
                 self.snapshot = dict(self.host.snapshot)
+                self.participant_observation = self.host.participant_observation
                 try:
                     if self.clock() - work.received >= 2:
                         raise ProtocolError("expired")
                     if work.revision != self.host.revision:
                         raise ProtocolError("stale")
-                    result = self.host.execute(work.message)
+                    result = self.host.execute(work.message, session_valid=self.sessions.valid(work.generation),
+                                               session_permissions=self.sessions.permissions)
                     self.snapshot = dict(self.host.snapshot)
+                    self.participant_observation = self.host.participant_observation
                     close = work.message.type in {"RESET", "ABORT"}
                     self._reply(work.message, work.generation, result, close=close)
                     if close:
@@ -137,6 +151,7 @@ class Dispatcher:
                         break
                 except ProtocolError as exc:
                     self.snapshot = dict(self.host.snapshot)
+                    self.participant_observation = self.host.participant_observation
                     self._error(work.message, work.generation, exc.code)
                 mutations += int(mutation)
                 reads += int(not mutation)

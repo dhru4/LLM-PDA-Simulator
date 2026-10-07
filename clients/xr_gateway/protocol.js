@@ -1,15 +1,21 @@
 // Strict transport-neutral wire contract. No world or scientific inputs.
 export const SUBPROTOCOL = 'llmpda.xr.control.v1';
+export const OUTCOMES = Object.freeze({status:'status',select:'selected',START:'started',RESET:'reset',ABORT:'aborted'});
 export const COMMANDS = Object.freeze(['status', 'catalog', 'select', 'START', 'RESET', 'ABORT']);
 const id = /^[A-Za-z][A-Za-z0-9_.-]{0,47}$/;
 const hex = /^[0-9a-f]{32}$/;
 const grant = /^[A-Za-z0-9_-]{43}$/;
 const states = new Set(['UNAVAILABLE','EMPTY','LOADED','VALIDATED','PREFLIGHTED','RESOLVED','ARMED','RUNNING','FINALIZED','ABORTED','FAULTED']);
 const codes = new Set(['invalid','unauthorized','unavailable','expired','replay','busy','limit','stale','not_ready','rejected','internal']);
+const v2Codes = new Set([...codes,'unknown_selection','invalid_state','load_failed']);
+const reasons = new Set(['none','unavailable','no_selection','invalid_state','not_prepared','stale','not_ready','unauthorized']);
+const flags = ['connected','scenarioLoaded','ready','running','completed','aborted','startAllowed','resetAllowed'];
 const bytes = value => new TextEncoder().encode(value).length;
 const integer = (x, low = 0, high = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(x) && x >= low && x <= high;
 function require(ok) { if (!ok) throw new Error('invalid'); }
 function match(re, value) { return typeof value === 'string' && re.exec(value)?.[0] === value; }
+export function profile(version) { require(Number.isInteger(version) && [1,2].includes(version)); return version; }
+export function subprotocol(version = 1) { return `llmpda.xr.control.v${profile(version)}`; }
 function exact(value, keys) {
   require(value !== null && typeof value === 'object' && !Array.isArray(value));
   require(Object.keys(value).length === keys.length && keys.every(k => Object.hasOwn(value, k)));
@@ -72,11 +78,45 @@ export function strictJSON(text) {
   const result = value(0); ws(); require(pos === text.length); return result;
 }
 
-export function validate(raw, server = false) {
+export function safeStatus(value) {
+  exact(value,[...flags,'selected_id','reason']);
+  require(flags.every(key => typeof value[key] === 'boolean') && (value.selected_id === null || match(id,value.selected_id)) && reasons.has(value.reason));
+  return value;
+}
+
+export function safeText(value, maximum = 80) {
+  require(typeof value === 'string' && [...value].length >= 1 && [...value].length <= maximum && bytes(value) <= 160);
+  const obviousUri=/(?<![A-Za-z0-9+.-])(?:file|data|javascript|http|https|ws|wss|mailto|urn|ftp|ftps|tel|sms|about|blob):/i.test(value);
+  require(!/[\p{Cc}\p{Cf}\p{Cs}/\\<>]/u.test(value) && !value.includes('://') && !obviousUri && !/^[A-Za-z]:/.test(value));
+}
+
+function v2Response(kind,p) {
+  if (kind === 'error') {
+    exact(p,['code','host_revision','status']); require(v2Codes.has(p.code)); safeStatus(p.status);
+  } else if (Object.hasOwn(p,'commands')) {
+    exact(p,['version','commands','host_revision']);
+    require(p.version === 2 && Array.isArray(p.commands) && p.commands.length <= 6 && new Set(p.commands).size === p.commands.length && p.commands.every(x => COMMANDS.includes(x)));
+  } else if (Object.hasOwn(p,'entries')) {
+    exact(p,['entries','next_cursor','host_revision']);
+    require(Array.isArray(p.entries) && p.entries.length <= 2 && (p.next_cursor === null || integer(p.next_cursor,0,63)));
+    for (const entry of p.entries) {
+      exact(entry,Object.hasOwn(entry,'description') ? ['id','label','description'] : ['id','label']);
+      require(match(id,entry.id)); safeText(entry.label);
+      if (Object.hasOwn(entry,'description')) safeText(entry.description,160);
+    }
+  } else {
+    exact(p,['outcome','host_revision','status']);
+    require(Object.values(OUTCOMES).includes(p.outcome)); safeStatus(p.status);
+  }
+  require(integer(p.host_revision));
+}
+
+export function validate(raw, server = false, version = 1) {
+  profile(version);
   const m = strictJSON(raw);
   const keys = ['version','type','client_id','session_id','request_id','sequence','payload'];
   exact(m, Object.hasOwn(m, 'timestamp') ? [...keys, 'timestamp'] : keys);
-  require(m.version === 1 && match(id,m.client_id) && match(hex,m.request_id) && integer(m.sequence,1));
+  require(m.version === version && match(id,m.client_id) && match(hex,m.request_id) && integer(m.sequence,1));
   require(m.type === 'hello' && !server ? m.session_id === null && m.sequence === 1 : match(hex,m.session_id));
   require(bytes(JSON.stringify(m.payload)) <= 1024);
   const p = m.payload;
@@ -86,7 +126,8 @@ export function validate(raw, server = false) {
   } else require(!Object.hasOwn(m, 'timestamp'));
   if (server) {
     require(['result','error'].includes(m.type));
-    if (m.type === 'error') {
+    if (version === 2) { v2Response(m.type,p); }
+    else if (m.type === 'error') {
       exact(p,['code','host_revision','state']); require(codes.has(p.code) && states.has(p.state));
     } else if (Object.hasOwn(p,'commands')) {
       exact(p,['version','commands','host_revision']);
@@ -113,7 +154,7 @@ export function validate(raw, server = false) {
   return m;
 }
 
-export function envelope(type, clientId, sessionId, requestId, sequence, payload) {
-  const raw = JSON.stringify({version:1,type,client_id:clientId,session_id:sessionId,request_id:requestId,sequence,payload});
-  validate(raw); return raw;
+export function envelope(type, clientId, sessionId, requestId, sequence, payload, version = 1) {
+  const raw = JSON.stringify({version:profile(version),type,client_id:clientId,session_id:sessionId,request_id:requestId,sequence,payload});
+  validate(raw,false,version); return raw;
 }

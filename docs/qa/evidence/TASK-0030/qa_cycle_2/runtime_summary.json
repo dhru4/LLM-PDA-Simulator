@@ -1,0 +1,325 @@
+{
+  "feature_wire_responses": 63,
+  "outcomes": [
+    "aborted",
+    "reset",
+    "selected",
+    "started",
+    "status"
+  ],
+  "error_codes": [
+    "invalid_state",
+    "load_failed",
+    "not_ready",
+    "stale",
+    "unauthorized",
+    "unknown_selection"
+  ],
+  "feature_native_checks": 48,
+  "terminal_observations": [
+    {
+      "condition": "fixed_visual_only",
+      "trial": "COMPLETE",
+      "time_s": 11.015504999999992,
+      "tor_time_s": 3.0
+    },
+    {
+      "condition": "no_warning_control",
+      "trial": "COMPLETE",
+      "time_s": 11.00237199999999,
+      "tor_time_s": 3.0
+    }
+  ],
+  "security_tests": [
+    {
+      "name": "wrong_origin",
+      "value": {
+        "pass": true,
+        "elapsed_ms": 24
+      },
+      "time": 1791352450589
+    },
+    {
+      "name": "wrong_path",
+      "value": {
+        "pass": true,
+        "elapsed_ms": 13
+      },
+      "time": 1791352450963
+    },
+    {
+      "name": "compression_offer",
+      "value": {
+        "pass": true,
+        "elapsed_ms": 11
+      },
+      "time": 1791352451329
+    },
+    {
+      "name": "wrong_subprotocol",
+      "value": {
+        "pass": true,
+        "elapsed_ms": 13
+      },
+      "time": 1791352451699
+    },
+    {
+      "name": "legacy_subprotocol_no_downgrade",
+      "value": {
+        "pass": true,
+        "elapsed_ms": 13
+      },
+      "time": 1791352452067
+    },
+    {
+      "name": "mixed_subprotocol_no_downgrade",
+      "value": {
+        "pass": true,
+        "elapsed_ms": 13
+      },
+      "time": 1791352452433
+    },
+    {
+      "name": "legacy_envelope_rejected",
+      "value": {
+        "pass": true,
+        "elapsed_ms": 17
+      },
+      "time": 1791352452807
+    },
+    {
+      "name": "duplicate_origin_header",
+      "value": {
+        "pass": true,
+        "elapsed_ms": 13
+      },
+      "time": 1791352453173
+    },
+    {
+      "name": "header_line_bound",
+      "value": {
+        "pass": true,
+        "elapsed_ms": 11
+      },
+      "time": 1791352453540
+    },
+    {
+      "name": "plaintext_rejected",
+      "value": {
+        "pass": true,
+        "elapsed_ms": 8
+      },
+      "time": 1791352453905
+    },
+    {
+      "name": "wrong_grant",
+      "value": {
+        "pass": true,
+        "elapsed_ms": 13
+      },
+      "time": 1791352454278
+    },
+    {
+      "name": "unauthenticated_status",
+      "value": {
+        "pass": true,
+        "elapsed_ms": 12
+      },
+      "time": 1791352454644
+    },
+    {
+      "name": "second_client_no_displacement",
+      "value": {
+        "pass": true,
+        "elapsed_ms": 382
+      },
+      "time": 1791352455380
+    },
+    {
+      "name": "forbidden_outer_event",
+      "value": {
+        "pass": true,
+        "elapsed_ms": 13
+      },
+      "time": 1791352455746
+    },
+    {
+      "name": "unknown_path_method_payload",
+      "value": {
+        "pass": true,
+        "elapsed_ms": 13
+      },
+      "time": 1791352456113
+    },
+    {
+      "name": "replay_request_rejected",
+      "value": {
+        "pass": true,
+        "elapsed_ms": 117
+      },
+      "time": 1791352456584
+    },
+    {
+      "name": "binary_rejected",
+      "value": {
+        "pass": true,
+        "elapsed_ms": 14
+      },
+      "time": 1791352456958
+    },
+    {
+      "name": "fragment_rejected",
+      "value": {
+        "pass": true,
+        "elapsed_ms": 13
+      },
+      "time": 1791352457327
+    },
+    {
+      "name": "over_wire_bytes",
+      "value": {
+        "pass": true,
+        "elapsed_ms": 18
+      },
+      "time": 1791352457700
+    },
+    {
+      "name": "duplicate_json_keys",
+      "value": {
+        "pass": true,
+        "elapsed_ms": 11
+      },
+      "time": 1791352458078
+    },
+    {
+      "name": "nested_payload_rejected",
+      "value": {
+        "pass": true,
+        "elapsed_ms": 14
+      },
+      "time": 1791352458449
+    },
+    {
+      "name": "payload_byte_limit",
+      "value": {
+        "pass": true,
+        "elapsed_ms": 16
+      },
+      "time": 1791352458819
+    },
+    {
+      "name": "declared_huge_frame",
+      "value": {
+        "pass": true,
+        "elapsed_ms": 10
+      },
+      "time": 1791352459180
+    },
+    {
+      "name": "incomplete_frame_deadline",
+      "value": {
+        "pass": true,
+        "elapsed_ms": 2020
+      },
+      "time": 1791352461559
+    },
+    {
+      "name": "http_slow_deadline",
+      "value": {
+        "pass": true,
+        "elapsed_ms": 3019
+      },
+      "time": 1791352464932
+    },
+    {
+      "name": "hello_deadline",
+      "value": {
+        "pass": true,
+        "elapsed_ms": 3019
+      },
+      "time": 1791352468310
+    },
+    {
+      "name": "authenticated_idle_deadline",
+      "value": {
+        "pass": true,
+        "elapsed_ms": 30027
+      },
+      "time": 1791352498693
+    },
+    {
+      "name": "two_pre_tls_slots",
+      "value": {
+        "pass": true,
+        "elapsed_ms": 507
+      },
+      "time": 1791352499559
+    },
+    {
+      "name": "control_frame_rate",
+      "value": {
+        "pass": true,
+        "elapsed_ms": 11
+      },
+      "time": 1791352499923
+    },
+    {
+      "name": "application_rate",
+      "value": {
+        "pass": true,
+        "elapsed_ms": 13
+      },
+      "time": 1791352500291
+    },
+    {
+      "name": "queue_ttl",
+      "value": {
+        "pass": true,
+        "elapsed_ms": 2695
+      },
+      "time": 1791352503341
+    },
+    {
+      "name": "queue_capacity",
+      "value": {
+        "pass": true,
+        "elapsed_ms": 2835
+      },
+      "time": 1791352506529
+    },
+    {
+      "name": "explicit_command_permissions",
+      "value": {
+        "pass": true,
+        "elapsed_ms": 275
+      },
+      "time": 1791352507967
+    }
+  ],
+  "stats": {
+    "max_workers": 2,
+    "max_incoming": 32,
+    "max_outgoing": 1
+  },
+  "sentinel_positive_controls": 2,
+  "network_sentinel_dispatches": 0,
+  "lifecycle_cycles": [
+    "lifecycle_cycle_0",
+    "lifecycle_cycle_1",
+    "lifecycle_cycle_2"
+  ],
+  "saved_m8": {
+    "samples": 255,
+    "first_lead_brake_s": 6.029717000000001,
+    "last_time_s": 8.025448,
+    "minimum_ttc_s": 716.05,
+    "tor_eligible": false
+  },
+  "release_seconds": [
+    0.6089999999967404,
+    0.625,
+    0.625,
+    0.625,
+    0.625
+  ]
+}

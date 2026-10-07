@@ -1,0 +1,77 @@
+{
+  "status": "READY_FOR_PRE_QA",
+  "source_count": 19,
+  "source_changes_during_final_validation": [],
+  "unexpected_tracked_source_changes": [],
+  "preserved_preexisting_tracked_change": ".gitignore",
+  "final_checkpoint": "checkpoint-after-02.json",
+  "final_checkpoint_sha256": "01907d44a1de5a854fb066536caa5ea2b1f97d7e22cb341bec018319864c3268",
+  "participant_focused": {
+    "log": "focused-06.log",
+    "tests": 20,
+    "exit_code": 0
+  },
+  "legacy_focused": {
+    "log": "legacy-01.log",
+    "tests": 23,
+    "exit_code": 0,
+    "final_source_covered_by_full_suite": true
+  },
+  "javascript": {
+    "log": "javascript-03.log",
+    "tests": 11,
+    "exit_code": 0
+  },
+  "full_python": {
+    "log": "unittest_full-02.log",
+    "tests": 433,
+    "exit_code": 0
+  },
+  "required_commands": [
+    {
+      "command": [
+        "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+        "tools/validate_project.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.125,
+      "log": "validate_project-02.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+        "tools/validate_usd_paths.py",
+        "scenes/highway_v4_physics.usda"
+      ],
+      "exit_code": 0,
+      "seconds": 0.063,
+      "log": "validate_usd_paths-02.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "exit_code": 0,
+      "seconds": 43.234,
+      "log": "unittest_full-02.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+        "tools/build_extension.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.36,
+      "log": "build_extension-02.log"
+    }
+  ],
+  "native_qa": "NOT_RUN",
+  "preqa": "ORCHESTRATOR_PENDING",
+  "blockers": []
+}

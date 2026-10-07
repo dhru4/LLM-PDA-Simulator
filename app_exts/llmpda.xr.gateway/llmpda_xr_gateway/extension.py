@@ -7,7 +7,8 @@ import time
 import omni.ext
 from .dispatcher import Dispatcher
 from .host import Bundle, Host
-from .protocol import ProtocolError
+from .protocol import ProtocolError, profile
+from .participant import validate_catalog
 from .session import Sessions
 from .wss import WssServer
 
@@ -22,8 +23,9 @@ def load_config(path, *, now=time.time):
     value = json.loads(config_path.read_text(encoding="utf-8"))
     required = {"address", "port", "authority", "origins", "certificate", "private_key",
                 "client_id", "permissions", "grant", "grant_expires_at", "catalog", "lan_approved"}
-    if type(value) is not dict or set(value) != required:
+    if type(value) is not dict or set(value) not in (required, required | {"protocol_version"}):
         raise ProtocolError()
+    profile(value.get("protocol_version", 1))
     expiry = value["grant_expires_at"]
     if type(expiry) not in (float, int) or not math.isfinite(expiry) or not 0 < expiry - now() <= 900:
         raise ProtocolError("expired")
@@ -43,15 +45,18 @@ class GatewayOwner:
     def __init__(self, config, accessor, subscribe, *, server_factory=WssServer):
         self.subscription = self.server = None
         self.closed = False
-        self.host = Host(accessor)
+        version = profile(config.get("protocol_version", 1))
+        self.host = Host(accessor, protocol_version=version)
         self.catalog = tuple(Bundle.from_local(x) for x in config["catalog"])
+        if version == 2:
+            validate_catalog(self.catalog)
         self.permissions = frozenset(config["permissions"])
-        self.sessions = Sessions(config["grant"], config["client_id"], self.permissions)
+        self.sessions = Sessions(config["grant"], config["client_id"], self.permissions, protocol_version=version)
         # Convert the absolute private-config deadline to this process's monotonic clock.
         self.sessions.born -= max(0, 900 - (config["grant_expires_at"] - time.time()))
         self.dispatcher = Dispatcher(self.host, self.sessions)
         try:
-            self.server = server_factory(self.dispatcher, **{name: config[name] for name in
+            self.server = server_factory(self.dispatcher, protocol_version=version, **{name: config[name] for name in
                 ("address", "port", "authority", "origins", "certificate", "private_key", "lan_approved")})
             self.server.start()
             self.subscription = subscribe(self.update)
