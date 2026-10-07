@@ -1,0 +1,86 @@
+{
+  "pass": true,
+  "result": {
+    "state": "READY",
+    "time_s": 0.0,
+    "scenario_name": "TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S",
+    "automation_active": false,
+    "runtime_mode": "VALIDATION",
+    "ego_authority_source": null,
+    "ego_authority_epoch": 6,
+    "ego_speed_mps": null,
+    "ego_lane": null,
+    "front_gap_m": null,
+    "front_ttc_s": null,
+    "last_event": "trial_reset",
+    "events_fired": [],
+    "participant_id": "QA29_4c9e38dd0ec3",
+    "session_id": "smoke",
+    "condition_id": "no_warning_control",
+    "condition_label": "No warning control",
+    "decision_provider": "fixed",
+    "trial_number": 1,
+    "logger": {
+      "active": false,
+      "sample_count": 315,
+      "csv_path": null,
+      "last_saved_csv": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA29_4c9e38dd0ec3\\smoke\\trial_001_no_warning_control_TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S.csv",
+      "last_saved_events": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA29_4c9e38dd0ec3\\smoke\\trial_001_no_warning_control_TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S_events.json",
+      "tor_time_s": 3.0,
+      "first_driver_input_time_s": null
+    },
+    "hmi": {
+      "last_warning": null,
+      "history_count": 0,
+      "tactile_backend_connected": false,
+      "audio_last_error": null
+    },
+    "condition": {
+      "active_condition": {
+        "schema": "llm_pda_condition_v1",
+        "software_version": "0.8.0",
+        "condition_id": "no_warning_control",
+        "label": "No warning control",
+        "description": "TOR still changes the vehicle state, but no HMI warning is presented.",
+        "factors": {
+          "warning": "none"
+        },
+        "extensions": {},
+        "decision": {
+          "provider_id": "fixed",
+          "personalize_delivery": false,
+          "personalize_message": false
+        },
+        "warning": {
+          "enabled": false,
+          "message": {
+            "enabled": true,
+            "text": "TAKE OVER NOW"
+          },
+          "modalities": {
+            "visual_text": {
+              "enabled": false,
+              "duration_s": 4.0
+            },
+            "auditory_tone": {
+              "enabled": false,
+              "frequency_hz": 1000.0,
+              "duration_ms": 500,
+              "intensity": 1.0
+            },
+            "tactile": {
+              "enabled": false,
+              "intensity": 1.0,
+              "duration_ms": 500,
+              "pattern": "single"
+            }
+          }
+        }
+      },
+      "available_provider_ids": [
+        "fixed"
+      ],
+      "last_warning_plan": null
+    }
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "scenario": {
+    "schema": "llm_pda_scenario_v2",
+    "software_version": "0.8.0",
+    "scenario_name": "m8_condition_demo",
+    "random_seed": 8001,
+    "ego_reference_speed_mps": 12.0,
+    "vehicle_length_m": 4.2,
+    "ego": {
+      "automated_on_run": true,
+      "target_lane": "center",
+      "start_z_m": 0.0,
+      "target_speed_mps": 12.0,
+      "lane_hold_enabled": true,
+      "speed_deadband_mps": 0.2,
+      "speed_kp_throttle": 0.06,
+      "speed_kp_brake": 0.12,
+      "speed_feedforward": 0.12,
+      "max_throttle": 0.65,
+      "max_brake": 0.6,
+      "lane_kp": 0.12,
+      "heading_kp": 0.75,
+      "max_steer": 0.22,
+      "positive_steer_world_x_sign": 1.0
+    },
+    "traffic": {
+      "CenterFrontVehicle": {
+        "enabled": true,
+        "lane": "center",
+        "relation": "front",
+        "placement_mode": "Gap",
+        "placement_value": 40.0,
+        "speed_mps": 10.0
+      },
+      "CenterRearVehicle": {
+        "enabled": false,
+        "lane": "center",
+        "relation": "rear",
+        "placement_mode": "Gap",
+        "placement_value": 19.8,
+        "speed_mps": 8.0
+      },
+      "LeftFrontVehicle": {
+        "enabled": true,
+        "lane": "left",
+        "relation": "front",
+        "placement_mode": "Gap",
+        "placement_value": 35.0,
+        "speed_mps": 11.0
+      },
+      "LeftRearVehicle": {
+        "enabled": true,
+        "lane": "left",
+        "relation": "rear",
+        "placement_mode": "Gap",
+        "placement_value": 35.0,
+        "speed_mps": 11.0
+      },
+      "RightFrontVehicle": {
+        "enabled": true,
+        "lane": "right",
+        "relation": "front",
+        "placement_mode": "Gap",
+        "placement_value": 42.0,
+        "speed_mps": 11.0
+      },
+      "RightRearVehicle": {
+        "enabled": true,
+        "lane": "right",
+        "relation": "rear",
+        "placement_mode": "Gap",
+        "placement_value": 38.0,
+        "speed_mps": 11.0
+      }
+    },
+    "events": [
+      {
+        "action": {
+          "rate_mps2": 3.5,
+          "target": "CenterFrontVehicle",
+          "target_speed_mps": 3.0,
+          "type": "traffic_speed_change"
+        },
+        "enabled": true,
+        "id": "lead_brake",
+        "trigger": {
+          "type": "time",
+          "value": 6.0
+        }
+      },
+      {
+        "action": {
+          "release_automation": true,
+          "type": "tor"
+        },
+        "enabled": true,
+        "id": "tor",
+        "trigger": {
+          "type": "front_ttc_below",
+          "value": 5.0
+        }
+      },
+      {
+        "action": {
+          "stop_timeline": true,
+          "type": "end_trial"
+        },
+        "enabled": true,
+        "id": "trial_end",
+        "trigger": {
+          "event_id": "tor",
+          "type": "after_event",
+          "value": 12.0
+        }
+      }
+    ]
+  },
+  "condition": {
+    "schema": "llm_pda_condition_v1",
+    "software_version": "0.8.0",
+    "condition_id": "no_warning_control",
+    "label": "No warning control",
+    "description": "TOR still changes the vehicle state, but no HMI warning is presented.",
+    "factors": {
+      "warning": "none"
+    },
+    "extensions": {},
+    "decision": {
+      "provider_id": "fixed",
+      "personalize_delivery": false,
+      "personalize_message": false
+    },
+    "warning": {
+      "enabled": false,
+      "message": {
+        "enabled": true,
+        "text": "TAKE OVER NOW"
+      },
+      "modalities": {
+        "visual_text": {
+          "enabled": false,
+          "duration_s": 4.0
+        },
+        "auditory_tone": {
+          "enabled": false,
+          "frequency_hz": 1000.0,
+          "duration_ms": 500,
+          "intensity": 1.0
+        },
+        "tactile": {
+          "enabled": false,
+          "intensity": 1.0,
+          "duration_ms": 500,
+          "pattern": "single"
+        }
+      }
+    }
+  },
+  "provider_policy_digest": null
+}

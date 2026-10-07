@@ -1,0 +1,150 @@
+{
+  "purpose": "Support contract request; not a reproduced exploit or QA result",
+  "status": "HUMAN_REVIEW_REQUIRED",
+  "platform": "Windows x64; extension ABI cp312",
+  "installed_versions": {
+    "cloudxr_changelog_runtime": "6.0.8+356019602.c6eadece",
+    "client_reference": "@nvidia/cloudxr6.1.0; unaccepted Task2 read-only receipt, not Task4 dependency",
+    "cloudxr_extension": "6.0.8+109.0.2.wx64.r.cp312",
+    "kit": "110.3.0+feature.371399.00c488ae.gl",
+    "openxr": "109.1.0+00c488ae.wx64.r.cp312",
+    "xr_core": "109.1.0+00c488ae.wx64.r.cp312"
+  },
+  "gpu_observed": "NVIDIA GeForce RTX 3070",
+  "driver_observed": "591.86",
+  "gpu_observation_method": "nvidia-smi --query-gpu=name,driver_version --format=csv,noheader; read-only",
+  "client_reference_caveat": "CloudXR.js 6.1.0 is read-only reference metadata from a prior unaccepted task; not a validated current round trip or new approved dependency.",
+  "public_python_interop": [
+    "get_instance_handle",
+    "get_session_handle",
+    "get_stage_space_handle",
+    "get_instance_proc_addr_function",
+    "register_extension_callback",
+    "unregister_extension_callback"
+  ],
+  "public_cpp_interop": [
+    "IOpenXRExtension_v1 public interface1.1",
+    "getComponentRegistry/getAvailableComponents/getOpenXRComponentId/getDisplayName",
+    "IOpenXRComponent.initialize(XrInstance,PFN_xrGetInstanceProcAddr,XrSystemId,XrVersion)",
+    "onSessionStart/onSessionStop/shutdown"
+  ],
+  "preference_setting": "/xr/openxr/preferNVOpaqueDataChannel",
+  "preference_false_disables_relay": "NOT_ESTABLISHED; never used as a kill switch",
+  "default_relay_component_id": "UNKNOWN; no component IDs guessed or vendor objects unregistered",
+  "raw_uuid_channel": "Public API candidate; complete installed security contract unverified",
+  "stock_relay_exclusion": "NOT_ESTABLISHED in searched installed declarations or primary docs; no conclusion about every vendor mechanism",
+  "native_receive_limits_backlog_thread_lifecycle": "Version-specific contract requested",
+  "official_sample": {
+    "content_sha256": "46c8d889cfc4ce89d0ee7f7b7cd84975ebddb86448d45309593cc6aff975078c",
+    "path": "src/core/live_trackers/cpp/live_message_channel_tracker_impl.cpp",
+    "commit": "1860d7407539c9c549e21fe4ed472dea730a51c6",
+    "utf8_bytes": 15549,
+    "source_fetched_in_memory": true,
+    "repository_redirect": "NVIDIA/IsaacTeleop -> NVIDIA/IsaacCapture",
+    "url": "https://github.com/NVIDIA/IsaacCapture/blob/1860d7407539c9c549e21fe4ed472dea730a51c6/src/core/live_trackers/cpp/live_message_channel_tracker_impl.cpp",
+    "proves": "Public six NV function lookup, xrGetSystem, custom UUID raw RX/TX candidate",
+    "commit_date": "2026-09-24T02:41:08Z",
+    "source_copied_to_workspace": false,
+    "does_not_prove": "Pinned Kit stock relay exclusion, bounded work/backlog, installed compatibility"
+  },
+  "installed_file_fingerprints": [
+    {
+      "extension_relative_path": "omni.kit.xr.core-3ea0daf97106fd6a/include/omni/kit/xr/system/openxr/IOpenXRExtension.h",
+      "bytes": 7622,
+      "sha256": "885946d817a478b2fe15609cefaae9e07665f69a52d6a17a518d8f2b14cf7368"
+    },
+    {
+      "extension_relative_path": "omni.kit.xr.core-3ea0daf97106fd6a/include/omni/kit/xr/system/openxr/IOpenXRComponentBase.h",
+      "bytes": 14641,
+      "sha256": "fa32fc857f11fd7f88ebbd2ec3501573de7b6afe3ce1ac88620abad7c2d3bcc2"
+    },
+    {
+      "extension_relative_path": "omni.kit.xr.core-3ea0daf97106fd6a/include/omni/kit/xr/system/openxr/IOpenXRComponent.h",
+      "bytes": 13140,
+      "sha256": "ff226fd66987fba911bbe39bb2bf259ec0cacdd0cd96ab3fbae74ac729bce850"
+    },
+    {
+      "extension_relative_path": "omni.kit.xr.core-3ea0daf97106fd6a/include/omni/kit/xr/system/openxr/IOpenXRRuntimeServiceBase.h",
+      "bytes": 12060,
+      "sha256": "1ee11fe6d16a22dfdb20778b51db133eeceea643f851943429588db6416039a3"
+    },
+    {
+      "extension_relative_path": "omni.kit.xr.core-3ea0daf97106fd6a/include/omni/kit/xr/tokens/XRTokens.h",
+      "bytes": 35873,
+      "sha256": "303243ecb1aee21fb4c28d34966e61b95db89bd315c37e015c17dfb8609aacc4"
+    },
+    {
+      "extension_relative_path": "omni.kit.xr.core-3ea0daf97106fd6a/config/python_api.md",
+      "bytes": 59576,
+      "sha256": "f615a258bc3f0af515bb032e27277a808f1c147f92a509ebc118b43c5b1f733d"
+    },
+    {
+      "extension_relative_path": "omni.kit.xr.core-3ea0daf97106fd6a/config/extension.toml",
+      "bytes": 7978,
+      "sha256": "41637c627881bf97f537d229c8bcf292568684761a047314a6facab2daf034e6"
+    },
+    {
+      "extension_relative_path": "omni.kit.xr.core-3ea0daf97106fd6a/config/extension.gen.toml",
+      "bytes": 561,
+      "sha256": "f17742e16fb94e46b35d4f53274ca352c9879aa32a8f0b528054f97be05bb8b1"
+    },
+    {
+      "extension_relative_path": "omni.kit.xr.system.openxr-ea245f4cb696b9be/omni/kit/xr/system/openxr/scripts/openxr_wrapper.py",
+      "bytes": 8418,
+      "sha256": "cbbade18d850ed40e2e312b333bc0ea4ba7f91161c7319274a1319edd1253003"
+    },
+    {
+      "extension_relative_path": "omni.kit.xr.system.openxr-ea245f4cb696b9be/omni/kit/xr/system/openxr/scripts/__init__.py",
+      "bytes": 29,
+      "sha256": "1eb69d666de4bec475c2d714b1bd7a05736bd937319800d3dfba6cfca32e53c7"
+    },
+    {
+      "extension_relative_path": "omni.kit.xr.system.openxr-ea245f4cb696b9be/omni/kit/xr/system/openxr/__init__.py",
+      "bytes": 24,
+      "sha256": "a9fac16e36cf594b65a72ad5dd16718dc2f3502a3a0c0170cb8f463db04190eb"
+    },
+    {
+      "extension_relative_path": "omni.kit.xr.system.openxr-ea245f4cb696b9be/scripts/omni/kit/xr/system/openxr/tests/test_unit_python_bindings.py",
+      "bytes": 4776,
+      "sha256": "6c855d1ef1102d0712cb4504de52a95a9321b9d7e066ad29556fe966b15da222"
+    },
+    {
+      "extension_relative_path": "omni.kit.xr.system.openxr-ea245f4cb696b9be/config/extension.toml",
+      "bytes": 2525,
+      "sha256": "8988494dc4233d0389d671732831dc52e78fcd08c7aca5c1346f58f6e8f87a77"
+    },
+    {
+      "extension_relative_path": "omni.kit.xr.system.openxr-ea245f4cb696b9be/config/extension.gen.toml",
+      "bytes": 570,
+      "sha256": "fce56412217088068ad3c01b860f79f144231b6db6110f153bca6d20d36d3b47"
+    },
+    {
+      "extension_relative_path": "omni.kit.xr.system.openxr-ea245f4cb696b9be/config/python_api.md",
+      "bytes": 109,
+      "sha256": "5594e385a17577d6e218b3370e488d9e33bdf1eec45c67e9cafe6ecfa932f5d1"
+    },
+    {
+      "extension_relative_path": "omni.kit.xr.cloudxr-6.0.8+109.0.2.wx64.r.cp312/config/extension.toml",
+      "bytes": 2685,
+      "sha256": "892c4ec04d6679357af5a3134ff07c9ac15b4ca656fb146474b53fdbbe97c9d4"
+    },
+    {
+      "extension_relative_path": "omni.kit.xr.cloudxr-6.0.8+109.0.2.wx64.r.cp312/config/extension.gen.toml",
+      "bytes": 607,
+      "sha256": "2cd369d2efc7908239fc32a646190853f10db6d857389a0b54b4039e40bedaa7"
+    },
+    {
+      "extension_relative_path": "omni.kit.xr.cloudxr-6.0.8+109.0.2.wx64.r.cp312/docs/CHANGELOG.md",
+      "bytes": 1057,
+      "sha256": "6303cb2f1ab02398f831a8b13123b77c74ef75f5b714267b86e199822c4b161e"
+    }
+  ],
+  "validation": {
+    "runtime_launched": false,
+    "native_sentinel_test": "NOT_EXECUTED",
+    "pre_qa": "NOT_EXECUTED",
+    "independent_qa": "NOT_EXECUTED",
+    "repair_cycles_used": 0
+  },
+  "sharing": "Prepared locally only; no binaries, vendor header bodies, credentials, participant data, or raw prior-task logs included"
+}

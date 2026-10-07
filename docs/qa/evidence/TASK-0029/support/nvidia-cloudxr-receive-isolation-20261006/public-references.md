@@ -1,0 +1,16 @@
+# Primary sources and limits
+
+Reviewed 2026-10-06. References named `latest` are mutable and are not proof of support in the pinned installed stack.
+
+| Source | Evidence and limit |
+| --- | --- |
+| [CloudXR runtime opaque data channel](https://docs.nvidia.com/cloudxr-sdk/latest/usr_guide/cloudxr_runtime/opaque_data_channel.html) | Documents XR_NV_opaque_data_channel, UUID creation and raw receive with buffer capacity; documents a 1000-byte message cap. Does not establish installed Kit default-relay exclusion, bounded native backlog or version-specific thread/lifetime behavior. |
+| [Opaque data API](https://docs.nvidia.com/cloudxr-sdk/latest/prog_guide/apis/runtime_opaque_data.html) | Public function/type reference. Use the exact vendor header and supported calling convention; no inferred ABI. |
+| [CloudXR framework message channel](https://docs.nvidia.com/cloudxr-sdk/latest/usr_guide/cloudxr_framework/message_channel.html) | Client channel discovery and bytes. Dedicated channel discovery is not peer authorization or proof that other channels are excluded. |
+| [CloudXR.js 6.1.0 MessageChannel](https://docs.nvidia.com/cloudxr-sdk/apis/cloudxr-js/6.1.0/api/CloudXR/interfaces/MessageChannel.html) | Versioned client reference. A successful send is not proof of host receipt or rejection. |
+| [Spatial 109.0.3 event system](https://docs.omniverse.nvidia.com/xr/omniverse-spatial-docs/109.0.3/development/event-system.html) | Documents native conversion of client outer type to a global Kit event. This is documentation of the route, not an executed attack against the current application. |
+| [Spatial XR settings](https://docs.omniverse.nvidia.com/xr/omniverse-spatial-docs/latest/server/03-xr-settings.html) | Describes /xr/openxr/preferNVOpaqueDataChannel. A preference is not a documented complete relay-disable switch. |
+| [Spatial scene integration](https://docs.omniverse.nvidia.com/xr/omniverse-spatial-docs/latest/server/04-scene-integration.html) | Application message integration background; gateway listener validation is downstream of global dispatch. |
+| [NVIDIA IsaacCapture channel implementation, pinned commit](https://github.com/NVIDIA/IsaacCapture/blob/1860d7407539c9c549e21fe4ed472dea730a51c6/src/core/live_trackers/cpp/live_message_channel_tracker_impl.cpp) | Public example resolving six NV functions, querying system and owning a UUID channel with raw receive. Does not prove exclusion of Kit's stock relay or bounded draining/backlog in this application. Source fingerprint is in environment-and-api.json; source is not bundled. |
+
+Installed public declarations independently inspected include `IOpenXRExtension.h`, `IOpenXRComponentBase.h`, `IOpenXRComponent.h`, `XRTokens.h` and `openxr_wrapper.py`. The wrapper exports instance/session/space handles, the instance procedure resolver and extension callbacks. These are public interoperability candidates; their borrowed host handles must not be destroyed. Public component registry enumeration is possible through the compiled SDK interface, but it was not executed, and no supported stock relay component identifier/exclusion guarantee was established. File fingerprints are supplied without redistributing vendor contents.

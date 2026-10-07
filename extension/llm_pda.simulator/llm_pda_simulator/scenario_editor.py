@@ -150,6 +150,14 @@ class ScenarioEditor:
                 pass
         print("[LLM-PDA M8] " + value.replace("\n", " | "))
 
+    def get_existing_study_service(self):
+        """Borrow the existing owner only; this read never creates or replaces it."""
+        stage = omni.usd.get_context().get_stage()
+        if (self.manager is None or stage is None or stage is not self.manager_stage
+                or self.manager.status().closed):
+            return None, None
+        return self.manager, stage
+
     def _ensure_manager(self):
         stage = omni.usd.get_context().get_stage()
         if stage is None:

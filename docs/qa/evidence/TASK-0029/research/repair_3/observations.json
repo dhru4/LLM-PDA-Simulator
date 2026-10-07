@@ -1,0 +1,271 @@
+{
+  "schema": "task29_repair3_readonly_qa_design_v1",
+  "recorded_unix": 1791346106.2934477,
+  "native_executed": false,
+  "production_test_edits": false,
+  "new_fixture_created": false,
+  "protected_input_edits": false,
+  "disposition": "RECOMMEND_DESIGN_REVIEW",
+  "fixture_hash": "4995f0847781c07cb4df471c636c973df63aba05ba09ada45dc8aa5ae3fd93a2",
+  "fixture_hash_matches": true,
+  "fixture_delta_matches_prior_approved_name_events": true,
+  "fixture_events": [
+    {
+      "id": "diagnostic_early_tor",
+      "enabled": true,
+      "trigger": {
+        "type": "time",
+        "value": 3.0
+      },
+      "action": {
+        "type": "tor",
+        "release_automation": true
+      }
+    },
+    {
+      "id": "diagnostic_end",
+      "enabled": true,
+      "trigger": {
+        "type": "after_event",
+        "event_id": "diagnostic_early_tor",
+        "value": 8.0
+      },
+      "action": {
+        "type": "end_trial",
+        "stop_timeline": true
+      }
+    }
+  ],
+  "material_file_digests": [
+    {
+      "path": "docs/qa/evidence/TASK-0028/owner_override_5_20261004/orchestrator/owner_authorization.md",
+      "sha256": "9b829f8772d57ed7c059f4226d3564a3452375a05f0242397b70a2f5e6256fcd"
+    },
+    {
+      "path": "docs/qa/evidence/TASK-0028/owner_override_5_20261004/orchestrator/diagnostic_authority.json",
+      "sha256": "e2b2ce47f7fa7ca2176c4e409d672baeb77320485c4fe18695e5da7e95512d66"
+    },
+    {
+      "path": "docs/qa/evidence/TASK-0028/owner_override_5_20261004/research/early-tor-native-hmi-design-r1.md",
+      "sha256": "6d19e285434171144751fac155efde754834cc91313f75949de573f26c2324d6"
+    },
+    {
+      "path": "docs/qa/evidence/TASK-0028/owner_override_5_20261004/qa/early_tor_1/early_tor_fixture.json",
+      "sha256": "4995f0847781c07cb4df471c636c973df63aba05ba09ada45dc8aa5ae3fd93a2"
+    },
+    {
+      "path": "docs/qa/evidence/TASK-0028/owner_override_5_20261004/qa/early_tor_1/early_tor_semantics.py",
+      "sha256": "0eb58cf3c3fb58c1b7b1fb8fa03c97ae4d4c94fd51e42ab32e9f10ca134a2cb0"
+    },
+    {
+      "path": "docs/qa/evidence/TASK-0028/owner_override_5_20261004/qa/final_extra5_handoff/qa_report.md",
+      "sha256": "e89f6f721aed3706851446524e01332baf2c6538ce5e18f6958c9e26bd57fab2"
+    },
+    {
+      "path": "docs/qa/evidence/TASK-0028/owner_override_5_20261004/qa/final_extra5_handoff/qa_verdict.json",
+      "sha256": "6ffd26239a055b9709f0cc42131c47d196f447d7aae054a2e191f6feed21ce66"
+    },
+    {
+      "path": "conditions/fixed_visual_only.json",
+      "sha256": "6bc38a3f67e337cd6a0f1cf726d154170497a4d1b01e42f969e8227833a7cb94"
+    },
+    {
+      "path": "conditions/no_warning_control.json",
+      "sha256": "69077a68268736516ee488bef570c0d6d09c2993aa528c605d33215be1272089"
+    },
+    {
+      "path": "scenarios/ego_automation_test.json",
+      "sha256": "bc06977f2f2dcff1609f5a0fb318484f0161fa0aad4e07b80bce97de404f1af8"
+    },
+    {
+      "path": "scenarios/m8_condition_demo.json",
+      "sha256": "e75d9058242a2a9d009a3a5c0ea06485d25e96637c774b81eabedf4221322c71"
+    },
+    {
+      "path": "extension/llm_pda.simulator/llm_pda_simulator/event_scheduler.py",
+      "sha256": "55bff93b45240cca8508278d06fae95fb86f64f06075316ce22bf2eece3f37d7"
+    },
+    {
+      "path": "docs/qa/evidence/TASK-0029/qa_cycle_2/feature_f712eb510caf4f5abbc7cd4141211c82/baseline_summary.json",
+      "sha256": "2e6b3977e83beda84aa1a0cd6341acc04b3cebb0d9807a3ed06cafba23c04bc5"
+    },
+    {
+      "path": "docs/qa/evidence/TASK-0029/orchestrator/wss_resumption_20261006/qa_scope.json",
+      "sha256": "805a07e43172b7e940da79582e2a52f78669e91bd96682481703826c4a2d51c7"
+    },
+    {
+      "path": "docs/qa/evidence/TASK-0029/implementation/repair_2/source-checkpoint.json",
+      "sha256": "b843efbde163f20fd3495d864305e234548490b6c7673d45a540e9bfd499eebb"
+    }
+  ],
+  "candidate_comparison": [
+    {
+      "path": "app_exts/llmpda.xr.gateway/config/extension.toml",
+      "expected_sha256": "e468b3d8f3c43aa96c0c78d0efeef08ae3e7752f3896319770a6c0b55ba1a60a",
+      "actual_sha256": "e468b3d8f3c43aa96c0c78d0efeef08ae3e7752f3896319770a6c0b55ba1a60a",
+      "unchanged": true
+    },
+    {
+      "path": "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/__init__.py",
+      "expected_sha256": "0f7b7bba692d11be434d1b06b31e678a7d7ea7ac0f08845d4679db186892f393",
+      "actual_sha256": "0f7b7bba692d11be434d1b06b31e678a7d7ea7ac0f08845d4679db186892f393",
+      "unchanged": true
+    },
+    {
+      "path": "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/dispatcher.py",
+      "expected_sha256": "70b1ef27cffb4eb5b231d08711e86a94dfa0ab9e68eee83f0fc71072a93da81e",
+      "actual_sha256": "70b1ef27cffb4eb5b231d08711e86a94dfa0ab9e68eee83f0fc71072a93da81e",
+      "unchanged": true
+    },
+    {
+      "path": "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/extension.py",
+      "expected_sha256": "9d8bf02885579db44d4f7ca8ee4d7937bfe653d7e0c329e007e0fde791039124",
+      "actual_sha256": "9d8bf02885579db44d4f7ca8ee4d7937bfe653d7e0c329e007e0fde791039124",
+      "unchanged": true
+    },
+    {
+      "path": "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/host.py",
+      "expected_sha256": "3539f1da198339985473806f5290a2f6fc6c647d98c8ded681dfb62bb895e39c",
+      "actual_sha256": "3539f1da198339985473806f5290a2f6fc6c647d98c8ded681dfb62bb895e39c",
+      "unchanged": true
+    },
+    {
+      "path": "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/protocol.py",
+      "expected_sha256": "fb6207af92f10a236cfde54773ef371263c0d4ab4d7c606e5dd2757a1279ed85",
+      "actual_sha256": "fb6207af92f10a236cfde54773ef371263c0d4ab4d7c606e5dd2757a1279ed85",
+      "unchanged": true
+    },
+    {
+      "path": "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/session.py",
+      "expected_sha256": "e3edb7f10091aa23c0a6863170f8a27d99b798a699b81e93703634aa4893ddf1",
+      "actual_sha256": "e3edb7f10091aa23c0a6863170f8a27d99b798a699b81e93703634aa4893ddf1",
+      "unchanged": true
+    },
+    {
+      "path": "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/wss.py",
+      "expected_sha256": "532d13da05128972f6baa512b98a5f3318e6e54bd7097894f07a4ffa688704ac",
+      "actual_sha256": "532d13da05128972f6baa512b98a5f3318e6e54bd7097894f07a4ffa688704ac",
+      "unchanged": true
+    },
+    {
+      "path": "clients/xr_gateway/package.json",
+      "expected_sha256": "89c47db7851f89caec72da4f215ebc21cf1e294aeef3b45d2583562d846ab035",
+      "actual_sha256": "89c47db7851f89caec72da4f215ebc21cf1e294aeef3b45d2583562d846ab035",
+      "unchanged": true
+    },
+    {
+      "path": "clients/xr_gateway/protocol.js",
+      "expected_sha256": "13c2c3ab53f3969aaa71c3d2139e03568f398e8a1204968e123a90ced7545651",
+      "actual_sha256": "13c2c3ab53f3969aaa71c3d2139e03568f398e8a1204968e123a90ced7545651",
+      "unchanged": true
+    },
+    {
+      "path": "clients/xr_gateway/tests/gateway.test.mjs",
+      "expected_sha256": "1adb9e00fc52c9aef1eba13d1c237639609711668496f9c4e5e78e9dd421c9ab",
+      "actual_sha256": "1adb9e00fc52c9aef1eba13d1c237639609711668496f9c4e5e78e9dd421c9ab",
+      "unchanged": true
+    },
+    {
+      "path": "clients/xr_gateway/wss_transport.js",
+      "expected_sha256": "7c9e4f17350868fcd4283c5b3fc576a04f353afa8bfd71d5c22f73422eb9a1ca",
+      "actual_sha256": "7c9e4f17350868fcd4283c5b3fc576a04f353afa8bfd71d5c22f73422eb9a1ca",
+      "unchanged": true
+    },
+    {
+      "path": "docs/XR_PROTOCOL_GATEWAY.md",
+      "expected_sha256": "344bb3847e6333c4c760a1d32969c6d4eb7cdd445e0a9c3b50dc113af300e654",
+      "actual_sha256": "344bb3847e6333c4c760a1d32969c6d4eb7cdd445e0a9c3b50dc113af300e654",
+      "unchanged": true
+    },
+    {
+      "path": "extension/llm_pda.simulator/llm_pda_simulator/extension.py",
+      "expected_sha256": "a6325c3285dcf8a555d8f9465acc79ad2510cc78bde65479515357ea0d5812b0",
+      "actual_sha256": "a6325c3285dcf8a555d8f9465acc79ad2510cc78bde65479515357ea0d5812b0",
+      "unchanged": true
+    },
+    {
+      "path": "extension/llm_pda.simulator/llm_pda_simulator/scenario_editor.py",
+      "expected_sha256": "2bd3e9ad030d47a97d9ebb551b075b3218b2ee2d4ba2959883eed5ada162d50e",
+      "actual_sha256": "2bd3e9ad030d47a97d9ebb551b075b3218b2ee2d4ba2959883eed5ada162d50e",
+      "unchanged": true
+    },
+    {
+      "path": "tests/test_xr_gateway_dispatcher.py",
+      "expected_sha256": "58dbd074060593c071c79ffa6e0976a40e4dffba4ce63cf240f7cbb07845ccbf",
+      "actual_sha256": "58dbd074060593c071c79ffa6e0976a40e4dffba4ce63cf240f7cbb07845ccbf",
+      "unchanged": true
+    },
+    {
+      "path": "tests/test_xr_gateway_host.py",
+      "expected_sha256": "18ebb92e1e9000a050f2e7cf7106dd437d824dd9b6fd4d9b9347e8b65c0859a8",
+      "actual_sha256": "18ebb92e1e9000a050f2e7cf7106dd437d824dd9b6fd4d9b9347e8b65c0859a8",
+      "unchanged": true
+    },
+    {
+      "path": "tests/test_xr_gateway_lifecycle.py",
+      "expected_sha256": "b9ed7fb936f0d4c8973e8674026abc34aff14cd400450b7284d0fc73fa7fb9e8",
+      "actual_sha256": "b9ed7fb936f0d4c8973e8674026abc34aff14cd400450b7284d0fc73fa7fb9e8",
+      "unchanged": true
+    },
+    {
+      "path": "tests/test_xr_gateway_protocol.py",
+      "expected_sha256": "6c58bbf9d780555b974ed49a46ced28c98bcbeba57fae0d22dd85b30444b4593",
+      "actual_sha256": "6c58bbf9d780555b974ed49a46ced28c98bcbeba57fae0d22dd85b30444b4593",
+      "unchanged": true
+    },
+    {
+      "path": "tests/test_xr_gateway_session.py",
+      "expected_sha256": "75b514f42e73cb0ceafc95ec8d360198785043c4fb61933bd7705cfdb9037cbd",
+      "actual_sha256": "75b514f42e73cb0ceafc95ec8d360198785043c4fb61933bd7705cfdb9037cbd",
+      "unchanged": true
+    },
+    {
+      "path": "tests/test_xr_gateway_wss.py",
+      "expected_sha256": "611bc7b4da92985d33a1e18b392440708f0b9a46d532f2fbeade96307e4f73dc",
+      "actual_sha256": "611bc7b4da92985d33a1e18b392440708f0b9a46d532f2fbeade96307e4f73dc",
+      "unchanged": true
+    },
+    {
+      "path": "tools/create_xr_gateway_credentials.ps1",
+      "expected_sha256": "9a032a4a0af91459c59de9368eaae2b2756527c9cf57752414c6f7cbdc7a4545",
+      "actual_sha256": "9a032a4a0af91459c59de9368eaae2b2756527c9cf57752414c6f7cbdc7a4545",
+      "unchanged": true
+    },
+    {
+      "path": "tools/launch_xr_gateway.py",
+      "expected_sha256": "4122f6384ef0178021c2fce81a716642c711ea4ccb8deed4beb5b0111f8e6ea8",
+      "actual_sha256": "4122f6384ef0178021c2fce81a716642c711ea4ccb8deed4beb5b0111f8e6ea8",
+      "unchanged": true
+    }
+  ],
+  "current_admission": {
+    "authority": "Root TASK29 manifest25 Repair3 current-task QA input admission under existing owner full native/control QA request",
+    "prior_task3_waiver_inherited": false,
+    "fresh_wss_tor_hmi_complete_required": true,
+    "remaining_frozen_gates_required": true,
+    "mode": "Current Task29 QA VALIDATION, PREPARED; explicitly record diagnostic mode/context"
+  },
+  "recipe": {
+    "transport": "verified TLS production JS module, existing gateway post-update phase",
+    "service": "same editor-owned StudyService",
+    "sequence": [
+      "WSS select existing exact fixture ID",
+      "local prepare_warning unique host-owned synthetic context",
+      "fresh status revision and stale START rejection",
+      "WSS strict START",
+      "actual AUTO before3s",
+      "scheduled TOR3s/authority release/one sealed visual HMI execution",
+      "existing MANUAL_DRIVING then COMPLETE/diagnostic_end at source event plus8s",
+      "actual logger unique CSV/events hashes/context/plan/timing",
+      "remaining RESET/ABORT/freshness/security/lifecycle gates"
+    ],
+    "no_compatibility_run_fallback": true,
+    "no_direct_tor": true
+  },
+  "research_counter_note": "No Research QA; same final repair3/3 controlled by Root",
+  "fixture_actual_differing_fields": [
+    "events",
+    "scenario_name"
+  ],
+  "fixture_source_events_field_absent": true
+}
