@@ -1,6 +1,6 @@
 # TASK-0028 - XR workstream Task 3: Meta XR Simulator / Omniverse OpenXR
 
-**Status:** QA_PASSED
+**Status:** USER_ACCEPTED
 **Created:** 2026-10-02  
 **Owner:** Orchestrator  
 **Baseline version:** v0.8.0 unless superseded by an accepted release
@@ -2931,3 +2931,9 @@ Required packaging-only metadata: append narrowly scoped -text entries to .gitat
 Independent packaging verification found all2925 validated staged source/evidence files byte-identical to the workspace. Its only initial mismatch was newly added, unfrozen .gitattributes metadata line endings. Root aligned that metadata to its already-staged LF bytes without altering attribute rules or any validated artifact. Independent `staged_packaging_correction_PASS.json` confirms PASS and preserves the initial packaging FAIL receipt. This is packaging verification, not a native repair cycle or changed QA gate.
 
 Task3 current approved scope is QA_PASSED and ready for manual acceptance. Commit only the reviewed task/dependency/evidence snapshot; preserve unrelated .gitignore, Task2 and other-task untracked work. The existing release workflow does not require a branch push here, and the owner's explicit successful-task instruction is to commit and wait. No push, merge or tag is performed in this checkpoint. No further repair cycle, native test or task is started. Original repair history and all prior evidence remain unchanged.
+
+## 80. Orchestrator: researcher manual acceptance and accepted XR integration
+
+On 2026-10-06 the researcher explicitly states: "i manually accept task 3 . so move that first and sav everything before working on current task". This authorizes recording manual acceptance and integrating the existing QA-approved Task3 commit into xr-integration before XR Integration Task4. State QA_PASSED -> READY_FOR_USER -> USER_ACCEPTED. All historical QA reports, failed repair cycles, scoped additional5 PASS, runtime limitations and frozen readiness records remain unchanged. No new runtime result, broader acceptance claim, tag or scientific change is inferred.
+
+The before-acceptance manifest and SHA-256 inventory of3372 evidence/manifest files plus prior Git refs/status are preserved under docs/qa/evidence/TASK-0029/orchestrator/. The manifest moves to completed per the workflow; its only prior-content change is the status field, followed by this append-only acceptance record. New Task3 acceptance evidence is additive. Existing production bytes and unrelated local work remain untouched.
