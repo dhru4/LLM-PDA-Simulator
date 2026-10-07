@@ -1,0 +1,73 @@
+{
+  "result": "PASS",
+  "scope": "Resource cleanup only; fault natural exit1 remains FAIL",
+  "identity_comparison": "PID/executable/creation epoch milliseconds",
+  "runs": [
+    {
+      "run": "fault_pre_bf129f8043c44b4db8d4a71dbcbbacaa",
+      "owned_identity": {
+        "ProcessId": 20916,
+        "ParentProcessId": 26192,
+        "Name": "kit.exe",
+        "ExecutablePath": "D:\\ov\\kit-app-template-llmpda-1103\\_build\\windows-x86_64\\release\\kit\\kit.exe",
+        "CreationDate": "/Date(1791405077508)/"
+      },
+      "owned_identity_absent": true,
+      "surviving_recorded_children": [],
+      "credentials_removed": true,
+      "natural_exit": 1,
+      "forced_cleanup": false,
+      "stage_closed": true,
+      "stage_close_evidence": [
+        "stage_closed_without_save"
+      ],
+      "error_or_assertion_lines": [
+        "AssertionError: ('native_reenable_cannot_replace_failed_ownership', None)"
+      ]
+    },
+    {
+      "run": "feature_88c0af4c5b1d48419fdc9a16cb35906c",
+      "owned_identity": {
+        "ProcessId": 8512,
+        "ParentProcessId": 2700,
+        "Name": "kit.exe",
+        "ExecutablePath": "D:\\ov\\kit-app-template-llmpda-1103\\_build\\windows-x86_64\\release\\kit\\kit.exe",
+        "CreationDate": "/Date(1791404939125)/"
+      },
+      "owned_identity_absent": true,
+      "surviving_recorded_children": [],
+      "credentials_removed": true,
+      "natural_exit": 0,
+      "forced_cleanup": false,
+      "stage_closed": true,
+      "stage_close_evidence": [
+        "stage_closed"
+      ],
+      "error_or_assertion_lines": []
+    },
+    {
+      "run": "smoke_12f768ae494943e1a0779b7511b45e06",
+      "owned_identity": {
+        "ProcessId": 25180,
+        "ParentProcessId": 33884,
+        "Name": "kit.exe",
+        "ExecutablePath": "D:\\ov\\kit-app-template-llmpda-1103\\_build\\windows-x86_64\\release\\kit\\kit.exe",
+        "CreationDate": "/Date(1791404619560)/"
+      },
+      "owned_identity_absent": true,
+      "surviving_recorded_children": [],
+      "credentials_removed": true,
+      "natural_exit": 0,
+      "forced_cleanup": false,
+      "stage_closed": true,
+      "stage_close_evidence": [
+        "qa_stage_closed_without_save"
+      ],
+      "error_or_assertion_lines": []
+    }
+  ],
+  "listener_19443_absent": true,
+  "preexisting_meta_identity_unchanged": true,
+  "scene_sha256": "22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266",
+  "no_final_cleanup_process_killed": true
+}

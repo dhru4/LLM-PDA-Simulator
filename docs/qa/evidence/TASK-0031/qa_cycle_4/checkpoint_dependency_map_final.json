@@ -1,0 +1,203 @@
+{
+  "schema_version": 1,
+  "task_id": "TASK-0031",
+  "authority": "Owner requests reusable completed-QA checkpoints; Root task-scoped administration only. Existing harness/global policy/production and frozen Pre-QA authority unchanged.",
+  "candidate_source_checkpoint_sha256": "ef4b0cf0f4e58599a496965d95c63d88687e27a153971fd47f2c5ccc7801a9c9",
+  "baseline": "de8f3f4d84645aa5ed1cfa5752a4c542fef28793",
+  "protected_domains": [
+    "simulator_runtime",
+    "scenes",
+    "scientific_configuration"
+  ],
+  "domain_paths": {
+    "xr_protocol_gateway": [
+      "app_exts/llmpda.xr.gateway/**"
+    ],
+    "xr_client": [
+      "clients/xr_gateway/**"
+    ],
+    "simulator_runtime": [
+      "extension/**"
+    ],
+    "scenes": [
+      "scenes/**"
+    ],
+    "scientific_configuration": [
+      "scenarios/**",
+      "conditions/**"
+    ],
+    "application_launch": [
+      "apps/**",
+      "tools/launch*.py",
+      "tools/create_xr_gateway_credentials.ps1"
+    ],
+    "qa_harness": [
+      "tools/qa/**",
+      "docs/qa/qa_harness_config.json",
+      "docs/qa/class_a_patterns.json"
+    ],
+    "rules": [
+      "AGENTS.md",
+      "PROJECT_RULES.md",
+      "docs/XR_WEBXR_GOVERNANCE.md",
+      "docs/DEVELOPMENT_WORKFLOW.md",
+      "docs/TEST_MATRIX.md",
+      "docs/qa/QA_PROTOCOL.md",
+      "docs/RELEASE_PROCESS.md"
+    ],
+    "offline_tests": [
+      "tests/**",
+      "tools/validate_project.py",
+      "tools/validate_usd_paths.py",
+      "tools/build_extension.py"
+    ],
+    "qa_offline": [
+      "docs/qa/evidence/TASK-0031/qa_cycle_*/run_tier1.py",
+      "docs/qa/evidence/TASK-0031/qa_cycle_*/preflight.mjs",
+      "docs/qa/evidence/TASK-0031/qa_cycle_4/run_tier1_fresh.py"
+    ],
+    "qa_common_native_recipe": [
+      "docs/qa/evidence/TASK-0031/qa_cycle_*/run_native.py",
+      "docs/qa/evidence/TASK-0031/qa_cycle_3/capture_runtime_dependencies.py"
+    ],
+    "qa_smoke": [
+      "docs/qa/evidence/TASK-0031/qa_cycle_*/native_smoke.py",
+      "docs/qa/evidence/TASK-0031/qa_cycle_*/smoke_client.mjs"
+    ],
+    "qa_feature": [
+      "docs/qa/evidence/TASK-0031/qa_cycle_*/native_feature.py",
+      "docs/qa/evidence/TASK-0031/qa_cycle_*/feature_client.mjs",
+      "docs/qa/evidence/TASK-0031/qa_cycle_*/run_native_feature.py"
+    ],
+    "qa_security": [
+      "docs/qa/evidence/TASK-0031/qa_cycle_*/native_adversarial.py",
+      "docs/qa/evidence/TASK-0031/qa_cycle_*/adversarial_client.mjs",
+      "docs/qa/evidence/TASK-0031/qa_cycle_*/run_native_adversarial.py"
+    ],
+    "qa_fault": [
+      "docs/qa/evidence/TASK-0031/qa_cycle_*/native_fault.py",
+      "docs/qa/evidence/TASK-0031/qa_cycle_*/fault_client.mjs",
+      "docs/qa/evidence/TASK-0031/qa_cycle_*/run_native_fault.py",
+      "docs/qa/evidence/TASK-0031/qa_cycle_3/native_startup_fault.py",
+      "docs/qa/evidence/TASK-0031/qa_cycle_3/run_native_startup_fault.py"
+    ],
+    "qa_bounds_cancellation": [
+      "docs/qa/evidence/TASK-0031/qa_cycle_*/native_bounds*.py",
+      "docs/qa/evidence/TASK-0031/qa_cycle_*/bounds*.mjs",
+      "docs/qa/evidence/TASK-0031/qa_cycle_*/run_native_bounds*.py",
+      "docs/qa/evidence/TASK-0031/qa_cycle_*/independent_audit*.py"
+    ],
+    "task_admin_metadata": [
+      "docs/qa/evidence/TASK-0031/orchestrator/**",
+      "docs/tasks/active/TASK-0031-xr-task-06-lifecycle-controls.md"
+    ],
+    "qa_confidence": [
+      "docs/qa/evidence/TASK-0031/qa_cycle_3/native_confidence.py",
+      "docs/qa/evidence/TASK-0031/qa_cycle_3/confidence_client.mjs",
+      "docs/qa/evidence/TASK-0031/qa_cycle_3/run_native_confidence.py"
+    ],
+    "qa_compatibility": [
+      "docs/qa/evidence/TASK-0031/qa_cycle_4/compatibility_client.mjs",
+      "docs/qa/evidence/TASK-0031/qa_cycle_4/compatibility_contract.mjs",
+      "docs/qa/evidence/TASK-0031/qa_cycle_4/contract_preflight.mjs",
+      "docs/qa/evidence/TASK-0031/qa_cycle_4/native_compatibility.py",
+      "docs/qa/evidence/TASK-0031/qa_cycle_4/run_native_compatibility.py",
+      "docs/qa/evidence/TASK-0031/qa_cycle_4/smoke_client.mjs",
+      "docs/qa/evidence/TASK-0031/qa_cycle_4/capture_runtime_dependencies.py",
+      "docs/qa/evidence/TASK-0031/qa_cycle_4/verify_run.py"
+    ]
+  },
+  "common_native_domains": [
+    "xr_protocol_gateway",
+    "xr_client",
+    "simulator_runtime",
+    "scenes",
+    "scientific_configuration",
+    "application_launch",
+    "rules",
+    "qa_harness",
+    "qa_common_native_recipe"
+  ],
+  "common_native_dependencies": [
+    "candidate_source21",
+    "accepted_baseline_source160",
+    "pinned_kit_full_receipt",
+    "node_executable",
+    "node_ws_bundle",
+    "public_websockets12",
+    "profile_configuration",
+    "approved_fixture_condition_hashes",
+    "private_config_recipe",
+    "verified_tls_policy"
+  ],
+  "check_impacts": {
+    "xr6_tier1_repository": {
+      "additional_domains": [
+        "offline_tests",
+        "qa_offline"
+      ],
+      "dependencies": [
+        "candidate_source21",
+        "accepted_baseline_source160",
+        "python_executable",
+        "node_executable",
+        "node_ws_bundle",
+        "public_websockets12",
+        "validation_tools",
+        "qa_harness"
+      ]
+    },
+    "xr6_native_smoke": {
+      "additional_domains": [
+        "qa_smoke"
+      ]
+    },
+    "xr6_native_feature": {
+      "additional_domains": [
+        "qa_feature"
+      ]
+    },
+    "xr6_native_security": {
+      "additional_domains": [
+        "qa_security"
+      ]
+    },
+    "xr6_audit_fault_pre": {
+      "additional_domains": [
+        "qa_fault"
+      ]
+    },
+    "xr6_audit_fault_post": {
+      "additional_domains": [
+        "qa_fault"
+      ]
+    },
+    "xr6_audit_bounds_cancellation": {
+      "additional_domains": [
+        "qa_bounds_cancellation"
+      ]
+    },
+    "final_confidence_gate": {
+      "additional_domains": [
+        "qa_smoke",
+        "qa_feature",
+        "qa_security",
+        "qa_fault",
+        "qa_bounds_cancellation",
+        "qa_confidence"
+      ]
+    }
+  },
+  "rules": [
+    "QA independently verifies exact check names, evidence, candidate and dependency fingerprints before checkpoint creation or reuse.",
+    "Task-scoped map is additive administrative evidence, not a global policy replacement or an ACTIVE CLASS A pattern.",
+    "All native checks include common_native_domains/dependencies plus their own exact helper inputs. Tier1 includes common source/rule/harness domains conservatively.",
+    "Historical unrecorded dependency bytes are UNKNOWN, never retroactively asserted equal; current hashes become future evidence only from their observation onward.",
+    "Failed and incomplete checks remain FAIL/NOT_EXECUTED. Only independently verified completed results may become PASS_REUSED with full harness provenance.",
+    "Unknown helper/path/dependency mappings fail closed to expanded QA. Remaining tests/confidence are never skipped by this map.",
+    "Changing authority, requirements, accepted baseline, scientific domains or runtime dependencies invalidates affected checkpoints and preserves all normal mandatory regression triggers.",
+    "Administrative prose/checkpoint additions alone do not change production bytes; changes to parsed obligations, approved scope or requirements must be separately evaluated.",
+    "Logs/caches/credentials/random run identifiers are evidence or fresh inputs, not reusable secrets. User configuration is retained as hash facts only."
+  ],
+  "derivation": "QA3 additive exact helper mapping and repaired candidate digest. Original Root map/authority unchanged; no profile or high-risk exclusions."
+}

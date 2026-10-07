@@ -61,6 +61,12 @@ class ExperimentLogger:
     session, condition, and trial number creates a _run02/_run03 suffix.
     """
 
+    @staticmethod
+    def open_xr_command_audit():
+        """Open an operational journal without creating a scientific trial logger."""
+        from .xr_command_audit import open_command_audit
+        return open_command_audit(SOFTWARE_VERSION)
+
     def __init__(self):
         self.active = False
         self.context = None

@@ -1,0 +1,219 @@
+{
+  "result": "PASS",
+  "required_not_executed": [],
+  "requirements": [
+    {
+      "requirement_id": "required_feature_evidence.1",
+      "requirement": "Explicit pinned v3 production LifecycleClient over verified TLS into native same editor-owned StudyService; default v1 and participant v2 remain exact",
+      "result": "PASS",
+      "phase_check_ids": [
+        "xr6_native_compatibility",
+        "xr6_native_feature"
+      ],
+      "provenance": "Fresh QA4 for tier1/compatibility; phase checkpoint explicitly PASS_REUSED for QA3 native phases; preservation receipts freshly verified"
+    },
+    {
+      "requirement_id": "required_feature_evidence.2",
+      "requirement": "Actual prepared START accepted exactly once; invalid lifecycle/unprepared/permission/stale/replay/duplicate START executes zero extra times",
+      "result": "PASS",
+      "phase_check_ids": [
+        "xr6_native_feature",
+        "xr6_native_security"
+      ],
+      "provenance": "Fresh QA4 for tier1/compatibility; phase checkpoint explicitly PASS_REUSED for QA3 native phases; preservation receipts freshly verified"
+    },
+    {
+      "requirement_id": "required_feature_evidence.3",
+      "requirement": "Actual deterministic RESET and ABORT through existing public service only; closing receipt and outcome precede normal rotation",
+      "result": "PASS",
+      "phase_check_ids": [
+        "xr6_native_feature",
+        "final_confidence_gate"
+      ],
+      "provenance": "Fresh QA4 for tier1/compatibility; phase checkpoint explicitly PASS_REUSED for QA3 native phases; preservation receipts freshly verified"
+    },
+    {
+      "requirement_id": "required_feature_evidence.4",
+      "requirement": "Every correlated lifecycle receipt contains exact requested command, accepted bool, authoritative resulting state, safe reason, audit durability, revision and safe participant status",
+      "result": "PASS",
+      "phase_check_ids": [
+        "xr6_native_feature"
+      ],
+      "provenance": "Fresh QA4 for tier1/compatibility; phase checkpoint explicitly PASS_REUSED for QA3 native phases; preservation receipts freshly verified"
+    },
+    {
+      "requirement_id": "required_feature_evidence.5",
+      "requirement": "Native natural COMPLETE while runtime remains RUNNING maps COMPLETED, preserving sole authoritative lifecycle and participant readiness",
+      "result": "PASS",
+      "phase_check_ids": [
+        "xr6_native_feature"
+      ],
+      "provenance": "Fresh QA4 for tier1/compatibility; phase checkpoint explicitly PASS_REUSED for QA3 native phases; preservation receipts freshly verified"
+    },
+    {
+      "requirement_id": "required_feature_evidence.6",
+      "requirement": "Exclusive operational journal intent fsync before mutation and outcome fsync before durable receipt; typed XR session/request/sequence/actual TLS receive clocks correlate with actual result",
+      "result": "PASS",
+      "phase_check_ids": [
+        "xr6_native_feature",
+        "xr6_native_security"
+      ],
+      "provenance": "Fresh QA4 for tier1/compatibility; phase checkpoint explicitly PASS_REUSED for QA3 native phases; preservation receipts freshly verified"
+    },
+    {
+      "requirement_id": "required_feature_evidence.7",
+      "requirement": "Relevant authenticated rejection before trial/after reset/abort/no stage/reconnect persists without participant identity, grant, address, arbitrary input or scientific-file schema changes",
+      "result": "PASS",
+      "phase_check_ids": [
+        "xr6_native_smoke",
+        "xr6_native_feature",
+        "xr6_native_security"
+      ],
+      "provenance": "Fresh QA4 for tier1/compatibility; phase checkpoint explicitly PASS_REUSED for QA3 native phases; preservation receipts freshly verified"
+    },
+    {
+      "requirement_id": "required_feature_evidence.8",
+      "requirement": "Replay/wrong session/permission/rate/TTL/revision/queue rejection and close/cancellation retain all audit-admitted provenance, or truthfully report durability failure",
+      "result": "PASS",
+      "phase_check_ids": [
+        "xr6_native_security",
+        "xr6_audit_bounds_cancellation"
+      ],
+      "provenance": "Fresh QA4 for tier1/compatibility; phase checkpoint explicitly PASS_REUSED for QA3 native phases; preservation receipts freshly verified"
+    },
+    {
+      "requirement_id": "required_feature_evidence.9",
+      "requirement": "Actual final TLS recv timestamps precede decode/owner queue delay; monotonic and UTC domains/units explicit; browser timestamp ignored for receive provenance",
+      "result": "PASS",
+      "phase_check_ids": [
+        "xr6_native_security"
+      ],
+      "provenance": "Fresh QA4 for tier1/compatibility; phase checkpoint explicitly PASS_REUSED for QA3 native phases; preservation receipts freshly verified"
+    },
+    {
+      "requirement_id": "required_feature_evidence.10",
+      "requirement": "Bounded writer/attempts/file/queue admission including reserved denials, redacted overflow counters, zero mutation and no unlimited logging guarantee",
+      "result": "PASS",
+      "phase_check_ids": [
+        "xr6_audit_bounds_cancellation"
+      ],
+      "provenance": "Fresh QA4 for tier1/compatibility; phase checkpoint explicitly PASS_REUSED for QA3 native phases; preservation receipts freshly verified"
+    },
+    {
+      "requirement_id": "required_feature_evidence.11",
+      "requirement": "Audit failure before mutation prevents execution; post-mutation failure reports actual accepted outcome, latches remote admission closed and never retries/rolls back",
+      "result": "PASS",
+      "phase_check_ids": [
+        "xr6_audit_fault_pre",
+        "xr6_audit_fault_post"
+      ],
+      "provenance": "Fresh QA4 for tier1/compatibility; phase checkpoint explicitly PASS_REUSED for QA3 native phases; preservation receipts freshly verified"
+    },
+    {
+      "requirement_id": "required_feature_evidence.12",
+      "requirement": "Fatal audit latch survives reconnect, stage replacement and reenable until clean explicit ownership restart; incomplete shutdown fails rather than claims zero resources",
+      "result": "PASS",
+      "phase_check_ids": [
+        "xr6_audit_fault_pre",
+        "xr6_audit_fault_post"
+      ],
+      "provenance": "Fresh QA4 for tier1/compatibility; phase checkpoint explicitly PASS_REUSED for QA3 native phases; preservation receipts freshly verified"
+    },
+    {
+      "requirement_id": "required_regression_evidence.1",
+      "requirement": "Four required repository checks and all existing/new JS freshly pass; accepted Python/JS tests unchanged",
+      "result": "PASS",
+      "phase_check_ids": [
+        "xr6_tier1_repository"
+      ],
+      "provenance": "Fresh QA4 for tier1/compatibility; phase checkpoint explicitly PASS_REUSED for QA3 native phases; preservation receipts freshly verified"
+    },
+    {
+      "requirement_id": "required_regression_evidence.2",
+      "requirement": "Original native ego/world, deterministic traffic/perception/TOR/HMI/natural completion and safe reset/abort logging remain intact",
+      "result": "PASS",
+      "phase_check_ids": [
+        "xr6_native_feature",
+        "xr6_native_security"
+      ],
+      "provenance": "Fresh QA4 for tier1/compatibility; phase checkpoint explicitly PASS_REUSED for QA3 native phases; preservation receipts freshly verified"
+    },
+    {
+      "requirement_id": "required_regression_evidence.3",
+      "requirement": "RESET post-update restores time0/events/transient HMI/perception and transforms after subsequent updates",
+      "result": "PASS",
+      "phase_check_ids": [
+        "xr6_native_feature",
+        "final_confidence_gate"
+      ],
+      "provenance": "Fresh QA4 for tier1/compatibility; phase checkpoint explicitly PASS_REUSED for QA3 native phases; preservation receipts freshly verified"
+    },
+    {
+      "requirement_id": "required_regression_evidence.4",
+      "requirement": "Desktop service remains usable; v1/v2 require no XR audit writer; no borrowed service shutdown or second simulator/logger ownership",
+      "result": "PASS",
+      "phase_check_ids": [
+        "xr6_native_compatibility",
+        "xr6_native_security"
+      ],
+      "provenance": "Fresh QA4 for tier1/compatibility; phase checkpoint explicitly PASS_REUSED for QA3 native phases; preservation receipts freshly verified"
+    },
+    {
+      "requirement_id": "required_regression_evidence.5",
+      "requirement": "Full relevant TLS/auth/HTTP/frame/message/depth/version/rate/queue/TTL/replay/single-session security regression",
+      "result": "PASS",
+      "phase_check_ids": [
+        "xr6_native_security"
+      ],
+      "provenance": "Fresh QA4 for tier1/compatibility; phase checkpoint explicitly PASS_REUSED for QA3 native phases; preservation receipts freshly verified"
+    },
+    {
+      "requirement_id": "required_regression_evidence.6",
+      "requirement": "Live Kit sentinel positive controls and zero forbidden client-selected network event dispatch",
+      "result": "PASS",
+      "phase_check_ids": [
+        "xr6_native_security"
+      ],
+      "provenance": "Fresh QA4 for tier1/compatibility; phase checkpoint explicitly PASS_REUSED for QA3 native phases; preservation receipts freshly verified"
+    },
+    {
+      "requirement_id": "required_regression_evidence.7",
+      "requirement": "Three fresh disconnect/reconnect and disable/re-enable/shutdown cycles; one update subscription, one v3 audit writer, no stale mutation/replay",
+      "result": "PASS",
+      "phase_check_ids": [
+        "xr6_native_security"
+      ],
+      "provenance": "Fresh QA4 for tier1/compatibility; phase checkpoint explicitly PASS_REUSED for QA3 native phases; preservation receipts freshly verified"
+    },
+    {
+      "requirement_id": "required_regression_evidence.8",
+      "requirement": "Stage loss/recovery borrows existing replacement owner; pending cancellations and executed outcomes drain within10s without lifecycle calls",
+      "result": "PASS",
+      "phase_check_ids": [
+        "xr6_audit_bounds_cancellation",
+        "xr6_native_security"
+      ],
+      "provenance": "Fresh QA4 for tier1/compatibility; phase checkpoint explicitly PASS_REUSED for QA3 native phases; preservation receipts freshly verified"
+    },
+    {
+      "requirement_id": "required_regression_evidence.9",
+      "requirement": "Natural native clean exit with no assertion/vendor/settings bypass; zero owned processes/sockets/subscriptions/threads/open journal files on clean shutdown",
+      "result": "PASS",
+      "phase_check_ids": [
+        "xr6_native_compatibility",
+        "final_confidence_gate"
+      ],
+      "provenance": "Fresh QA4 for tier1/compatibility; phase checkpoint explicitly PASS_REUSED for QA3 native phases; preservation receipts freshly verified"
+    },
+    {
+      "requirement_id": "required_regression_evidence.10",
+      "requirement": "4982 accepted/protected artifact hashes, all out-of-scope baseline source hashes, Task2 artifacts and prior branch refs preserved",
+      "result": "PASS",
+      "phase_check_ids": [
+        "preservation"
+      ],
+      "provenance": "Fresh QA4 for tier1/compatibility; phase checkpoint explicitly PASS_REUSED for QA3 native phases; preservation receipts freshly verified"
+    }
+  ],
+  "publication_note": "QA coverage complete; commit/push/manual acceptance/merge are separate Orchestrator gates, not claimed executed by QA"
+}

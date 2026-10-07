@@ -1,0 +1,26 @@
+{
+  "task_id": "TASK-0031",
+  "qa_cycle": 1,
+  "verdict": "FAIL",
+  "first_failing_tier": 4,
+  "classification_recommendation": "TEST_ERROR",
+  "classification_confidence": "High that exact token is not required; medium about the uninstrumented underlying server-close cause",
+  "failed_test": "Native pre-mutation fsync fault / reconnect select rejection",
+  "run": "fault_pre_9ecd5c6a90ac4808825e3054b683a015",
+  "expected_by_helper": "client.select(demo) rejects with message exactly audit_failed",
+  "observed": "Error: unavailable; fault_client.mjs:13:206 validation predicate returned false; Node exit1 and natural Kit exit1",
+  "required_not_executed": [
+    "Post-select authoritative zero-extra-mutation check after fatal reconnect (helper stopped before latch_unchanged).",
+    "Fatal audit latch across native stage replacement and public extension re-enable; genuine public failed-startup/retained-owner composition guard.",
+    "Post-mutation outcome fsync failure: actual accepted=true/audit=failed truth, no retry or rollback, and latch persistence.",
+    "Complete independent bounded audit admission: 32 outstanding plus 2 reserved denial slots, writer8, attempt1024 and file4MiB limits, admitted record retention and redacted unadmitted overflow.",
+    "Complete independent durable-intent cancellation matrix for disconnect, RESET/ABORT, stage loss and shutdown, including executed-outcome retention and bounded10s failed ownership truth.",
+    "Final native confidence gate after completion of the remaining fault/admission cases."
+  ],
+  "cleanup": "PASS for resource cleanup only; failure native exit1 remains FAIL",
+  "source21_unchanged": true,
+  "historical180_unchanged": true,
+  "protected4982_unchanged": true,
+  "report_sha256": "3b96703c27e7a414d7cdbf121d278bc5bea882e44617edbf16afc597aea1f0a2",
+  "failure_analysis_sha256": "47e20eeafabc6e9790a7c45cbbfd210edfb196a9b40829a481f613faafe87b2a"
+}

@@ -1,0 +1,46 @@
+{
+  "result": "PASS",
+  "scope": "Native security and ordinary lifecycle/resource regression portion; audit fault/admission probes still required",
+  "run": "adversarial_1b4b0a8fd03b4bb5b18d49a5aa1cd052",
+  "native_checks": 61,
+  "security_cases": 35,
+  "sentinel_positive_controls": 2,
+  "forbidden_network_events": 0,
+  "native_cycles": 3,
+  "receive_clock_retained_through_queue_delay_ns": 2406000000,
+  "replay_outcomes": [
+    {
+      "journal_id": "9127b0e06bce405eb24977662d6ed1c4",
+      "audit_sequence": 1,
+      "phase": "outcome",
+      "xr_session_id": "66b141d104123a774a7a2b5c25c49130",
+      "command": "START",
+      "request_id": "fc540a69e0a930cb9992d95892b5517e",
+      "request_sequence": 2,
+      "server_receive_monotonic_ns": "445043921000000",
+      "server_receive_utc_ns": "1791403521337067400",
+      "accepted": false,
+      "resulting_state": "IDLE",
+      "reason": "not_ready",
+      "schema": "llmpda_xr_command_audit_v1"
+    },
+    {
+      "journal_id": "9127b0e06bce405eb24977662d6ed1c4",
+      "audit_sequence": 2,
+      "phase": "outcome",
+      "xr_session_id": "66b141d104123a774a7a2b5c25c49130",
+      "command": "START",
+      "request_id": "fc540a69e0a930cb9992d95892b5517e",
+      "request_sequence": 2,
+      "server_receive_monotonic_ns": "445044031000000",
+      "server_receive_utc_ns": "1791403521439036400",
+      "accepted": false,
+      "resulting_state": "IDLE",
+      "reason": "replay",
+      "schema": "llmpda_xr_command_audit_v1"
+    }
+  ],
+  "wrong_session_trusted_provenance": true,
+  "natural_exit": 0,
+  "cleanup_source_integrity": true
+}

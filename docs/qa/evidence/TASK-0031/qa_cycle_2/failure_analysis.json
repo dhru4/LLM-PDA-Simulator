@@ -1,0 +1,111 @@
+{
+  "task_id": "TASK-0031",
+  "qa_cycle": 2,
+  "verdict": "FAIL",
+  "first_failing_tier": 4,
+  "classification_recommendation": "UNKNOWN",
+  "run": "fault_pre_bf129f8043c44b4db8d4a71dbcbbacaa",
+  "kit_pid": 20916,
+  "utc": "2026-10-07T20:31:38.340374+00:00",
+  "failed_assertion": "gateway._active is guard and guard.closed and service.status().event_sequence==existing and sum(t.name=='llmpda-xr-command-audit' and t.is_alive() for t in threading.enumerate())==0",
+  "assertion_location": "native_fault.py:95",
+  "observed": false,
+  "individual_operands_recorded": false,
+  "log_evidence": "kit.log:7411-7423 real re-enable on_startup reached extension.py:140 public post-update stream, after the initial _active guard; native.json public_failed_startup_retains_owner passed immediately before.",
+  "expected": "Normal public extension re-enable refuses replacement of genuinely retained failed audit ownership until clean explicit restart.",
+  "uncertainty": "The precise failing operand, module identity and writer count were not recorded. Module/global lifetime across Kit re-enable is a hypothesis, not an established mechanism.",
+  "corrected_prior_failure": {
+    "client_exit": 0,
+    "transmitted_requests": [
+      {
+        "kind": "select",
+        "error": "unavailable",
+        "connection": 2,
+        "request_id": "ed701cc3b8a2857e9776b726a6b47b9e",
+        "close": {
+          "connection": 2,
+          "event": "close",
+          "code": 1006,
+          "reason_bytes": 0,
+          "time": 1791405095422
+        }
+      },
+      {
+        "kind": "START",
+        "error": "unavailable",
+        "connection": 3,
+        "request_id": "dd9b4e39860103d7923f5d77b7dfe0e1",
+        "close": {
+          "connection": 3,
+          "event": "close",
+          "code": 1006,
+          "reason_bytes": 0,
+          "time": 1791405096000
+        }
+      },
+      {
+        "kind": "select",
+        "error": "unavailable",
+        "connection": 4,
+        "request_id": "ebf0407257ee081b9409143903d9708e",
+        "close": {
+          "connection": 4,
+          "event": "close",
+          "code": 1006,
+          "reason_bytes": 0,
+          "time": 1791405097515
+        }
+      },
+      {
+        "kind": "START",
+        "error": "unavailable",
+        "connection": 5,
+        "request_id": "401dd3d2e61d6a699811070010674a4d",
+        "close": {
+          "connection": 5,
+          "event": "close",
+          "code": 1006,
+          "reason_bytes": 0,
+          "time": 1791405098081
+        }
+      }
+    ],
+    "native_post_request_state": "Both pre-stage requests left sequence1/armed/demo; both replacement requests left sequence0/empty/no selection; safe status startAllowed/resetAllowed false before each transmitted request."
+  },
+  "pre_mutation_fault_truth": {
+    "intent_fsync_call": 2,
+    "before_sequence": 1,
+    "after_sequence": 1,
+    "accepted": false,
+    "resulting_state": "READY",
+    "audit": "failed",
+    "reason": "audit_failed",
+    "retry": false
+  },
+  "shutdown_truth": {
+    "code": "busy",
+    "seconds": 0.0,
+    "journal": {
+      "ready": false,
+      "failed": true,
+      "closing": true,
+      "writer_alive": false,
+      "pending_tickets": 1,
+      "journal_id": "dc23b7ec581a414795a5bfe6d3e8d445",
+      "attempts": 1,
+      "bytes": 175,
+      "capacity": true
+    }
+  },
+  "required_unexecuted_or_failed": [
+    "Native failed-ownership re-enable guard must pass after investigation; the current compound assertion failed.",
+    "Post-mutation durability failure: truthful accepted=true outcome, no retry/rollback and latch persistence.",
+    "Independent complete writer/ticket/file/attempt bounds and native overload/reserved denial/cancellation matrix; raw historical security bounds alone do not complete this gate.",
+    "Current-cycle full security/sentinel/three lifecycle regression rerun required by unresolved historical dependency-byte provenance; historical QA1 PASS is preserved but not reused.",
+    "Final native confidence gate after the required corrected and remaining coverage."
+  ],
+  "recommended_route": "Root-classified targeted Research investigation of real native ownership/module lifetime and independently observed operands. No speculative production repair or QA rerun within cycle2.",
+  "source_changes": false,
+  "natural_exit": 1,
+  "cleanup_receipt": "final_cleanup.json"
+}

@@ -1,0 +1,605 @@
+{
+  "checks": [
+    {
+      "name": "scene_open",
+      "passed": true,
+      "observed": null,
+      "time": 1791407755.0952291
+    },
+    {
+      "name": "render_barrier_after_open",
+      "passed": true,
+      "observed": {
+        "seconds": 8.469000000040978
+      },
+      "time": 1791407763.5670085
+    },
+    {
+      "name": "fresh_application_claim_active",
+      "passed": true,
+      "observed": {
+        "claim": "31134a2dc3fd47d2a079dca0ad2803a0",
+        "marker": "xr-audit-v1:31134a2dc3fd47d2a079dca0ad2803a0:active",
+        "owner_id": 2126535664576
+      },
+      "time": 1791407763.6654837
+    },
+    {
+      "name": "clean_ordinary_owner_releases_marker",
+      "passed": true,
+      "observed": null,
+      "time": 1791407764.298834
+    },
+    {
+      "name": "ordinary_owner_released_before_injection",
+      "passed": true,
+      "observed": null,
+      "time": 1791407764.3023593
+    },
+    {
+      "name": "injected_owner_same_editor_service",
+      "passed": true,
+      "observed": null,
+      "time": 1791407764.3707974
+    },
+    {
+      "name": "local_warning_prepared",
+      "passed": true,
+      "observed": null,
+      "time": 1791407765.1342406
+    },
+    {
+      "name": "durable_intent_required_before_mutation",
+      "passed": true,
+      "observed": {
+        "before": 1,
+        "current": 1,
+        "fsync_call": 2
+      },
+      "time": 1791407765.2745693
+    },
+    {
+      "name": "exact_actual_mutation_count",
+      "passed": true,
+      "observed": {
+        "before": 1,
+        "after": 2,
+        "expected_delta": 1,
+        "runtime": "running"
+      },
+      "time": 1791407765.6319427
+    },
+    {
+      "name": "actual_runtime_matches_receipt",
+      "passed": true,
+      "observed": null,
+      "time": 1791407765.6401885
+    },
+    {
+      "name": "fatal_audit_latched",
+      "passed": true,
+      "observed": null,
+      "time": 1791407765.6486154
+    },
+    {
+      "name": "no_automatic_retry",
+      "passed": true,
+      "observed": null,
+      "time": 1791407765.9784913
+    },
+    {
+      "name": "reconnect_cannot_mutate",
+      "passed": true,
+      "observed": {
+        "sequence": 2,
+        "state": "running",
+        "selected_id": "demo"
+      },
+      "time": 1791407766.7754982
+    },
+    {
+      "name": "reconnect_cannot_mutate",
+      "passed": true,
+      "observed": {
+        "sequence": 2,
+        "state": "running",
+        "selected_id": "demo"
+      },
+      "time": 1791407767.473641
+    },
+    {
+      "name": "desktop_reset_after_remote_audit_failure",
+      "passed": true,
+      "observed": null,
+      "time": 1791407767.7382395
+    },
+    {
+      "name": "render_barrier_before_stage_replace",
+      "passed": true,
+      "observed": {
+        "seconds": 0.01600000000325963
+      },
+      "time": 1791407767.775018
+    },
+    {
+      "name": "latch_survives_no_stage",
+      "passed": true,
+      "observed": null,
+      "time": 1791407768.067428
+    },
+    {
+      "name": "stage_reopen",
+      "passed": true,
+      "observed": null,
+      "time": 1791407768.2644901
+    },
+    {
+      "name": "render_barrier_after_stage_replace",
+      "passed": true,
+      "observed": {
+        "seconds": 0.2029999999795109
+      },
+      "time": 1791407768.4761043
+    },
+    {
+      "name": "latch_survives_editor_service_replacement",
+      "passed": true,
+      "observed": null,
+      "time": 1791407768.53876
+    },
+    {
+      "name": "replacement_zero_mutation",
+      "passed": true,
+      "observed": {
+        "sequence": 0,
+        "state": "empty",
+        "selected_id": null
+      },
+      "time": 1791407769.2270231
+    },
+    {
+      "name": "replacement_zero_mutation",
+      "passed": true,
+      "observed": {
+        "sequence": 0,
+        "state": "empty",
+        "selected_id": null
+      },
+      "time": 1791407769.82635
+    },
+    {
+      "name": "production_fault_client_completed",
+      "passed": true,
+      "observed": {
+        "exit": 0
+      },
+      "time": 1791407769.8930013
+    },
+    {
+      "name": "intent_barrier_observed",
+      "passed": true,
+      "observed": null,
+      "time": 1791407769.9106793
+    },
+    {
+      "name": "failed_audit_shutdown_truthful",
+      "passed": true,
+      "observed": {
+        "code": "busy",
+        "seconds": 0.0,
+        "journal": {
+          "ready": false,
+          "failed": true,
+          "closing": true,
+          "writer_alive": false,
+          "pending_tickets": 1,
+          "journal_id": "f3dc25bcf3774f54ab827299c9f1e921",
+          "attempts": 1,
+          "bytes": 589,
+          "capacity": true
+        }
+      },
+      "time": 1791407769.9304411
+    },
+    {
+      "name": "failed_owner_resources_released_not_falsely_clean",
+      "passed": true,
+      "observed": null,
+      "time": 1791407769.9533179
+    },
+    {
+      "name": "public_slot_retains_failed_owner",
+      "passed": true,
+      "observed": {
+        "label": "failed_owner_before_enable",
+        "current_gateway_module_id": 2201061297264,
+        "saved_gateway_module_id": 2126535290416,
+        "gateway_registered": true,
+        "gateway_file": "d:/ov/llm-pda-simulator/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/extension.py",
+        "core_module_id": 2126535595792,
+        "core_registered": true,
+        "core_file": "d:/ov/llm-pda-simulator/extension/llm_pda.simulator/llm_pda_simulator/xr_command_audit.py",
+        "core_enabled": true,
+        "gateway_enabled": false,
+        "busy": true,
+        "disposition": "quarantined",
+        "claim": "a838fafc67d94172a74f259e35a9f66d",
+        "marker": "xr-audit-v1:a838fafc67d94172a74f259e35a9f66d:quarantined",
+        "settings_marker": "xr-audit-v1:a838fafc67d94172a74f259e35a9f66d:quarantined",
+        "retained_owner_id": 2199818869968,
+        "status_owner_id": 2199818869968,
+        "same_retained_owner": true,
+        "retained_closed": true,
+        "retained_subscription_absent": true,
+        "retained_workers": 0,
+        "retained_acceptor_absent": true,
+        "retained_sockets": 0,
+        "writer_threads": [],
+        "acceptor_threads": [],
+        "service_id": 2200870416272,
+        "service_sequence": 0,
+        "service_closed": false,
+        "stage_id": 2199387359040,
+        "current_module_active_owner_id": null
+      },
+      "time": 1791407769.9969158
+    },
+    {
+      "name": "failed_disposition_and_marker_match",
+      "passed": true,
+      "observed": {
+        "marker": "xr-audit-v1:a838fafc67d94172a74f259e35a9f66d:quarantined",
+        "claim": "a838fafc67d94172a74f259e35a9f66d"
+      },
+      "time": 1791407770.0238125
+    },
+    {
+      "name": "current_gateway_module_registered",
+      "passed": true,
+      "observed": 2201061297264,
+      "time": 1791407770.1022253
+    },
+    {
+      "name": "current_slot_owner_unchanged",
+      "passed": true,
+      "observed": 2199818869968,
+      "time": 1791407770.1298711
+    },
+    {
+      "name": "claim_marker_disposition_unchanged",
+      "passed": true,
+      "observed": {
+        "label": "actual_managed_gateway_reenabled",
+        "current_gateway_module_id": 2201061297264,
+        "saved_gateway_module_id": 2126535290416,
+        "gateway_registered": true,
+        "gateway_file": "d:/ov/llm-pda-simulator/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/extension.py",
+        "core_module_id": 2126535595792,
+        "core_registered": true,
+        "core_file": "d:/ov/llm-pda-simulator/extension/llm_pda.simulator/llm_pda_simulator/xr_command_audit.py",
+        "core_enabled": true,
+        "gateway_enabled": true,
+        "busy": true,
+        "disposition": "quarantined",
+        "claim": "a838fafc67d94172a74f259e35a9f66d",
+        "marker": "xr-audit-v1:a838fafc67d94172a74f259e35a9f66d:quarantined",
+        "settings_marker": "xr-audit-v1:a838fafc67d94172a74f259e35a9f66d:quarantined",
+        "retained_owner_id": 2199818869968,
+        "status_owner_id": 2199818869968,
+        "same_retained_owner": true,
+        "retained_closed": true,
+        "retained_subscription_absent": true,
+        "retained_workers": 0,
+        "retained_acceptor_absent": true,
+        "retained_sockets": 0,
+        "writer_threads": [],
+        "acceptor_threads": [],
+        "service_id": 2200870416272,
+        "service_sequence": 0,
+        "service_closed": false,
+        "stage_id": 2199387359040,
+        "current_module_active_owner_id": null
+      },
+      "time": 1791407770.1580305
+    },
+    {
+      "name": "retained_shutdown_resources_stay_released",
+      "passed": true,
+      "observed": {
+        "label": "actual_managed_gateway_reenabled",
+        "current_gateway_module_id": 2201061297264,
+        "saved_gateway_module_id": 2126535290416,
+        "gateway_registered": true,
+        "gateway_file": "d:/ov/llm-pda-simulator/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/extension.py",
+        "core_module_id": 2126535595792,
+        "core_registered": true,
+        "core_file": "d:/ov/llm-pda-simulator/extension/llm_pda.simulator/llm_pda_simulator/xr_command_audit.py",
+        "core_enabled": true,
+        "gateway_enabled": true,
+        "busy": true,
+        "disposition": "quarantined",
+        "claim": "a838fafc67d94172a74f259e35a9f66d",
+        "marker": "xr-audit-v1:a838fafc67d94172a74f259e35a9f66d:quarantined",
+        "settings_marker": "xr-audit-v1:a838fafc67d94172a74f259e35a9f66d:quarantined",
+        "retained_owner_id": 2199818869968,
+        "status_owner_id": 2199818869968,
+        "same_retained_owner": true,
+        "retained_closed": true,
+        "retained_subscription_absent": true,
+        "retained_workers": 0,
+        "retained_acceptor_absent": true,
+        "retained_sockets": 0,
+        "writer_threads": [],
+        "acceptor_threads": [],
+        "service_id": 2200870416272,
+        "service_sequence": 0,
+        "service_closed": false,
+        "stage_id": 2199387359040,
+        "current_module_active_owner_id": null
+      },
+      "time": 1791407770.1918495
+    },
+    {
+      "name": "no_new_writer_or_acceptor_on_managed_reenable",
+      "passed": true,
+      "observed": {
+        "writers": [],
+        "acceptors": []
+      },
+      "time": 1791407770.2298963
+    },
+    {
+      "name": "no_new_journal_on_managed_reenable",
+      "passed": true,
+      "observed": {
+        "before": 29,
+        "after": 29
+      },
+      "time": 1791407770.271684
+    },
+    {
+      "name": "managed_reenable_no_service_mutation",
+      "passed": true,
+      "observed": {
+        "before": 0,
+        "after": 0
+      },
+      "time": 1791407770.3107915
+    },
+    {
+      "name": "separate_public_startup_diagnostic_busy",
+      "passed": true,
+      "observed": {
+        "provenance": "Separate public instance, not the managed IExt instance",
+        "failure_code": "busy"
+      },
+      "time": 1791407770.351596
+    },
+    {
+      "name": "diagnostic_created_zero_resources",
+      "passed": true,
+      "observed": {
+        "label": "after_separate_diagnostic",
+        "current_gateway_module_id": 2201061297264,
+        "saved_gateway_module_id": 2126535290416,
+        "gateway_registered": true,
+        "gateway_file": "d:/ov/llm-pda-simulator/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/extension.py",
+        "core_module_id": 2126535595792,
+        "core_registered": true,
+        "core_file": "d:/ov/llm-pda-simulator/extension/llm_pda.simulator/llm_pda_simulator/xr_command_audit.py",
+        "core_enabled": true,
+        "gateway_enabled": true,
+        "busy": true,
+        "disposition": "quarantined",
+        "claim": "a838fafc67d94172a74f259e35a9f66d",
+        "marker": "xr-audit-v1:a838fafc67d94172a74f259e35a9f66d:quarantined",
+        "settings_marker": "xr-audit-v1:a838fafc67d94172a74f259e35a9f66d:quarantined",
+        "retained_owner_id": 2199818869968,
+        "status_owner_id": 2199818869968,
+        "same_retained_owner": true,
+        "retained_closed": true,
+        "retained_subscription_absent": true,
+        "retained_workers": 0,
+        "retained_acceptor_absent": true,
+        "retained_sockets": 0,
+        "writer_threads": [],
+        "acceptor_threads": [],
+        "service_id": 2200870416272,
+        "service_sequence": 0,
+        "service_closed": false,
+        "stage_id": 2199387359040,
+        "current_module_active_owner_id": null
+      },
+      "time": 1791407770.4051638
+    },
+    {
+      "name": "quarantine_blocks_legacy_profile_switch",
+      "passed": true,
+      "observed": {
+        "label": "managed_v2_profile_switch_refused",
+        "current_gateway_module_id": 2201061522336,
+        "saved_gateway_module_id": 2126535290416,
+        "gateway_registered": true,
+        "gateway_file": "d:/ov/llm-pda-simulator/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/extension.py",
+        "core_module_id": 2126535595792,
+        "core_registered": true,
+        "core_file": "d:/ov/llm-pda-simulator/extension/llm_pda.simulator/llm_pda_simulator/xr_command_audit.py",
+        "core_enabled": true,
+        "gateway_enabled": true,
+        "busy": true,
+        "disposition": "quarantined",
+        "claim": "a838fafc67d94172a74f259e35a9f66d",
+        "marker": "xr-audit-v1:a838fafc67d94172a74f259e35a9f66d:quarantined",
+        "settings_marker": "xr-audit-v1:a838fafc67d94172a74f259e35a9f66d:quarantined",
+        "retained_owner_id": 2199818869968,
+        "status_owner_id": 2199818869968,
+        "same_retained_owner": true,
+        "retained_closed": true,
+        "retained_subscription_absent": true,
+        "retained_workers": 0,
+        "retained_acceptor_absent": true,
+        "retained_sockets": 0,
+        "writer_threads": [],
+        "acceptor_threads": [],
+        "service_id": 2200870416272,
+        "service_sequence": 0,
+        "service_closed": false,
+        "stage_id": 2199387359040,
+        "current_module_active_owner_id": null
+      },
+      "time": 1791407771.1662633
+    },
+    {
+      "name": "public_core_dependency_disabled",
+      "passed": true,
+      "observed": null,
+      "time": 1791407772.5541623
+    },
+    {
+      "name": "marker_survives_core_disable",
+      "passed": true,
+      "observed": null,
+      "time": 1791407772.6059568
+    },
+    {
+      "name": "old_service_closed_by_public_core_lifecycle",
+      "passed": true,
+      "observed": null,
+      "time": 1791407772.6577034
+    },
+    {
+      "name": "marker_survives_core_reenable",
+      "passed": true,
+      "observed": {
+        "label": "after_public_core_and_gateway_reenable",
+        "current_gateway_module_id": 2200175735440,
+        "saved_gateway_module_id": 2126535290416,
+        "gateway_registered": true,
+        "gateway_file": "d:/ov/llm-pda-simulator/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/extension.py",
+        "core_module_id": 2200175851808,
+        "core_registered": true,
+        "core_file": "d:/ov/llm-pda-simulator/extension/llm_pda.simulator/llm_pda_simulator/xr_command_audit.py",
+        "core_enabled": true,
+        "gateway_enabled": true,
+        "busy": true,
+        "disposition": "orphaned",
+        "claim": null,
+        "marker": "xr-audit-v1:a838fafc67d94172a74f259e35a9f66d:quarantined",
+        "settings_marker": "xr-audit-v1:a838fafc67d94172a74f259e35a9f66d:quarantined",
+        "retained_owner_id": 2199818869968,
+        "status_owner_id": null,
+        "same_retained_owner": false,
+        "retained_closed": true,
+        "retained_subscription_absent": true,
+        "retained_workers": 0,
+        "retained_acceptor_absent": true,
+        "retained_sockets": 0,
+        "writer_threads": [],
+        "acceptor_threads": [],
+        "service_id": null,
+        "service_sequence": null,
+        "service_closed": null,
+        "stage_id": null,
+        "current_module_active_owner_id": null
+      },
+      "time": 1791407772.9004707
+    },
+    {
+      "name": "current_registry_fails_closed",
+      "passed": true,
+      "observed": {
+        "label": "after_public_core_and_gateway_reenable",
+        "current_gateway_module_id": 2200175735440,
+        "saved_gateway_module_id": 2126535290416,
+        "gateway_registered": true,
+        "gateway_file": "d:/ov/llm-pda-simulator/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/extension.py",
+        "core_module_id": 2200175851808,
+        "core_registered": true,
+        "core_file": "d:/ov/llm-pda-simulator/extension/llm_pda.simulator/llm_pda_simulator/xr_command_audit.py",
+        "core_enabled": true,
+        "gateway_enabled": true,
+        "busy": true,
+        "disposition": "orphaned",
+        "claim": null,
+        "marker": "xr-audit-v1:a838fafc67d94172a74f259e35a9f66d:quarantined",
+        "settings_marker": "xr-audit-v1:a838fafc67d94172a74f259e35a9f66d:quarantined",
+        "retained_owner_id": 2199818869968,
+        "status_owner_id": null,
+        "same_retained_owner": false,
+        "retained_closed": true,
+        "retained_subscription_absent": true,
+        "retained_workers": 0,
+        "retained_acceptor_absent": true,
+        "retained_sockets": 0,
+        "writer_threads": [],
+        "acceptor_threads": [],
+        "service_id": null,
+        "service_sequence": null,
+        "service_closed": null,
+        "stage_id": null,
+        "current_module_active_owner_id": null
+      },
+      "time": 1791407772.9585397
+    },
+    {
+      "name": "core_reload_created_zero_gateway_resources",
+      "passed": true,
+      "observed": {
+        "label": "after_public_core_and_gateway_reenable",
+        "current_gateway_module_id": 2200175735440,
+        "saved_gateway_module_id": 2126535290416,
+        "gateway_registered": true,
+        "gateway_file": "d:/ov/llm-pda-simulator/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/extension.py",
+        "core_module_id": 2200175851808,
+        "core_registered": true,
+        "core_file": "d:/ov/llm-pda-simulator/extension/llm_pda.simulator/llm_pda_simulator/xr_command_audit.py",
+        "core_enabled": true,
+        "gateway_enabled": true,
+        "busy": true,
+        "disposition": "orphaned",
+        "claim": null,
+        "marker": "xr-audit-v1:a838fafc67d94172a74f259e35a9f66d:quarantined",
+        "settings_marker": "xr-audit-v1:a838fafc67d94172a74f259e35a9f66d:quarantined",
+        "retained_owner_id": 2199818869968,
+        "status_owner_id": null,
+        "same_retained_owner": false,
+        "retained_closed": true,
+        "retained_subscription_absent": true,
+        "retained_workers": 0,
+        "retained_acceptor_absent": true,
+        "retained_sockets": 0,
+        "writer_threads": [],
+        "acceptor_threads": [],
+        "service_id": null,
+        "service_sequence": null,
+        "service_closed": null,
+        "stage_id": null,
+        "current_module_active_owner_id": null
+      },
+      "time": 1791407773.0223818
+    },
+    {
+      "name": "orphan_public_startup_diagnostic_busy",
+      "passed": true,
+      "observed": {
+        "failure_code": "busy",
+        "provenance": "Separate public instance"
+      },
+      "time": 1791407773.0888305
+    },
+    {
+      "name": "render_barrier_before_close",
+      "passed": true,
+      "observed": {
+        "seconds": 0.046999999962281436
+      },
+      "time": 1791407773.8498201
+    },
+    {
+      "name": "stage_closed_without_save",
+      "passed": true,
+      "observed": null,
+      "time": 1791407774.154741
+    }
+  ]
+}

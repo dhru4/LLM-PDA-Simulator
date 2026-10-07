@@ -24,7 +24,7 @@ class Reply:
 
 
 class Dispatcher:
-    def __init__(self, host, sessions, *, clock=time.monotonic):
+    def __init__(self, host, sessions, *, clock=time.monotonic, journal=None):
         self.host, self.sessions, self.clock = host, sessions, clock
         if host.protocol_version != sessions.protocol_version:
             raise ProtocolError()
@@ -35,9 +35,17 @@ class Dispatcher:
         self.rate = Bucket(16, 8, clock())
         self.pending = None
         self.closing_generation = None
+        self.lifecycle = None
+        if sessions.protocol_version == 3:
+            if journal is None: raise ProtocolError("audit_unavailable")
+            from .lifecycle import LifecyclePipeline
+            self.lifecycle = LifecyclePipeline(self,journal)
 
     def invalidate(self):
         with self.lock:
+            if self.lifecycle is not None:
+                self.lifecycle.cancel()
+                self.lifecycle.force_close.clear()
             self.sessions.retire()
             self.pending = None
             self.closing_generation = None
@@ -57,16 +65,19 @@ class Dispatcher:
             raise ProtocolError("limit") from None
 
     def _error(self, message, generation, code):
-        if self.sessions.protocol_version == 2:
+        if self.sessions.protocol_version >= 2:
             status = project(self.participant_observation, connected=self.sessions.valid(generation),
                              permissions=self.sessions.permissions)
+            if self.lifecycle is not None and (not self.host.audit_ready or self.host.audit_failed):
+                status["startAllowed"] = status["resetAllowed"] = False
+                if status["connected"]: status["reason"] = "not_ready"
             self._reply(message, generation, dict(code=code, host_revision=self.snapshot["host_revision"],
                                                  status=status), error=True)
             return
         self._reply(message, generation, dict(code=code, host_revision=self.snapshot["host_revision"],
                                              state=self.snapshot["state"]), error=True)
 
-    def receive(self, raw, generation=None, *, upgraded_at=None):
+    def receive(self, raw, generation=None, *, upgraded_at=None, receive_clock=None):
         message = decode(raw, version=self.sessions.protocol_version)
         with self.lock:
             now = self.clock()
@@ -80,6 +91,8 @@ class Dispatcher:
                 self._reply(message, generation, dict(version=self.sessions.protocol_version, commands=sorted(self.sessions.permissions),
                                                      host_revision=self.snapshot["host_revision"]))
                 return generation
+            if self.lifecycle is not None:
+                return self.lifecycle.receive(message,generation,receive_clock)
             if not self.rate.take(1, now):
                 self.invalidate()
                 raise ProtocolError("limit")
@@ -101,6 +114,12 @@ class Dispatcher:
 
     def update(self):
         with self.lock:
+            if self.lifecycle is not None:
+                if self.host.observe(): self.invalidate()
+                self.snapshot=dict(self.host.snapshot)
+                self.participant_observation=self.host.participant_observation
+                self.lifecycle.update()
+                return
             if self.closing_generation is not None:
                 return
             if self.host.observe():
@@ -163,3 +182,15 @@ class Dispatcher:
             except queue.Empty:
                 return None
             return reply if reply.generation == generation else None
+
+    def must_close(self,generation):
+        with self.lock:
+            return self.lifecycle is not None and generation in self.lifecycle.force_close
+
+    def shutdown_audit(self, timeout=5):
+        with self.lock:
+            if self.lifecycle is None: return "clean"
+            self.host.observe()
+            self.snapshot=dict(self.host.snapshot)
+            self.participant_observation=self.host.participant_observation
+            return self.lifecycle.shutdown(timeout)

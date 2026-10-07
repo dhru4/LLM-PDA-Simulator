@@ -1,0 +1,93 @@
+{
+  "result": "PASS",
+  "scope": "Owned resource cleanup only; fault run naturally exited1 due to QA assertion and is not a runtime PASS",
+  "identity_comparison": "PID + executable + creation UTC epoch milliseconds (normalizes PowerShell JSON date formats)",
+  "runs": [
+    {
+      "run": "adversarial_1b4b0a8fd03b4bb5b18d49a5aa1cd052",
+      "owned_identity": {
+        "ProcessId": 544,
+        "ParentProcessId": 25920,
+        "Name": "kit.exe",
+        "ExecutablePath": "D:\\ov\\kit-app-template-llmpda-1103\\_build\\windows-x86_64\\release\\kit\\kit.exe",
+        "CreationDate": "/Date(1791403499388)/"
+      },
+      "owned_identity_absent": true,
+      "surviving_recorded_children": [],
+      "credentials_removed": true,
+      "natural_exit": 0,
+      "forced_cleanup": false,
+      "stage_closed": true,
+      "error_or_assertion_lines": [],
+      "stage_close_evidence": [
+        "stage_closed"
+      ]
+    },
+    {
+      "run": "fault_pre_9ecd5c6a90ac4808825e3054b683a015",
+      "owned_identity": {
+        "ProcessId": 32388,
+        "ParentProcessId": 30908,
+        "Name": "kit.exe",
+        "ExecutablePath": "D:\\ov\\kit-app-template-llmpda-1103\\_build\\windows-x86_64\\release\\kit\\kit.exe",
+        "CreationDate": "/Date(1791403718431)/"
+      },
+      "owned_identity_absent": true,
+      "surviving_recorded_children": [],
+      "credentials_removed": true,
+      "natural_exit": 1,
+      "forced_cleanup": false,
+      "stage_closed": true,
+      "error_or_assertion_lines": [
+        "AssertionError: ('production_fault_client_completed', {'exit': 1})"
+      ],
+      "stage_close_evidence": [
+        "stage_closed_without_save"
+      ]
+    },
+    {
+      "run": "feature_94c842a105f248efa4170acba8e71e0d",
+      "owned_identity": {
+        "ProcessId": 29424,
+        "ParentProcessId": 25352,
+        "Name": "kit.exe",
+        "ExecutablePath": "D:\\ov\\kit-app-template-llmpda-1103\\_build\\windows-x86_64\\release\\kit\\kit.exe",
+        "CreationDate": "/Date(1791403355210)/"
+      },
+      "owned_identity_absent": true,
+      "surviving_recorded_children": [],
+      "credentials_removed": true,
+      "natural_exit": 0,
+      "forced_cleanup": false,
+      "stage_closed": true,
+      "error_or_assertion_lines": [],
+      "stage_close_evidence": [
+        "stage_closed"
+      ]
+    },
+    {
+      "run": "smoke_dc164414f87045f7ada53304a400f769",
+      "owned_identity": {
+        "ProcessId": 31748,
+        "ParentProcessId": 10208,
+        "Name": "kit.exe",
+        "ExecutablePath": "D:\\ov\\kit-app-template-llmpda-1103\\_build\\windows-x86_64\\release\\kit\\kit.exe",
+        "CreationDate": "/Date(1791403253845)/"
+      },
+      "owned_identity_absent": true,
+      "surviving_recorded_children": [],
+      "credentials_removed": true,
+      "natural_exit": 0,
+      "forced_cleanup": false,
+      "stage_closed": true,
+      "error_or_assertion_lines": [],
+      "stage_close_evidence": [
+        "qa_stage_closed_without_save"
+      ]
+    }
+  ],
+  "listener_19443_absent": true,
+  "preexisting_meta_identity_unchanged": true,
+  "scene_sha256": "22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266",
+  "no_process_killed_for_final_cleanup": true
+}

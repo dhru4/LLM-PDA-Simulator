@@ -17,6 +17,9 @@ GRANT = re.compile(r"[A-Za-z0-9_-]{43}\Z", re.ASCII)
 CODES = frozenset({"invalid", "unauthorized", "unavailable", "expired", "replay",
                    "busy", "limit", "stale", "not_ready", "rejected", "internal"})
 V2_CODES = CODES | {"unknown_selection", "invalid_state", "load_failed"}
+V3_CODES = V2_CODES | {"cancelled", "audit_unavailable", "audit_failed"}
+LIFECYCLE_COMMANDS = frozenset({"START", "RESET", "ABORT"})
+RESULT_STATES = frozenset({"IDLE", "READY", "RUNNING", "COMPLETED", "ABORTED", "FAULTED", "UNAVAILABLE"})
 REASONS = frozenset({"none", "unavailable", "no_selection", "invalid_state", "not_prepared", "stale", "not_ready", "unauthorized"})
 FLAGS = frozenset({"connected", "scenarioLoaded", "ready", "running", "completed", "aborted", "startAllowed", "resetAllowed"})
 OUTCOMES = {"status": "status", "select": "selected", "START": "started", "RESET": "reset", "ABORT": "aborted"}
@@ -26,7 +29,7 @@ STATES = frozenset({"UNAVAILABLE", "EMPTY", "LOADED", "VALIDATED", "PREFLIGHTED"
 
 class ProtocolError(ValueError):
     def __init__(self, code="invalid"):
-        self.code = code if code in V2_CODES else "invalid"
+        self.code = code if code in V3_CODES else "invalid"
         super().__init__(self.code)
 
 
@@ -39,7 +42,7 @@ def matches(pattern, value):
 
 
 def profile(version):
-    if type(version) is not int or version not in (1, 2):
+    if type(version) is not int or version not in (1, 2, 3):
         raise ProtocolError()
     return version
 
@@ -121,8 +124,8 @@ class Message:
 
 
 def _payload(kind, payload, server, version=1):
-    if server and version == 2:
-        _v2_response(kind, payload)
+    if server and version >= 2:
+        _v2_response(kind, payload, version)
         return
     if kind == "hello":
         exact(payload, {"grant", "client_nonce"})
@@ -177,15 +180,15 @@ def _payload(kind, payload, server, version=1):
         raise ProtocolError()
 
 
-def _v2_response(kind, payload):
+def _v2_response(kind, payload, version=2):
     if kind == "error":
         exact(payload, {"code", "host_revision", "status"})
-        if payload["code"] not in V2_CODES:
+        if payload["code"] not in (V3_CODES if version == 3 else V2_CODES):
             raise ProtocolError()
         safe_status(payload["status"])
     elif kind == "result" and "commands" in payload:
         exact(payload, {"version", "commands", "host_revision"})
-        if type(payload["version"]) is not int or payload["version"] != 2:
+        if type(payload["version"]) is not int or payload["version"] != version:
             raise ProtocolError()
         commands = payload["commands"]
         if type(commands) is not list or len(commands) > 6 or any(x not in COMMANDS for x in commands) or len(set(commands)) != len(commands):
@@ -198,9 +201,21 @@ def _v2_response(kind, payload):
             catalog_entry(entry)
         if payload["next_cursor"] is not None and not integer(payload["next_cursor"], 0, 63):
             raise ProtocolError()
+    elif kind == "result" and version == 3 and "command" in payload:
+        exact(payload, {"command", "accepted", "resulting_state", "reason", "audit", "host_revision", "status"})
+        if (payload["command"] not in LIFECYCLE_COMMANDS or type(payload["accepted"]) is not bool or
+                payload["resulting_state"] not in RESULT_STATES or payload["audit"] not in {"durable", "failed"} or
+                payload["reason"] not in V3_CODES | {"none"}):
+            raise ProtocolError()
+        if payload["accepted"]:
+            if payload["reason"] != ("none" if payload["audit"] == "durable" else "audit_failed"):
+                raise ProtocolError()
+        elif payload["reason"] == "none":
+            raise ProtocolError()
+        safe_status(payload["status"])
     elif kind == "result":
         exact(payload, {"outcome", "host_revision", "status"})
-        if payload["outcome"] not in OUTCOMES.values():
+        if payload["outcome"] not in ({"status", "selected"} if version == 3 else OUTCOMES.values()):
             raise ProtocolError()
         safe_status(payload["status"])
     else:

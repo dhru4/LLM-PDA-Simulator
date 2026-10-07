@@ -1,0 +1,207 @@
+{
+  "runtime": "v24.19.0",
+  "verifiedTLS": true,
+  "browserOrHeadset": false,
+  "rows": [
+    {
+      "name": "hello",
+      "value": {
+        "version": 3,
+        "commands": [
+          "ABORT",
+          "RESET",
+          "START",
+          "catalog",
+          "select",
+          "status"
+        ],
+        "host_revision": 1
+      }
+    },
+    {
+      "name": "select",
+      "value": {
+        "outcome": "selected",
+        "host_revision": 3,
+        "status": {
+          "connected": true,
+          "ready": false,
+          "aborted": false,
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "resetAllowed": true,
+          "running": false,
+          "selected_id": null,
+          "reason": "stale"
+        }
+      }
+    },
+    {
+      "name": "prepare",
+      "value": {
+        "pass": true
+      }
+    },
+    {
+      "name": "START",
+      "value": {
+        "command": "START",
+        "accepted": true,
+        "resulting_state": "RUNNING",
+        "reason": "none",
+        "audit": "durable",
+        "host_revision": 6,
+        "status": {
+          "connected": true,
+          "ready": false,
+          "aborted": false,
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "resetAllowed": true,
+          "running": true,
+          "selected_id": "demo",
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "name": "running",
+      "value": {
+        "pass": true
+      }
+    },
+    {
+      "name": "RESET",
+      "value": {
+        "command": "RESET",
+        "accepted": true,
+        "resulting_state": "READY",
+        "reason": "none",
+        "audit": "durable",
+        "host_revision": 8,
+        "status": {
+          "connected": true,
+          "ready": false,
+          "aborted": false,
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "resetAllowed": true,
+          "running": false,
+          "selected_id": null,
+          "reason": "no_selection"
+        }
+      }
+    },
+    {
+      "name": "reset",
+      "value": {
+        "pass": true
+      }
+    },
+    {
+      "name": "hello",
+      "value": {
+        "version": 3,
+        "commands": [
+          "ABORT",
+          "RESET",
+          "START",
+          "catalog",
+          "select",
+          "status"
+        ],
+        "host_revision": 8
+      }
+    },
+    {
+      "name": "select",
+      "value": {
+        "outcome": "selected",
+        "host_revision": 10,
+        "status": {
+          "connected": true,
+          "ready": false,
+          "aborted": false,
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "resetAllowed": true,
+          "running": false,
+          "selected_id": "demo",
+          "reason": "not_prepared"
+        }
+      }
+    },
+    {
+      "name": "prepare",
+      "value": {
+        "pass": true
+      }
+    },
+    {
+      "name": "START",
+      "value": {
+        "command": "START",
+        "accepted": true,
+        "resulting_state": "RUNNING",
+        "reason": "none",
+        "audit": "durable",
+        "host_revision": 13,
+        "status": {
+          "connected": true,
+          "ready": false,
+          "aborted": false,
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "resetAllowed": true,
+          "running": true,
+          "selected_id": "demo",
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "name": "running",
+      "value": {
+        "pass": true
+      }
+    },
+    {
+      "name": "ABORT",
+      "value": {
+        "command": "ABORT",
+        "accepted": true,
+        "resulting_state": "ABORTED",
+        "reason": "none",
+        "audit": "durable",
+        "host_revision": 15,
+        "status": {
+          "connected": true,
+          "ready": false,
+          "aborted": true,
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "resetAllowed": true,
+          "running": false,
+          "selected_id": null,
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "name": "abort",
+      "value": {
+        "pass": true
+      }
+    },
+    {
+      "name": "PASS",
+      "value": true
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "result": "ELIGIBLE_UNAFFECTED_FUNCTIONAL_NATIVE_REUSE",
+  "harness_impact": {
+    "result": "DETERMINATE",
+    "changed_domains": [
+      "qa_compatibility"
+    ],
+    "changed_dependencies": [],
+    "checks": [
+      {
+        "check_id": "xr6_tier1_repository",
+        "action": "REUSE",
+        "reason": "repair is unrelated and fingerprint facts remain valid"
+      },
+      {
+        "check_id": "xr6_native_smoke",
+        "action": "REUSE",
+        "reason": "repair is unrelated and fingerprint facts remain valid"
+      },
+      {
+        "check_id": "xr6_native_feature",
+        "action": "REUSE",
+        "reason": "repair is unrelated and fingerprint facts remain valid"
+      },
+      {
+        "check_id": "xr6_native_security",
+        "action": "REUSE",
+        "reason": "repair is unrelated and fingerprint facts remain valid"
+      },
+      {
+        "check_id": "xr6_audit_fault_pre",
+        "action": "REUSE",
+        "reason": "repair is unrelated and fingerprint facts remain valid"
+      },
+      {
+        "check_id": "xr6_audit_fault_post",
+        "action": "REUSE",
+        "reason": "repair is unrelated and fingerprint facts remain valid"
+      },
+      {
+        "check_id": "xr6_audit_bounds_cancellation",
+        "action": "REUSE",
+        "reason": "repair is unrelated and fingerprint facts remain valid"
+      },
+      {
+        "check_id": "final_confidence_gate",
+        "action": "REUSE",
+        "reason": "repair is unrelated and fingerprint facts remain valid"
+      }
+    ]
+  },
+  "verified_references": [
+    {
+      "check_id": "xr6_tier1_repository",
+      "reference": {
+        "result": "REUSE",
+        "reference": "461c84930d288f1e453982759cf1c87f2a4bca21296a8b11b2b1e34c57faa7fd",
+        "current": "461c84930d288f1e453982759cf1c87f2a4bca21296a8b11b2b1e34c57faa7fd"
+      },
+      "evidence": 8,
+      "helpers": 2
+    },
+    {
+      "check_id": "xr6_native_smoke",
+      "reference": {
+        "result": "REUSE",
+        "reference": "95a7b166c10ed8a4bf012696ad7bc43d2cabc68d22bf22c398394adef57e44c5",
+        "current": "95a7b166c10ed8a4bf012696ad7bc43d2cabc68d22bf22c398394adef57e44c5"
+      },
+      "evidence": 20,
+      "helpers": 4
+    },
+    {
+      "check_id": "xr6_native_feature",
+      "reference": {
+        "result": "REUSE",
+        "reference": "ec85cb8f71d52f8e3f61c023d913d4caa834e7c6a07a3a0fefad8f68817bcb07",
+        "current": "ec85cb8f71d52f8e3f61c023d913d4caa834e7c6a07a3a0fefad8f68817bcb07"
+      },
+      "evidence": 109,
+      "helpers": 4
+    },
+    {
+      "check_id": "xr6_native_security",
+      "reference": {
+        "result": "REUSE",
+        "reference": "ab7b751b46ab9377bc588303e00d867ef0549f6096ad0975b96c08135323a950",
+        "current": "ab7b751b46ab9377bc588303e00d867ef0549f6096ad0975b96c08135323a950"
+      },
+      "evidence": 74,
+      "helpers": 4
+    },
+    {
+      "check_id": "xr6_audit_fault_pre",
+      "reference": {
+        "result": "REUSE",
+        "reference": "e2d03ce587417e9a79cba7ff7b8746267f20a6e83c6d6c4d8a79398b7e36e712",
+        "current": "e2d03ce587417e9a79cba7ff7b8746267f20a6e83c6d6c4d8a79398b7e36e712"
+      },
+      "evidence": 54,
+      "helpers": 6
+    },
+    {
+      "check_id": "xr6_audit_fault_post",
+      "reference": {
+        "result": "REUSE",
+        "reference": "0f065c358d964de4f9cb3cd0d420e640ffe86803b0cbf314e76a3262b69273d2",
+        "current": "0f065c358d964de4f9cb3cd0d420e640ffe86803b0cbf314e76a3262b69273d2"
+      },
+      "evidence": 36,
+      "helpers": 4
+    },
+    {
+      "check_id": "xr6_audit_bounds_cancellation",
+      "reference": {
+        "result": "REUSE",
+        "reference": "dabbd7d5184b781c7a42ae1ba996cb39c2b3752730f070835aa088774a35399e",
+        "current": "dabbd7d5184b781c7a42ae1ba996cb39c2b3752730f070835aa088774a35399e"
+      },
+      "evidence": 117,
+      "helpers": 5
+    },
+    {
+      "check_id": "final_confidence_gate",
+      "reference": {
+        "result": "REUSE",
+        "reference": "eb1eb7d05a9d872349062b0a9af50a601361f15e6e1d53bdbe155c0a36245e56",
+        "current": "eb1eb7d05a9d872349062b0a9af50a601361f15e6e1d53bdbe155c0a36245e56"
+      },
+      "evidence": 31,
+      "helpers": 4
+    }
+  ],
+  "raw_profile_initial_invalidation_preserved": "checkpoint_impact_initial.json",
+  "semantic_dependency_decision": {
+    "path": "docs/qa/evidence/TASK-0031/orchestrator/owner_qa4_20261007/runtime_compatibility_decision.json",
+    "sha256": "c9dfae7b63cb4c170b8142a49bf504c5885d3929094c41187c130deb8cf2de10",
+    "reason": "Only documented numeric output-counter drift is compatible for this QA4 under verified exact guards. changed_dependencies is empty for acceptance-relevant semantic changes; raw files are explicitly not equal."
+  },
+  "fresh_tier1_reason": "Historical binary before-execution hashes missing; fresh full offline suite now has exact before/after facts.",
+  "runtime_repair": false,
+  "mandatory_full_regression_trigger": false,
+  "source_changes": [],
+  "global_map_changes": []
+}

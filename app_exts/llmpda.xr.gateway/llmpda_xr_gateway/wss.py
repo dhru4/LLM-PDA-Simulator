@@ -181,6 +181,8 @@ class WssServer:
                         (frame_started is not None and now - frame_started >= 2) or now - last_receive >= 30):
                     raise ProtocolError("expired")
                 if generation is not None:
+                    if self.dispatcher.must_close(generation):
+                        break
                     if not self.dispatcher.sessions.valid(generation):
                         break
                     # Bounded output work per receive iteration.
@@ -196,6 +198,13 @@ class WssServer:
                             return
                 try:
                     chunk = sock.recv(2048)
+                    received_ns = (str(time.monotonic_ns()),str(time.time_ns())) if self.protocol_version == 3 else None
+                    # Sample the final chunk before parsing/session/queue work.
+                    # Complete text frames in this chunk share this receive sample.
+                    receive_clock = None
+                    if self.protocol_version == 3:
+                        from .lifecycle import ReceiveClock
+                        receive_clock = ReceiveClock(*received_ns)
                 except socket.timeout:
                     continue
                 if not chunk:
@@ -241,7 +250,9 @@ class WssServer:
                             raise ProtocolError()
                         if event.opcode == OP_TEXT:
                             generation = self.dispatcher.receive(bytes(event.data), generation,
-                                                                 upgraded_at=upgraded)
+                                                                 upgraded_at=upgraded,receive_clock=receive_clock)
+                            if self.dispatcher.must_close(generation):
+                                raise ProtocolError("rejected")
                 self._flush(sock, protocol)
                 if upgraded is not None and protocol.state != OPEN:
                     break

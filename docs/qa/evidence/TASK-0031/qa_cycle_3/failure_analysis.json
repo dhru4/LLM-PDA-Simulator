@@ -1,0 +1,27 @@
+{
+  "result": "FAIL",
+  "classification_recommendation": "TEST_ERROR",
+  "run": "compatibility_27af4db35c8642ee94aec620595c9be2",
+  "kit_pid": 32688,
+  "test": "v1_production_client_tls_status",
+  "helper_expectation": "result.status.outcome === 'status'",
+  "actual_v1_status": {
+    "host_revision": 1,
+    "state": "EMPTY",
+    "epoch": 0,
+    "selected_id": null,
+    "ready": false
+  },
+  "production_contract": "host.py:208 returns dict(self.snapshot) for v1 status; outcome is not part of this preserved response",
+  "diagnosis": "Independent helper erroneously applied v2 status-success envelope expectation to v1. Actual v1 enrollment, state snapshot, default startup and absence of writer/claim passed. No production defect demonstrated by this assertion.",
+  "required_unexecuted": [
+    "native_v1_client_schema_assertion_corrected",
+    "native_v1_public_disable_cleanup_assertion",
+    "native_v2_default_startup_zero_audit_writer_and_claim",
+    "native_v2_production_verified_tls_status",
+    "native_v2_clean_shutdown",
+    "native_explicit_v3_restore_and_live_status_safe_rejection",
+    "native_restored_v3_clean_claim_release"
+  ],
+  "stop": "No runtime or test-helper edits after failure. Final cycle3/3; Root HUMAN_REVIEW_REQUIRED."
+}

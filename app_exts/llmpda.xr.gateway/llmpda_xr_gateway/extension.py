@@ -11,11 +11,12 @@ from .protocol import ProtocolError, profile
 from .participant import validate_catalog
 from .session import Sessions
 from .wss import WssServer
+from llm_pda_simulator.xr_command_audit import xr_audit_owner_store
 
 _active = None
 
 
-def load_config(path, *, now=time.time):
+def load_config(path, *, now=time.time, expected_version=None):
     config_path = Path(path).resolve()
     repo = Path(__file__).resolve().parents[3]
     if config_path.is_relative_to(repo) or config_path.stat().st_size > 1024 * 1024:
@@ -25,7 +26,11 @@ def load_config(path, *, now=time.time):
                 "client_id", "permissions", "grant", "grant_expires_at", "catalog", "lan_approved"}
     if type(value) is not dict or set(value) not in (required, required | {"protocol_version"}):
         raise ProtocolError()
-    profile(value.get("protocol_version", 1))
+    version = profile(value.get("protocol_version", 1))
+    if expected_version is None:
+        if version not in (1, 2): raise ProtocolError()
+    elif type(expected_version) is not int or expected_version != 3 or version != 3:
+        raise ProtocolError()
     expiry = value["grant_expires_at"]
     if type(expiry) not in (float, int) or not math.isfinite(expiry) or not 0 < expiry - now() <= 900:
         raise ProtocolError("expired")
@@ -42,20 +47,38 @@ def load_config(path, *, now=time.time):
 
 class GatewayOwner:
     """Injectable local lifecycle owner; only update() may observe the simulator."""
-    def __init__(self, config, accessor, subscribe, *, server_factory=WssServer):
+    def __init__(self, config, accessor, subscribe, *, server_factory=WssServer, audit_factory=None,
+                 ownership_store=None):
         self.subscription = self.server = None
         self.closed = False
+        self.dispatcher = self.journal = None
+        self._claim = None
+        self._cleanup_failed = False
+        self.ownership_store = ownership_store if ownership_store is not None else xr_audit_owner_store()
+        if self.ownership_store.status().busy:
+            raise ProtocolError("busy")
         version = profile(config.get("protocol_version", 1))
         self.host = Host(accessor, protocol_version=version)
         self.catalog = tuple(Bundle.from_local(x) for x in config["catalog"])
-        if version == 2:
+        if version >= 2:
             validate_catalog(self.catalog)
         self.permissions = frozenset(config["permissions"])
         self.sessions = Sessions(config["grant"], config["client_id"], self.permissions, protocol_version=version)
         # Convert the absolute private-config deadline to this process's monotonic clock.
         self.sessions.born -= max(0, 900 - (config["grant_expires_at"] - time.time()))
-        self.dispatcher = Dispatcher(self.host, self.sessions)
         try:
+            if version == 3:
+                self._claim = self.ownership_store.claim(self)
+                if audit_factory is None:
+                    from llm_pda_simulator.study_service import StudyService
+                    audit_factory = StudyService.open_xr_command_audit
+                try:
+                    self.journal = audit_factory()
+                except Exception:
+                    # A failed factory cannot prove it returned all its resources.
+                    self._cleanup_failed = True
+                    raise
+            self.dispatcher = Dispatcher(self.host, self.sessions, journal=self.journal)
             self.server = server_factory(self.dispatcher, protocol_version=version, **{name: config[name] for name in
                 ("address", "port", "authority", "origins", "certificate", "private_key", "lan_approved")})
             self.server.start()
@@ -87,12 +110,39 @@ class GatewayOwner:
 
     def shutdown(self):
         self.closed = True
-        subscription, self.subscription = self.subscription, None
-        if subscription is not None:
-            subscription.unsubscribe()
-        if self.server is not None:
-            self.server.shutdown()
-        self.sessions.close()
+        failure = self._cleanup_failed
+        try:
+            if self.subscription is not None:
+                self.subscription.unsubscribe()
+                self.subscription = None
+        except Exception:
+            failure = True
+        if self.dispatcher is not None and self.dispatcher.lifecycle is not None:
+            with self.dispatcher.lock: self.dispatcher.lifecycle.stopping = True
+        try:
+            if self.server is not None: self.server.shutdown()
+        except Exception:
+            failure = True
+        finally:
+            self.sessions.close()
+            try:
+                if self.dispatcher is not None:
+                    if self.dispatcher.shutdown_audit(5) != "clean": failure = True
+                elif self.journal is not None:
+                    if self.journal.close(5) != "clean": failure = True
+                if self.journal is not None:
+                    status = self.journal.status()
+                    if status["failed"] or status["writer_alive"] or status["pending_tickets"]:
+                        failure = True
+            except Exception:
+                failure = True
+        if self._claim is not None:
+            if self.ownership_store.complete(self, self._claim, clean=not failure):
+                self._claim = None
+            else:
+                failure = True
+        self._cleanup_failed = failure
+        if failure: raise ProtocolError("busy")
 
 
 class GatewayExtension(omni.ext.IExt):
@@ -107,9 +157,17 @@ class GatewayExtension(omni.ext.IExt):
         if not private_path:
             return
         try:
+            if xr_audit_owner_store().status().busy:
+                raise ProtocolError("busy")
             import omni.kit.app
             from llm_pda_simulator.extension import get_existing_study_service
-            config = load_config(private_path)
+            marker = os.environ.get("LLMPDA_XR_CONTROL_VERSION")
+            if marker is None:
+                config = load_config(private_path)
+            elif marker == "3":
+                config = load_config(private_path, expected_version=3)
+            else:
+                raise ProtocolError()
             # Mutate only after the manager's ordinary update callback. A RESET
             # here cannot be followed by another manager tick in the same frame
             # while Kit is still applying the deferred timeline stop.
@@ -118,6 +176,8 @@ class GatewayExtension(omni.ext.IExt):
                                       lambda callback: stream.create_subscription_to_pop(callback, name="llmpda.xr.gateway"))
             _active = self.owner
             config.clear()
+        except ProtocolError as exc:
+            self.failure_code = "busy" if exc.code == "busy" else "unavailable"
         except Exception:
             self.failure_code = "unavailable"
 

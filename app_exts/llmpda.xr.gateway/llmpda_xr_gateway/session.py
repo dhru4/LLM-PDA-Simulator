@@ -71,6 +71,11 @@ class Sessions:
             return (self.current is not None and self.current.generation == generation and
                     self.clock() - self.current.born < 900 and self.clock() - self.born < 900)
 
+    def trusted_session(self, generation):
+        """Connection enrollment provenance, never a browser-claimed identity."""
+        with self.lock:
+            return self.current.session_id if self.current is not None and self.current.generation == generation else None
+
     def accept(self, message, generation):
         with self.lock:
             if not self.valid(generation):

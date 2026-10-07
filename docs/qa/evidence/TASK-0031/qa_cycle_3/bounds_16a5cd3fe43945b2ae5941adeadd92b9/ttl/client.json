@@ -1,0 +1,188 @@
+{
+  "mode": "ttl",
+  "provenance": "Diagnostic real WSS bounds/cancellation; production client integration tested separately",
+  "verifiedTLS": true,
+  "runtime": "v24.19.0",
+  "rows": [
+    {
+      "name": "sent",
+      "value": {
+        "type": "hello",
+        "request_id": "4882572f1b2d783c1f168344e3c98458",
+        "request_sequence": 1
+      },
+      "time": 1791408049916
+    },
+    {
+      "name": "sent",
+      "value": {
+        "type": "status",
+        "request_id": "6e9f16d3c3728a2f864af83b28e0d7ff",
+        "request_sequence": 2
+      },
+      "time": 1791408049935
+    },
+    {
+      "name": "sent",
+      "value": {
+        "type": "select",
+        "request_id": "66022b210f78b756bf78e8bcad658e63",
+        "request_sequence": 3
+      },
+      "time": 1791408050044
+    },
+    {
+      "name": "sent",
+      "value": {
+        "type": "status",
+        "request_id": "f1ab09e9114375bdc2260f89343684bb",
+        "request_sequence": 4
+      },
+      "time": 1791408050213
+    },
+    {
+      "name": "sent",
+      "value": {
+        "type": "START",
+        "request_id": "644d22088c9d1fce663eda816e0f27b6",
+        "request_sequence": 5
+      },
+      "time": 1791408050337
+    },
+    {
+      "name": "PASS",
+      "value": true,
+      "time": 1791408052597
+    },
+    {
+      "name": "transport_close",
+      "value": {
+        "code": 1005,
+        "reason_bytes": 0
+      },
+      "time": 1791408052599
+    }
+  ],
+  "messages": [
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "e9f221756b6337f47e926879a0b58e31",
+      "request_id": "4882572f1b2d783c1f168344e3c98458",
+      "sequence": 1,
+      "payload": {
+        "version": 3,
+        "commands": [
+          "ABORT",
+          "RESET",
+          "START",
+          "catalog",
+          "select",
+          "status"
+        ],
+        "host_revision": 1
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "e9f221756b6337f47e926879a0b58e31",
+      "request_id": "6e9f16d3c3728a2f864af83b28e0d7ff",
+      "sequence": 2,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 1,
+        "status": {
+          "completed": false,
+          "resetAllowed": true,
+          "startAllowed": false,
+          "ready": false,
+          "scenarioLoaded": true,
+          "connected": true,
+          "running": false,
+          "aborted": false,
+          "selected_id": null,
+          "reason": "no_selection"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "e9f221756b6337f47e926879a0b58e31",
+      "request_id": "66022b210f78b756bf78e8bcad658e63",
+      "sequence": 3,
+      "payload": {
+        "outcome": "selected",
+        "host_revision": 3,
+        "status": {
+          "completed": false,
+          "resetAllowed": true,
+          "startAllowed": false,
+          "ready": false,
+          "scenarioLoaded": true,
+          "connected": true,
+          "running": false,
+          "aborted": false,
+          "selected_id": "demo",
+          "reason": "not_prepared"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "e9f221756b6337f47e926879a0b58e31",
+      "request_id": "f1ab09e9114375bdc2260f89343684bb",
+      "sequence": 4,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 4,
+        "status": {
+          "completed": false,
+          "resetAllowed": true,
+          "startAllowed": true,
+          "ready": true,
+          "scenarioLoaded": true,
+          "connected": true,
+          "running": false,
+          "aborted": false,
+          "selected_id": "demo",
+          "reason": "none"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "e9f221756b6337f47e926879a0b58e31",
+      "request_id": "644d22088c9d1fce663eda816e0f27b6",
+      "sequence": 5,
+      "payload": {
+        "command": "START",
+        "accepted": false,
+        "resulting_state": "READY",
+        "reason": "expired",
+        "audit": "durable",
+        "host_revision": 4,
+        "status": {
+          "completed": false,
+          "resetAllowed": true,
+          "startAllowed": true,
+          "ready": true,
+          "scenarioLoaded": true,
+          "connected": true,
+          "running": false,
+          "aborted": false,
+          "selected_id": "demo",
+          "reason": "none"
+        }
+      }
+    }
+  ]
+}

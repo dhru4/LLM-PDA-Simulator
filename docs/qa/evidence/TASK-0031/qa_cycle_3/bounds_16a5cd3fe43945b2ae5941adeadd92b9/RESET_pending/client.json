@@ -1,0 +1,267 @@
+{
+  "mode": "RESET_pending",
+  "provenance": "Diagnostic real WSS bounds/cancellation; production client integration tested separately",
+  "verifiedTLS": true,
+  "runtime": "v24.19.0",
+  "rows": [
+    {
+      "name": "sent",
+      "value": {
+        "type": "hello",
+        "request_id": "11d49f117ab0cb4533b4319299ce0f77",
+        "request_sequence": 1
+      },
+      "time": 1791408058080
+    },
+    {
+      "name": "sent",
+      "value": {
+        "type": "status",
+        "request_id": "e3a0441b662163b7734ac71d045b1731",
+        "request_sequence": 2
+      },
+      "time": 1791408058094
+    },
+    {
+      "name": "sent",
+      "value": {
+        "type": "select",
+        "request_id": "bda11ce27674c026b456d272e9e0808e",
+        "request_sequence": 3
+      },
+      "time": 1791408058200
+    },
+    {
+      "name": "sent",
+      "value": {
+        "type": "status",
+        "request_id": "b3aabe71d86e3aaab50bb46b2bb05a9a",
+        "request_sequence": 4
+      },
+      "time": 1791408058417
+    },
+    {
+      "name": "sent",
+      "value": {
+        "type": "START",
+        "request_id": "c4bc6973e24f78f57252d95471911f0f",
+        "request_sequence": 5
+      },
+      "time": 1791408058518
+    },
+    {
+      "name": "sent",
+      "value": {
+        "type": "status",
+        "request_id": "49548ca79666e82124cd2b61d3108e81",
+        "request_sequence": 6
+      },
+      "time": 1791408058632
+    },
+    {
+      "name": "sent",
+      "value": {
+        "type": "RESET",
+        "request_id": "d5d05da590b3ea6f9c925699fc4080a4",
+        "request_sequence": 7
+      },
+      "time": 1791408058755
+    },
+    {
+      "name": "sent",
+      "value": {
+        "type": "START",
+        "request_id": "f627ec58313a0024cac0de01de4fd6d0",
+        "request_sequence": 8
+      },
+      "time": 1791408058755
+    },
+    {
+      "name": "transport_close",
+      "value": {
+        "code": 1000,
+        "reason_bytes": 0
+      },
+      "time": 1791408059050
+    },
+    {
+      "name": "PASS",
+      "value": true,
+      "time": 1791408059312
+    }
+  ],
+  "messages": [
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "703262bf870c910347c9582481f7253f",
+      "request_id": "11d49f117ab0cb4533b4319299ce0f77",
+      "sequence": 1,
+      "payload": {
+        "version": 3,
+        "commands": [
+          "ABORT",
+          "RESET",
+          "START",
+          "catalog",
+          "select",
+          "status"
+        ],
+        "host_revision": 1
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "703262bf870c910347c9582481f7253f",
+      "request_id": "e3a0441b662163b7734ac71d045b1731",
+      "sequence": 2,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 1,
+        "status": {
+          "completed": false,
+          "resetAllowed": true,
+          "startAllowed": false,
+          "ready": false,
+          "scenarioLoaded": true,
+          "connected": true,
+          "running": false,
+          "aborted": false,
+          "selected_id": null,
+          "reason": "no_selection"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "703262bf870c910347c9582481f7253f",
+      "request_id": "bda11ce27674c026b456d272e9e0808e",
+      "sequence": 3,
+      "payload": {
+        "outcome": "selected",
+        "host_revision": 3,
+        "status": {
+          "completed": false,
+          "resetAllowed": true,
+          "startAllowed": false,
+          "ready": false,
+          "scenarioLoaded": true,
+          "connected": true,
+          "running": false,
+          "aborted": false,
+          "selected_id": "demo",
+          "reason": "not_prepared"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "703262bf870c910347c9582481f7253f",
+      "request_id": "b3aabe71d86e3aaab50bb46b2bb05a9a",
+      "sequence": 4,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 4,
+        "status": {
+          "completed": false,
+          "resetAllowed": true,
+          "startAllowed": true,
+          "ready": true,
+          "scenarioLoaded": true,
+          "connected": true,
+          "running": false,
+          "aborted": false,
+          "selected_id": "demo",
+          "reason": "none"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "703262bf870c910347c9582481f7253f",
+      "request_id": "c4bc6973e24f78f57252d95471911f0f",
+      "sequence": 5,
+      "payload": {
+        "command": "START",
+        "accepted": true,
+        "resulting_state": "RUNNING",
+        "reason": "none",
+        "audit": "durable",
+        "host_revision": 6,
+        "status": {
+          "completed": false,
+          "resetAllowed": true,
+          "startAllowed": false,
+          "ready": false,
+          "scenarioLoaded": true,
+          "connected": true,
+          "running": true,
+          "aborted": false,
+          "selected_id": "demo",
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "703262bf870c910347c9582481f7253f",
+      "request_id": "49548ca79666e82124cd2b61d3108e81",
+      "sequence": 6,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 6,
+        "status": {
+          "completed": false,
+          "resetAllowed": true,
+          "startAllowed": false,
+          "ready": false,
+          "scenarioLoaded": true,
+          "connected": true,
+          "running": true,
+          "aborted": false,
+          "selected_id": "demo",
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "703262bf870c910347c9582481f7253f",
+      "request_id": "d5d05da590b3ea6f9c925699fc4080a4",
+      "sequence": 7,
+      "payload": {
+        "command": "RESET",
+        "accepted": true,
+        "resulting_state": "READY",
+        "reason": "none",
+        "audit": "durable",
+        "host_revision": 8,
+        "status": {
+          "completed": false,
+          "resetAllowed": true,
+          "startAllowed": false,
+          "ready": false,
+          "scenarioLoaded": true,
+          "connected": true,
+          "running": false,
+          "aborted": false,
+          "selected_id": null,
+          "reason": "no_selection"
+        }
+      }
+    }
+  ]
+}

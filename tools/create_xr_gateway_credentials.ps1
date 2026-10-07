@@ -3,7 +3,7 @@ param(
     [Parameter(Mandatory = $true)][string]$PrivateDirectory,
     [string]$Hostname = 'localhost',
     [int]$Port = 9443,
-    [ValidateSet(1,2)][int]$ProtocolVersion = 1,
+    [ValidateSet(1,2,3)][int]$ProtocolVersion = 1,
     [string]$Origin = 'https://localhost',
     [switch]$Cleanup
 )
@@ -79,7 +79,7 @@ try {
     $config = @{address='127.0.0.1'; port=$Port; authority="${Hostname}:$Port"; origins=@($Origin);
         certificate=$certificatePath; private_key=$keyPath; client_id='xr-client'; permissions=@();
         grant=$grant; grant_expires_at=$now.AddMinutes(15).ToUnixTimeSeconds(); catalog=@(); lan_approved=$false}
-    if ($ProtocolVersion -eq 2) { $config.protocol_version = 2 }
+    if ($ProtocolVersion -ne 1) { $config.protocol_version = $ProtocolVersion }
     [IO.File]::WriteAllText($configPath, ($config | ConvertTo-Json -Depth 10))
     $grant = $null
     [Array]::Clear($grantBytes)

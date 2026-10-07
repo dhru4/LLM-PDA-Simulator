@@ -1,0 +1,151 @@
+{
+  "result": {
+    "result": "DETERMINATE",
+    "changed_domains": [
+      "qa_compatibility"
+    ],
+    "changed_dependencies": [
+      "profile_configuration"
+    ],
+    "checks": [
+      {
+        "check_id": "xr6_tier1_repository",
+        "action": "REUSE",
+        "reason": "repair is unrelated and fingerprint facts remain valid"
+      },
+      {
+        "check_id": "xr6_native_smoke",
+        "action": "INVALIDATE",
+        "reason": "repair changes a check dependency"
+      },
+      {
+        "check_id": "xr6_native_feature",
+        "action": "INVALIDATE",
+        "reason": "repair changes a check dependency"
+      },
+      {
+        "check_id": "xr6_native_security",
+        "action": "INVALIDATE",
+        "reason": "repair changes a check dependency"
+      },
+      {
+        "check_id": "xr6_audit_fault_pre",
+        "action": "INVALIDATE",
+        "reason": "repair changes a check dependency"
+      },
+      {
+        "check_id": "xr6_audit_fault_post",
+        "action": "INVALIDATE",
+        "reason": "repair changes a check dependency"
+      },
+      {
+        "check_id": "xr6_audit_bounds_cancellation",
+        "action": "INVALIDATE",
+        "reason": "repair changes a check dependency"
+      },
+      {
+        "check_id": "final_confidence_gate",
+        "action": "INVALIDATE",
+        "reason": "repair changes a check dependency"
+      }
+    ]
+  },
+  "checkpoint_verifications": [
+    {
+      "check_id": "xr6_tier1_repository",
+      "source_status": "PASS_CURRENT",
+      "fingerprint_comparison": {
+        "result": "REUSE",
+        "reference": "461c84930d288f1e453982759cf1c87f2a4bca21296a8b11b2b1e34c57faa7fd",
+        "current": "461c84930d288f1e453982759cf1c87f2a4bca21296a8b11b2b1e34c57faa7fd"
+      },
+      "evidence_files_verified": 8,
+      "helpers_verified": 2
+    },
+    {
+      "check_id": "xr6_native_smoke",
+      "source_status": "PASS_CURRENT",
+      "fingerprint_comparison": {
+        "result": "REUSE",
+        "reference": "95a7b166c10ed8a4bf012696ad7bc43d2cabc68d22bf22c398394adef57e44c5",
+        "current": "95a7b166c10ed8a4bf012696ad7bc43d2cabc68d22bf22c398394adef57e44c5"
+      },
+      "evidence_files_verified": 20,
+      "helpers_verified": 4
+    },
+    {
+      "check_id": "xr6_native_feature",
+      "source_status": "PASS_CURRENT",
+      "fingerprint_comparison": {
+        "result": "REUSE",
+        "reference": "ec85cb8f71d52f8e3f61c023d913d4caa834e7c6a07a3a0fefad8f68817bcb07",
+        "current": "ec85cb8f71d52f8e3f61c023d913d4caa834e7c6a07a3a0fefad8f68817bcb07"
+      },
+      "evidence_files_verified": 109,
+      "helpers_verified": 4
+    },
+    {
+      "check_id": "xr6_native_security",
+      "source_status": "PASS_CURRENT",
+      "fingerprint_comparison": {
+        "result": "REUSE",
+        "reference": "ab7b751b46ab9377bc588303e00d867ef0549f6096ad0975b96c08135323a950",
+        "current": "ab7b751b46ab9377bc588303e00d867ef0549f6096ad0975b96c08135323a950"
+      },
+      "evidence_files_verified": 74,
+      "helpers_verified": 4
+    },
+    {
+      "check_id": "xr6_audit_fault_pre",
+      "source_status": "PASS_CURRENT",
+      "fingerprint_comparison": {
+        "result": "REUSE",
+        "reference": "e2d03ce587417e9a79cba7ff7b8746267f20a6e83c6d6c4d8a79398b7e36e712",
+        "current": "e2d03ce587417e9a79cba7ff7b8746267f20a6e83c6d6c4d8a79398b7e36e712"
+      },
+      "evidence_files_verified": 54,
+      "helpers_verified": 6
+    },
+    {
+      "check_id": "xr6_audit_fault_post",
+      "source_status": "PASS_CURRENT",
+      "fingerprint_comparison": {
+        "result": "REUSE",
+        "reference": "0f065c358d964de4f9cb3cd0d420e640ffe86803b0cbf314e76a3262b69273d2",
+        "current": "0f065c358d964de4f9cb3cd0d420e640ffe86803b0cbf314e76a3262b69273d2"
+      },
+      "evidence_files_verified": 36,
+      "helpers_verified": 4
+    },
+    {
+      "check_id": "xr6_audit_bounds_cancellation",
+      "source_status": "PASS_CURRENT",
+      "fingerprint_comparison": {
+        "result": "REUSE",
+        "reference": "dabbd7d5184b781c7a42ae1ba996cb39c2b3752730f070835aa088774a35399e",
+        "current": "dabbd7d5184b781c7a42ae1ba996cb39c2b3752730f070835aa088774a35399e"
+      },
+      "evidence_files_verified": 117,
+      "helpers_verified": 5
+    },
+    {
+      "check_id": "final_confidence_gate",
+      "source_status": "PASS_CURRENT",
+      "fingerprint_comparison": {
+        "result": "REUSE",
+        "reference": "eb1eb7d05a9d872349062b0a9af50a601361f15e6e1d53bdbe155c0a36245e56",
+        "current": "eb1eb7d05a9d872349062b0a9af50a601361f15e6e1d53bdbe155c0a36245e56"
+      },
+      "evidence_files_verified": 31,
+      "helpers_verified": 4
+    }
+  ],
+  "production_changed": [],
+  "test_changed_paths": [
+    "docs/qa/evidence/TASK-0031/qa_cycle_4/compatibility_client.mjs",
+    "docs/qa/evidence/TASK-0031/qa_cycle_4/compatibility_contract.mjs",
+    "docs/qa/evidence/TASK-0031/qa_cycle_4/contract_preflight.mjs"
+  ],
+  "runtime_comparison": "runtime_comparison_initial.json",
+  "runtime_dependency_uncertainty": "Raw native profile mismatch is exactly viewport.ready/shader_count; no exclusions approved. Tier1 recorded command paths/version, but no own before/after binary snapshots; earliest native snapshot is subsequent corroboration, not retroactive proof."
+}

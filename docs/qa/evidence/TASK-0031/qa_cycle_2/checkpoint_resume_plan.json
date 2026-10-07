@@ -1,0 +1,18 @@
+{
+  "harness_plan": [
+    "xr6_audit_fault_pre",
+    "xr6_native_security",
+    "final_confidence_gate",
+    "xr6_audit_bounds_cancellation",
+    "xr6_audit_fault_post"
+  ],
+  "task_required_order": [
+    "xr6_audit_fault_pre",
+    "xr6_native_security",
+    "xr6_audit_bounds_cancellation",
+    "xr6_audit_fault_post",
+    "final_confidence_gate"
+  ],
+  "reason": "Preserve harness failure/invalidated/incomplete priority, placing the mandatory final confidence last as required by QA_PROTOCOL; no global harness change",
+  "status": "Plan only; Root must classify/admit next cycle."
+}

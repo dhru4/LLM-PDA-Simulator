@@ -1,0 +1,122 @@
+{
+  "passed": true,
+  "verification_only_no_tests_executed": true,
+  "task_state": "HUMAN_REVIEW_REQUIRED",
+  "qa_verdict": "FAIL",
+  "repair_cycles": "3/3",
+  "source_files_verified": 21,
+  "historical_snapshot_entries_verified": 644,
+  "frozen_obligations_unchanged": 99,
+  "checkpoints": [
+    {
+      "checkpoint": "phase_checkpoint_final.json",
+      "sha256": "f01373014d7699aca806e706ad1877fb4e8e76bf4578a0ae69d985fd0d8fc5fa",
+      "overall_verdict": "PASS",
+      "checks": [
+        {
+          "id": "xr6_tier1_repository",
+          "status": "PASS_CURRENT",
+          "valid": true
+        },
+        {
+          "id": "xr6_native_smoke",
+          "status": "PASS_CURRENT",
+          "valid": true
+        },
+        {
+          "id": "xr6_native_feature",
+          "status": "PASS_CURRENT",
+          "valid": true
+        },
+        {
+          "id": "xr6_native_security",
+          "status": "PASS_CURRENT",
+          "valid": true
+        },
+        {
+          "id": "xr6_audit_fault_pre",
+          "status": "PASS_CURRENT",
+          "valid": true
+        },
+        {
+          "id": "xr6_audit_fault_post",
+          "status": "PASS_CURRENT",
+          "valid": true
+        },
+        {
+          "id": "xr6_audit_bounds_cancellation",
+          "status": "PASS_CURRENT",
+          "valid": true
+        },
+        {
+          "id": "final_confidence_gate",
+          "status": "PASS_CURRENT",
+          "valid": true
+        }
+      ],
+      "evidence_files_verified": 449,
+      "helpers_verified": 24,
+      "references_verified": 208
+    },
+    {
+      "checkpoint": "phase_checkpoint_final_compatibility.json",
+      "sha256": "6f0b5000c331dadfc8ebe77b4042025532f09b062fd20348e833563c7a562e4c",
+      "overall_verdict": "FAIL",
+      "checks": [
+        {
+          "id": "xr6_tier1_repository",
+          "status": "PASS_CURRENT",
+          "valid": true
+        },
+        {
+          "id": "xr6_native_smoke",
+          "status": "PASS_CURRENT",
+          "valid": true
+        },
+        {
+          "id": "xr6_native_feature",
+          "status": "FAIL",
+          "valid": false
+        },
+        {
+          "id": "xr6_native_security",
+          "status": "PASS_CURRENT",
+          "valid": true
+        },
+        {
+          "id": "xr6_audit_fault_pre",
+          "status": "PASS_CURRENT",
+          "valid": true
+        },
+        {
+          "id": "xr6_audit_fault_post",
+          "status": "PASS_CURRENT",
+          "valid": true
+        },
+        {
+          "id": "xr6_audit_bounds_cancellation",
+          "status": "PASS_CURRENT",
+          "valid": true
+        },
+        {
+          "id": "final_confidence_gate",
+          "status": "PASS_CURRENT",
+          "valid": true
+        }
+      ],
+      "evidence_files_verified": 467,
+      "helpers_verified": 27,
+      "references_verified": 211
+    }
+  ],
+  "required_not_executed": [
+    "native_v1_client_schema_assertion_corrected",
+    "native_v1_public_disable_cleanup_assertion",
+    "native_v2_default_startup_zero_audit_writer_and_claim",
+    "native_v2_production_verified_tls_status",
+    "native_v2_clean_shutdown",
+    "native_explicit_v3_restore_and_live_status_safe_rejection",
+    "native_restored_v3_clean_claim_release"
+  ],
+  "qa_cleanup_record": "PASS"
+}

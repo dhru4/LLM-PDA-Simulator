@@ -78,6 +78,8 @@ class Bundle:
 class Host:
     def __init__(self, accessor, *, protocol_version=1):
         self.protocol_version = profile(protocol_version)
+        self.audit_ready = False
+        self.audit_failed = False
         self.participant_observation = participant.Observation()
         self.accessor = accessor
         self.service = self.stage = None
@@ -102,7 +104,7 @@ class Host:
             raise ProtocolError()
         if len({x.id for x in approved_catalog}) != len(approved_catalog):
             raise ProtocolError()
-        if self.protocol_version == 2:
+        if self.protocol_version >= 2:
             participant.validate_catalog(approved_catalog)
         self.service, self.stage = service, stage
         self.catalog = tuple(approved_catalog)
@@ -135,7 +137,7 @@ class Host:
                     token(status.runtime_mode), service.warning_execution_mode, bool(service.is_applied))
         observation = (boundary, state, status.plan_digest, preparation.get("status"),
                        preparation.get("generation"), artifact_key)
-        if self.protocol_version == 2:
+        if self.protocol_version >= 2:
             self.participant_observation = participant.capture(
                 service, state, self.selected, context, sources, preparation, artifact,
                 source_digest == self.selection_sources, context_digest == self.selection_context, permissions)
@@ -176,7 +178,7 @@ class Host:
             self.snapshot = dict(host_revision=self.revision, state=state_label(status.state),
                                  epoch=status.epoch, selected_id=self.selected.id if self.selected else None,
                                  ready=(participant.project(self.participant_observation, connected=True, permissions=permissions)["ready"]
-                                        if self.protocol_version == 2 else self._ready(status, preparation, artifact, sd, cd)))
+                                        if self.protocol_version >= 2 else self._ready(status, preparation, artifact, sd, cd)))
             return rotate
         except Exception:
             rotate = self.observation is not None
@@ -188,11 +190,16 @@ class Host:
             self.snapshot = self._unavailable()
             return rotate
 
-    def execute(self, message, *, session_valid=False, session_permissions=frozenset()):
+    def execute(self, message, *, session_valid=False, session_permissions=frozenset(), audit_permitted=False):
         """Caller must observe immediately before this method on the Kit thread."""
         if message.version != self.protocol_version:
             raise ProtocolError()
-        if self.protocol_version == 2:
+        if self.protocol_version == 3:
+            if message.type in {"START", "RESET", "ABORT", "select"} and self.audit_failed:
+                raise ProtocolError("audit_failed")
+            if message.type in {"START", "RESET", "ABORT"} and (not self.audit_ready or not audit_permitted):
+                raise ProtocolError("audit_unavailable")
+        if self.protocol_version >= 2:
             return self._execute_participant(message, session_valid, session_permissions)
         kind = message.type
         if self.snapshot["state"] == "UNAVAILABLE":
@@ -251,8 +258,12 @@ class Host:
         return dict(self.snapshot)
 
     def participant_status(self, session_valid, session_permissions):
-        return participant.project(self.participant_observation, connected=session_valid,
+        view = participant.project(self.participant_observation, connected=session_valid,
                                    permissions=session_permissions)
+        if self.protocol_version == 3 and (not self.audit_ready or self.audit_failed):
+            view["startAllowed"] = view["resetAllowed"] = False
+            if view["connected"]: view["reason"] = "not_ready"
+        return view
 
     def _participant_result(self, kind, session_valid, session_permissions):
         return dict(outcome=OUTCOMES[kind], host_revision=self.revision,

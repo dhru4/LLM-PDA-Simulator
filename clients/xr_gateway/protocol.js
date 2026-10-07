@@ -8,13 +8,16 @@ const grant = /^[A-Za-z0-9_-]{43}$/;
 const states = new Set(['UNAVAILABLE','EMPTY','LOADED','VALIDATED','PREFLIGHTED','RESOLVED','ARMED','RUNNING','FINALIZED','ABORTED','FAULTED']);
 const codes = new Set(['invalid','unauthorized','unavailable','expired','replay','busy','limit','stale','not_ready','rejected','internal']);
 const v2Codes = new Set([...codes,'unknown_selection','invalid_state','load_failed']);
+const v3Codes = new Set([...v2Codes,'cancelled','audit_unavailable','audit_failed']);
+const lifecycleCommands = ['START','RESET','ABORT'];
+const resultingStates = new Set(['IDLE','READY','RUNNING','COMPLETED','ABORTED','FAULTED','UNAVAILABLE']);
 const reasons = new Set(['none','unavailable','no_selection','invalid_state','not_prepared','stale','not_ready','unauthorized']);
 const flags = ['connected','scenarioLoaded','ready','running','completed','aborted','startAllowed','resetAllowed'];
 const bytes = value => new TextEncoder().encode(value).length;
 const integer = (x, low = 0, high = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(x) && x >= low && x <= high;
 function require(ok) { if (!ok) throw new Error('invalid'); }
 function match(re, value) { return typeof value === 'string' && re.exec(value)?.[0] === value; }
-export function profile(version) { require(Number.isInteger(version) && [1,2].includes(version)); return version; }
+export function profile(version) { require(Number.isInteger(version) && [1,2,3].includes(version)); return version; }
 export function subprotocol(version = 1) { return `llmpda.xr.control.v${profile(version)}`; }
 function exact(value, keys) {
   require(value !== null && typeof value === 'object' && !Array.isArray(value));
@@ -90,12 +93,12 @@ export function safeText(value, maximum = 80) {
   require(!/[\p{Cc}\p{Cf}\p{Cs}/\\<>]/u.test(value) && !value.includes('://') && !obviousUri && !/^[A-Za-z]:/.test(value));
 }
 
-function v2Response(kind,p) {
+function v2Response(kind,p,version=2) {
   if (kind === 'error') {
-    exact(p,['code','host_revision','status']); require(v2Codes.has(p.code)); safeStatus(p.status);
+    exact(p,['code','host_revision','status']); require((version===3?v3Codes:v2Codes).has(p.code)); safeStatus(p.status);
   } else if (Object.hasOwn(p,'commands')) {
     exact(p,['version','commands','host_revision']);
-    require(p.version === 2 && Array.isArray(p.commands) && p.commands.length <= 6 && new Set(p.commands).size === p.commands.length && p.commands.every(x => COMMANDS.includes(x)));
+    require(p.version === version && Array.isArray(p.commands) && p.commands.length <= 6 && new Set(p.commands).size === p.commands.length && p.commands.every(x => COMMANDS.includes(x)));
   } else if (Object.hasOwn(p,'entries')) {
     exact(p,['entries','next_cursor','host_revision']);
     require(Array.isArray(p.entries) && p.entries.length <= 2 && (p.next_cursor === null || integer(p.next_cursor,0,63)));
@@ -104,9 +107,14 @@ function v2Response(kind,p) {
       require(match(id,entry.id)); safeText(entry.label);
       if (Object.hasOwn(entry,'description')) safeText(entry.description,160);
     }
+  } else if (version===3 && Object.hasOwn(p,'command')) {
+    exact(p,['command','accepted','resulting_state','reason','audit','host_revision','status']);
+    require(lifecycleCommands.includes(p.command) && typeof p.accepted==='boolean' && resultingStates.has(p.resulting_state) && ['durable','failed'].includes(p.audit));
+    require(p.accepted ? p.reason===(p.audit==='durable'?'none':'audit_failed') : v3Codes.has(p.reason));
+    safeStatus(p.status);
   } else {
     exact(p,['outcome','host_revision','status']);
-    require(Object.values(OUTCOMES).includes(p.outcome)); safeStatus(p.status);
+    require((version===3?['status','selected']:Object.values(OUTCOMES)).includes(p.outcome)); safeStatus(p.status);
   }
   require(integer(p.host_revision));
 }
@@ -126,7 +134,7 @@ export function validate(raw, server = false, version = 1) {
   } else require(!Object.hasOwn(m, 'timestamp'));
   if (server) {
     require(['result','error'].includes(m.type));
-    if (version === 2) { v2Response(m.type,p); }
+    if (version >= 2) { v2Response(m.type,p,version); }
     else if (m.type === 'error') {
       exact(p,['code','host_revision','state']); require(codes.has(p.code) && states.has(p.state));
     } else if (Object.hasOwn(p,'commands')) {

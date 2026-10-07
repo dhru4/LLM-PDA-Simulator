@@ -1,0 +1,623 @@
+{
+  "runtime": "v24.19.0",
+  "verifiedTLS": true,
+  "mode": "post",
+  "rows": [
+    {
+      "name": "hello",
+      "value": {
+        "version": 3,
+        "commands": [
+          "ABORT",
+          "RESET",
+          "START",
+          "catalog",
+          "select",
+          "status"
+        ],
+        "host_revision": 1
+      },
+      "time": 1791407764837
+    },
+    {
+      "name": "prepare",
+      "value": {
+        "pass": true,
+        "result": {
+          "sequence": 1
+        }
+      },
+      "time": 1791407765160
+    },
+    {
+      "name": "fault_receipt",
+      "value": {
+        "command": "START",
+        "accepted": true,
+        "resulting_state": "RUNNING",
+        "reason": "audit_failed",
+        "audit": "failed",
+        "host_revision": 6,
+        "status": {
+          "ready": false,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "connected": true,
+          "completed": false,
+          "resetAllowed": false,
+          "running": true,
+          "aborted": false,
+          "selected_id": "demo",
+          "reason": "not_ready"
+        }
+      },
+      "time": 1791407765473
+    },
+    {
+      "name": "fault_truth",
+      "value": {
+        "pass": true,
+        "result": {
+          "sequence": 2,
+          "audit": {
+            "ready": false,
+            "failed": true,
+            "closing": false,
+            "writer_alive": false,
+            "pending_tickets": 1,
+            "journal_id": "f3dc25bcf3774f54ab827299c9f1e921",
+            "attempts": 1,
+            "bytes": 589,
+            "capacity": true
+          }
+        }
+      },
+      "time": 1791407765997
+    },
+    {
+      "name": "hello",
+      "value": {
+        "version": 3,
+        "commands": [
+          "ABORT",
+          "RESET",
+          "START",
+          "catalog",
+          "select",
+          "status"
+        ],
+        "host_revision": 6
+      },
+      "time": 1791407766282
+    },
+    {
+      "name": "latched_status",
+      "value": {
+        "outcome": "status",
+        "host_revision": 6,
+        "status": {
+          "ready": false,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "connected": true,
+          "completed": false,
+          "resetAllowed": false,
+          "running": true,
+          "aborted": false,
+          "selected_id": "demo",
+          "reason": "not_ready"
+        }
+      },
+      "time": 1791407766519
+    },
+    {
+      "name": "blocked_request",
+      "value": {
+        "kind": "select",
+        "error": "unavailable",
+        "connection": 2,
+        "request_id": "980e8599e310c1ad12cd8d8a713b51fc",
+        "close": {
+          "connection": 2,
+          "event": "close",
+          "code": 1006,
+          "reason_bytes": 0,
+          "time": 1791407766621
+        }
+      },
+      "time": 1791407766622
+    },
+    {
+      "name": "latch_unchanged",
+      "value": {
+        "pass": true,
+        "result": {}
+      },
+      "time": 1791407766802
+    },
+    {
+      "name": "hello",
+      "value": {
+        "version": 3,
+        "commands": [
+          "ABORT",
+          "RESET",
+          "START",
+          "catalog",
+          "select",
+          "status"
+        ],
+        "host_revision": 6
+      },
+      "time": 1791407767088
+    },
+    {
+      "name": "latched_status",
+      "value": {
+        "outcome": "status",
+        "host_revision": 6,
+        "status": {
+          "ready": false,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "connected": true,
+          "completed": false,
+          "resetAllowed": false,
+          "running": true,
+          "aborted": false,
+          "selected_id": "demo",
+          "reason": "not_ready"
+        }
+      },
+      "time": 1791407767323
+    },
+    {
+      "name": "blocked_request",
+      "value": {
+        "kind": "START",
+        "error": "unavailable",
+        "connection": 3,
+        "request_id": "4fe97951e7c8f9b4233d39affb227644",
+        "close": {
+          "connection": 3,
+          "event": "close",
+          "code": 1006,
+          "reason_bytes": 0,
+          "time": 1791407767339
+        }
+      },
+      "time": 1791407767339
+    },
+    {
+      "name": "latch_unchanged",
+      "value": {
+        "pass": true,
+        "result": {}
+      },
+      "time": 1791407767497
+    },
+    {
+      "name": "stage_replace",
+      "value": {
+        "pass": true,
+        "result": {
+          "new_sequence": 0
+        }
+      },
+      "time": 1791407768576
+    },
+    {
+      "name": "hello",
+      "value": {
+        "version": 3,
+        "commands": [
+          "ABORT",
+          "RESET",
+          "START",
+          "catalog",
+          "select",
+          "status"
+        ],
+        "host_revision": 9
+      },
+      "time": 1791407768855
+    },
+    {
+      "name": "latched_status",
+      "value": {
+        "outcome": "status",
+        "host_revision": 9,
+        "status": {
+          "ready": false,
+          "scenarioLoaded": false,
+          "startAllowed": false,
+          "connected": true,
+          "completed": false,
+          "resetAllowed": false,
+          "running": false,
+          "aborted": false,
+          "selected_id": null,
+          "reason": "not_ready"
+        }
+      },
+      "time": 1791407769080
+    },
+    {
+      "name": "blocked_request",
+      "value": {
+        "kind": "select",
+        "error": "unavailable",
+        "connection": 4,
+        "request_id": "539dc93d232a4be8d65bb0e62834d825",
+        "close": {
+          "connection": 4,
+          "event": "close",
+          "code": 1006,
+          "reason_bytes": 0,
+          "time": 1791407769188
+        }
+      },
+      "time": 1791407769188
+    },
+    {
+      "name": "replacement_unchanged",
+      "value": {
+        "pass": true,
+        "result": {}
+      },
+      "time": 1791407769255
+    },
+    {
+      "name": "hello",
+      "value": {
+        "version": 3,
+        "commands": [
+          "ABORT",
+          "RESET",
+          "START",
+          "catalog",
+          "select",
+          "status"
+        ],
+        "host_revision": 9
+      },
+      "time": 1791407769538
+    },
+    {
+      "name": "latched_status",
+      "value": {
+        "outcome": "status",
+        "host_revision": 9,
+        "status": {
+          "ready": false,
+          "scenarioLoaded": false,
+          "startAllowed": false,
+          "connected": true,
+          "completed": false,
+          "resetAllowed": false,
+          "running": false,
+          "aborted": false,
+          "selected_id": null,
+          "reason": "not_ready"
+        }
+      },
+      "time": 1791407769775
+    },
+    {
+      "name": "blocked_request",
+      "value": {
+        "kind": "START",
+        "error": "unavailable",
+        "connection": 5,
+        "request_id": "41b3c2c15614478608dff1a739fdb564",
+        "close": {
+          "connection": 5,
+          "event": "close",
+          "code": 1006,
+          "reason_bytes": 0,
+          "time": 1791407769781
+        }
+      },
+      "time": 1791407769786
+    },
+    {
+      "name": "replacement_unchanged",
+      "value": {
+        "pass": true,
+        "result": {}
+      },
+      "time": 1791407769873
+    },
+    {
+      "name": "PASS",
+      "value": true,
+      "time": 1791407769874
+    }
+  ],
+  "transport": [
+    {
+      "connection": 1,
+      "event": "send",
+      "type": "hello",
+      "request_id": "ccc583cd11445994ec255a83db3c7e31",
+      "time": 1791407764832
+    },
+    {
+      "connection": 1,
+      "event": "message",
+      "type": "result",
+      "request_id": "ccc583cd11445994ec255a83db3c7e31",
+      "code": null,
+      "command": null,
+      "bytes": 269,
+      "time": 1791407764836
+    },
+    {
+      "connection": 1,
+      "event": "send",
+      "type": "status",
+      "request_id": "296f5695cbadb4676f397cf521c8d18d",
+      "time": 1791407764975
+    },
+    {
+      "connection": 1,
+      "event": "message",
+      "type": "result",
+      "request_id": "296f5695cbadb4676f397cf521c8d18d",
+      "code": null,
+      "command": null,
+      "bytes": 412,
+      "time": 1791407765077
+    },
+    {
+      "connection": 1,
+      "event": "send",
+      "type": "select",
+      "request_id": "cd4463fd2c17186f048705fcd76cbf29",
+      "time": 1791407765078
+    },
+    {
+      "connection": 1,
+      "event": "message",
+      "type": "result",
+      "request_id": "cd4463fd2c17186f048705fcd76cbf29",
+      "code": null,
+      "command": null,
+      "bytes": 404,
+      "time": 1791407765094
+    },
+    {
+      "connection": 1,
+      "event": "send",
+      "type": "status",
+      "request_id": "aa4c450683bd631bd99c4ea38ae82392",
+      "time": 1791407765160
+    },
+    {
+      "connection": 1,
+      "event": "message",
+      "type": "result",
+      "request_id": "aa4c450683bd631bd99c4ea38ae82392",
+      "code": null,
+      "command": null,
+      "bytes": 401,
+      "time": 1791407765264
+    },
+    {
+      "connection": 1,
+      "event": "send",
+      "type": "START",
+      "request_id": "2b8ceb2a1533d8bf8578f7c4a5563449",
+      "time": 1791407765264
+    },
+    {
+      "connection": 1,
+      "event": "message",
+      "type": "result",
+      "request_id": "2b8ceb2a1533d8bf8578f7c4a5563449",
+      "code": null,
+      "command": "START",
+      "bytes": 492,
+      "time": 1791407765472
+    },
+    {
+      "connection": 1,
+      "event": "close",
+      "code": 1006,
+      "reason_bytes": 0,
+      "time": 1791407765474
+    },
+    {
+      "connection": 2,
+      "event": "send",
+      "type": "hello",
+      "request_id": "9eecb4abeee56a7a177261de56129e7a",
+      "time": 1791407766274
+    },
+    {
+      "connection": 2,
+      "event": "message",
+      "type": "result",
+      "request_id": "9eecb4abeee56a7a177261de56129e7a",
+      "code": null,
+      "command": null,
+      "bytes": 269,
+      "time": 1791407766276
+    },
+    {
+      "connection": 2,
+      "event": "send",
+      "type": "status",
+      "request_id": "4e83a6b32716164f86c2768842af1fc8",
+      "time": 1791407766414
+    },
+    {
+      "connection": 2,
+      "event": "message",
+      "type": "result",
+      "request_id": "4e83a6b32716164f86c2768842af1fc8",
+      "code": null,
+      "command": null,
+      "bytes": 408,
+      "time": 1791407766519
+    },
+    {
+      "connection": 2,
+      "event": "send",
+      "type": "select",
+      "request_id": "980e8599e310c1ad12cd8d8a713b51fc",
+      "time": 1791407766519
+    },
+    {
+      "connection": 2,
+      "event": "close",
+      "code": 1006,
+      "reason_bytes": 0,
+      "time": 1791407766621
+    },
+    {
+      "connection": 3,
+      "event": "send",
+      "type": "hello",
+      "request_id": "f597f370fda662a65bac58f0e42d5746",
+      "time": 1791407767082
+    },
+    {
+      "connection": 3,
+      "event": "message",
+      "type": "result",
+      "request_id": "f597f370fda662a65bac58f0e42d5746",
+      "code": null,
+      "command": null,
+      "bytes": 269,
+      "time": 1791407767083
+    },
+    {
+      "connection": 3,
+      "event": "send",
+      "type": "status",
+      "request_id": "4eefae5fe6e015b5743bec5cbfb7f7b3",
+      "time": 1791407767220
+    },
+    {
+      "connection": 3,
+      "event": "message",
+      "type": "result",
+      "request_id": "4eefae5fe6e015b5743bec5cbfb7f7b3",
+      "code": null,
+      "command": null,
+      "bytes": 408,
+      "time": 1791407767322
+    },
+    {
+      "connection": 3,
+      "event": "send",
+      "type": "START",
+      "request_id": "4fe97951e7c8f9b4233d39affb227644",
+      "time": 1791407767323
+    },
+    {
+      "connection": 3,
+      "event": "close",
+      "code": 1006,
+      "reason_bytes": 0,
+      "time": 1791407767339
+    },
+    {
+      "connection": 4,
+      "event": "send",
+      "type": "hello",
+      "request_id": "9460d5ced650f64eb3803b4c570b5ab9",
+      "time": 1791407768849
+    },
+    {
+      "connection": 4,
+      "event": "message",
+      "type": "result",
+      "request_id": "9460d5ced650f64eb3803b4c570b5ab9",
+      "code": null,
+      "command": null,
+      "bytes": 269,
+      "time": 1791407768850
+    },
+    {
+      "connection": 4,
+      "event": "send",
+      "type": "status",
+      "request_id": "aa7c727e8b68ff8ae4d6b61cda8b1bd6",
+      "time": 1791407768978
+    },
+    {
+      "connection": 4,
+      "event": "message",
+      "type": "result",
+      "request_id": "aa7c727e8b68ff8ae4d6b61cda8b1bd6",
+      "code": null,
+      "command": null,
+      "bytes": 408,
+      "time": 1791407769080
+    },
+    {
+      "connection": 4,
+      "event": "send",
+      "type": "select",
+      "request_id": "539dc93d232a4be8d65bb0e62834d825",
+      "time": 1791407769081
+    },
+    {
+      "connection": 4,
+      "event": "close",
+      "code": 1006,
+      "reason_bytes": 0,
+      "time": 1791407769188
+    },
+    {
+      "connection": 5,
+      "event": "send",
+      "type": "hello",
+      "request_id": "fc0590fb3077e7ab75a16b5ebf09b542",
+      "time": 1791407769532
+    },
+    {
+      "connection": 5,
+      "event": "message",
+      "type": "result",
+      "request_id": "fc0590fb3077e7ab75a16b5ebf09b542",
+      "code": null,
+      "command": null,
+      "bytes": 269,
+      "time": 1791407769533
+    },
+    {
+      "connection": 5,
+      "event": "send",
+      "type": "status",
+      "request_id": "38b1da7192a119a2330e544de2b825d2",
+      "time": 1791407769673
+    },
+    {
+      "connection": 5,
+      "event": "message",
+      "type": "result",
+      "request_id": "38b1da7192a119a2330e544de2b825d2",
+      "code": null,
+      "command": null,
+      "bytes": 408,
+      "time": 1791407769774
+    },
+    {
+      "connection": 5,
+      "event": "send",
+      "type": "START",
+      "request_id": "41b3c2c15614478608dff1a739fdb564",
+      "time": 1791407769775
+    },
+    {
+      "connection": 5,
+      "event": "close",
+      "code": 1006,
+      "reason_bytes": 0,
+      "time": 1791407769781
+    }
+  ]
+}

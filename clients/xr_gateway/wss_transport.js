@@ -66,13 +66,17 @@ export class WssTransport {
           } else if (message.type === 'result') {
             const hasEntries = Object.hasOwn(message.payload,'entries');
             if (Object.hasOwn(message.payload,'commands') || hasEntries !== (item.type === 'catalog')) throw new Error('invalid');
-            if (this.protocolVersion === 2 && item.type !== 'catalog' && message.payload.outcome !== OUTCOMES[item.type]) throw new Error('invalid');
+            if (this.protocolVersion === 3 && ['START','RESET','ABORT'].includes(item.type)) {
+              if (message.payload.command !== item.type) throw new Error('invalid');
+            } else if (this.protocolVersion >= 2 && item.type !== 'catalog' && message.payload.outcome !== OUTCOMES[item.type]) throw new Error('invalid');
           }
           this.hostSequence = message.sequence; this.hostRevision = message.payload.host_revision;
           this.pending.delete(message.request_id); clearTimeout(item.timer);
           this._received(message);
           if (message.type === 'error') item.reject(new Error(message.payload.code)); else item.resolve(message.payload);
-          if (message.type === 'result' && ['RESET','ABORT'].includes(item.type)) this._disconnect();
+          if (message.type === 'result' && (this.protocolVersion === 3
+              ? (message.payload.audit === 'failed' || (message.payload.accepted === true && ['RESET','ABORT'].includes(item.type)))
+              : ['RESET','ABORT'].includes(item.type))) this._disconnect();
         } catch { this._disconnect('invalid'); }
       };
       socket.onerror = socket.onclose = () => {

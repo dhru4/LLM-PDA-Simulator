@@ -68,6 +68,12 @@ class PreflightReport:
 class StudyService:
     """Authoritative F2 control facade without GUI or Kit types in its API."""
 
+    @staticmethod
+    def open_xr_command_audit():
+        """Public logging factory; needs no runtime, manager or participant context."""
+        from .experiment_logger import ExperimentLogger
+        return ExperimentLogger.open_xr_command_audit()
+
     SCHEMA: ClassVar[str] = "llm_pda_study_service_v1"
     VERSION: ClassVar[int] = 1
 
