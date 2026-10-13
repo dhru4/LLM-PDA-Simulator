@@ -1,0 +1,66 @@
+--- before/clients/xr_participant/app.js
++++ after/clients/xr_participant/app.js
+@@ -4,7 +4,7 @@
+ import {XRView} from './media.js';
+ 
+ export class ParticipantApp {
+-  constructor({client,interaction,view,render=()=>{},setTimer=setInterval,clearTimer=clearInterval}){
++  constructor({client,interaction,view,render=()=>{},setTimer=globalThis.setInterval.bind(globalThis),clearTimer=globalThis.clearInterval.bind(globalThis)}){
+     Object.assign(this,{client,interaction,view,render,setTimer,clearTimer});
+     this.entries=[];this.cursor=0;this.next=null;this.modal=null;this.busy=false;this.feedback='';this.timer=null;this.generation=0;this.closed=false;this.revision=null;
+     client.onStatus=()=>{if(this.revision!==client.hostRevision){this.interaction.cancel();this.revision=client.hostRevision;if(this.modal){this.modal=null;this.feedback=COPY.stale_selection;}}if(!this.busy&&!this.closed&&client.status&&!client.status.connected){this.feedback=COPY.disconnected;this.stopPolling();}this.paint();};
+--- before/clients/xr_participant/tests/app.test.mjs
++++ after/clients/xr_participant/tests/app.test.mjs
+@@ -13,4 +13,52 @@
+ test('reconnect_reset_and_read_budget_never_auto_start',async()=>{const {app,calls,timers}=fixture();await app.connect();await app.connect();assert.equal(timers.size,1);await app.activate('reset');await app.activate('confirm');assert.deepEqual(calls.filter(Array.isArray),[['RESET',null]]);await app.dispose();assert.equal(timers.size,0);
+  const delayed=fixture();let finish;delayed.client.connect=()=>new Promise(resolve=>{finish=resolve;});const pending=delayed.app.connect();await delayed.app.dispose();finish();await pending;assert.equal(delayed.timers.size,0);assert.deepEqual(delayed.app.entries,[]);
+  const stale=fixture();await stale.app.activate('start');stale.client.hostRevision++;stale.client.onStatus();assert.equal(stale.app.modal,null);assert.equal(stale.app.feedback,COPY.stale_selection);await stale.app.activate('confirm');assert.equal(stale.calls.filter(Array.isArray).length,0);
++
++ // The browser defaults require their global receiver; permissive injected
++ // timer arrows and Node's native timers cannot detect this contract error.
++ const nativeTimers={setInterval:globalThis.setInterval,clearInterval:globalThis.clearInterval};
++ const live=new Map(),scheduled=[],cleared=[],defaults=fixture();let defaultApp;
++ try{
++  globalThis.setInterval=function(callback,delay){
++   assert.equal(this,globalThis,'default setInterval receiver');
++   const token={};live.set(token,callback);scheduled.push({token,callback,delay});return token;
++  };
++  globalThis.clearInterval=function(token){
++   assert.equal(this,globalThis,'default clearInterval receiver');
++   assert.ok(live.delete(token),'clear the exact live timer token');cleared.push(token);
++  };
++  defaultApp=new ParticipantApp({client:defaults.client,interaction:defaults.app.interaction,view:defaults.app.view});
++  await defaultApp.connect();
++  assert.equal(defaultApp.feedback,'','default-timer Connect must succeed');
++  assert.deepEqual(defaultApp.entries,[{id:'demo',label:'Demo'}]);
++  assert.equal(scheduled.length,1);assert.equal(scheduled[0].delay,1000);
++  assert.equal(typeof scheduled[0].callback,'function');
++  assert.equal(defaultApp.timer,scheduled[0].token);assert.equal(live.size,1);
++  await defaultApp.connect();
++  assert.equal(defaultApp.feedback,'');assert.equal(scheduled.length,2);
++  assert.deepEqual(cleared,[scheduled[0].token]);assert.equal(live.size,1);
++  assert.equal(defaultApp.timer,scheduled[1].token);assert.equal(scheduled[1].delay,1000);
++  scheduled[1].callback();await Promise.resolve();
++  assert.equal(defaults.calls.filter(call=>call==='status').length,1);
++  assert.equal(defaults.calls.filter(Array.isArray).length,0);
++  await defaultApp.dispose();
++  assert.equal(defaultApp.timer,null);assert.equal(live.size,0);
++  assert.deepEqual(cleared,scheduled.map(item=>item.token));
++  const afterDispose=defaults.calls.slice();
++  for(const {callback} of scheduled)callback();
++  await Promise.resolve();assert.deepEqual(defaults.calls,afterDispose);
++ }finally{
++  try{if(defaultApp&&!defaultApp.closed)await defaultApp.dispose();}
++  finally{globalThis.setInterval=nativeTimers.setInterval;globalThis.clearInterval=nativeTimers.clearInterval;}
++ }
++ // Explicit injection must keep both the supplied identity and the previous
++ // ParticipantApp method-call receiver, rather than binding all functions.
++ const injected=fixture(),receivers=[],tokens=[];
++ function setTimer(callback,delay){receivers.push(this);assert.equal(typeof callback,'function');assert.equal(delay,1000);const token={};tokens.push(token);return token;}
++ function clearTimer(token){receivers.push(this);assert.equal(token,tokens.shift());}
++ const injectedApp=new ParticipantApp({client:injected.client,interaction:injected.app.interaction,view:injected.app.view,setTimer,clearTimer});
++ assert.equal(injectedApp.setTimer,setTimer);assert.equal(injectedApp.clearTimer,clearTimer);
++ await injectedApp.connect();await injectedApp.connect();await injectedApp.dispose();
++ assert.equal(injectedApp.feedback,'');assert.equal(tokens.length,0);
++ assert.equal(receivers.length,4);assert.ok(receivers.every(receiver=>receiver===injectedApp));
+ });

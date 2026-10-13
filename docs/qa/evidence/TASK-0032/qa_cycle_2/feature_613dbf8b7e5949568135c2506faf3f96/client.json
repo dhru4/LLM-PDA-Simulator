@@ -1,0 +1,1147 @@
+{
+  "runtime": "v24.19.0",
+  "tlsVerification": true,
+  "browserOrHeadset": false,
+  "checks": [
+    "v4_hello",
+    "empty_no_preseed",
+    "explicit_prepare_visual",
+    "PREPARE_durable",
+    "authoritative_ready_visual",
+    "START_durable",
+    "completed_projection_visual",
+    "RESET_durable",
+    "v4_hello",
+    "reset_no_selection",
+    "explicit_prepare_control",
+    "PREPARE_durable",
+    "authoritative_ready_control",
+    "START_durable",
+    "completed_projection_control",
+    "RESET_durable",
+    "v4_hello",
+    "reset_no_selection",
+    "explicit_prepare_control",
+    "PREPARE_durable",
+    "authoritative_ready_control",
+    "START_durable",
+    "ABORT_durable",
+    "v4_hello",
+    "abort_projection"
+  ],
+  "wire": [
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "bd0ea5533cfa73817096581069baa76f",
+      "request_id": "44561a05f2e84f96343ea56b4216f1f5",
+      "sequence": 1,
+      "payload": {
+        "version": 4,
+        "commands": [
+          "ABORT",
+          "PREPARE",
+          "RESET",
+          "START",
+          "catalog",
+          "select",
+          "status"
+        ],
+        "host_revision": 1,
+        "status": {
+          "completed": false,
+          "scenarioLoaded": false,
+          "startAllowed": false,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": false,
+          "running": false,
+          "ready": false,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": null,
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "bd0ea5533cfa73817096581069baa76f",
+      "request_id": "da351b2dec77a56c89c0ab7b96dbdeef",
+      "sequence": 2,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 1,
+        "status": {
+          "completed": false,
+          "scenarioLoaded": false,
+          "startAllowed": false,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": false,
+          "running": false,
+          "ready": false,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": null,
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "bd0ea5533cfa73817096581069baa76f",
+      "request_id": "1893d8c260e3157682dad91911025691",
+      "sequence": 3,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 1,
+        "status": {
+          "completed": false,
+          "scenarioLoaded": false,
+          "startAllowed": false,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": false,
+          "running": false,
+          "ready": false,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": null,
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "bd0ea5533cfa73817096581069baa76f",
+      "request_id": "f1264765c0a7b520051318fc3e73946a",
+      "sequence": 4,
+      "payload": {
+        "outcome": "selected",
+        "host_revision": 3,
+        "status": {
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": true,
+          "running": false,
+          "ready": false,
+          "prepareAllowed": true,
+          "preparing": false,
+          "selected_id": "visual",
+          "reason": "stale"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "bd0ea5533cfa73817096581069baa76f",
+      "request_id": "e1c1e93bda9d64be878e06319498dd24",
+      "sequence": 5,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 3,
+        "status": {
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": true,
+          "running": false,
+          "ready": false,
+          "prepareAllowed": true,
+          "preparing": false,
+          "selected_id": "visual",
+          "reason": "stale"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "bd0ea5533cfa73817096581069baa76f",
+      "request_id": "49a4a68e8a73fbc23fad69fbe8e44b2d",
+      "sequence": 6,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 3,
+        "status": {
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": true,
+          "running": false,
+          "ready": false,
+          "prepareAllowed": true,
+          "preparing": false,
+          "selected_id": "visual",
+          "reason": "stale"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "bd0ea5533cfa73817096581069baa76f",
+      "request_id": "5706a13144ab4202abe17df020df1763",
+      "sequence": 7,
+      "payload": {
+        "command": "PREPARE",
+        "accepted": true,
+        "resulting_state": "READY",
+        "reason": "none",
+        "audit": "durable",
+        "host_revision": 5,
+        "status": {
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": true,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": true,
+          "running": false,
+          "ready": true,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": "visual",
+          "reason": "none"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "bd0ea5533cfa73817096581069baa76f",
+      "request_id": "3087bcd7aac95d8a144c6ad9f79d416b",
+      "sequence": 8,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 5,
+        "status": {
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": true,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": true,
+          "running": false,
+          "ready": true,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": "visual",
+          "reason": "none"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "bd0ea5533cfa73817096581069baa76f",
+      "request_id": "2b75bd609da1a5112de179bc172ee1bc",
+      "sequence": 9,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 5,
+        "status": {
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": true,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": true,
+          "running": false,
+          "ready": true,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": "visual",
+          "reason": "none"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "bd0ea5533cfa73817096581069baa76f",
+      "request_id": "3ea674d32e9c131af6caf025f3b2f29c",
+      "sequence": 10,
+      "payload": {
+        "command": "START",
+        "accepted": true,
+        "resulting_state": "RUNNING",
+        "reason": "none",
+        "audit": "durable",
+        "host_revision": 7,
+        "status": {
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": true,
+          "running": true,
+          "ready": false,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": "visual",
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "bd0ea5533cfa73817096581069baa76f",
+      "request_id": "b964c63cdfc8d9f9db93974f688bdf1b",
+      "sequence": 11,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 10,
+        "status": {
+          "completed": true,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": true,
+          "running": false,
+          "ready": false,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": "visual",
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "bd0ea5533cfa73817096581069baa76f",
+      "request_id": "17401faba96ab17602a22f4c76e02c26",
+      "sequence": 12,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 10,
+        "status": {
+          "completed": true,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": true,
+          "running": false,
+          "ready": false,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": "visual",
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "bd0ea5533cfa73817096581069baa76f",
+      "request_id": "1dc87f69d9dcb927f0467b82d1373560",
+      "sequence": 13,
+      "payload": {
+        "command": "RESET",
+        "accepted": true,
+        "resulting_state": "READY",
+        "reason": "none",
+        "audit": "durable",
+        "host_revision": 12,
+        "status": {
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": true,
+          "running": false,
+          "ready": false,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": null,
+          "reason": "no_selection"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "bdccbce13bd9af787097b48118fbae08",
+      "request_id": "58880b2430005b9cb0aa03817b129f30",
+      "sequence": 1,
+      "payload": {
+        "version": 4,
+        "commands": [
+          "ABORT",
+          "PREPARE",
+          "RESET",
+          "START",
+          "catalog",
+          "select",
+          "status"
+        ],
+        "host_revision": 12,
+        "status": {
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": true,
+          "running": false,
+          "ready": false,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": null,
+          "reason": "no_selection"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "bdccbce13bd9af787097b48118fbae08",
+      "request_id": "fef99452a090375eb625bc5a54c957fc",
+      "sequence": 2,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 12,
+        "status": {
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": true,
+          "running": false,
+          "ready": false,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": null,
+          "reason": "no_selection"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "bdccbce13bd9af787097b48118fbae08",
+      "request_id": "7bd052c06383b3349e288ef9b06fe640",
+      "sequence": 3,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 12,
+        "status": {
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": true,
+          "running": false,
+          "ready": false,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": null,
+          "reason": "no_selection"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "bdccbce13bd9af787097b48118fbae08",
+      "request_id": "8cb9bfaeef89721b4850b06fd97f1689",
+      "sequence": 4,
+      "payload": {
+        "outcome": "selected",
+        "host_revision": 14,
+        "status": {
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": true,
+          "running": false,
+          "ready": false,
+          "prepareAllowed": true,
+          "preparing": false,
+          "selected_id": "control",
+          "reason": "stale"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "bdccbce13bd9af787097b48118fbae08",
+      "request_id": "8aacf3a4ac66c7d7db6b3b0d872bf4ef",
+      "sequence": 5,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 14,
+        "status": {
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": true,
+          "running": false,
+          "ready": false,
+          "prepareAllowed": true,
+          "preparing": false,
+          "selected_id": "control",
+          "reason": "stale"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "bdccbce13bd9af787097b48118fbae08",
+      "request_id": "8c89b626c0e1d078c6166a6c8fd57a7a",
+      "sequence": 6,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 14,
+        "status": {
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": true,
+          "running": false,
+          "ready": false,
+          "prepareAllowed": true,
+          "preparing": false,
+          "selected_id": "control",
+          "reason": "stale"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "bdccbce13bd9af787097b48118fbae08",
+      "request_id": "66ff1bff4a6d4de80889ca3556a33275",
+      "sequence": 7,
+      "payload": {
+        "command": "PREPARE",
+        "accepted": true,
+        "resulting_state": "READY",
+        "reason": "none",
+        "audit": "durable",
+        "host_revision": 16,
+        "status": {
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": true,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": true,
+          "running": false,
+          "ready": true,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": "control",
+          "reason": "none"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "bdccbce13bd9af787097b48118fbae08",
+      "request_id": "1c69d80b1e2906484aa1ac32c84922b1",
+      "sequence": 8,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 16,
+        "status": {
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": true,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": true,
+          "running": false,
+          "ready": true,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": "control",
+          "reason": "none"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "bdccbce13bd9af787097b48118fbae08",
+      "request_id": "6d0ac4302a59fad3f37411dd5a5f233a",
+      "sequence": 9,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 16,
+        "status": {
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": true,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": true,
+          "running": false,
+          "ready": true,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": "control",
+          "reason": "none"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "bdccbce13bd9af787097b48118fbae08",
+      "request_id": "f9c8024e157181da866a152b68c672a5",
+      "sequence": 10,
+      "payload": {
+        "command": "START",
+        "accepted": true,
+        "resulting_state": "RUNNING",
+        "reason": "none",
+        "audit": "durable",
+        "host_revision": 18,
+        "status": {
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": true,
+          "running": true,
+          "ready": false,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": "control",
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "bdccbce13bd9af787097b48118fbae08",
+      "request_id": "df188453767c6aa20c5cc0b1316d7731",
+      "sequence": 11,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 21,
+        "status": {
+          "completed": true,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": true,
+          "running": false,
+          "ready": false,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": "control",
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "bdccbce13bd9af787097b48118fbae08",
+      "request_id": "7f970a188a01561c357db3b24cdea5ac",
+      "sequence": 12,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 21,
+        "status": {
+          "completed": true,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": true,
+          "running": false,
+          "ready": false,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": "control",
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "bdccbce13bd9af787097b48118fbae08",
+      "request_id": "e84a83dcecaa9f5290783e0a78d14307",
+      "sequence": 13,
+      "payload": {
+        "command": "RESET",
+        "accepted": true,
+        "resulting_state": "READY",
+        "reason": "none",
+        "audit": "durable",
+        "host_revision": 23,
+        "status": {
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": true,
+          "running": false,
+          "ready": false,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": null,
+          "reason": "no_selection"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "e4beae8e33b60839a7553676c4f9fe83",
+      "request_id": "c52aa03d899a36448727d60f1c563d7f",
+      "sequence": 1,
+      "payload": {
+        "version": 4,
+        "commands": [
+          "ABORT",
+          "PREPARE",
+          "RESET",
+          "START",
+          "catalog",
+          "select",
+          "status"
+        ],
+        "host_revision": 23,
+        "status": {
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": true,
+          "running": false,
+          "ready": false,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": null,
+          "reason": "no_selection"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "e4beae8e33b60839a7553676c4f9fe83",
+      "request_id": "2845cf1ca68e603968132d135dccb2f6",
+      "sequence": 2,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 23,
+        "status": {
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": true,
+          "running": false,
+          "ready": false,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": null,
+          "reason": "no_selection"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "e4beae8e33b60839a7553676c4f9fe83",
+      "request_id": "59d3df9d61a61ff4315501a7e59367c1",
+      "sequence": 3,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 23,
+        "status": {
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": true,
+          "running": false,
+          "ready": false,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": null,
+          "reason": "no_selection"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "e4beae8e33b60839a7553676c4f9fe83",
+      "request_id": "37f0e759b9891737c2c4d7ef8b7ff3e0",
+      "sequence": 4,
+      "payload": {
+        "outcome": "selected",
+        "host_revision": 25,
+        "status": {
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": true,
+          "running": false,
+          "ready": false,
+          "prepareAllowed": true,
+          "preparing": false,
+          "selected_id": "control",
+          "reason": "not_prepared"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "e4beae8e33b60839a7553676c4f9fe83",
+      "request_id": "a9586fd8015c601f341bba5857d64c4f",
+      "sequence": 5,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 25,
+        "status": {
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": true,
+          "running": false,
+          "ready": false,
+          "prepareAllowed": true,
+          "preparing": false,
+          "selected_id": "control",
+          "reason": "not_prepared"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "e4beae8e33b60839a7553676c4f9fe83",
+      "request_id": "e7384f59e18a5c18494011e5a3886109",
+      "sequence": 6,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 25,
+        "status": {
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": true,
+          "running": false,
+          "ready": false,
+          "prepareAllowed": true,
+          "preparing": false,
+          "selected_id": "control",
+          "reason": "not_prepared"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "e4beae8e33b60839a7553676c4f9fe83",
+      "request_id": "c058985b9cc4bc7fe8a71565520fab38",
+      "sequence": 7,
+      "payload": {
+        "command": "PREPARE",
+        "accepted": true,
+        "resulting_state": "READY",
+        "reason": "none",
+        "audit": "durable",
+        "host_revision": 27,
+        "status": {
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": true,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": true,
+          "running": false,
+          "ready": true,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": "control",
+          "reason": "none"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "e4beae8e33b60839a7553676c4f9fe83",
+      "request_id": "90bae030fc239c140871d3dc81e53e0b",
+      "sequence": 8,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 27,
+        "status": {
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": true,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": true,
+          "running": false,
+          "ready": true,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": "control",
+          "reason": "none"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "e4beae8e33b60839a7553676c4f9fe83",
+      "request_id": "832e7ae7ee7ce535d1a3d6dd83dd71a0",
+      "sequence": 9,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 27,
+        "status": {
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": true,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": true,
+          "running": false,
+          "ready": true,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": "control",
+          "reason": "none"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "e4beae8e33b60839a7553676c4f9fe83",
+      "request_id": "ad7c444b06a9dfba02400ecdeec0a6ee",
+      "sequence": 10,
+      "payload": {
+        "command": "START",
+        "accepted": true,
+        "resulting_state": "RUNNING",
+        "reason": "none",
+        "audit": "durable",
+        "host_revision": 29,
+        "status": {
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": true,
+          "running": true,
+          "ready": false,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": "control",
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "e4beae8e33b60839a7553676c4f9fe83",
+      "request_id": "019e8b8acb1f129c57eb3fde0196fe96",
+      "sequence": 11,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 29,
+        "status": {
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "aborted": false,
+          "connected": true,
+          "resetAllowed": true,
+          "running": true,
+          "ready": false,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": "control",
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "e4beae8e33b60839a7553676c4f9fe83",
+      "request_id": "dda0a58d18501dc0efd9e4bac85dd529",
+      "sequence": 12,
+      "payload": {
+        "command": "ABORT",
+        "accepted": true,
+        "resulting_state": "ABORTED",
+        "reason": "none",
+        "audit": "durable",
+        "host_revision": 31,
+        "status": {
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "aborted": true,
+          "connected": true,
+          "resetAllowed": true,
+          "running": false,
+          "ready": false,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": null,
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "040abcdea242e3b0eb6df678c5cbee85",
+      "request_id": "e4764b5d0e55bbd390abba34ff5b5191",
+      "sequence": 1,
+      "payload": {
+        "version": 4,
+        "commands": [
+          "ABORT",
+          "PREPARE",
+          "RESET",
+          "START",
+          "catalog",
+          "select",
+          "status"
+        ],
+        "host_revision": 31,
+        "status": {
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "aborted": true,
+          "connected": true,
+          "resetAllowed": true,
+          "running": false,
+          "ready": false,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": null,
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "version": 4,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "040abcdea242e3b0eb6df678c5cbee85",
+      "request_id": "2423b1be7ec932ce7dda30eccc20736b",
+      "sequence": 2,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 31,
+        "status": {
+          "completed": false,
+          "scenarioLoaded": true,
+          "startAllowed": false,
+          "aborted": true,
+          "connected": true,
+          "resetAllowed": true,
+          "running": false,
+          "ready": false,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": null,
+          "reason": "invalid_state"
+        }
+      }
+    }
+  ],
+  "pass": true
+}

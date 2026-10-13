@@ -1,0 +1,42 @@
+{
+  "disposition": "ROOT_REVIEW_REQUIRED_NOT_EXECUTED",
+  "maximum_launches": 1,
+  "argv": [
+    "D:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/kit/kit.exe",
+    "D:/ov/LLM-PDA-Simulator/apps/kit1103/llmpda.sim.xr.kit",
+    "--ext-folder",
+    "D:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/exts",
+    "--ext-folder",
+    "D:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache",
+    "--ext-folder",
+    "D:/ov/LLM-PDA-Simulator/apps/kit1103",
+    "--portable-root",
+    "D:/ov/LLM-PDA-Simulator/logs/xr-task7-repair11-settings-probe/portable",
+    "--/log/file=D:/ov/LLM-PDA-Simulator/docs/qa/evidence/TASK-0032/research/repair_11/probe/kit.log",
+    "--exec",
+    "D:/ov/LLM-PDA-Simulator/docs/qa/evidence/TASK-0032/implementation/repair_11/settings-contract-probe-v2.py"
+  ],
+  "child_environment_remove_names": [
+    "LLMPDA_XR_GATEWAY_CONFIG",
+    "LLMPDA_XR_CONTROL_VERSION",
+    "LLMPDA_XR_INTERFACE_CONFIG"
+  ],
+  "global_environment_changes": false,
+  "hidden_background": true,
+  "work_seconds": 10,
+  "render_seconds": 30,
+  "process_seconds": 240,
+  "rows": 22,
+  "result_max_bytes": 32768,
+  "result_path": "D:/ov/LLM-PDA-Simulator/docs/qa/evidence/TASK-0032/research/repair_11/probe/result.json",
+  "transient_prefix": "/exts/llmpda.xr.participant/repair11SettingsContractProbe",
+  "preflight": [
+    "verify all frozen hashes and source51/QA10 seals",
+    "require absent portable root and prior result",
+    "capture runtime-selection/protected receipts before and after",
+    "record owned PID creation time and executable hash; track only identity-proven children"
+  ],
+  "cleanup": "Natural quit first; deadline/failure cleanup restricted to positively identified owned PID+creation+executable identities, no unrelated processes.",
+  "probe_sha256": "4e0704deb2600d7bd051e1a1fa65b4e85017cfcc0b3094a951d7358f93a74f59",
+  "native_probe_launches_so_far": 0
+}

@@ -1,0 +1,86 @@
+{
+  "schema": "task32_root_setup_failure_preservation",
+  "pins": {
+    "sealed_hashes.json": "f0f27569b11b4ccd1c1c9ddf5946c676545dda100370b06a4f4eb3d633873477",
+    "report.md": "d2baf5e958cfc6f9ec237f8643150f5378f9ec8ce5f982c3f2b3b16331372828",
+    "verdict.json": "c183eebe324e41d855f2c97c2a1e33e84a53424cc97d876793927b633243d442",
+    "phase_checkpoint_final.json": "2f2a9658121cf330bfbcf8501f736cd65251cd48bfd802eb62e1445aa7e1df20",
+    "final_comparison.json": "374368aa1e45965484f7f0e9824b269ed6066fa4eb898c8435def0c1bfb20b51",
+    "final_reconciliation.json": "9297cb957ca22760b3dfe6ae5e578ef4eaba55cd02edc72af214a109c79c036c"
+  },
+  "sealed_entries": 4492,
+  "current_entries": 91,
+  "source": 54,
+  "unchanged": 51,
+  "helpers": 42,
+  "static": 96,
+  "failure": "EXIT_STOP_UNCONFIRMED",
+  "audit": {
+    "command": "ABORT",
+    "request_sequence": 77,
+    "server_receive_utc_ns": "1791762421477845400",
+    "accepted": false,
+    "resulting_state": "RUNNING",
+    "reason": "stale"
+  },
+  "native_boundary": {
+    "utc": 1791762424.9174578,
+    "runtime_state": "running",
+    "preparation": "PREPARED",
+    "time_s": 6.355854999999999,
+    "logger_active": true,
+    "timeline": true,
+    "trials": 1
+  },
+  "verdict": {
+    "verdict": "FAIL",
+    "classification": "UNKNOWN_UNDERLYING_CAUSE",
+    "first_failure": "EXIT_STOP_UNCONFIRMED",
+    "focused_test": "NOT_EXECUTED_DEPENDENCY_BLOCKED",
+    "setup_trials": 1,
+    "accepted_START": 1,
+    "accepted_ABORT": 0,
+    "rejected_ABORT": 1,
+    "entries": 1,
+    "new_connection_restart_eligible": false,
+    "new_runtime_authorized": false,
+    "cleanup": "PASS_SCOPED",
+    "full_Task7_pass": false
+  },
+  "cleanup": "PASS",
+  "profile_after": {
+    "raw_sha256": "8946ee47d7f5758bc45a9d88009c0fe4af182a8a676c15fe6f29789bebe02aac",
+    "settings": {
+      "/app/hydra/renderSettings/saveUsdAttributes": {
+        "present": false,
+        "value": null,
+        "valid_type": true,
+        "required": false,
+        "source": "launch_xr_interface CLI and pinned XR app"
+      },
+      "/xr/persistence/enabled": {
+        "present": false,
+        "value": null,
+        "valid_type": true,
+        "required": false,
+        "source": "launch_xr_interface CLI"
+      },
+      "/xr/system/openxr/runtime": {
+        "present": false,
+        "value": null,
+        "valid_type": true,
+        "required": null,
+        "source": "existing MediaOwner sets cloudxr-webrtc after scene admission; observer verifies"
+      }
+    },
+    "historical_drift": "UNKNOWN",
+    "native_reuse_valid": false
+  },
+  "diagnosis_performed": false,
+  "source_changes": false,
+  "runtime_repeated": false,
+  "regular_cycle": 18,
+  "owner_followup": "fix this issue and continue with the test again",
+  "full_Task7_pass": false,
+  "git_actions": false
+}

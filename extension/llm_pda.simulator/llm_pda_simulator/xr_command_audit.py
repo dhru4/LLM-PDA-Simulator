@@ -14,6 +14,7 @@ import time
 import uuid
 
 SCHEMA = "llmpda_xr_command_audit_v1"
+SCHEMA_V2 = "llmpda_xr_command_audit_v2"
 COMMANDS = frozenset({"START", "RESET", "ABORT"})
 STATES = frozenset({"IDLE", "READY", "RUNNING", "COMPLETED", "ABORTED", "FAULTED", "UNAVAILABLE"})
 REASONS = frozenset({"none", "invalid", "unauthorized", "unavailable", "expired", "replay", "busy",
@@ -48,12 +49,12 @@ class CommandRecord:
     schema: str = SCHEMA
 
     def encoded(self):
-        if self.schema != SCHEMA or any(type(value) is not str or not HEX.fullmatch(value)
+        if self.schema not in (SCHEMA, SCHEMA_V2) or any(type(value) is not str or not HEX.fullmatch(value)
                                        for value in (self.journal_id, self.xr_session_id, self.request_id)):
             raise ValueError("invalid")
         if (type(self.audit_sequence) is not int or not 1 <= self.audit_sequence <= 1024 or
                 type(self.request_sequence) is not int or not 1 <= self.request_sequence <= 2**53-1 or
-                self.command not in COMMANDS or any(type(value) is not str or not DECIMAL.fullmatch(value)
+                self.command not in (COMMANDS | {"PREPARE"} if self.schema == SCHEMA_V2 else COMMANDS) or any(type(value) is not str or not DECIMAL.fullmatch(value)
                 for value in (self.server_receive_monotonic_ns, self.server_receive_utc_ns))):
             raise ValueError("invalid")
         if self.phase == "intent":
@@ -71,7 +72,11 @@ class CommandRecord:
 class CommandAudit:
     """Eight total outstanding input/completion tickets, one lifetime writer."""
     def __init__(self, directory, *, software_version, opener=open, fsync=os.fsync,
-                 id_factory=lambda: uuid.uuid4().hex, max_attempts=1024, max_bytes=4*1024*1024):
+                 id_factory=lambda: uuid.uuid4().hex, max_attempts=1024, max_bytes=4*1024*1024,
+                 schema=SCHEMA):
+        if type(schema) is not str or schema not in (SCHEMA, SCHEMA_V2):
+            raise ValueError("invalid")
+        self.schema = schema
         self._directory = Path(directory)
         self._software_version = software_version
         self._opener, self._fsync, self._id_factory = opener, fsync, id_factory
@@ -94,7 +99,7 @@ class CommandAudit:
         return cls(directory, software_version="test", **kwargs)
 
     def submit(self, record):
-        if type(record) is not CommandRecord: raise ValueError("invalid")
+        if type(record) is not CommandRecord or record.schema != self.schema: raise ValueError("invalid")
         raw = record.encoded()
         with self._lock:
             if not self._ready or self._failed or self._closing or record.journal_id != self._journal_id:
@@ -168,7 +173,7 @@ class CommandAudit:
                 with self._lock: self._journal_id, self._path = identity, str(path)
                 break
             if stream is None: raise AuditUnavailable()
-            header = dict(schema=SCHEMA, journal_id=self._journal_id, software_version=self._software_version,
+            header = dict(schema=self.schema, journal_id=self._journal_id, software_version=self._software_version,
                           clock_domains=["server_monotonic_ns", "server_utc_unix_ns"])
             self._write(stream, json.dumps(header,separators=(",", ":")).encode()+b"\n")
             with self._lock: self._ready = True
@@ -195,9 +200,9 @@ class CommandAudit:
                     if state == "pending": self._tickets[ticket] = "failed"
 
 
-def open_command_audit(software_version):
+def open_command_audit(software_version, *, schema=SCHEMA):
     from .paths import DIAGNOSTIC_DIR
-    return CommandAudit(DIAGNOSTIC_DIR / "xr_control", software_version=software_version)
+    return CommandAudit(DIAGNOSTIC_DIR / "xr_control", software_version=software_version, schema=schema)
 
 
 # The Carbonite database outlives ordinary extension-folder Python eviction.

@@ -1,0 +1,95 @@
+{
+  "batch_elapsed_ms": 3144.507999997586,
+  "accepted_outcomes": [
+    {
+      "command": "PREPARE",
+      "state": "READY",
+      "receive_utc_ns": "1791684822370270000"
+    },
+    {
+      "command": "START",
+      "state": "RUNNING",
+      "receive_utc_ns": "1791684846476368100"
+    },
+    {
+      "command": "ABORT",
+      "state": "ABORTED",
+      "receive_utc_ns": "1791684849396557400"
+    }
+  ],
+  "fresh_post_abort_control": [
+    {
+      "level": "info",
+      "timestamp": "2026-10-11T02:14:09.764Z",
+      "prefix": "XRControl outcome ",
+      "record": {
+        "kind": "control",
+        "phase": "socket",
+        "event": "open",
+        "code": null,
+        "close_code": null,
+        "version": 4,
+        "elapsed_ms": 18,
+        "connected": false,
+        "status_reason": null,
+        "ready": null,
+        "catalog_count": null
+      }
+    },
+    {
+      "level": "info",
+      "timestamp": "2026-10-11T02:14:09.764Z",
+      "prefix": "XRControl outcome ",
+      "record": {
+        "kind": "control",
+        "phase": "hello",
+        "event": "result",
+        "code": null,
+        "close_code": null,
+        "version": 4,
+        "elapsed_ms": 1,
+        "connected": true,
+        "status_reason": "invalid_state",
+        "ready": false,
+        "catalog_count": null
+      }
+    },
+    {
+      "level": "info",
+      "timestamp": "2026-10-11T02:14:09.864Z",
+      "prefix": "XRControl outcome ",
+      "record": {
+        "kind": "control",
+        "phase": "status",
+        "event": "result",
+        "code": null,
+        "close_code": null,
+        "version": 4,
+        "elapsed_ms": 101,
+        "connected": true,
+        "status_reason": "invalid_state",
+        "ready": false,
+        "catalog_count": null
+      }
+    }
+  ],
+  "native_settled": {
+    "runtime_state": "aborted",
+    "event_sequence": 3,
+    "preparation": "STALE",
+    "time_s": 2.902271,
+    "events_fired": [],
+    "hmi": {
+      "last_warning": null,
+      "history_count": 0,
+      "tactile_backend_connected": false,
+      "audio_last_error": null
+    },
+    "logger_active": false,
+    "timeline": false,
+    "trials": 1
+  },
+  "demo_stopped_and_input_removed": true,
+  "source_branch": "Pinned app.js running EXIT awaits durable ABORT then connect/refresh renew:false and checks nonrunning before dispose; finite status result02:14:09.864 plus native ABORTED and observed Demo stopped correlate this public flow. Private client state is not read.",
+  "label_limits": "ready snapshot was NOT_PREPARED; running_exit snapshot was just before ABORT. Settled operands and journal establish result, not filenames."
+}

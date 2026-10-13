@@ -36,7 +36,7 @@ class Dispatcher:
         self.pending = None
         self.closing_generation = None
         self.lifecycle = None
-        if sessions.protocol_version == 3:
+        if sessions.protocol_version >= 3:
             if journal is None: raise ProtocolError("audit_unavailable")
             from .lifecycle import LifecyclePipeline
             self.lifecycle = LifecyclePipeline(self,journal)
@@ -67,9 +67,10 @@ class Dispatcher:
     def _error(self, message, generation, code):
         if self.sessions.protocol_version >= 2:
             status = project(self.participant_observation, connected=self.sessions.valid(generation),
-                             permissions=self.sessions.permissions)
+                             permissions=self.sessions.permissions, version=self.sessions.protocol_version)
             if self.lifecycle is not None and (not self.host.audit_ready or self.host.audit_failed):
                 status["startAllowed"] = status["resetAllowed"] = False
+                if self.sessions.protocol_version == 4: status["prepareAllowed"] = False
                 if status["connected"]: status["reason"] = "not_ready"
             self._reply(message, generation, dict(code=code, host_revision=self.snapshot["host_revision"],
                                                  status=status), error=True)
@@ -88,8 +89,14 @@ class Dispatcher:
                 generation = enrolled.generation
                 self.rate = Bucket(16, 8, now)
                 self.rate.take(1, now)
-                self._reply(message, generation, dict(version=self.sessions.protocol_version, commands=sorted(self.sessions.permissions),
-                                                     host_revision=self.snapshot["host_revision"]))
+                payload = dict(version=self.sessions.protocol_version, commands=sorted(self.sessions.permissions),
+                               host_revision=self.snapshot["host_revision"])
+                if self.sessions.protocol_version == 4:
+                    payload["status"] = project(self.participant_observation, connected=True,
+                                                permissions=self.sessions.permissions, version=4)
+                    if not self.host.audit_ready or self.host.audit_failed:
+                        payload["status"].update(startAllowed=False, resetAllowed=False, prepareAllowed=False, reason="not_ready")
+                self._reply(message, generation, payload)
                 return generation
             if self.lifecycle is not None:
                 return self.lifecycle.receive(message,generation,receive_clock)

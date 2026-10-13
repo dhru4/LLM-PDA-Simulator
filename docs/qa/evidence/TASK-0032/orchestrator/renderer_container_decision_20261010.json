@@ -1,0 +1,25 @@
+{
+  "schema": "task32_owner_bounded_renderer_container_decision_v1",
+  "date": "2026-10-10",
+  "owner_instruction": "If the one diagnostic shows only an empty structural base, do not add speculative cleanup code; record bounded renderer-container uncertainty and move on. Do not relax guards.",
+  "run": "renderer_census_71d0b357338a4f0892e4af39bd674392",
+  "output": "docs/qa/evidence/TASK-0032/qa_cycle_17_native_renderer_census_v3",
+  "observed": {
+    "native_assertions_passed": 50,
+    "natural_exit_code": 0,
+    "native_public_no_prefetch_binding": "PASS",
+    "held_nodes_per_backend": 6,
+    "held_resources": "Includes Mesh, Material and Shader; keep this distinct from the final teardown outcome",
+    "dropped_after_updates": 10,
+    "dropped_per_backend": "One untyped structural base, zero descendants, no drawable attributes; system path absent, wrapper expired",
+    "usd_and_fabric_census_complete": true,
+    "final_before_stage_close": "Same empty structural base outcome",
+    "trial_audio_world_command_count": 0
+  },
+  "decision": "Record bounded structural-container uncertainty and continue existing Task7. No retained drawable/resource descendant was found at final sampled teardown boundaries. No production cleanup code, namespace deletion or guard relaxation justified by this diagnostic.",
+  "limits": "Direct controlled renderer only. Does not retroactively prove original WarningView private claim/captured-query cleanup, vendor intentional base retention, every GPU resource, real headset output or full Task7 acceptance. Preserve all original FAIL/UNKNOWN receipts.",
+  "next": "Current approved implementation batch is complete; independent QA reconciles eligible evidence and executes only remaining defined acceptance checks. Real production reconnect/shutdown failures, if found, remain failures requiring scoped repair.",
+  "regular_production_repair_count": 16,
+  "full_task_pass": false,
+  "git_actions": "None"
+}

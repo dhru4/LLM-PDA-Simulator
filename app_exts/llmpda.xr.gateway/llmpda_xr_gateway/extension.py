@@ -29,7 +29,7 @@ def load_config(path, *, now=time.time, expected_version=None):
     version = profile(value.get("protocol_version", 1))
     if expected_version is None:
         if version not in (1, 2): raise ProtocolError()
-    elif type(expected_version) is not int or expected_version != 3 or version != 3:
+    elif type(expected_version) is not int or expected_version not in (3, 4) or version != expected_version:
         raise ProtocolError()
     expiry = value["grant_expires_at"]
     if type(expiry) not in (float, int) or not math.isfinite(expiry) or not 0 < expiry - now() <= 900:
@@ -67,13 +67,13 @@ class GatewayOwner:
         # Convert the absolute private-config deadline to this process's monotonic clock.
         self.sessions.born -= max(0, 900 - (config["grant_expires_at"] - time.time()))
         try:
-            if version == 3:
+            if version >= 3:
                 self._claim = self.ownership_store.claim(self)
                 if audit_factory is None:
                     from llm_pda_simulator.study_service import StudyService
                     audit_factory = StudyService.open_xr_command_audit
                 try:
-                    self.journal = audit_factory()
+                    self.journal = audit_factory(schema="llmpda_xr_command_audit_v2") if version == 4 else audit_factory()
                 except Exception:
                     # A failed factory cannot prove it returned all its resources.
                     self._cleanup_failed = True
@@ -166,6 +166,8 @@ class GatewayExtension(omni.ext.IExt):
                 config = load_config(private_path)
             elif marker == "3":
                 config = load_config(private_path, expected_version=3)
+            elif marker == "4":
+                config = load_config(private_path, expected_version=4)
             else:
                 raise ProtocolError()
             # Mutate only after the manager's ordinary update callback. A RESET

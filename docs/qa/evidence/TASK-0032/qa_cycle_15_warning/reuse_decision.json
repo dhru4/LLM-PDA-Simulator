@@ -1,0 +1,170 @@
+{
+  "comparisons": [
+    {
+      "check_id": "T32-javascript",
+      "comparison": {
+        "result": "REUSE",
+        "reference": "66ca697ebfd1c55cdf47c57333b24c34b3477ad0677f4f2700478b49dc725e60",
+        "current": "66ca697ebfd1c55cdf47c57333b24c34b3477ad0677f4f2700478b49dc725e60"
+      }
+    },
+    {
+      "check_id": "T32-project",
+      "comparison": {
+        "result": "INVALIDATE",
+        "reference": "9315726f1ccc182ffc78b99b7e615e4de4c3764ec17f9a2fbe4b0745c70101a5",
+        "current": "c247bb1988b44487664e4d24d3dbb788db5264029ef08bc5e15c3b868d622e0e"
+      }
+    },
+    {
+      "check_id": "T32-usd",
+      "comparison": {
+        "result": "INVALIDATE",
+        "reference": "9315726f1ccc182ffc78b99b7e615e4de4c3764ec17f9a2fbe4b0745c70101a5",
+        "current": "c247bb1988b44487664e4d24d3dbb788db5264029ef08bc5e15c3b868d622e0e"
+      }
+    },
+    {
+      "check_id": "T32-unittest",
+      "comparison": {
+        "result": "INVALIDATE",
+        "reference": "9315726f1ccc182ffc78b99b7e615e4de4c3764ec17f9a2fbe4b0745c70101a5",
+        "current": "c247bb1988b44487664e4d24d3dbb788db5264029ef08bc5e15c3b868d622e0e"
+      }
+    },
+    {
+      "check_id": "T32-build",
+      "comparison": {
+        "result": "INVALIDATE",
+        "reference": "9315726f1ccc182ffc78b99b7e615e4de4c3764ec17f9a2fbe4b0745c70101a5",
+        "current": "c247bb1988b44487664e4d24d3dbb788db5264029ef08bc5e15c3b868d622e0e"
+      }
+    }
+  ],
+  "impact": {
+    "result": "DETERMINATE",
+    "changed_domains": [
+      "task32_native"
+    ],
+    "changed_dependencies": [
+      "native_warning_renderer",
+      "warning_scope_addendum"
+    ],
+    "checks": [
+      {
+        "check_id": "T32-javascript",
+        "action": "REUSE",
+        "reason": "repair is unrelated and fingerprint facts remain valid"
+      },
+      {
+        "check_id": "T32-project",
+        "action": "INVALIDATE",
+        "reason": "repair intersects check domain"
+      },
+      {
+        "check_id": "T32-usd",
+        "action": "INVALIDATE",
+        "reason": "repair intersects check domain"
+      },
+      {
+        "check_id": "T32-unittest",
+        "action": "INVALIDATE",
+        "reason": "repair intersects check domain"
+      },
+      {
+        "check_id": "T32-build",
+        "action": "INVALIDATE",
+        "reason": "repair intersects check domain"
+      },
+      {
+        "check_id": "T32-native_smoke",
+        "action": "CONTINUE",
+        "reason": "required or previously incomplete"
+      },
+      {
+        "check_id": "T32-native_feature_regression",
+        "action": "CONTINUE",
+        "reason": "required or previously incomplete"
+      },
+      {
+        "check_id": "T32-browser_xr_media",
+        "action": "CONTINUE",
+        "reason": "required or previously incomplete"
+      },
+      {
+        "check_id": "T32-edge_security",
+        "action": "CONTINUE",
+        "reason": "required or previously incomplete"
+      },
+      {
+        "check_id": "T32-final_confidence_gate",
+        "action": "CONTINUE",
+        "reason": "required or previously incomplete"
+      },
+      {
+        "check_id": "T32-browser_connect",
+        "action": "INVALIDATE",
+        "reason": "repair intersects check domain"
+      },
+      {
+        "check_id": "T32-loss_diagnostic_capture",
+        "action": "CONTINUE",
+        "reason": "required or previously incomplete"
+      },
+      {
+        "check_id": "T32-native_media_admission",
+        "action": "INVALIDATE",
+        "reason": "repair intersects check domain"
+      },
+      {
+        "check_id": "T32-browser_decoded_stereo_subset",
+        "action": "INVALIDATE",
+        "reason": "repair intersects check domain"
+      },
+      {
+        "check_id": "T32-control_timing_quality",
+        "action": "INVALIDATE",
+        "reason": "repair intersects check domain"
+      },
+      {
+        "check_id": "T32-native_teardown_subset",
+        "action": "CONTINUE",
+        "reason": "required or previously incomplete"
+      },
+      {
+        "check_id": "T32-simulated_head_pinch_selection",
+        "action": "INVALIDATE",
+        "reason": "repair intersects check domain"
+      },
+      {
+        "check_id": "T32-browser_prepare_ui",
+        "action": "INVALIDATE",
+        "reason": "repair intersects check domain"
+      },
+      {
+        "check_id": "T32-browser_start_completion_subset",
+        "action": "CONTINUE",
+        "reason": "required or previously incomplete"
+      },
+      {
+        "check_id": "T32-streamed_HMI_visibility",
+        "action": "CONTINUE",
+        "reason": "required or previously incomplete"
+      },
+      {
+        "check_id": "T32-warning_capture_qualification",
+        "action": "CONTINUE",
+        "reason": "failed check must run first"
+      },
+      {
+        "check_id": "T32-native_observer_quality",
+        "action": "CONTINUE",
+        "reason": "failed check must run first"
+      }
+    ]
+  },
+  "javascript53_reused": true,
+  "fresh": "focused32 and required four Python commands; no full runtime battery",
+  "original_anchor_unchanged": true,
+  "supplemental_anchor_native_only": true
+}

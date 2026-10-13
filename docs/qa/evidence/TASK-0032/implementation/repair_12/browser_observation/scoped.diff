@@ -1,0 +1,346 @@
+--- clients/xr_gateway/wss_transport.js (before)
++++ clients/xr_gateway/wss_transport.js (after)
+@@ -6,7 +6,7 @@
+ }
+ 
+ export class WssTransport {
+-  constructor({endpoint, clientId, grant, WebSocketClass = globalThis.WebSocket, protocolVersion = 1}) {
++  constructor({endpoint, clientId, grant, WebSocketClass = globalThis.WebSocket, protocolVersion = 1, onControlDiagnostic}) {
+     this.protocolVersion = profile(protocolVersion);
+     const url = new URL(endpoint);
+     if (url.protocol !== 'wss:' || url.pathname !== '/xr-control' || url.search || url.hash || url.username || url.password) throw new Error('invalid');
+@@ -17,6 +17,32 @@
+     this.pending = new Map(); this.sessionId = null; this.sequence = 0; this.hostSequence = 0;
+     this.commands = []; this.hostRevision = 0;
+     this.connectTimer = null; this.connectReject = null;
++    this.onControlDiagnostic=this.protocolVersion===4&&typeof onControlDiagnostic==='function'?onControlDiagnostic:null;
++    this.controlCount=0;this.controlConnection=null;
++  }
++
++  _controlAttempt(phase) {
++    try {
++      const connection=this.controlConnection;
++      if(!connection||connection.generation!==this.generation||!['hello','status','catalog'].includes(phase)||connection.first[phase])return null;
++      connection.first[phase]=true;
++      return {phase,start:performance.now(),generation:this.generation};
++    }catch{return null;}
++  }
++
++  _control(operation,event,code=null,payload=null,closeCode=null) {
++    try {
++      const connection=this.controlConnection;
++      if(!this.onControlDiagnostic||!operation||!connection||operation.generation!==this.generation||connection.generation!==this.generation)return;
++      const terminal=['socket_error','socket_close'].includes(event);
++      if(this.controlCount>=24||connection.count>=(terminal?12:10))return;
++      const record={kind:'control',phase:operation.phase,event,code,close_code:closeCode,version:4,
++        elapsed_ms:Math.min(15000,Math.max(0,Math.round(performance.now()-operation.start))),connected:!!this.sessionId,
++        status_reason:payload?.status?.reason??null,ready:payload?.status?.ready??null,
++        catalog_count:operation.phase==='catalog'&&payload?.entries?payload.entries.length:null};
++      connection.count++;this.controlCount++;
++      this.onControlDiagnostic(record);
++    }catch{} // Optional observation never changes control authority or completion.
+   }
+ 
+   _disconnect(code = 'unavailable') {
+@@ -36,18 +62,23 @@
+ 
+   connect() {
+     this._disconnect();
+-    if (!this.grant) return Promise.reject(new Error('unauthorized'));
++    this.controlConnection=null;
++    try{if(this.onControlDiagnostic)this.controlConnection={phase:'socket',start:performance.now(),generation:this.generation,count:0,first:{hello:false,status:false,catalog:false}};}catch{}
++    if (!this.grant) {this._control(this._controlAttempt('hello'),'local_rejected','unauthorized');return Promise.reject(new Error('unauthorized'));}
+     this.sequence = this.hostSequence = 0;
+     const generation = this.generation;
+     // Standard browser constructor: no custom headers, URL grant or cookies.
+-    const socket = new this.WebSocketClass(this.endpoint, subprotocol(this.protocolVersion));
++    let socket;
++    try {socket = new this.WebSocketClass(this.endpoint, subprotocol(this.protocolVersion));}
++    catch(error){this._control(this.controlConnection,'local_rejected','OTHER');throw error;}
+     this.socket = socket;
+     return new Promise((resolve,reject) => {
+       this.connectReject = reject;
+-      const timer = setTimeout(() => { if (generation === this.generation) this._disconnect('expired'); },3000);
++      const timer = setTimeout(() => { if (generation === this.generation) {this._control(this.controlConnection,'connect_timeout','expired');this._disconnect('expired');} },3000);
+       this.connectTimer = timer;
+       socket.onopen = () => {
+         if (generation !== this.generation) return;
++        this._control(this.controlConnection,'open');
+         this._send('hello',{grant:this.grant,client_nonce:nonce()}).then(result => {
+           clearTimeout(timer);
+           if (generation === this.generation) { this.connectTimer = null; this.connectReject = null; }
+@@ -56,11 +87,16 @@
+       };
+       socket.onmessage = event => {
+         if (generation !== this.generation) return;
++        let diagnostic=null,rejectionReported=false,identified=false;
+         try {
+           const message = validate(event.data,true,this.protocolVersion);
+           const item = this.pending.get(message.request_id);
+           if (!item || message.client_id !== this.clientId || message.sequence <= this.hostSequence || (this.sessionId && message.session_id !== this.sessionId)) throw new Error('replay');
++          diagnostic=item.diagnostic;identified=true;
+           if (item.type === 'hello') {
++            // A correlated, validated error is observable without changing the
++            // established hello rejection/cleanup behavior below.
++            if(message.type==='error'){this._control(diagnostic,'server_rejected',message.payload.code);rejectionReported=true;}
+             if (message.type !== 'result' || !message.payload.commands || this.sessionId !== null) throw new Error('invalid');
+             this.sessionId = message.session_id; this.commands = [...message.payload.commands];
+           } else if (message.type === 'result') {
+@@ -72,35 +108,44 @@
+           }
+           this.hostSequence = message.sequence; this.hostRevision = message.payload.host_revision;
+           this.pending.delete(message.request_id); clearTimeout(item.timer);
++          if(!rejectionReported)this._control(diagnostic,message.type==='error'?'server_rejected':'result',message.type==='error'?message.payload.code:null,message.type==='result'?message.payload:null);
+           this._received(message);
+           if (message.type === 'error') item.reject(new Error(message.payload.code)); else item.resolve(message.payload);
+           if (message.type === 'result' && (this.protocolVersion >= 3
+               ? (message.payload.audit === 'failed' || (message.payload.accepted === true && ['RESET','ABORT'].includes(item.type)))
+               : ['RESET','ABORT'].includes(item.type))) this._disconnect();
+-        } catch { this._disconnect('invalid'); }
++        } catch { if(!rejectionReported&&(!identified||diagnostic))this._control(diagnostic||this.controlConnection,'validation_failed','invalid');this._disconnect('invalid'); }
+       };
+-      socket.onerror = socket.onclose = () => {
++      const lost = () => {
+         if (generation !== this.generation) return;
+         clearTimeout(timer); this._disconnect(); reject(new Error('unavailable'));
++      };
++      socket.onerror = () => {if(generation!==this.generation)return;this._control(this.controlConnection,'socket_error','unavailable');lost();};
++      socket.onclose = event => {
++        if(generation!==this.generation)return;
++        let code='OTHER';
++        try{if(this.onControlDiagnostic){const value=event?.code;if([1000,1001,1002,1003,1005,1006,1007,1008,1009,1010,1011,1012,1013,1014,1015].includes(value))code=value;}}catch{}
++        this._control(this.controlConnection,'socket_close','unavailable',null,code);lost();
+       };
+     });
+   }
+ 
+   _send(type,payload) {
+-    if (!this.socket || this.socket.readyState !== 1 || this.pending.size >= 32 || this.sequence >= 256) return Promise.reject(new Error('limit'));
++    const diagnostic=this._controlAttempt(type);
++    if (!this.socket || this.socket.readyState !== 1 || this.pending.size >= 32 || this.sequence >= 256) {this._control(diagnostic,'local_rejected','limit');return Promise.reject(new Error('limit'));}
+     const requestId = nonce();
+     let wire;
+     try { wire = envelope(type,this.clientId,this.sessionId,requestId,++this.sequence,payload,this.protocolVersion); }
+-    catch { return Promise.reject(new Error('invalid')); }
++    catch { this._control(diagnostic,'local_rejected','invalid');return Promise.reject(new Error('invalid')); }
+     return new Promise((resolve,reject) => {
+-      const timer = setTimeout(() => this._disconnect('expired'),3000);
+-      this.pending.set(requestId,{resolve,reject,timer,type});
+-      try { this.socket.send(wire); } catch { this._disconnect(); }
++      const timer = setTimeout(() => {this._control(diagnostic,'request_timeout','expired');this._disconnect('expired');},3000);
++      this.pending.set(requestId,{resolve,reject,timer,type,diagnostic});
++      try { this.socket.send(wire); } catch { this._control(diagnostic,'local_rejected','OTHER');this._disconnect(); }
+     });
+   }
+ 
+   request(type,payload = {}) {
+-    if (!this.sessionId || !commandsFor(this.protocolVersion).includes(type) || !this.commands.includes(type)) return Promise.reject(new Error('unauthorized'));
++    if (!this.sessionId || !commandsFor(this.protocolVersion).includes(type) || !this.commands.includes(type)) {this._control(this._controlAttempt(type),'local_rejected','unauthorized');return Promise.reject(new Error('unauthorized'));}
+     return this._send(type,payload);
+   }
+ 
+--- clients/xr_participant/app.js (before)
++++ clients/xr_participant/app.js (after)
+@@ -96,12 +96,16 @@
+   const states=new Set(['Initialized','Connecting','Connected','Disconnecting','Disconnected','Error','UNKNOWN']);
+   const legacy=['stage','error_name','session_created','sdk_factory_present','cleanup_error_name'];
+   const events=['event','trigger','error_present','error_name','code','reason_code','sdk_state','stream_started','session_created','cleanup','cleanup_error_name'];
++  const control=['kind','phase','event','code','close_code','version','elapsed_ms','connected','status_reason','ready','catalog_count'];
++  const controlCodes=new Set(['OTHER','invalid','unauthorized','unavailable','expired','replay','busy','limit','stale','not_ready','rejected','internal','unknown_selection','invalid_state','load_failed','cancelled','audit_unavailable','audit_failed']);
++  const controlReasons=new Set(['none','unavailable','no_selection','invalid_state','not_prepared','stale','not_ready','unauthorized']);
++  let controlCount=0;
+   const nullableName=value=>value===null||names.has(value);
+   const code=value=>value===null||Number.isSafeInteger(value)&&value>=-2147483648&&value<=4294967295;
+   return record=>{
+     try{
+       if(!record||typeof record!=='object')return;
+-      const keys=Reflect.ownKeys(record),shape=keys.length===legacy.length?legacy:events;
++      const keys=Reflect.ownKeys(record),shape=keys.includes('kind')?control:keys.length===legacy.length?legacy:events;
+       if(keys.length!==shape.length||keys.some(key=>!shape.includes(key)))return;
+       const safe=Object.create(null);
+       for(const key of shape){
+@@ -109,8 +113,17 @@
+         if(!descriptor||!Object.hasOwn(descriptor,'value'))return; // Never invoke source getters or toJSON.
+         safe[key]=descriptor.value;
+       }
+-      if(typeof safe.session_created!=='boolean'||!nullableName(safe.cleanup_error_name))return;
+-      if(shape===legacy){
++      if(shape===control){
++        if(safe.kind!=='control'||!['socket','hello','status','catalog'].includes(safe.phase)||
++          !['open','result','server_rejected','request_timeout','connect_timeout','validation_failed','socket_error','socket_close','local_rejected'].includes(safe.event)||
++          (safe.code!==null&&!controlCodes.has(safe.code))||
++          (safe.close_code!==null&&safe.close_code!=='OTHER'&&![1000,1001,1002,1003,1005,1006,1007,1008,1009,1010,1011,1012,1013,1014,1015].includes(safe.close_code))||
++          safe.version!==4||(safe.elapsed_ms!==null&&(!Number.isInteger(safe.elapsed_ms)||safe.elapsed_ms<0||safe.elapsed_ms>15000))||
++          typeof safe.connected!=='boolean'||(safe.status_reason!==null&&!controlReasons.has(safe.status_reason))||
++          (safe.ready!==null&&typeof safe.ready!=='boolean')||
++          (safe.catalog_count!==null&&(!Number.isInteger(safe.catalog_count)||safe.catalog_count<0||safe.catalog_count>2))||controlCount>=24)return;
++      }else if(typeof safe.session_created!=='boolean'||!nullableName(safe.cleanup_error_name))return;
++      else if(shape===legacy){
+         if(!stages.has(safe.stage)||!names.has(safe.error_name)||typeof safe.sdk_factory_present!=='boolean')return;
+       }else{
+         if(typeof safe.error_present!=='boolean'||typeof safe.stream_started!=='boolean'||!states.has(safe.sdk_state)||
+@@ -129,8 +142,9 @@
+           }else return;
+         }
+       }
+-      const line='XRView failure '+JSON.stringify(safe);
++      const line=(shape===control?'XRControl outcome ':'XRView failure ')+JSON.stringify(safe);
+       if(new TextEncoder().encode(line).byteLength>512)return;
++      if(shape===control)controlCount++;
+       console.info(line);
+     }catch{} // Optional evidence, including a failing console, has no application authority.
+   };
+@@ -152,13 +166,13 @@
+     try{
+       if(!app||app.closed){
+         uncertain=uncertain||!!app?.client.uncertain;stopDeveloper();
+-        configuration=await bootstrap();const client=new InterfaceClient(configuration);
++        configuration=await bootstrap();const onDiagnostic=developmentDiagnostics(configuration.development_enabled);
++        const client=new InterfaceClient({...configuration,onControlDiagnostic:onDiagnostic});
+         client.uncertain=uncertain;
+         const simulated=location.search==='?dev=iwer'&&configuration.development_enabled;
+         const interaction=new Interaction({activate:id=>void app.activate(id),simulated});
+         if(simulated&&!device){await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/participant/xr_participant/vendor/iwer.min.js';script.onload=resolve;script.onerror=reject;document.head.append(script);});
+           device=new globalThis.IWER.XRDevice(globalThis.IWER.metaQuest3);device.primaryInputMode='hand';device.stereoEnabled=true;device.position.set(0,1.6,0);device.installRuntime();}
+-        const onDiagnostic=developmentDiagnostics(configuration.development_enabled);
+         const view=new XRView({canvas,interaction,content:()=>app.content(),onDiagnostic,onEnd:stopDeveloper,onLost:()=>{app.feedback=COPY.stream_lost;app.paint();},onFrame:()=>developer?.frame()});
+         const next=new ParticipantApp({client,interaction,view,render:content=>{if(app===next)display(content);}});app=next;
+       }
+--- clients/xr_participant/tests/app.test.mjs (before)
++++ clients/xr_participant/tests/app.test.mjs (after)
+@@ -1,6 +1,105 @@
+ import test from 'node:test';import assert from 'node:assert/strict';
+ import {ParticipantApp,developmentDiagnostics} from '../app.js';import {COPY} from '../copy.js';
+ import {InterfaceClient} from '../client.js';
++import {WssTransport} from '../../xr_gateway/wss_transport.js';
++const controlStatus={connected:true,scenarioLoaded:false,ready:false,running:false,completed:false,aborted:false,startAllowed:false,resetAllowed:false,prepareAllowed:false,preparing:false,selected_id:null,reason:'invalid_state'};
++async function flushControl(){for(let n=0;n<12;n++)await Promise.resolve();}
++async function controlFixture(run,{enabled=true,callback=null}={}){
++ const original={setTimeout:globalThis.setTimeout,clearTimeout:globalThis.clearTimeout};
++ const deadlines=new Map(),sockets=[],records=[],polls=new Set();let sequence=0;
++ globalThis.setTimeout=(fn,ms)=>{assert.equal(ms,3000);const key={};deadlines.set(key,fn);return key;};
++ globalThis.clearTimeout=key=>deadlines.delete(key);
++ class Socket{
++  constructor(url,protocol){this.url=url;this.protocol=protocol;this.readyState=0;this.sent=[];sockets.push(this);}
++  open(){this.readyState=1;this.onopen?.();}
++  send(raw){this.sent.push(JSON.parse(raw));}
++  close(){this.readyState=3;}
++  reply(payload,type='result',changes={}){const request=this.sent.at(-1);this.onmessage?.({data:JSON.stringify({version:4,type,client_id:request.client_id,session_id:'a'.repeat(32),request_id:request.request_id,sequence:++sequence,payload,...changes})});}
++ }
++ const client=new InterfaceClient({endpoint:'wss://localhost/xr-control',clientId:'xr-client',grant:'G'.repeat(43),WebSocketClass:Socket,onControlDiagnostic:enabled?(callback||((record)=>records.push(record))):undefined});
++ const app=new ParticipantApp({client,interaction:{cancel(){},source(){return {look:'head',hand:'hand'};}},view:{session:null,streaming:false,async leave(){}},setTimer:fn=>(polls.add(fn),fn),clearTimer:fn=>polls.delete(fn)});
++ const hello=async(commands=['status','catalog'])=>{const socket=sockets.at(-1);socket.open();socket.reply({version:4,commands,host_revision:1,status:controlStatus});await flushControl();return socket;};
++ const status=async socket=>{socket.reply({outcome:'status',host_revision:1,status:controlStatus});await flushControl();};
++ const catalog=async socket=>{socket.reply({entries:[{id:'demo',label:'Demo'}],next_cursor:null,host_revision:1});await flushControl();};
++ try{await run({client,app,sockets,records,deadlines,polls,Socket,hello,status,catalog});}
++ finally{await app.dispose();globalThis.setTimeout=original.setTimeout;globalThis.clearTimeout=original.clearTimeout;assert.equal(deadlines.size,0);assert.equal(polls.size,0);}
++}
++
++test('control_connect_integration_hello_status_catalog_success',async()=>{
++ await controlFixture(async({app,client,records,sockets,polls,hello,status,catalog})=>{
++  const pending=app.connect(),socket=await hello();await status(socket);await catalog(socket);await pending;
++  assert.deepEqual(socket.sent.map(row=>row.type),['hello','status','catalog']);assert.equal(app.feedback,'');assert.equal(app.entries.length,1);assert.equal(polls.size,1);
++  assert.deepEqual(records.map(row=>[row.phase,row.event]),[['socket','open'],['hello','result'],['status','result'],['catalog','result']]);
++  assert.equal(records[1].status_reason,'invalid_state');assert.equal(records[2].ready,false);assert.equal(records[3].catalog_count,1);
++  const refresh=client.refresh();await status(socket);await refresh;assert.equal(records.length,4,'polling is silent');
++  const page=client.request('catalog',{cursor:0});await catalog(socket);await page;assert.equal(records.length,4,'pagination is silent');assert.equal(sockets.length,1);
++ });
++});
++test('control_connect_integration_distinguishes_server_expired_and_request_timeout',async()=>{
++ for(const phase of ['status','catalog'])for(const timeout of [false,true])await controlFixture(async({app,records,deadlines,hello,status})=>{
++  const pending=app.connect(),socket=await hello();if(phase==='catalog')await status(socket);
++  assert.equal(socket.sent.at(-1).type,phase);
++  if(timeout){assert.equal(deadlines.size,1);[...deadlines.values()][0]();}
++  else socket.reply({code:'expired',host_revision:1,status:controlStatus},'error');
++  await pending;
++  const row=records.at(-1);assert.equal(row.phase,phase);assert.equal(row.event,timeout?'request_timeout':'server_rejected');assert.equal(row.code,'expired');
++  assert.equal(app.feedback,COPY.simulator_unavailable);assert.equal(app.entries.length,0);
++ });
++ await controlFixture(async({app,records,deadlines})=>{const pending=app.connect();[...deadlines.values()][0]();await pending;assert.equal(records.at(-1).event,'connect_timeout');});
++});
++test('control_connect_integration_distinguishes_prehello_close_and_validation_failure',async()=>{
++ await controlFixture(async({app,sockets,records})=>{const pending=app.connect();sockets[0].onclose({code:1008,reason:'SECRET-grant-cookie-url'});await pending;assert.equal(records[0].phase,'socket');assert.equal(records[0].event,'socket_close');assert.equal(records[0].close_code,1008);assert.equal(records[0].code,'unavailable');assert.equal(app.feedback,COPY.simulator_unavailable);});
++ await controlFixture(async({app,sockets,records})=>{const pending=app.connect();sockets[0].open();sockets[0].reply({code:'unauthorized',host_revision:1,status:controlStatus},'error');await pending;assert.equal(records.at(-1).event,'server_rejected');assert.equal(records.at(-1).code,'unauthorized');assert.equal(app.feedback,COPY.simulator_unavailable);});
++ for(const replay of [false,true])await controlFixture(async({app,records,hello})=>{
++  const pending=app.connect(),socket=await hello();
++  if(replay)socket.reply({outcome:'status',host_revision:1,status:controlStatus},'result',{sequence:1});
++  else socket.onmessage({data:'SECRET-invalid-frame'});
++  await pending;assert.equal(records.at(-1).event,'validation_failed');assert.equal(records.at(-1).phase,'socket');assert.equal(records.at(-1).code,'invalid');assert.equal(app.feedback,COPY.simulator_unavailable);
++ });
++});
++test('control_diagnostics_preserve_generation_disposal_and_legacy_defaults',async()=>{
++ for(const kind of ['status','catalog','PREPARE'])await controlFixture(async({app,client,records,hello,status,catalog})=>{
++  const pending=app.connect(),socket=await hello(['status','catalog','PREPARE']);await status(socket);await catalog(socket);await pending;
++  const before=records.length,request=client.request(kind,kind==='catalog'?{cursor:0}:kind==='PREPARE'?{host_revision:1}:{}),rejection=assert.rejects(request,/invalid/);
++  socket.reply(kind==='status'?{entries:[],next_cursor:null,host_revision:1}:{outcome:'status',host_revision:1,status:controlStatus});
++  await rejection;assert.equal(records.length,before,'recognized later reads and mutations stay silent even when validation fails');
++ });
++ await controlFixture(async({app,sockets,records})=>{const pending=app.connect();sockets[0].send=()=>{throw Error('SECRET-send');};sockets[0].open();await pending;assert.equal(records.at(-1).event,'local_rejected');assert.equal(records.at(-1).phase,'hello');assert.equal(records.at(-1).code,'OTHER');assert.equal(app.feedback,COPY.simulator_unavailable);});
++ await controlFixture(async({app,client,records,hello,status,catalog,sockets,polls})=>{
++  let stale;
++  for(let generation=0;generation<8;generation++){
++   const start=records.length,pending=app.connect(),socket=await hello();await status(socket);await catalog(socket);await pending;
++   if(stale){const before=records.length;stale({code:1006});assert.equal(records.length,before);assert.ok(client.sessionId);}
++   stale=socket.onclose;assert.ok(records.length-start<=12);assert.equal(polls.size,1);
++  }
++  assert.equal(records.length,24);assert.equal(sockets.length,8);await app.dispose();stale({code:1006});assert.equal(records.length,24);
++ });
++ let invoked=0;
++ await controlFixture(async({app,hello,status,catalog})=>{for(let n=0;n<8;n++){const pending=app.connect(),socket=await hello();await status(socket);await catalog(socket);await pending;assert.equal(app.feedback,'');}},{callback:()=>{invoked++;throw Error('SECRET-sink');}});
++ assert.equal(invoked,24,'throwing callbacks still consume lifetime budget');
++ await controlFixture(async({Socket,records})=>{
++  for(const version of [1,2,3]){
++   const client=new WssTransport({endpoint:'wss://localhost/xr-control',clientId:'xr-client',grant:'G'.repeat(43),WebSocketClass:Socket,protocolVersion:version,onControlDiagnostic:row=>records.push(row)});
++   const pending=client.connect();
++   client.socket.onclose();await assert.rejects(pending,/unavailable/);client.dispose();
++  }
++  assert.equal(records.length,0);
++ });
++});
++test('control_diagnostics_are_exact_bounded_development_only_and_redacted',async()=>{
++ await controlFixture(async({app,records,hello,status,catalog})=>{const pending=app.connect(),socket=await hello();await status(socket);await catalog(socket);await pending;assert.equal(records.length,0);},{enabled:false});
++ const original=console.info,output=[],secret='SECRET-cookie-grant-origin-options';let reads=0;
++ try{
++  console.info=line=>output.push(line);const sink=developmentDiagnostics(true);
++  const record={kind:'control',phase:'socket',event:'socket_close',code:'unavailable',close_code:1006,version:4,elapsed_ms:15,connected:false,status_reason:null,ready:null,catalog_count:null};
++  const accessor={...record};Object.defineProperty(accessor,'code',{get(){reads++;throw Error(secret);}});
++  for(const bad of [accessor,{...record,secret},{...record,close_code:secret},{...record,code:secret},{...record,elapsed_ms:15001},{...record,version:3},{...record,catalog_count:3},{...record,status_reason:secret}])sink(bad);
++  assert.equal(reads,0);assert.equal(output.length,0);
++  for(let n=0;n<30;n++)sink(record);assert.equal(output.length,24);
++  for(const line of output){assert.ok(line.startsWith('XRControl outcome '));assert.ok(Buffer.byteLength(line)<=512);assert.deepEqual(JSON.parse(line.slice(18)),record);}
++  assert.ok(!JSON.stringify(output).includes(secret));
++ }finally{console.info=original;}
++});
+ function fixture(){
+  const calls=[],client={status:{reason:'none',connected:true,running:false,completed:false,prepareAllowed:true,startAllowed:true,resetAllowed:true},sessionId:'s',hostRevision:1,uncertain:false,
+  async connect(){calls.push('connect');this.sessionId='s';},async refresh(){calls.push('status');},async catalog(){return {entries:[{id:'demo',label:'Demo'}],next_cursor:null};},
+--- clients/xr_participant/tests/security.test.mjs (before)
++++ clients/xr_participant/tests/security.test.mjs (after)
+@@ -9,8 +9,9 @@
+   else{
+    assert.deepEqual(source.match(/console\.[^;\n]+/g),['console.info(line)']);
+    assert.match(source,/if\(enabled!==true\)return undefined/);
+-   assert.match(source,/const line='XRView failure '\+JSON\.stringify\(safe\)/);
++   assert.match(source,/const line=\(shape===control\?'XRControl outcome ':'XRView failure '\)\+JSON\.stringify\(safe\)/);
+    assert.match(source,/new TextEncoder\(\)\.encode\(line\)\.byteLength>512/);
++   assert.match(source,/new InterfaceClient\(\{\.\.\.configuration,onControlDiagnostic:onDiagnostic\}\)/);
+   }
+  }
+  // Independently inspect actual diagnostic output, including silent defaults.
+@@ -37,6 +38,16 @@
+   assert.equal(output.length,2);assert.equal(output[1].length,1);assert.deepEqual(JSON.parse(output[1][0].slice(15)),loss);
+   for(const args of output)assert.ok(Buffer.byteLength(args[0],'utf8')<=512);
+   assert.ok(!JSON.stringify(output).includes(secret));
++  const control={kind:'control',phase:'status',event:'server_rejected',code:'expired',close_code:null,version:4,elapsed_ms:2000,connected:true,status_reason:null,ready:null,catalog_count:null};
++  for(const enabled of [undefined,false,0,1,'true'])assert.equal(developmentDiagnostics(enabled),undefined);
++  const controlSink=developmentDiagnostics(true),beforeControl=output.length;
++  let reads=0;const accessor={...control};Object.defineProperty(accessor,'code',{get(){reads++;return secret;}});
++  for(const bad of [accessor,{...control,grant:secret},{...control,toJSON(){reads++;return secret;}},{...control,status_reason:secret},{...control,ready:secret},{...control,catalog_count:3}])controlSink(bad);
++  assert.equal(output.length,beforeControl);assert.equal(reads,0);
++  for(let n=0;n<30;n++)controlSink(control);
++  assert.equal(output.length-beforeControl,24);
++  for(const args of output.slice(beforeControl)){assert.equal(args.length,1);assert.ok(args[0].startsWith('XRControl outcome '));assert.ok(Buffer.byteLength(args[0])<=512);assert.deepEqual(JSON.parse(args[0].slice(18)),control);}
++  assert.ok(!JSON.stringify(output).includes(secret));
+  }finally{console.info=original;}
+ });
+ test('pinned_v4_no_mixed_legacy_or_generic_media_messages',()=>{assert.equal(subprotocol(4),'llmpda.xr.control.v4');assert.ok(commandsFor(4).includes('PREPARE'));for(const version of [1,2,3])assert.throws(()=>envelope('PREPARE','xr-client','a'.repeat(32),'b'.repeat(32),2,{host_revision:1},version));assert.doesNotThrow(()=>envelope('PREPARE','xr-client','a'.repeat(32),'b'.repeat(32),2,{host_revision:1},4));assert.throws(()=>envelope('PREPARE','xr-client','a'.repeat(32),'b'.repeat(32),2,{host_revision:1,gaze:{}},4));});

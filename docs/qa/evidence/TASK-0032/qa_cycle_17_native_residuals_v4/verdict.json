@@ -1,0 +1,142 @@
+{
+  "result": "PASS",
+  "scope": "N1 desktop/service/reset/protocol/selection residual phase only",
+  "native_assertions": 63,
+  "client_assertions": {
+    "client_compat_v1": 2,
+    "client_compat_v2": 2,
+    "client_compat_v3": 2,
+    "client_compat_v4": 2,
+    "client_feature_v4": 11
+  },
+  "scientific_trials": 1,
+  "condition": "unchanged no_warning_control",
+  "reset": {
+    "facts": {
+      "event_sequence": 4,
+      "state": "armed",
+      "trial": {
+        "state": "READY",
+        "time_s": 0.0,
+        "scenario_name": "TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S",
+        "automation_active": false,
+        "runtime_mode": "VALIDATION",
+        "ego_authority_source": null,
+        "ego_authority_epoch": 2,
+        "ego_speed_mps": null,
+        "ego_lane": null,
+        "front_gap_m": null,
+        "front_ttc_s": null,
+        "last_event": "trial_reset",
+        "events_fired": [],
+        "participant_id": "QA32_RESIDUAL_9b4f8eca891a",
+        "session_id": "native_residual",
+        "condition_id": "no_warning_control",
+        "condition_label": "No warning control",
+        "decision_provider": "fixed",
+        "trial_number": 1,
+        "logger": {
+          "active": false,
+          "sample_count": 19,
+          "csv_path": null,
+          "last_saved_csv": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA32_RESIDUAL_9b4f8eca891a\\native_residual\\trial_001_no_warning_control_TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S.csv",
+          "last_saved_events": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA32_RESIDUAL_9b4f8eca891a\\native_residual\\trial_001_no_warning_control_TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S_events.json",
+          "tor_time_s": null,
+          "first_driver_input_time_s": null
+        },
+        "hmi": {
+          "last_warning": null,
+          "history_count": 0,
+          "tactile_backend_connected": false,
+          "audio_last_error": null
+        },
+        "condition": {
+          "active_condition": {
+            "schema": "llm_pda_condition_v1",
+            "software_version": "0.8.0",
+            "condition_id": "no_warning_control",
+            "label": "No warning control",
+            "description": "TOR still changes the vehicle state, but no HMI warning is presented.",
+            "factors": {
+              "warning": "none"
+            },
+            "extensions": {},
+            "decision": {
+              "provider_id": "fixed",
+              "personalize_delivery": false,
+              "personalize_message": false
+            },
+            "warning": {
+              "enabled": false,
+              "message": {
+                "enabled": true,
+                "text": "TAKE OVER NOW"
+              },
+              "modalities": {
+                "visual_text": {
+                  "enabled": false,
+                  "duration_s": 4.0
+                },
+                "auditory_tone": {
+                  "enabled": false,
+                  "frequency_hz": 1000.0,
+                  "duration_ms": 500,
+                  "intensity": 1.0
+                },
+                "tactile": {
+                  "enabled": false,
+                  "intensity": 1.0,
+                  "duration_ms": 500,
+                  "pattern": "single"
+                }
+              }
+            }
+          },
+          "available_provider_ids": [
+            "fixed"
+          ],
+          "last_warning_plan": null
+        }
+      },
+      "source": {
+        "visible": false,
+        "text": ""
+      },
+      "timeline": false
+    },
+    "prepared": {
+      "/World/WizardVehicle1/Vehicle": [
+        0.0,
+        60.0,
+        0.0
+      ],
+      "/World/DrivingDemo/CenterFrontVehicle": [
+        0.0,
+        0.0,
+        2400.0
+      ]
+    },
+    "positions": {
+      "/World/WizardVehicle1/Vehicle": [
+        0.0,
+        60.0,
+        0.0
+      ],
+      "/World/DrivingDemo/CenterFrontVehicle": [
+        0.0,
+        0.0,
+        2400.0
+      ]
+    },
+    "updates": 3
+  },
+  "root_layer_diagnostic": {
+    "initial_sha256": "4d4c314851c7414bd24fb9e9e5727cc37e84ce89fcb329b5845a0d0fbdca214e",
+    "after_sha256": "95a42672fc4afa843f9f8d0fcb572e461ecca1a7775ad333a0c41a6976c13d99",
+    "equal": false,
+    "interpretation": "diagnostic only after legitimate runtime world mutations"
+  },
+  "source_usd_unchanged": true,
+  "full_task_pass": false,
+  "remaining": "Nonzero XR input-clear edge, browser confirmation/cancel/EXIT/loss, live security/sentinel/fault/quarantine and final confidence remain unexecuted or partially established. No GUI mouse/browser/Meta/media claim from this Node/native phase."
+}

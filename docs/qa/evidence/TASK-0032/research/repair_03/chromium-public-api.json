@@ -1,0 +1,282 @@
+{
+  "captured_utc": "2026-10-08T06:10:07.717796+00:00",
+  "mode": "Static official source; no browser/native execution",
+  "receipts": [
+    {
+      "url": "https://chromium.googlesource.com/chromium/src/+/refs/tags/154.0.8037.98/device/vr/public/cpp/features.cc?format=TEXT",
+      "exists": true,
+      "bytes": 2917,
+      "sha256": "9ee227a9062a17619d16cdaafb7f31e7fc03b5f3405241df4fb8afc6191c44d3",
+      "matches": [
+        {
+          "line": 26,
+          "context": "\n// Enables access to WebXR composition layers.\nBASE_FEATURE(kWebXRLayers, base::FEATURE_ENABLED_BY_DEFAULT);\n\n// Controls whether the orientation sensor based device is enabled.\nBASE_FEATURE(kWebXROrientationSensorDevice,"
+        },
+        {
+          "line": 31,
+          "context": "BASE_FEATURE(kWebXROrientationSensorDevice,\n#if BUILDFLAG(IS_ANDROID)\n             base::FEATURE_ENABLED_BY_DEFAULT\n#else\n             // TODO(crbug.com/529477337): Restrict this feature to Android.\n             base::FEATURE_DISABLED_BY_DEFAULT"
+        },
+        {
+          "line": 39,
+          "context": "\n// Enables access to the WebXR plane-detection feature\nBASE_FEATURE(kWebXRPlaneDetection, base::FEATURE_ENABLED_BY_DEFAULT);\n\n// Allows blink to process the `visible-blurred` state.\nBASE_FEATURE(kWebXrVisibleBlurred, base::FEATURE_ENABLED_BY_DEFAULT);"
+        },
+        {
+          "line": 42,
+          "context": "\n// Allows blink to process the `visible-blurred` state.\nBASE_FEATURE(kWebXrVisibleBlurred, base::FEATURE_ENABLED_BY_DEFAULT);\n\n#if BUILDFLAG(IS_ANDROID)\n// Controls WebXR support for the system keyboard on Android OpenXR."
+        },
+        {
+          "line": 46,
+          "context": "#if BUILDFLAG(IS_ANDROID)\n// Controls WebXR support for the system keyboard on Android OpenXR.\nBASE_FEATURE(kOpenXrAndroidSystemKeyboard, base::FEATURE_ENABLED_BY_DEFAULT);\n#endif\n\n#if BUILDFLAG(ENABLE_OPENXR)"
+        },
+        {
+          "line": 51,
+          "context": "#if BUILDFLAG(ENABLE_OPENXR)\n// Controls WebXR support for the OpenXR Runtime.\nBASE_FEATURE(kOpenXR,\n             BUILDFLAG(IS_WIN) ? base::FEATURE_ENABLED_BY_DEFAULT\n                               : base::FEATURE_DISABLED_BY_DEFAULT);\n"
+        },
+        {
+          "line": 52,
+          "context": "// Controls WebXR support for the OpenXR Runtime.\nBASE_FEATURE(kOpenXR,\n             BUILDFLAG(IS_WIN) ? base::FEATURE_ENABLED_BY_DEFAULT\n                               : base::FEATURE_DISABLED_BY_DEFAULT);\n\n// Controls whether the spatial entities framework is allowed to use depth-based"
+        },
+        {
+          "line": 61,
+          "context": "#if BUILDFLAG(IS_ANDROID)\nBASE_FEATURE(kOpenXrAndroidSmoothDepth, base::FEATURE_DISABLED_BY_DEFAULT);\nBASE_FEATURE(kOpenXrAndroidCubeMap, base::FEATURE_ENABLED_BY_DEFAULT);\n#endif\n\nbool IsOpenXrEnabled() {"
+        },
+        {
+          "line": 66,
+          "context": "bool IsOpenXrEnabled() {\n  static bool is_xr_device = IsXrDevice();\n  return base::FeatureList::IsEnabled(kOpenXR) || is_xr_device;\n}\n#endif  // ENABLE_OPENXR\n"
+        }
+      ]
+    },
+    {
+      "url": "https://chromium.googlesource.com/chromium/src/+/refs/tags/154.0.8037.98/device/vr/openxr/windows/openxr_platform_helper_windows.cc?format=TEXT",
+      "exists": true,
+      "bytes": 7150,
+      "sha256": "1779cc2597deb12d9fc2a448c110a5c9d54fb96f8065106bd3c2d7bb86094928",
+      "matches": [
+        {
+          "line": 22,
+          "context": "namespace {\n\nbool IsRunningInWin32AppContainer() {\n  base::win::ScopedHandle scopedProcessToken;\n  HANDLE processToken;\n  if (!OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &processToken)) {"
+        },
+        {
+          "line": 47,
+          "context": "  // If we are in an app container, we must require the app container extension\n  // to ensure robust execution of the OpenXR runtime\n  if (IsRunningInWin32AppContainer()) {\n    // Add the win32 app container compatible extension to our list of\n    // extensions. If this runtime does not support execution in an app\n    // container environment, one of xrCreateInstance or"
+        },
+        {
+          "line": 50,
+          "context": "    // Add the win32 app container compatible extension to our list of\n    // extensions. If this runtime does not support execution in an app\n    // container environment, one of xrCreateInstance or\n    // xrOpenXrApiWrapper::GetSystem will fail.\n    extensions.push_back(XR_EXT_WIN32_APPCONTAINER_COMPATIBLE_EXTENSION_NAME);\n  }"
+        },
+        {
+          "line": 52,
+          "context": "    // container environment, one of xrCreateInstance or\n    // xrOpenXrApiWrapper::GetSystem will fail.\n    extensions.push_back(XR_EXT_WIN32_APPCONTAINER_COMPATIBLE_EXTENSION_NAME);\n  }\n}\n"
+        },
+        {
+          "line": 69,
+          "context": "std::unique_ptr<OpenXrGraphicsBinding>\nOpenXrPlatformHelperWindows::GetGraphicsBinding() {\n  return std::make_unique<OpenXrGraphicsBindingD3D11>(\n      weak_ptr_factory_.GetWeakPtr());\n}\n"
+        },
+        {
+          "line": 110,
+          "context": "  if (get_graphics_requirements_fn_ == nullptr) {\n    if (XR_FAILED(xrGetInstanceProcAddr(\n            instance, \"xrGetD3D11GraphicsRequirementsKHR\",\n            (PFN_xrVoidFunction*)(&get_graphics_requirements_fn_))) ||\n        get_graphics_requirements_fn_ == nullptr) {\n      return false;"
+        }
+      ]
+    },
+    {
+      "url": "https://chromium.googlesource.com/chromium/src/+/refs/tags/154.0.8037.98/device/vr/openxr/openxr_hand_tracker.cc?format=TEXT",
+      "exists": true,
+      "bytes": 9490,
+      "sha256": "a287c490777f9067827dbe932424470ef2e4b24660d115a26ab1faa8e7197fa0",
+      "matches": [
+        {
+          "line": 67,
+          "context": "      mesh_scale_enabled_(\n          extension_helper_->ExtensionEnumeration()->ExtensionSupported(\n              XR_FB_HAND_TRACKING_MESH_EXTENSION_NAME)),\n      anonymization_strategy_(GetAnonymizationStrategy()) {\n  locations_.jointCount = joint_locations_buffer_.size();\n  locations_.jointLocations = joint_locations_buffer_.data();"
+        },
+        {
+          "line": 216,
+          "context": "OpenXrHandTrackerFactory::GetRequestedExtensions() const {\n  static base::NoDestructor<base::flat_set<std::string_view>> kExtensions(\n      {XR_EXT_HAND_TRACKING_EXTENSION_NAME,\n       XR_EXT_HAND_INTERACTION_EXTENSION_NAME,\n       XR_MSFT_HAND_INTERACTION_EXTENSION_NAME,\n       XR_FB_HAND_TRACKING_MESH_EXTENSION_NAME});"
+        },
+        {
+          "line": 217,
+          "context": "  static base::NoDestructor<base::flat_set<std::string_view>> kExtensions(\n      {XR_EXT_HAND_TRACKING_EXTENSION_NAME,\n       XR_EXT_HAND_INTERACTION_EXTENSION_NAME,\n       XR_MSFT_HAND_INTERACTION_EXTENSION_NAME,\n       XR_FB_HAND_TRACKING_MESH_EXTENSION_NAME});\n  return *kExtensions;"
+        },
+        {
+          "line": 219,
+          "context": "       XR_EXT_HAND_INTERACTION_EXTENSION_NAME,\n       XR_MSFT_HAND_INTERACTION_EXTENSION_NAME,\n       XR_FB_HAND_TRACKING_MESH_EXTENSION_NAME});\n  return *kExtensions;\n}\n"
+        },
+        {
+          "line": 242,
+          "context": "  // in order to support the hand tracker.\n  bool base_extension_supported =\n      extension_enum->ExtensionSupported(XR_EXT_HAND_TRACKING_EXTENSION_NAME);\n  bool targeting_extension_supported = std::ranges::any_of(\n      GetRequestedExtensions(), [&extension_enum](std::string_view extension) {\n        return extension !="
+        },
+        {
+          "line": 246,
+          "context": "      GetRequestedExtensions(), [&extension_enum](std::string_view extension) {\n        return extension !=\n                   std::string_view(XR_EXT_HAND_TRACKING_EXTENSION_NAME) &&\n               extension_enum->ExtensionSupported(extension.data());\n      });\n  SetEnabled(base_extension_supported && targeting_extension_supported);"
+        }
+      ]
+    },
+    {
+      "url": "https://chromium.googlesource.com/chromium/src/+/refs/tags/154.0.8037.98/device/vr/openxr/openxr_interaction_profiles.cc?format=TEXT",
+      "exists": true,
+      "bytes": 20414,
+      "sha256": "697a289f91dcec62f2034a262c38da1f516fb77c069d4d51201d36ff401e56b7",
+      "matches": [
+        {
+          "line": 486,
+          "context": "          {OpenXrInteractionProfileType::kExtHand,\n           kExtHandInteractionProfilePath,\n           /*required_extension=*/XR_EXT_HAND_INTERACTION_EXTENSION_NAME,\n           /*common_button_maps=*/\n           {\n               {OpenXrButtonType::kTrigger,"
+        },
+        {
+          "line": 491,
+          "context": "               {OpenXrButtonType::kTrigger,\n                {\n                    {OpenXrButtonActionType::kPress, \"/input/pinch_ext/value\"},\n                    {OpenXrButtonActionType::kValue, \"/input/pinch_ext/value\"},\n                }},\n               {OpenXrButtonType::kGrasp,"
+        },
+        {
+          "line": 492,
+          "context": "                {\n                    {OpenXrButtonActionType::kPress, \"/input/pinch_ext/value\"},\n                    {OpenXrButtonActionType::kValue, \"/input/pinch_ext/value\"},\n                }},\n               {OpenXrButtonType::kGrasp,\n                {"
+        }
+      ]
+    },
+    {
+      "url": "https://chromium.googlesource.com/chromium/src/+/HEAD/device/vr/public/cpp/features.cc?format=TEXT",
+      "exists": true,
+      "bytes": 2917,
+      "sha256": "9ee227a9062a17619d16cdaafb7f31e7fc03b5f3405241df4fb8afc6191c44d3",
+      "matches": [
+        {
+          "line": 26,
+          "context": "\n// Enables access to WebXR composition layers.\nBASE_FEATURE(kWebXRLayers, base::FEATURE_ENABLED_BY_DEFAULT);\n\n// Controls whether the orientation sensor based device is enabled.\nBASE_FEATURE(kWebXROrientationSensorDevice,"
+        },
+        {
+          "line": 31,
+          "context": "BASE_FEATURE(kWebXROrientationSensorDevice,\n#if BUILDFLAG(IS_ANDROID)\n             base::FEATURE_ENABLED_BY_DEFAULT\n#else\n             // TODO(crbug.com/529477337): Restrict this feature to Android.\n             base::FEATURE_DISABLED_BY_DEFAULT"
+        },
+        {
+          "line": 39,
+          "context": "\n// Enables access to the WebXR plane-detection feature\nBASE_FEATURE(kWebXRPlaneDetection, base::FEATURE_ENABLED_BY_DEFAULT);\n\n// Allows blink to process the `visible-blurred` state.\nBASE_FEATURE(kWebXrVisibleBlurred, base::FEATURE_ENABLED_BY_DEFAULT);"
+        },
+        {
+          "line": 42,
+          "context": "\n// Allows blink to process the `visible-blurred` state.\nBASE_FEATURE(kWebXrVisibleBlurred, base::FEATURE_ENABLED_BY_DEFAULT);\n\n#if BUILDFLAG(IS_ANDROID)\n// Controls WebXR support for the system keyboard on Android OpenXR."
+        },
+        {
+          "line": 46,
+          "context": "#if BUILDFLAG(IS_ANDROID)\n// Controls WebXR support for the system keyboard on Android OpenXR.\nBASE_FEATURE(kOpenXrAndroidSystemKeyboard, base::FEATURE_ENABLED_BY_DEFAULT);\n#endif\n\n#if BUILDFLAG(ENABLE_OPENXR)"
+        },
+        {
+          "line": 51,
+          "context": "#if BUILDFLAG(ENABLE_OPENXR)\n// Controls WebXR support for the OpenXR Runtime.\nBASE_FEATURE(kOpenXR,\n             BUILDFLAG(IS_WIN) ? base::FEATURE_ENABLED_BY_DEFAULT\n                               : base::FEATURE_DISABLED_BY_DEFAULT);\n"
+        },
+        {
+          "line": 52,
+          "context": "// Controls WebXR support for the OpenXR Runtime.\nBASE_FEATURE(kOpenXR,\n             BUILDFLAG(IS_WIN) ? base::FEATURE_ENABLED_BY_DEFAULT\n                               : base::FEATURE_DISABLED_BY_DEFAULT);\n\n// Controls whether the spatial entities framework is allowed to use depth-based"
+        },
+        {
+          "line": 61,
+          "context": "#if BUILDFLAG(IS_ANDROID)\nBASE_FEATURE(kOpenXrAndroidSmoothDepth, base::FEATURE_DISABLED_BY_DEFAULT);\nBASE_FEATURE(kOpenXrAndroidCubeMap, base::FEATURE_ENABLED_BY_DEFAULT);\n#endif\n\nbool IsOpenXrEnabled() {"
+        },
+        {
+          "line": 66,
+          "context": "bool IsOpenXrEnabled() {\n  static bool is_xr_device = IsXrDevice();\n  return base::FeatureList::IsEnabled(kOpenXR) || is_xr_device;\n}\n#endif  // ENABLE_OPENXR\n"
+        }
+      ]
+    },
+    {
+      "url": "https://chromium.googlesource.com/chromium/src/+/HEAD/device/vr/openxr/windows/openxr_platform_helper_windows.cc?format=TEXT",
+      "exists": true,
+      "bytes": 7150,
+      "sha256": "1779cc2597deb12d9fc2a448c110a5c9d54fb96f8065106bd3c2d7bb86094928",
+      "matches": [
+        {
+          "line": 22,
+          "context": "namespace {\n\nbool IsRunningInWin32AppContainer() {\n  base::win::ScopedHandle scopedProcessToken;\n  HANDLE processToken;\n  if (!OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &processToken)) {"
+        },
+        {
+          "line": 47,
+          "context": "  // If we are in an app container, we must require the app container extension\n  // to ensure robust execution of the OpenXR runtime\n  if (IsRunningInWin32AppContainer()) {\n    // Add the win32 app container compatible extension to our list of\n    // extensions. If this runtime does not support execution in an app\n    // container environment, one of xrCreateInstance or"
+        },
+        {
+          "line": 50,
+          "context": "    // Add the win32 app container compatible extension to our list of\n    // extensions. If this runtime does not support execution in an app\n    // container environment, one of xrCreateInstance or\n    // xrOpenXrApiWrapper::GetSystem will fail.\n    extensions.push_back(XR_EXT_WIN32_APPCONTAINER_COMPATIBLE_EXTENSION_NAME);\n  }"
+        }
+      ]
+    },
+    {
+      "url": "https://chromium.googlesource.com/chromium/src/+/HEAD/device/vr/openxr/openxr_hand_tracker.cc?format=TEXT",
+      "exists": true,
+      "bytes": 9490,
+      "sha256": "a287c490777f9067827dbe932424470ef2e4b24660d115a26ab1faa8e7197fa0",
+      "matches": [
+        {
+          "line": 67,
+          "context": "      mesh_scale_enabled_(\n          extension_helper_->ExtensionEnumeration()->ExtensionSupported(\n              XR_FB_HAND_TRACKING_MESH_EXTENSION_NAME)),\n      anonymization_strategy_(GetAnonymizationStrategy()) {\n  locations_.jointCount = joint_locations_buffer_.size();\n  locations_.jointLocations = joint_locations_buffer_.data();"
+        },
+        {
+          "line": 216,
+          "context": "OpenXrHandTrackerFactory::GetRequestedExtensions() const {\n  static base::NoDestructor<base::flat_set<std::string_view>> kExtensions(\n      {XR_EXT_HAND_TRACKING_EXTENSION_NAME,\n       XR_EXT_HAND_INTERACTION_EXTENSION_NAME,\n       XR_MSFT_HAND_INTERACTION_EXTENSION_NAME,\n       XR_FB_HAND_TRACKING_MESH_EXTENSION_NAME});"
+        },
+        {
+          "line": 217,
+          "context": "  static base::NoDestructor<base::flat_set<std::string_view>> kExtensions(\n      {XR_EXT_HAND_TRACKING_EXTENSION_NAME,\n       XR_EXT_HAND_INTERACTION_EXTENSION_NAME,\n       XR_MSFT_HAND_INTERACTION_EXTENSION_NAME,\n       XR_FB_HAND_TRACKING_MESH_EXTENSION_NAME});\n  return *kExtensions;"
+        },
+        {
+          "line": 219,
+          "context": "       XR_EXT_HAND_INTERACTION_EXTENSION_NAME,\n       XR_MSFT_HAND_INTERACTION_EXTENSION_NAME,\n       XR_FB_HAND_TRACKING_MESH_EXTENSION_NAME});\n  return *kExtensions;\n}\n"
+        },
+        {
+          "line": 242,
+          "context": "  // in order to support the hand tracker.\n  bool base_extension_supported =\n      extension_enum->ExtensionSupported(XR_EXT_HAND_TRACKING_EXTENSION_NAME);\n  bool targeting_extension_supported = std::ranges::any_of(\n      GetRequestedExtensions(), [&extension_enum](std::string_view extension) {\n        return extension !="
+        },
+        {
+          "line": 246,
+          "context": "      GetRequestedExtensions(), [&extension_enum](std::string_view extension) {\n        return extension !=\n                   std::string_view(XR_EXT_HAND_TRACKING_EXTENSION_NAME) &&\n               extension_enum->ExtensionSupported(extension.data());\n      });\n  SetEnabled(base_extension_supported && targeting_extension_supported);"
+        }
+      ]
+    },
+    {
+      "url": "https://chromium.googlesource.com/chromium/src/+/HEAD/device/vr/openxr/openxr_interaction_profiles.cc?format=TEXT",
+      "exists": true,
+      "bytes": 20414,
+      "sha256": "697a289f91dcec62f2034a262c38da1f516fb77c069d4d51201d36ff401e56b7",
+      "matches": [
+        {
+          "line": 486,
+          "context": "          {OpenXrInteractionProfileType::kExtHand,\n           kExtHandInteractionProfilePath,\n           /*required_extension=*/XR_EXT_HAND_INTERACTION_EXTENSION_NAME,\n           /*common_button_maps=*/\n           {\n               {OpenXrButtonType::kTrigger,"
+        },
+        {
+          "line": 491,
+          "context": "               {OpenXrButtonType::kTrigger,\n                {\n                    {OpenXrButtonActionType::kPress, \"/input/pinch_ext/value\"},\n                    {OpenXrButtonActionType::kValue, \"/input/pinch_ext/value\"},\n                }},\n               {OpenXrButtonType::kGrasp,"
+        },
+        {
+          "line": 492,
+          "context": "                {\n                    {OpenXrButtonActionType::kPress, \"/input/pinch_ext/value\"},\n                    {OpenXrButtonActionType::kValue, \"/input/pinch_ext/value\"},\n                }},\n               {OpenXrButtonType::kGrasp,\n                {"
+        }
+      ]
+    },
+    {
+      "url": "https://chromium.googlesource.com/chromium/src/+/refs/tags/154.0.8037.98/device/vr/openxr/openxr_platform_helper.cc?format=TEXT",
+      "exists": true,
+      "bytes": 10486,
+      "sha256": "734e273b9b75200ca121bcf27032139a6ef55478d75afad42f5b300c60470baf",
+      "matches": [
+        {
+          "line": 158,
+          "context": "  instance_create_info.applicationInfo.engineVersion = build;\n\n  instance_create_info.applicationInfo.apiVersion = XR_API_VERSION_1_0;\n\n  // xrCreateInstance validates the list of extensions and returns\n  // XR_ERROR_EXTENSION_NOT_PRESENT if an extension is not supported,"
+        },
+        {
+          "line": 160,
+          "context": "  instance_create_info.applicationInfo.apiVersion = XR_API_VERSION_1_0;\n\n  // xrCreateInstance validates the list of extensions and returns\n  // XR_ERROR_EXTENSION_NOT_PRESENT if an extension is not supported,\n  // so we don't need to call xrEnumerateInstanceExtensionProperties\n  // to validate these extensions."
+        },
+        {
+          "line": 165,
+          "context": "  // to validate these extensions.\n  std::vector<const char*> extensions;\n  GetRequiredExtensions(extensions);\n  OpenXrGraphicsBinding::GetRequiredExtensions(extensions);\n\n  // Create a local variable for the lambda to capture. This is okay since we"
+        },
+        {
+          "line": 166,
+          "context": "  std::vector<const char*> extensions;\n  GetRequiredExtensions(extensions);\n  OpenXrGraphicsBinding::GetRequiredExtensions(extensions);\n\n  // Create a local variable for the lambda to capture. This is okay since we\n  // aren't passing the lambda anywhere."
+        },
+        {
+          "line": 229,
+          "context": "  if (base::FeatureList::IsEnabled(features::kWebXRLayers)) {\n    for (const auto* extension :\n         OpenXrExtensionHelper::GetRequiredExtensionsForLayers()) {\n      EnableExtensionIfSupported(extension);\n    }\n  }"
+        },
+        {
+          "line": 246,
+          "context": "  instance_create_info.next = create_info;\n\n  XrResult result = xrCreateInstance(&instance_create_info, instance);\n  if (XR_SUCCEEDED(result)) {\n    xr_instance_ = *instance;\n    UpdateExtensionFactorySupport();"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "task": "TASK-0032",
+  "cycle": 8,
+  "verdict": "FAIL",
+  "classification": "UNKNOWN",
+  "first_failed_tier": 3,
+  "known_boundary": "SDK stream-stopped/signaling connection establishment failure before stream start",
+  "underlying_cause": "UNKNOWN",
+  "actual_records": [
+    {
+      "timestamp": "2026-10-08T22:16:16.549Z",
+      "bytes": 264,
+      "record": {
+        "event": "view_loss",
+        "trigger": "sdk_stream_stopped",
+        "error_present": true,
+        "error_name": "Error",
+        "code": 3237093890,
+        "reason_code": null,
+        "sdk_state": "Initialized",
+        "stream_started": false,
+        "session_created": true,
+        "cleanup": "pending",
+        "cleanup_error_name": null
+      }
+    },
+    {
+      "timestamp": "2026-10-08T22:16:16.553Z",
+      "bytes": 268,
+      "record": {
+        "event": "loss_cleanup",
+        "trigger": "sdk_stream_stopped",
+        "error_present": true,
+        "error_name": "Error",
+        "code": 3237093890,
+        "reason_code": null,
+        "sdk_state": "Initialized",
+        "stream_started": false,
+        "session_created": true,
+        "cleanup": "complete",
+        "cleanup_error_name": null
+      }
+    }
+  ],
+  "fresh_python_tests": 485,
+  "fresh_javascript_tests": 44,
+  "fresh_repository_commands": 4,
+  "pass_reused": 0,
+  "fresh_native_assertions": 15,
+  "production_connect": "PASS_CURRENT",
+  "native_decoded_media": "FAIL",
+  "entry_attempts": 1,
+  "selection_or_trial_commands": 0,
+  "grant_remaining_at_stop_s": 727.3674600124359,
+  "source51_unchanged": true,
+  "prior_qa924_and_probe12_preserved": true,
+  "offline33_seal_preserved": true,
+  "natural_exit": 0,
+  "owned_cleanup_complete": true,
+  "remaining_required": "Actual decoded stereo and simulated-input lifecycle; separate Meta native; remaining native regression/security/edge/confidence",
+  "no_automatic_ninth_cycle": true,
+  "recommended_route": "HUMAN_REVIEW_REQUIRED; proposed bounded signaling-boundary investigation only after owner/Root authorization",
+  "browser_score": 2
+}

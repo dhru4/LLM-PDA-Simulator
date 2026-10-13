@@ -1,0 +1,378 @@
+--- before/clients/xr_participant/app.js
++++ after/clients/xr_participant/app.js
+@@ -88,6 +88,10 @@
+   return value;
+ }
+ 
++export function developmentDiagnostics(enabled){
++  return enabled===true?record=>console.info('XRView failure',record):undefined;
++}
++
+ async function mount(){
+   const controls=document.querySelector('#controls'),status=document.querySelector('#status'),canvas=document.querySelector('canvas');
+   const connect=document.querySelector('#connect'),enter=document.querySelector('#enter');connect.textContent=COPY.connect;enter.textContent=COPY.enter_xr;enter.disabled=true;
+@@ -110,7 +114,8 @@
+         const interaction=new Interaction({activate:id=>void app.activate(id),simulated});
+         if(simulated&&!device){await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/participant/xr_participant/vendor/iwer.min.js';script.onload=resolve;script.onerror=reject;document.head.append(script);});
+           device=new globalThis.IWER.XRDevice(globalThis.IWER.metaQuest3);device.primaryInputMode='hand';device.stereoEnabled=true;device.position.set(0,1.6,0);device.installRuntime();}
+-        const view=new XRView({canvas,interaction,content:()=>app.content(),onEnd:stopDeveloper,onLost:()=>{app.feedback=COPY.stream_lost;app.paint();},onFrame:()=>developer?.frame()});
++        const onDiagnostic=developmentDiagnostics(configuration.development_enabled);
++        const view=new XRView({canvas,interaction,content:()=>app.content(),onDiagnostic,onEnd:stopDeveloper,onLost:()=>{app.feedback=COPY.stream_lost;app.paint();},onFrame:()=>developer?.frame()});
+         const next=new ParticipantApp({client,interaction,view,render:content=>{if(app===next)display(content);}});app=next;
+       }
+       await app.connect();enter.disabled=!app.client.sessionId;
+--- before/clients/xr_participant/media.js
++++ after/clients/xr_participant/media.js
+@@ -1,63 +1,116 @@
+ import {Panel,withGlState} from './panel.js';
+ import {finitePose} from './interaction.js';
+ 
++const ERROR_NAMES=new Set(['NotSupportedError','SecurityError','NotAllowedError','InvalidStateError','OperationError','TypeError','Error']);
++const FAILURE_STAGES=new Set(['ownership_guard','navigator_guard','sdk_factory_guard','request_session','webgl_context',
++  'make_xr_compatible','reference_space','xr_layer','panel','secure_origin','sdk_create_session','sdk_connect','frame_schedule','frame']);
++function errorName(error){try{const name=error?.name;return ERROR_NAMES.has(name)?name:'OTHER';}catch{return 'OTHER';}}
++
+ // Media only: this owner has no command transport, study logger, or message channel.
+ export class XRView {
+-  constructor({canvas,interaction,content,onLost=()=>{},onEnd=()=>{},onFrame=()=>{},sdk=globalThis.CloudXR,
++  constructor({canvas,interaction,content,onLost=()=>{},onEnd=()=>{},onFrame=()=>{},onDiagnostic=()=>{},sdk=globalThis.CloudXR,
+     navigatorObject=globalThis.navigator,Layer=globalThis.XRWebGLLayer,panelFactory=gl=>new Panel(gl),origin=globalThis.location?.origin}) {
+-    Object.assign(this,{canvas,interaction,content,onLost,onEnd,onFrame,sdk,navigatorObject,Layer,panelFactory,origin});
++    Object.assign(this,{canvas,interaction,content,onLost,onEnd,onFrame,onDiagnostic,sdk,navigatorObject,Layer,panelFactory,origin});
+     this.session=null;this.media=null;this.panel=null;this.frameId=null;this.generation=0;this.listeners=[];this.starting=false;this.streaming=false;
++    this.lastFailure=null;this.attempt=null;
++  }
++  recordFailure(stage,error,attempt,cleanupError=null){
++    if(!attempt||this.attempt!==attempt||!FAILURE_STAGES.has(stage))return;
++    const kind=stage==='frame'?'frameReported':'entryReported';
++    if(attempt[kind])return;attempt[kind]=true;
++    const record=Object.freeze({stage,error_name:errorName(error),session_created:attempt.sessionCreated,
++      sdk_factory_present:attempt.factoryPresent,cleanup_error_name:cleanupError===null?null:errorName(cleanupError)});
++    this.lastFailure=record;
++    try{this.onDiagnostic(record);}catch{} // Optional local evidence must not change ownership or the primary error.
+   }
+   async enter(options){
+-    if(this.session||this.starting)throw new Error('unavailable');
++    if(this.session||this.starting){const error=new Error('unavailable');this.recordFailure('ownership_guard',error,this.attempt);throw error;}
+     this.starting=true;const generation=++this.generation;
++    const attempt={generation,sessionCreated:false,factoryPresent:false,entryReported:false,frameReported:false};
++    this.attempt=attempt;this.lastFailure=null;let stage='navigator_guard';
+     try{
+-      if(!this.navigatorObject?.xr||!this.sdk?.createSession)throw new Error('unavailable');
++      // Factory presence is a boolean only; no SDK object/options enter diagnostics.
++      const hasNavigator=!!this.navigatorObject?.xr;stage='sdk_factory_guard';
++      attempt.factoryPresent=typeof this.sdk?.createSession==='function';
++      stage='navigator_guard';if(!hasNavigator)throw new Error('unavailable');
++      stage='sdk_factory_guard';if(!attempt.factoryPresent)throw new Error('unavailable');
++      stage='request_session';
+       const session=await this.navigatorObject.xr.requestSession('immersive-vr',{requiredFeatures:['local','hand-tracking']});
+-      if(generation!==this.generation){await session.end();throw new Error('unavailable');}
++      attempt.sessionCreated=true;
++      if(generation!==this.generation){try{await session.end();}catch{}throw new Error('unavailable');}
+       this.session=session;this.canvas.hidden=false;
+       const listen=(object,type,fn)=>{object.addEventListener(type,fn);this.listeners.push(()=>object.removeEventListener(type,fn));};
+       listen(session,'end',()=>{this.cleanup();});
+       listen(this.canvas,'webglcontextlost',event=>{event.preventDefault();this.lost();});
+-      this.gl=this.canvas.getContext('webgl2',{xrCompatible:true,alpha:false,antialias:false});
++      stage='webgl_context';this.gl=this.canvas.getContext('webgl2',{xrCompatible:true,alpha:false,antialias:false});
+       if(!this.gl)throw new Error('unavailable');
+-      await this.gl.makeXRCompatible();
+-      const space=await session.requestReferenceSpace('local');
++      stage='make_xr_compatible';await this.gl.makeXRCompatible();
+       if(generation!==this.generation)throw new Error('unavailable');
+-      const layer=new this.Layer(session,this.gl);session.updateRenderState({baseLayer:layer});
++      stage='reference_space';const space=await session.requestReferenceSpace('local');
++      if(generation!==this.generation)throw new Error('unavailable');
++      stage='xr_layer';const layer=new this.Layer(session,this.gl);session.updateRenderState({baseLayer:layer});
++      stage='panel';
+       this.space=space;this.layer=layer;this.panel=withGlState(this.gl,()=>this.panelFactory(this.gl));
+       this.interaction.attach(session,space,this.panel);
+-      const endpoint=new URL(this.origin);
++      stage='secure_origin';const endpoint=new URL(this.origin);
+       if(endpoint.protocol!=='https:')throw new Error('unavailable');
++      stage='sdk_create_session';
+       this.media=this.sdk.createSession({...options,gl:this.gl,referenceSpace:space,
+         serverAddress:endpoint.hostname,serverPort:Number(endpoint.port||443),useSecureConnection:true,
+         signalingResourcePath:'participant/media',telemetry:{enabled:false}},
+         {onStreamStarted:()=>{if(generation===this.generation)this.streaming=true;},
+           onStreamStopped:()=>{if(generation===this.generation)this.lost();}});
+-      this.media.connect();
+-      this.frameId=session.requestAnimationFrame((time,frame)=>this.frame(time,frame,generation));
+-    }catch(error){await this.leave();throw error;}finally{this.starting=false;}
++      stage='sdk_connect';this.media.connect();
++      if(generation!==this.generation)throw new Error('unavailable');
++      stage='frame_schedule';this.frameId=session.requestAnimationFrame((time,frame)=>this.frame(time,frame,generation));
++    }catch(error){
++      if(generation===this.generation){
++        const primary={name:errorName(error)}; // Snapshot only the allowlisted name before cleanup.
++        let cleanupError=null;try{await this.leave();}catch(failure){cleanupError=failure;}
++        this.recordFailure(stage,primary,attempt,cleanupError);
++      }
++      throw error;
++    }finally{if(this.attempt===attempt)this.starting=false;}
+   }
+   frame(time,frame,generation){
+     if(generation!==this.generation||!this.session)return;
+     try{
+       this.onFrame();const pose=frame.getViewerPose(this.space);
+       this.interaction.frame(frame,pose,time);
+-      this.media.sendTrackingStateToServer(time,frame);
+-      if(this.streaming)this.media.render(time,frame,this.layer);
++      if(this.streaming&&this.media.state==='Connected'){
++        this.media.sendTrackingStateToServer(time,frame);
++        this.media.render(time,frame,this.layer);
++      }
+       if(finitePose(pose))withGlState(this.gl,()=>{
+         this.panel.anchor(pose);this.panel.setContent(this.content(),this.interaction.focus);
+         for(const view of pose.views){const viewport=this.layer.getViewport(view);if(viewport)this.panel.draw(view,viewport,this.layer);}
+       });
+       this.frameId=this.session.requestAnimationFrame((nextTime,nextFrame)=>this.frame(nextTime,nextFrame,generation));
+-    }catch{this.lost();}
++    }catch(error){this.lost({name:errorName(error)});}
+   }
+-  lost(){if(!this.session&&!this.starting)return;try{this.onLost();}finally{void this.leave();}}
++  lost(frameError=null){
++    if(!this.session&&!this.starting)return;
++    const attempt=this.attempt;let callbackError=null;
++    try{this.onLost();}catch(error){callbackError=error;}
++    void this.leave().then(
++      ()=>{if(frameError)this.recordFailure('frame',frameError,attempt,callbackError);},
++      error=>{if(frameError)this.recordFailure('frame',frameError,attempt,error);});
++  }
+   cleanup(){
+     ++this.generation;const session=this.session;this.session=null;this.canvas.hidden=true;
+-    if(session&&this.frameId!==null)session.cancelAnimationFrame(this.frameId);this.frameId=null;
+-    this.interaction.dispose();this.onEnd();for(const remove of this.listeners.splice(0))remove();
+-    const media=this.media;this.media=null;try{media?.disconnect();}finally{this.panel?.dispose();this.panel=null;this.space=this.layer=this.gl=null;this.streaming=false;}
++    const frameId=this.frameId,media=this.media,panel=this.panel,removers=this.listeners.splice(0);
++    this.frameId=this.media=this.panel=this.space=this.layer=this.gl=null;this.streaming=false;
++    let failure;const release=action=>{try{action();}catch(error){failure??=error;}};
++    if(session&&frameId!==null)release(()=>session.cancelAnimationFrame(frameId));
++    release(()=>this.interaction.dispose());release(()=>this.onEnd());
++    for(const remove of removers)release(remove);
++    release(()=>media?.disconnect());release(()=>panel?.dispose());
++    if(failure)throw failure;
+   }
+-  async leave(){const session=this.session;this.cleanup();if(session)try{await session.end();}catch{}}
++  async leave(){
++    const session=this.session;let failure;
++    try{this.cleanup();}catch(error){failure=error;}
++    if(session)try{await session.end();}catch(error){failure??=error;}
++    if(failure)throw failure;
++  }
+ }
+--- before/clients/xr_participant/tests/app.test.mjs
++++ after/clients/xr_participant/tests/app.test.mjs
+@@ -1,5 +1,6 @@
+ import test from 'node:test';import assert from 'node:assert/strict';
+ import {ParticipantApp} from '../app.js';import {COPY} from '../copy.js';
++import {InterfaceClient} from '../client.js';
+ function fixture(){
+  const calls=[],client={status:{reason:'none',connected:true,running:false,completed:false,prepareAllowed:true,startAllowed:true,resetAllowed:true},sessionId:'s',hostRevision:1,uncertain:false,
+  async connect(){calls.push('connect');this.sessionId='s';},async refresh(){calls.push('status');},async catalog(){return {entries:[{id:'demo',label:'Demo'}],next_cursor:null};},
+@@ -62,3 +63,44 @@
+  assert.equal(injectedApp.feedback,'');assert.equal(tokens.length,0);
+  assert.equal(receivers.length,4);assert.ok(receivers.every(receiver=>receiver===injectedApp));
+ });
++
++test('normal_meta_entry_failure_keeps_approved_feedback_and_development_only_console_diagnostic',async()=>{
++ const globalKeys=['document','window','navigator','location','CloudXR','fetch','setInterval','clearInterval'];
++ const originals=new Map(globalKeys.map(key=>[key,Object.getOwnPropertyDescriptor(globalThis,key)]));
++ const originalInfo=console.info,methods={connect:InterfaceClient.prototype.connect,catalog:InterfaceClient.prototype.catalog};
++ try{
++  for(const [index,enabled,throwing,name] of [[0,false,false,'NotSupportedError'],[1,true,false,'SecurityError'],[2,true,true,'NotAllowedError']]){
++   const events=new Map(),nodes=new Map(),output=[],timers=new Set(),requests=[];
++   const node=()=>({textContent:'',disabled:false,hidden:true,children:[],addEventListener(type,fn){this[type]=fn;},replaceChildren(...children){this.children=children;},append(child){this.children.push(child);},setAttribute(){}});
++   for(const selector of ['#participant','#controls','#status','canvas','#connect','#enter','#sources','#catalog'])nodes.set(selector,node());
++   const set=(key,value)=>Object.defineProperty(globalThis,key,{configurable:true,writable:true,value});
++   set('document',{querySelector:selector=>nodes.get(selector),createElement:type=>{assert.notEqual(type,'script','normal Meta route must not load IWER');return node();}});
++   set('window',{addEventListener:(type,fn)=>events.set(type,fn)});
++   set('location',{search:'',origin:'https://localhost'});
++   const error=Object.assign(Error('SECRET-grant-options-url'),{name,stack:'SECRET-stack'});
++   set('navigator',{xr:{requestSession(...args){requests.push(args);return Promise.reject(error);}}});
++   set('CloudXR',{createSession(){assert.fail('no SDK session after denied XR request');}});
++   set('fetch',async()=>new Response(JSON.stringify({clientId:'xr-client',endpoint:'wss://localhost/xr-control',grant:'A'.repeat(43),media:{secret:'SECRET-options'},development_enabled:enabled})));
++   set('setInterval',fn=>{timers.add(fn);return fn;});set('clearInterval',fn=>timers.delete(fn));
++   console.info=(...args)=>{output.push(args);if(throwing)throw Error('SECRET-sink');};
++   InterfaceClient.prototype.connect=async function(){this.sessionId='s';this.status={connected:true,reason:'none',running:false};};
++   InterfaceClient.prototype.catalog=async()=>({entries:[{id:'demo',label:'Demo'}],next_cursor:null});
++   // Import the real mount path in this isolated DOM fixture; use its actual
++   // registered Connect/Enter handlers rather than copying the catch behavior.
++   await import(`../app.js?repair05-mount=${index}`);
++   await nodes.get('#connect').click();assert.equal(nodes.get('#status').textContent,COPY.choose);
++   const pending=nodes.get('#enter').click();
++   assert.deepEqual(requests,[['immersive-vr',{requiredFeatures:['local','hand-tracking']}]]);
++   await pending;
++   assert.equal(nodes.get('#status').textContent,name==='NotAllowedError'?COPY.permission_denied:COPY.xr_unavailable);
++   assert.equal(nodes.get('#enter').disabled,false);assert.equal(requests.length,1);
++   assert.equal(output.length,enabled?1:0);
++   if(enabled)assert.deepEqual(output[0],['XRView failure',{stage:'request_session',error_name:name,session_created:false,sdk_factory_present:true,cleanup_error_name:null}]);
++   assert.ok(!JSON.stringify(output).includes('SECRET'));
++   events.get('pagehide')();await Promise.resolve();assert.equal(timers.size,0);
++  }
++ }finally{
++  console.info=originalInfo;Object.assign(InterfaceClient.prototype,methods);
++  for(const [key,descriptor] of originals){if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];}
++ }
++});
+--- before/clients/xr_participant/tests/media.test.mjs
++++ after/clients/xr_participant/tests/media.test.mjs
+@@ -5,11 +5,12 @@
+  for(const name of ['VIEWPORT','COLOR_WRITEMASK'])gl[name]=name;
+  for(const name of ['activeTexture','bindTexture','pixelStorei','useProgram','bindVertexArray','bindBuffer','bindFramebuffer','viewport','colorMask','blendFuncSeparate','blendEquationSeparate','enable','disable'])gl[name]=()=>{};
+  canvas.getContext=()=>gl;const panel={anchor(){},setContent(){},draw(view){calls.push(view.eye);},dispose(){calls.push('delete');}};
+- const interaction={attach(){calls.push('attach');},frame(){},dispose(){calls.push('input-dispose');},focus:null};
+- let options,delegates;const sdk={createSession(o,d){options=o;delegates=d;return {connect(){calls.push('connect');},disconnect(){calls.push('disconnect');},sendTrackingStateToServer(){calls.push('tracking');},render(){calls.push('media');}};}};
++ const interaction={attach(){calls.push('attach');},frame(){calls.push('input-frame');},dispose(){calls.push('input-dispose');},focus:null};
++ const media={state:'Connected',connect(){calls.push('connect');},disconnect(){calls.push('disconnect');},sendTrackingStateToServer(){if(this.state!=='Connected')throw Error('not connected');calls.push('tracking');},render(){calls.push('media');}};
++ let options,delegates;const sdk={createSession(o,d){options=o;delegates=d;return media;}};
+  const view=new XRView({canvas,interaction,content:()=>({}),sdk,navigatorObject:{xr:{requestSession:async(mode,features)=>{assert.equal(mode,'immersive-vr');assert.deepEqual(features.requiredFeatures,['local','hand-tracking']);return session;}}},Layer:class{getViewport(){return {x:0,y:0,width:1,height:1};}},panelFactory:()=>panel,origin:'https://localhost:8443',onLost:()=>calls.push('lost')});
+  const pose={transform:{matrix:identity},views:[{eye:'left'},{eye:'right'}]},frame={session,getViewerPose:()=>pose};
+- return {view,session,canvas,calls,frame,gl,get options(){return options;},get delegates(){return delegates;}};
++ return {view,session,canvas,calls,frame,gl,media,panel,get options(){return options;},get delegates(){return delegates;}};
+ }
+ test('public_cloudxr_render_precedes_per_eye_panel_without_color_clear',async()=>{const f=fixture();await f.view.enter({perEyeWidth:1024,perEyeHeight:1024});assert.equal(f.view.streaming,false);f.delegates.onStreamStarted();f.session.callback(100,f.frame);assert.deepEqual(f.calls.slice(-4),['tracking','media','left','right']);assert.equal(f.options.signalingResourcePath,'participant/media');assert.deepEqual(f.options.telemetry,{enabled:false});assert.equal(f.view.streaming,true);await f.view.leave();});
+ test('xr_permission_hand_and_gl_loss_cleanup_owned_resources',async()=>{const f=fixture();f.view.navigatorObject.xr.requestSession=async()=>{throw Object.assign(Error('private'),{name:'NotAllowedError'});};await assert.rejects(f.view.enter({}),{name:'NotAllowedError'});assert.equal(f.view.session,null);const g=fixture();await g.view.enter({});g.canvas.dispatchEvent(new Event('webglcontextlost',{cancelable:true}));await new Promise(resolve=>setImmediate(resolve));assert.ok(g.calls.includes('lost'));assert.ok(g.calls.includes('disconnect'));assert.equal(g.view.session,null);
+@@ -17,3 +18,104 @@
+  assert.throws(()=>new Panel(gl,{canvasFactory:()=>({getContext:()=>({})})}));assert.deepEqual(deleted,[2,1]);});
+ test('repeated_enter_exit_releases_all_listeners_frames_and_gl_objects',async()=>{const f=fixture();for(let i=0;i<3;i++){await f.view.enter({});assert.equal(f.view.listeners.length,2);assert.equal(f.canvas.hidden,false);await f.view.leave();assert.equal(f.canvas.hidden,true);assert.equal(f.view.listeners.length,0);assert.equal(f.view.frameId,null);}assert.equal(f.calls.filter(x=>x==='disconnect').length,3);assert.equal(f.calls.filter(x=>x==='delete').length,3);f.canvas.dispatchEvent(new Event('webglcontextlost'));assert.equal(f.calls.filter(x=>x==='lost').length,0);});
+ test('media_callbacks_cannot_mutate_or_log_gaze',async()=>{const f=fixture();await f.view.enter({});assert.deepEqual(Object.keys(f.delegates).sort(),['onStreamStarted','onStreamStopped']);assert.ok(!Object.hasOwn(f.options,'availableMessageChannels'));f.delegates.onStreamStopped();await new Promise(resolve=>setImmediate(resolve));assert.equal(f.view.session,null);assert.equal(f.calls.filter(x=>x==='disconnect').length,1);});
++
++test('xr_entry_guard_diagnostics_distinguish_navigator_and_sdk_without_request',async()=>{
++ for(const missing of ['navigator','sdk']){
++  const f=fixture(),diagnostics=[];let requests=0;f.view.onDiagnostic=record=>diagnostics.push(record);
++  f.view.navigatorObject.xr.requestSession=()=>{requests++;throw Error('should not request');};
++  if(missing==='navigator')f.view.navigatorObject={};else f.view.sdk={};
++  await assert.rejects(f.view.enter({}));assert.equal(requests,0);
++  assert.deepEqual(diagnostics,[{stage:missing==='navigator'?'navigator_guard':'sdk_factory_guard',error_name:'Error',session_created:false,sdk_factory_present:missing!=='sdk',cleanup_error_name:null}]);
++  assert.equal(f.view.session,null);assert.equal(f.view.listeners.length,0);
++ }
++});
++
++test('xr_entry_required_features_rejection_preserves_stage_and_exception_name',async()=>{
++ for(const name of ['NotSupportedError','SecurityError','NotAllowedError']){
++  const f=fixture(),error=Object.assign(Error('private failure'),{name}),requests=[];
++  f.view.navigatorObject.xr.requestSession=(...args)=>{requests.push(args);return Promise.reject(error);};
++  const pending=f.view.enter({secret:'not logged'});
++  assert.deepEqual(requests,[['immersive-vr',{requiredFeatures:['local','hand-tracking']}]],'request remains before first await');
++  await assert.rejects(pending,value=>value===error);
++  assert.equal(f.view.lastFailure.stage,'request_session');assert.equal(f.view.lastFailure.error_name,name);
++  assert.equal(f.view.lastFailure.session_created,false);assert.equal(f.calls.includes('connect'),false);
++  assert.equal(f.calls.includes('attach'),false);assert.equal(f.calls.includes('end'),false);
++ }
++});
++
++test('xr_entry_later_failures_preserve_primary_stage_and_release_owned_resources',async()=>{
++ for(const stage of ['webgl_context','make_xr_compatible','reference_space','xr_layer','panel','secure_origin','sdk_create_session','sdk_connect','frame_schedule']){
++  const f=fixture(),error=Object.assign(Error('private primary'),{name:'OperationError'}),records=[];
++  f.view.onDiagnostic=record=>records.push(record);const fail=()=>{throw error;};
++  if(stage==='webgl_context')f.canvas.getContext=fail;
++  if(stage==='make_xr_compatible')f.gl.makeXRCompatible=fail;
++  if(stage==='reference_space')f.session.requestReferenceSpace=fail;
++  if(stage==='xr_layer')f.view.Layer=class{constructor(){fail();}};
++  if(stage==='panel')f.view.panelFactory=fail;
++  if(stage==='secure_origin')f.view.origin='http://localhost';
++  if(stage==='sdk_create_session')f.view.sdk.createSession=fail;
++  if(stage==='sdk_connect')f.media.connect=fail;
++  if(stage==='frame_schedule')f.session.requestAnimationFrame=fail;
++  // Independent cleanup failure must not erase the stage or strand resources.
++  f.view.onEnd=()=>{throw new TypeError('private cleanup');};
++  await assert.rejects(f.view.enter({}),value=>stage==='secure_origin'?value.message==='unavailable':value===error);
++  assert.equal(records.length,1);assert.equal(records[0].stage,stage);
++  assert.equal(records[0].error_name,stage==='secure_origin'?'Error':'OperationError');
++  assert.equal(records[0].cleanup_error_name,'TypeError');assert.equal(records[0].session_created,true);
++  assert.equal(f.calls.filter(x=>x==='end').length,1);assert.equal(f.view.listeners.length,0);
++  for(const key of ['session','media','panel','frameId','space','layer','gl'])assert.equal(f.view[key],null,key);
++  assert.equal(f.canvas.hidden,true);assert.equal(f.view.starting,false);
++  assert.equal(f.calls.filter(x=>x==='disconnect').length,['sdk_connect','frame_schedule'].includes(stage)?1:0);
++  assert.equal(f.calls.filter(x=>x==='delete').length,['secure_origin','sdk_create_session','sdk_connect','frame_schedule'].includes(stage)?1:0);
++  f.canvas.dispatchEvent(new Event('webglcontextlost',{cancelable:true}));assert.equal(f.calls.includes('lost'),false);
++ }
++ // Cancelled request/graphics completions do not republish or recreate resources.
++ for(const boundary of ['request','compatible','reference']){
++  const f=fixture();let resolve;
++  const pendingValue=new Promise(done=>{resolve=done;});
++  if(boundary==='request')f.view.navigatorObject.xr.requestSession=()=>pendingValue;
++  if(boundary==='compatible')f.gl.makeXRCompatible=()=>pendingValue;
++  if(boundary==='reference')f.session.requestReferenceSpace=()=>pendingValue;
++  const pending=f.view.enter({});await Promise.resolve();await Promise.resolve();
++  await f.view.leave();resolve(boundary==='request'?f.session:{});
++  await assert.rejects(pending);assert.equal(f.view.lastFailure,null);assert.equal(f.view.media,null);
++  assert.equal(f.calls.filter(x=>x==='end').length,1);assert.equal(f.calls.includes('connect'),false);
++ }
++});
++
++test('xr_entry_diagnostics_never_expose_exception_message_stack_options_or_credentials',async()=>{
++ const f=fixture(),secret='SECRET-cookie-grant-url-path-pose',records=[];
++ const error=Object.assign(Error(secret),{name:secret,cause:{secret},stack:secret});
++ f.view.onDiagnostic=record=>{records.push(record);throw Error(secret);};
++ f.view.navigatorObject.xr.requestSession=()=>Promise.reject(error);
++ await assert.rejects(f.view.enter({secret}),value=>value===error);
++ assert.equal(records.length,1);assert.equal(records[0].error_name,'OTHER');
++ assert.deepEqual(Object.keys(records[0]).sort(),['cleanup_error_name','error_name','sdk_factory_present','session_created','stage']);
++ assert.ok(Object.isFrozen(records[0]));assert.ok(JSON.stringify(records).length<256);assert.ok(!JSON.stringify(records).includes(secret));
++ await assert.rejects(f.view.enter({secret}),value=>value===error);assert.equal(records.length,2);
++ assert.equal(f.view.lastFailure,records[1]);assert.equal(f.view.starting,false);
++ const g=fixture(),frameRecords=[];await g.view.enter({});
++ g.view.onDiagnostic=record=>{frameRecords.push(record);throw error;};
++ const late=g.session.callback;g.frame.getViewerPose=()=>{throw error;};
++ g.media.disconnect=()=>{g.calls.push('disconnect');throw new TypeError(secret);};
++ late(1,g.frame);late(2,g.frame);await new Promise(resolve=>setImmediate(resolve));
++ assert.equal(frameRecords.length,1);assert.equal(frameRecords[0].stage,'frame');
++ assert.equal(frameRecords[0].cleanup_error_name,'TypeError');assert.equal(frameRecords[0].error_name,'OTHER');
++ assert.equal(g.calls.filter(x=>x==='end').length,1);assert.equal(g.calls.filter(x=>x==='delete').length,1);
++ assert.equal(g.view.session,null);assert.equal(g.view.media,null);assert.equal(g.view.listeners.length,0);
++});
++
++test('cloudxr_tracking_waits_for_connected_stream_receipt',async()=>{
++ const f=fixture();f.media.state='Connecting';await f.view.enter({});
++ for(let i=0;i<3;i++)f.session.callback(i,f.frame);
++ assert.equal(f.calls.filter(x=>x==='input-frame').length,3);assert.equal(f.calls.filter(x=>x==='left').length,3);
++ assert.equal(f.calls.includes('tracking'),false);assert.equal(f.calls.includes('media'),false);assert.equal(f.calls.includes('lost'),false);
++ f.delegates.onStreamStarted();f.session.callback(4,f.frame);assert.equal(f.calls.includes('tracking'),false);
++ f.view.streaming=false;f.media.state='Connected';f.session.callback(5,f.frame);assert.equal(f.calls.includes('tracking'),false);
++ f.delegates.onStreamStarted();f.session.callback(6,f.frame);assert.deepEqual(f.calls.slice(-4),['tracking','media','left','right']);
++ const old=f.delegates,late=f.session.callback;old.onStreamStopped();await new Promise(resolve=>setImmediate(resolve));
++ await f.view.leave();late(7,f.frame);assert.equal(f.calls.filter(x=>x==='disconnect').length,1);
++ assert.equal(f.calls.filter(x=>Array.isArray(x)&&x[0]==='cancel').length,1);
++ await f.view.enter({});old.onStreamStarted();assert.equal(f.view.streaming,false);
++ await f.view.leave();assert.equal(f.calls.filter(x=>x==='end').length,2);
++});
+--- before/clients/xr_participant/tests/security.test.mjs
++++ after/clients/xr_participant/tests/security.test.mjs
+@@ -1,6 +1,33 @@
+ import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+-import {COPY} from '../copy.js';import {bootstrap} from '../app.js';import {InterfaceClient} from '../client.js';import {commandsFor,subprotocol,envelope,safeText} from '../../xr_gateway/protocol.js';
++import {COPY} from '../copy.js';import {bootstrap,developmentDiagnostics} from '../app.js';import {XRView} from '../media.js';import {InterfaceClient} from '../client.js';import {commandsFor,subprotocol,envelope,safeText} from '../../xr_gateway/protocol.js';
+ test('approved_copy42_and_catalog_text_have_no_raw_interpolation',()=>{const approved=JSON.parse(fs.readFileSync(new URL('../../../docs/qa/evidence/TASK-0032/orchestrator/approved_participant_copy.json',import.meta.url),'utf8'));assert.deepEqual(COPY,Object.fromEntries([...approved.strings.map(x=>[x.id,x.text]),['prepare','Prepare']]));for(const text of ['Notice: demo','Demo:example','é'.repeat(80)])assert.doesNotThrow(()=>safeText(text));for(const text of ['file:private','<img>','A\nB','x/y','\ud800'])assert.throws(()=>safeText(text));for(const file of ['app.js','panel.js','enroll.js'])assert.doesNotMatch(fs.readFileSync(new URL('../'+file,import.meta.url),'utf8'),/innerHTML|outerHTML|insertAdjacentHTML/);});
+-test('grant_cookie_bootstrap_never_uses_url_storage_or_logs',async()=>{let call;const result=await bootstrap(async(...args)=>(call=args,new Response(JSON.stringify({endpoint:'wss://localhost:9443/xr-control',clientId:'xr-client',grant:'A'.repeat(43),media:{},development_enabled:false}))));assert.equal(call[0],'/participant/bootstrap');assert.equal(call[1].method,'POST');assert.equal(call[1].body,'{}');assert.equal(result.grant.length,43);await assert.rejects(bootstrap(async()=>new Response('x'.repeat(4097))));for(const file of ['app.js','client.js','enroll.js','media.js'])assert.doesNotMatch(fs.readFileSync(new URL('../'+file,import.meta.url),'utf8'),/localStorage|sessionStorage|document\.cookie|console\.|sendServerMessage|onServerMessage/);});
++test('grant_cookie_bootstrap_never_uses_url_storage_or_logs',async()=>{let call;const result=await bootstrap(async(...args)=>(call=args,new Response(JSON.stringify({endpoint:'wss://localhost:9443/xr-control',clientId:'xr-client',grant:'A'.repeat(43),media:{},development_enabled:false}))));assert.equal(call[0],'/participant/bootstrap');assert.equal(call[1].method,'POST');assert.equal(call[1].body,'{}');assert.equal(result.grant.length,43);await assert.rejects(bootstrap(async()=>new Response('x'.repeat(4097))));
++ for(const file of ['app.js','client.js','enroll.js','media.js']){
++  const source=fs.readFileSync(new URL('../'+file,import.meta.url),'utf8');
++  assert.doesNotMatch(source,/localStorage|sessionStorage|document\.cookie|sendServerMessage|onServerMessage/);
++  if(file!=='app.js')assert.doesNotMatch(source,/console\./);
++  else{
++   assert.deepEqual(source.match(/console\.[^;\n]+/g),["console.info('XRView failure',record):undefined"]);
++   assert.match(source,/return enabled===true\?record=>console\.info\('XRView failure',record\):undefined/);
++  }
++ }
++ // Independently inspect actual diagnostic output, including silent defaults.
++ const original=console.info,output=[],secret='SENTINEL-grant-cookie-endpoint-options-stack';
++ try{
++  console.info=(...args)=>output.push(args);
++  for(const enabled of [undefined,false,0,1,'true',true]){
++   const before=output.length,error=Object.assign(Error(secret),{name:secret,stack:secret,cause:secret});
++   const view=new XRView({canvas:{},interaction:{dispose(){}},content:()=>({}),sdk:{createSession(){}},
++    navigatorObject:{xr:{requestSession:()=>Promise.reject(error)}},onDiagnostic:developmentDiagnostics(enabled)});
++   await assert.rejects(view.enter({secret}),value=>value===error);
++   const record=view.lastFailure;
++   assert.deepEqual(record,{stage:'request_session',error_name:'OTHER',session_created:false,sdk_factory_present:true,cleanup_error_name:null});
++   assert.equal(output.length-before,enabled===true?1:0);
++   assert.ok(JSON.stringify(record).length<256);assert.ok(!JSON.stringify(record).includes(secret));
++  }
++  assert.deepEqual(output,[['XRView failure',{stage:'request_session',error_name:'OTHER',session_created:false,sdk_factory_present:true,cleanup_error_name:null}]]);
++  assert.ok(!JSON.stringify(output).includes(secret));
++ }finally{console.info=original;}
++});
+ test('pinned_v4_no_mixed_legacy_or_generic_media_messages',()=>{assert.equal(subprotocol(4),'llmpda.xr.control.v4');assert.ok(commandsFor(4).includes('PREPARE'));for(const version of [1,2,3])assert.throws(()=>envelope('PREPARE','xr-client','a'.repeat(32),'b'.repeat(32),2,{host_revision:1},version));assert.doesNotThrow(()=>envelope('PREPARE','xr-client','a'.repeat(32),'b'.repeat(32),2,{host_revision:1},4));assert.throws(()=>envelope('PREPARE','xr-client','a'.repeat(32),'b'.repeat(32),2,{host_revision:1,gaze:{}},4));});
+ test('unknown_outcome_latch_survives_reconnect',async()=>{const client=new InterfaceClient({endpoint:'wss://localhost/xr-control',clientId:'xr-client',grant:'A'.repeat(43)});client.status={connected:true,startAllowed:true};client.commands=['START'];client.hostRevision=7;client.refresh=async()=>{};let calls=0;client.request=async()=>{calls++;throw Error('expired');};await assert.rejects(client.mutate('START'));assert.equal(client.uncertain,true);client._disconnected();client.status={connected:true,startAllowed:true};await assert.rejects(client.mutate('START'));assert.equal(calls,1);client.dispose();});

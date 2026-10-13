@@ -1,0 +1,38 @@
+{
+  "task_id": "TASK-0032",
+  "cycle": 0,
+  "verdict": "FAIL",
+  "failed_tier": 1,
+  "classification_recommendation": "API_ASSUMPTION_ERROR",
+  "failed_assertion": "Production render_completion calls next_frame_async on pinned ViewportAPI, which defines no such method",
+  "provenance": "installed-source static inspection; no native outcome claimed",
+  "automated": {
+    "pre_qa_obligations": 105,
+    "python_tests": 484,
+    "javascript_tests": 33,
+    "javascript_skipped": 0,
+    "required_repo_commands_exit": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "required_not_executed": [
+    "tier2_native_smoke",
+    "tier3_full_native_baseline_and_v4_feature",
+    "tier3_trusted_browser_production_flow",
+    "tier3_synthetic_head_hand_and_decoded_native_cloudxr_stereo",
+    "tier4_edge_security_bounds_fault_lifecycle"
+  ],
+  "source_files_unchanged": 51,
+  "protected_counts": {
+    "tracked_baseline": 6777,
+    "preexisting_untracked": 1052,
+    "accepted_task6_raw": 1381
+  },
+  "anchor_canonical_sha256": "5ba451b66c3a12edc94310dfafd8e1762fdef9147c81763c88b83a66d52c783a",
+  "report_sha256": "4fc696ed62c3ea197c029390e5d0247ce0da60ad351c7d4909c7adb829acb94d",
+  "failure_evidence_sha256": "055fe9ec7801034c38190a67ff5d07e34cd1db26fa0852b06965bcbead3c8873",
+  "cleanup_sha256": "88b190cd1afab1bc40b1627842354615f69ba0d45b07530abbe39653a76e51a4"
+}

@@ -1,0 +1,80 @@
+{
+  "schema": "task32_root_deleted_program_operator_wait_final",
+  "date": "2026-10-11",
+  "status": "BLOCKED",
+  "pins": {
+    "sealed_hashes.json": "c7a8835c123ed8d58fc85cf10daa738e2178af63762c0cf167a8124e70fb850c",
+    "report.md": "7057f186884a6bf37860898280a7e5000ba7361ca13015c0c0cb27fe9b7fa251",
+    "verdict.json": "6aa4e485f138dce4861459cc18192000299e8844ef409f24d65b500072b5f65f",
+    "phase_checkpoint_final.json": "24760d996eb09b5872b24407671c2754b06162f6daf07443e3b3da4fcdb632f8",
+    "operator_wait_checkpoint.json": "732076baffe0f7c5956d012b10de0ebbca758057ded7353cc204300e0cf456e3"
+  },
+  "verified": {
+    "sealed_entries": 4139,
+    "current_sealed": 63,
+    "prior_sealed": 4076,
+    "source_files": 54,
+    "static_pins": 93,
+    "helpers": 42,
+    "native_assertions": 27,
+    "samples": 1954,
+    "cleanup": "PASS",
+    "credentials_absent": true,
+    "zero_participant_actions_trials_commands": true
+  },
+  "verdict": {
+    "verdict": "FAIL",
+    "classification": "NOT_EXECUTED_MANUAL_ENROLLMENT",
+    "product_defect_observed": false,
+    "runtime": "INCOMPLETE_OPERATOR_WAIT",
+    "connects": 0,
+    "xr_entries": 0,
+    "trials": 0,
+    "commands": 0,
+    "fresh_Done_received": false,
+    "cleanup": "PASS",
+    "native_exit": 0,
+    "parent_exit": 0,
+    "regular_cycle": 17,
+    "automatic_retry": false,
+    "full_Task7_pass": false
+  },
+  "profile_after": {
+    "raw_sha256": "8d342ff45abd28e418315706a67978abcfadd8689707a21255560f74955aa5f9",
+    "settings": {
+      "/app/hydra/renderSettings/saveUsdAttributes": {
+        "present": false,
+        "value": null,
+        "valid_type": true,
+        "required": false,
+        "source": "launch_xr_interface CLI and pinned XR app"
+      },
+      "/xr/persistence/enabled": {
+        "present": false,
+        "value": null,
+        "valid_type": true,
+        "required": false,
+        "source": "launch_xr_interface CLI"
+      },
+      "/xr/system/openxr/runtime": {
+        "present": false,
+        "value": null,
+        "valid_type": true,
+        "required": null,
+        "source": "existing MediaOwner sets cloudxr-webrtc after scene admission; observer verifies"
+      }
+    },
+    "historical_drift": "UNKNOWN",
+    "native_reuse_valid": false
+  },
+  "cycle": 17,
+  "increment": 0,
+  "full_task_pass": false,
+  "git_actions": false,
+  "remaining": [
+    "actual repaired ABORTED and COMPLETE XR re-entry",
+    "final stopped view-loss/input disposal",
+    "frozen final confidence reconciliation"
+  ],
+  "next_step": "Coordinated fresh bounded runtime admission and manual enrollment. Reuse eligible offline/prior evidence; no speculative edits, broad QA, lease extension, or automatic relaunch."
+}

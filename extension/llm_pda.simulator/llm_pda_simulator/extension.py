@@ -22,6 +22,12 @@ def get_existing_study_service():
     return owner.get_existing_study_service() if owner is not None else (None, None)
 
 
+def ensure_existing_study_service():
+    """Explicit optional composition; creation stays inside the live editor."""
+    owner = _published_owner() if _published_owner is not None else None
+    return owner.ensure_existing_study_service() if owner is not None else (None, None)
+
+
 class LlmPdaSimulatorExtension(omni.ext.IExt):
     WINDOW_TITLE = "LLM-PDA Driving Simulator"
 
@@ -90,6 +96,11 @@ class LlmPdaSimulatorExtension(omni.ext.IExt):
         if self._scenario_editor is None:
             return None, None
         return self._scenario_editor.get_existing_study_service()
+
+    def ensure_existing_study_service(self):
+        if self._scenario_editor is None:
+            return None, None
+        return self._scenario_editor.ensure_existing_study_service()
 
     @staticmethod
     def _get_extension_root(ext_id):

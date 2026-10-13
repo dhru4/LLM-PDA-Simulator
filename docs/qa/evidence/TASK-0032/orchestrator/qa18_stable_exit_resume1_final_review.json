@@ -1,0 +1,113 @@
+{
+  "schema": "task32_root_stable_exit_resume1_failure",
+  "status": "HUMAN_REVIEW_REQUIRED",
+  "pins": {
+    "sealed_hashes.json": "e0fed2f165467af122174655e993c9d3078c249596b26534aa2dc2947040348d",
+    "report.md": "0f840b7ce3ffb1997fd28d4d9488be37782010c06016644f981dcaf241229faf",
+    "verdict.json": "af5df8f1383e1b8fb00e6a2c6b0bf6c187158875e6bfbd18423b1b1b4d3e7af2",
+    "phase_checkpoint_final.json": "f6cd0d2db5796fdb5a0a769009b12b59c6227966c90c22966134a2ad8a03dace",
+    "final_comparison.json": "aaa8fccd444ce2da2d2154ed20ab6db320b6d4675d49ba0e815282589417f83c",
+    "final_reconciliation.json": "491a14052280a15c27559ca0262772e9549c5f76f21f9da36e15c99f63ca4161",
+    "failure_receipt.json": "c723e9ec0e2e7b4c03dd6124a1947d0e91046c5bd545d56941ae3f413b602e25",
+    "running_exit_batch.json": "2b2855fa11313b709ddc1565168080dbcd09337ebb4122dceb585ee53f7de9e8",
+    "confirm_second_batch.json": "ec3fc7e9a8aed53bf94c4d40ec6931dd5ef27a752a13e5ac75899b01242c54ef",
+    "command_journal.ndjson": "1eb454ec56f0eea1e2687ddbffd36e39664f96bf41d2e93e6297d250071749da",
+    "phase_final.json": "2d882abdda2cdfbe170a9403d9bc1c4fa32c30d1a82238fc85be0d91fcb82b2b"
+  },
+  "sealed_entries": 4662,
+  "current_entries": 105,
+  "source": 54,
+  "static": 98,
+  "helpers": 25,
+  "regular_production_count": 18,
+  "routed_QA_label": 19,
+  "increment": 0,
+  "cleanup": "PASS",
+  "source_changes": false,
+  "current_profile": {
+    "raw_sha256": "c86c4e862e772ba2b849983a6eae52393bf4ba7cc17d7a30e92da72817e4c674",
+    "settings": {
+      "/app/hydra/renderSettings/saveUsdAttributes": {
+        "present": false,
+        "value": null,
+        "valid_type": true,
+        "required": false,
+        "source": "launch_xr_interface CLI and pinned XR app"
+      },
+      "/xr/persistence/enabled": {
+        "present": false,
+        "value": null,
+        "valid_type": true,
+        "required": false,
+        "source": "launch_xr_interface CLI"
+      },
+      "/xr/system/openxr/runtime": {
+        "present": false,
+        "value": null,
+        "valid_type": true,
+        "required": null,
+        "source": "existing MediaOwner sets cloudxr-webrtc after scene admission; observer verifies"
+      }
+    },
+    "historical_drift": "UNKNOWN",
+    "native_reuse_valid": false
+  },
+  "verdict": {
+    "verdict": "FAIL",
+    "classification": "UNKNOWN",
+    "first_failure": "GEN2_CONFIRM_FOCUS",
+    "focused_test": "FAILED_ACQUISITION",
+    "trial_count": 1,
+    "entries": 2,
+    "accepted_START": 1,
+    "accepted_ABORT": 1,
+    "second_pinch": false,
+    "second_START": "NOT_EXECUTED",
+    "cleanup": "PASS_SCOPED",
+    "regular_cycle": 18,
+    "routed_QA_label": 19,
+    "new_runtime_authorized": false,
+    "full_Task7_pass": false
+  },
+  "current_failure": {
+    "id": "GEN2_CONFIRM_FOCUS",
+    "classification": "UNKNOWN",
+    "expected": "Current second-generation simulated pose5/-5 acquires Confirm continuously >=250ms, then one pinch yields exactly one accepted additional START.",
+    "observed": "Fresh0/0 input and counters, actual Ready/PREPARED, STARTmodal; pose5/-5 remained focus:null through bounded driver observations. Driver refused pinch.",
+    "driver_error": "focus_dwell_not_observed",
+    "elapsed_ms": 627.3501999992877,
+    "submitted_once": false,
+    "events": 18,
+    "first_event_utc": "2026-10-12T01:25:19.269Z",
+    "last_event_utc": "2026-10-12T01:25:19.860Z",
+    "final_native": {
+      "utc": 1791768326.7763598,
+      "runtime_state": "armed",
+      "preparation": "PREPARED",
+      "time_s": 0.0,
+      "logger_active": false,
+      "timeline": false,
+      "trials": 1
+    },
+    "second_START": "NOT_EXECUTED_ACQUISITION_BLOCKED",
+    "cause": "UNKNOWN; no attribution to product geometry, input generation, or fixture timing without investigation",
+    "no_retry_or_diagnosis": true,
+    "not_CloudXR_connection_only": true
+  },
+  "scoped_pass": [
+    "Package79/native17/sole service/default-trustedTLS",
+    "Actual BOTH decoded generation1 and generation2 cockpit/highway images",
+    "Post-TOR actual stable gate; one accepted START and exactly one accepted ABORT; fresh stopped truth and browser disposal",
+    "Ordinary ABORTED reconnect, current zeroed pose/counters, actual gen2 PREPARED",
+    "Strict native/parent natural0 cleanup, released resources, exact source/dependency/history preservation"
+  ],
+  "remaining_required": [
+    "Post-ABORT current Confirm focus and one simulated pinch acceptance",
+    "Exactly one additional START/current-generation no duplicate control proof",
+    "Final full confidence after required focused runtime succeeds"
+  ],
+  "research_dispatched": false,
+  "retry_authorized": false,
+  "full_Task7_pass": false,
+  "git_actions": false
+}

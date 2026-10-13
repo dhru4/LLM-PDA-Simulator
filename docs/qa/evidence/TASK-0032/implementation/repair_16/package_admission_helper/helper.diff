@@ -1,0 +1,377 @@
+--- prior/preflight.py
++++ admission/preflight.py
+@@ -0,0 +1,113 @@
++"""Finite public package admission evidence; no extension or settings mutation."""
++import hashlib
++import json
++from pathlib import Path
++import re
++import time
++
++RENDERER='omni.kit.scene_view.xr'
++PEERS=('omni.hydra.usdrt_delegate','omni.kit.viewport.registry','omni.kit.viewport.utility','omni.ui','omni.ui.scene','omni.usd','usdrt.scenegraph')
++ERRORS={'AssertionError','KeyError','TypeError','ValueError','RuntimeError','OSError','PermissionError','FileNotFoundError'}
++PROFILE_RULES={
++ '/app/hydra/renderSettings/saveUsdAttributes':{'required':False,'source':'launch_xr_interface CLI and pinned XR app'},
++ '/xr/persistence/enabled':{'required':False,'source':'launch_xr_interface CLI'},
++ '/xr/system/openxr/runtime':{'required':None,'source':'existing MediaOwner sets cloudxr-webrtc after scene admission; observer verifies'},
++}
++
++class AdmissionError(RuntimeError):pass
++
++def digest(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
++
++def atomic(path,value):
++    data=json.dumps(value,ensure_ascii=True,separators=(',',':')).encode('utf-8')
++    if len(data)>128*1024:raise AdmissionError('receipt_bound')
++    temporary=path.with_suffix(path.suffix+'.tmp');temporary.write_bytes(data);temporary.replace(path)
++
++def operand(value,kind):
++    if kind=='bool':return value if type(value) is bool else None
++    if type(value) is not str or not value or any(ord(c)<32 for c in value):return None
++    limit={'id':192,'path':1024,'file':256,'sha':64}[kind]
++    if len(value)>limit:return None
++    if kind=='sha' and re.fullmatch('[0-9a-f]{64}',value) is None:return None
++    if kind=='file' and (Path(value).is_absolute() or '..' in Path(value).parts):return None
++    if kind=='path' and (not Path(value).is_absolute() or '://' in value):return None
++    return value
++
++class Checks:
++    def __init__(self,path):self.path=Path(path);self.rows=[];self.failed=False
++    def save(self,passed=None):atomic(self.path,{'passed':False if self.failed else passed,'utc':time.time(),'checks':self.rows})
++    def check(self,package,operation,expected,actual,kind,*,predicate=None,error=None):
++        if self.failed:raise AdmissionError('prior_failure')
++        if len(self.rows)>=95:
++            package=RENDERER;operation='receipt_bound';expected=actual=None;error='ValueError'
++        safe=operand(actual,kind) if error is None else None
++        wanted=operand(expected,kind)
++        valid=error is None and safe is not None and wanted is not None
++        passed=valid and (predicate(safe) if predicate else type(safe) is type(wanted) and safe==wanted)
++        self.rows.append({'ordinal':len(self.rows)+1,'package':package,'operation':operation,
++                          'expected':wanted,'actual':safe,'passed':bool(passed),
++                          'failure':None if passed else ('api_error' if error else 'mismatch' if valid else 'invalid_operand'),
++                          'error_name':error if error in ERRORS else 'OTHER' if error else None})
++        self.failed=not passed;self.save()
++        if not passed:raise AdmissionError('admission_failed')
++        return safe
++    def call(self,package,operation,expected,kind,read,**kwargs):
++        try:actual=read()
++        except Exception as error:return self.check(package,operation,expected,None,kind,error=type(error).__name__)
++        return self.check(package,operation,expected,actual,kind,**kwargs)
++    def failure(self,operation,error):
++        if not self.failed:
++            try:self.check(RENDERER,operation,None,None,'id',error=type(error).__name__)
++            except AdmissionError:pass
++
++def package_checks(manager,renderer,packages,checks):
++    def identity(name,expected):
++        eid=checks.call(name,'enabled_id','nonempty_public_enabled_id','id',lambda:manager.get_enabled_extension_id(name),predicate=lambda value:bool(value))
++        checks.call(name,'package_id',expected['id'],'id',lambda:manager.get_extension_dict(eid)['package/packageId'])
++        expected_path=Path(expected['path']).resolve()
++        path=checks.call(name,'resolved_path',str(expected_path),'path',lambda:resolved(manager.get_extension_path(eid)),predicate=lambda value:Path(value)==expected_path)
++        return Path(path)
++    path=identity(RENDERER,renderer)
++    if type(renderer['files']) is not dict or len(renderer['files'])!=42:raise AdmissionError('manifest_files')
++    for relative,expected in renderer['files'].items():
++        if operand(relative,'file') is None:raise AdmissionError('manifest_file')
++        checks.call(RENDERER,'file:'+relative,expected,'sha',lambda p=path/relative:digest(p))
++    for name in PEERS:
++        expected=packages[name];path=identity(name,{'id':expected['id'],'path':expected['target']})
++        checks.call(name,'config_sha256',expected['config_sha256'],'sha',lambda:digest(path/'config/extension.toml'))
++
++def resolved(value):
++    if operand(value,'path') is None:raise ValueError('invalid_operand')
++    return str(Path(value).resolve())
++
++def profile_snapshot(path):
++    raw=Path(path).read_bytes()
++    if len(raw)>4*1024*1024:raise AdmissionError('profile_bound')
++    parsed=json.loads(raw);rows={}
++    for key,rule in PROFILE_RULES.items():
++        value=parsed
++        for part in key.strip('/').split('/'):
++            value=value.get(part) if type(value) is dict else None
++        safe=value if type(value) is bool or value in ('cloudxr','cloudxr-webrtc','openxr') else None
++        rows[key]={'present':value is not None,'value':safe,'valid_type':value is None or safe is not None,**rule}
++    return {'raw_sha256':hashlib.sha256(raw).hexdigest(),'settings':rows,'historical_drift':'UNKNOWN','native_reuse_valid':False}
++
++def effective_settings(settings,checks):
++    result={}
++    for key,rule in PROFILE_RULES.items():
++        if rule['required'] is not None:
++            result[key]=checks.call('launcher','effective:'+key,rule['required'],'bool',lambda:settings.get(key))
++        else:
++            value=settings.get(key);result[key]=value if value in ('cloudxr','cloudxr-webrtc','openxr',None) else 'OTHER'
++    return result
++
++class FailureDeadline:
++    def __init__(self):self.first=None
++    def observe(self,receipt,now):
++        if type(receipt) is dict and receipt.get('passed') is False and self.first is None:self.first=now
++        return self.first is not None and now-self.first>=30
++    def terminate(self,process,identity,current,save):
++        if current is None or any(current.get(key)!=identity.get(key) for key in ('ProcessId','CreationDate','ExecutablePath')) or identity.get('ProcessId')!=process.pid:
++            save('failure_cleanup.json',{'identity_verified':False,'forced':False,'cleanup_pass':False});raise AdmissionError('identity')
++        save('failure_cleanup.json',{'identity_verified':True,'forced':True,'cleanup_pass':False,'reason':'failed_admission_30s'})
++        process.terminate();return process.wait(15)
+--- prior/bootstrap.py
++++ admission/bootstrap.py
+@@ -1,26 +1,37 @@
+-"""Single admitted Kit entrypoint: public dependency check, then frozen observer."""
+-import sys,os,json,hashlib,runpy,time
++"""One entrypoint: strict public package admission before the frozen observer."""
++import sys
++sys.dont_write_bytecode=True
++import json,os,runpy
+ from pathlib import Path
+-sys.dont_write_bytecode=True
+-OUT=Path(os.environ['TASK32_QA_OUT']);ROOT=OUT.parents[5];sys.path.insert(0,str(ROOT))
+-import omni.kit.app,carb.settings
+-from tools import launch_kit1103 as base
+-app=omni.kit.app.get_app()
+-try:
+- provenance=base.load_provenance();runtime=base.validate_live_runtime(app,carb.settings.get_settings(),provenance,verify_configs=True)
+- recipe=json.loads((OUT/'package_manifest.json').read_text());manager=app.get_extension_manager();name='omni.kit.scene_view.xr'
+- eid=manager.get_enabled_extension_id(name);info=manager.get_extension_dict(eid);path=Path(manager.get_extension_path(eid))
+- assert info['package/packageId']==recipe['id'] and path.resolve()==Path(recipe['path']).resolve()
+- sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+- assert all(sha(path/p)==h for p,h in recipe['files'].items())
+- packages={p['id'].split('-',1)[0]:p for p in provenance['resolved_packages']};deps={}
+- for name in ('omni.hydra.usdrt_delegate','omni.kit.viewport.registry','omni.kit.viewport.utility','omni.ui','omni.ui.scene','omni.usd','usdrt.scenegraph'):
+-  expected=packages[name];eid=manager.get_enabled_extension_id(name);info=manager.get_extension_dict(eid);p=Path(manager.get_extension_path(eid))
+-  assert info['package/packageId']==expected['id'] and p.resolve()==Path(expected['target']).resolve() and sha(p/'config/extension.toml')==expected['config_sha256']
+-  deps[name]={'id':expected['id'],'path':str(p),'config_sha256':expected['config_sha256']}
+- (OUT/'native_package_admission.json').write_text(json.dumps({'passed':True,'utc':time.time(),'renderer':recipe,'unchanged_dependencies':deps,'runtime':runtime},indent=2))
+-except Exception as error:
+- (OUT/'native_package_admission.json').write_text(json.dumps({'passed':False,'utc':time.time(),'error_name':type(error).__name__,'phase':'public_package_preflight'}))
+- app.post_quit(1)
+-else:
+- runpy.run_path(str(OUT/'native_observer.py'),run_name='__main__')
++sys.path.insert(0,str(Path(__file__).resolve().parent))
++from preflight import Checks,package_checks,effective_settings,profile_snapshot
++
++ROOT=Path('D:/ov/LLM-PDA-Simulator')
++PROFILE=Path('D:/ov/kit-app-template-llmpda-1103/_profiles/task3-1103/data/Kit/llmpda.sim.xr/0.1/user.config.json')
++
++def admit(app,settings,base,out,observe):
++    checks=Checks(out/'native_package_admission.json')
++    try:
++        provenance=base.load_provenance()
++        base.validate_live_runtime(app,settings,provenance,verify_configs=True)
++        recipe=json.loads((out/'package_manifest.json').read_text())
++        packages={p['id'].split('-',1)[0]:p for p in provenance['resolved_packages']}
++        package_checks(app.get_extension_manager(),recipe,packages,checks)
++        values=effective_settings(settings,checks)
++        from preflight import atomic
++        atomic(out/'effective_profile_settings.json',{'settings':values,'raw_profile':profile_snapshot(PROFILE)})
++        checks.save(passed=True)
++    except Exception as error:
++        checks.failure('public_package_preflight',error)
++        app.post_quit(1);return False
++    observe();return True
++
++def main():
++    sys.path.insert(0,str(ROOT))
++    import omni.kit.app,carb.settings
++    from tools import launch_kit1103 as base
++    out=Path(os.environ['TASK32_QA_OUT'])
++    admit(omni.kit.app.get_app(),carb.settings.get_settings(),base,out,
++          lambda:runpy.run_path(str(out/'native_observer.py'),run_name='__main__'))
++
++if __name__=='__main__':main()
+--- prior/test_preflight.py
++++ admission/test_preflight.py
+@@ -0,0 +1,106 @@
++import json,sys,tempfile,unittest
++from pathlib import Path
++from types import SimpleNamespace
++from unittest.mock import patch
++sys.dont_write_bytecode=True
++sys.path.insert(0,str(Path(__file__).resolve().parent))
++import preflight as p
++import bootstrap
++
++class Fixture:
++    def __init__(self,root):
++        self.root=root;self.paths={};self.ids={};self.files={};self.packages={};self.quit=[];self.observed=[]
++        for name in (p.RENDERER,*p.PEERS):
++            folder=root/name;folder.mkdir();(folder/'config').mkdir();(folder/'config/extension.toml').write_text('pinned')
++            self.paths[name]=str(folder);self.ids[name]=name+'-1.0.4+00c488ae.wx64.r.cp312'
++            self.packages[name]={'id':self.ids[name],'target':str(folder),'config_sha256':p.digest(folder/'config/extension.toml')}
++        for n in range(42):
++            name=f'file{n}.py';target=Path(self.paths[p.RENDERER])/name;target.write_text(str(n));self.files[name]=p.digest(target)
++        self.renderer={'id':self.ids[p.RENDERER],'path':self.paths[p.RENDERER],'files':self.files}
++        self.manager=SimpleNamespace(get_enabled_extension_id=lambda name:name,
++            get_extension_dict=lambda eid:{'package/packageId':self.ids[eid],'SECRET':'must not dump'},
++            get_extension_path=lambda eid:self.paths[eid])
++        self.checks=p.Checks(root/'receipt.json')
++    def run(self):p.package_checks(self.manager,self.renderer,self.packages,self.checks)
++    def receipt(self):return json.loads((self.root/'receipt.json').read_text())
++
++class PreflightTests(unittest.TestCase):
++    def test_exact_renderer_and_seven_peers_pass_before_observer(self):
++        with tempfile.TemporaryDirectory() as temp:
++            f=Fixture(Path(temp));f.run();self.assertEqual(len(f.receipt()['checks']),73)
++            self.assertTrue(all(row['passed'] for row in f.receipt()['checks']))
++            if sys.platform=='win32':
++                f.checks=p.Checks(f.root/'case.json');f.paths={name:path.upper() for name,path in f.paths.items()};f.run()
++                self.assertTrue(all(row['passed'] for row in f.checks.rows))
++            (f.root/'package_manifest.json').write_text(json.dumps(f.renderer))
++            profile=f.root/'profile.json';profile.write_text('{}')
++            app=SimpleNamespace(get_extension_manager=lambda:f.manager,post_quit=f.quit.append)
++            base=SimpleNamespace(load_provenance=lambda:{'resolved_packages':list(f.packages.values())},validate_live_runtime=lambda *a,**k:None)
++            with patch.object(bootstrap,'PROFILE',profile):
++                self.assertTrue(bootstrap.admit(app,SimpleNamespace(get=lambda _:False),base,f.root,lambda:f.observed.append(json.loads((f.root/'native_package_admission.json').read_text())['passed'])))
++            self.assertEqual(f.observed,[True]);self.assertEqual(f.quit,[])
++
++    def test_identity_path_and_file_failures_record_actual_operand_before_stop(self):
++        for change in ('id','path','file','peer'):
++            with self.subTest(change=change),tempfile.TemporaryDirectory() as temp:
++                f=Fixture(Path(temp))
++                if change=='id':f.ids[p.RENDERER]='wrong-package'
++                elif change=='path':f.paths[p.RENDERER]=str(f.root)
++                elif change=='file':(Path(f.paths[p.RENDERER])/'file0.py').write_text('changed')
++                else:f.ids[p.PEERS[-1]]='wrong-peer'
++                with self.assertRaises(p.AdmissionError):f.run()
++                rows=f.receipt()['checks'];self.assertFalse(rows[-1]['passed']);self.assertIsNotNone(rows[-1]['actual'])
++                self.assertNotEqual(rows[-1]['expected'],rows[-1]['actual']);self.assertTrue(all(row['passed'] for row in rows[:-1]))
++
++    def test_missing_or_oversize_operand_fails_closed_without_full_dict_dump(self):
++        for value in (None,'x'*193,{'secret':'never'},''):
++            with tempfile.TemporaryDirectory() as temp:
++                f=Fixture(Path(temp));f.manager.get_enabled_extension_id=lambda _:value
++                with self.assertRaises(p.AdmissionError):f.run()
++                receipt=f.receipt();self.assertIsNone(receipt['checks'][-1]['actual'])
++                self.assertEqual(receipt['checks'][-1]['failure'],'invalid_operand');self.assertNotIn('secret',json.dumps(receipt).lower())
++        with tempfile.TemporaryDirectory() as temp:
++            f=Fixture(Path(temp));(Path(f.paths[p.RENDERER])/'file0.py').unlink()
++            with self.assertRaises(p.AdmissionError):f.run()
++            self.assertEqual(f.receipt()['checks'][-1]['error_name'],'FileNotFoundError')
++
++    def test_receipt_bounds_and_first_failure_preserve_predecessors(self):
++        with tempfile.TemporaryDirectory() as temp:
++            checks=p.Checks(Path(temp)/'receipt.json')
++            for _ in range(95):checks.check(p.RENDERER,'enabled_id','valid','valid','id')
++            with self.assertRaises(p.AdmissionError):checks.check(p.RENDERER,'enabled_id','valid','valid','id')
++            before=checks.path.read_bytes();self.assertLessEqual(len(before),128*1024);self.assertEqual(len(checks.rows),96)
++            with self.assertRaises(p.AdmissionError):checks.check(p.RENDERER,'enabled_id','other','other','id')
++            self.assertEqual(checks.path.read_bytes(),before)
++
++    def test_failed_admission_never_enters_observer_or_enrollment(self):
++        with tempfile.TemporaryDirectory() as temp:
++            f=Fixture(Path(temp));f.ids[p.RENDERER]='wrong';(f.root/'package_manifest.json').write_text(json.dumps(f.renderer))
++            app=SimpleNamespace(get_extension_manager=lambda:f.manager,post_quit=f.quit.append)
++            base=SimpleNamespace(load_provenance=lambda:{'resolved_packages':list(f.packages.values())},validate_live_runtime=lambda *a,**k:None)
++            self.assertFalse(bootstrap.admit(app,None,base,f.root,lambda:f.observed.append('observer/enrollment')))
++            self.assertEqual(f.observed,[]);self.assertEqual(f.quit,[1]);self.assertFalse(json.loads((f.root/'native_package_admission.json').read_text())['passed'])
++
++    def test_supervisor_failed_admission_deadline_identity_and_forced_failure(self):
++        timer=p.FailureDeadline();self.assertFalse(timer.observe({'passed':True},0));self.assertFalse(timer.observe({'passed':False},4))
++        self.assertFalse(timer.observe({'passed':False},33.999));self.assertTrue(timer.observe({'passed':False},34))
++        events=[];process=SimpleNamespace(pid=7,terminate=lambda:events.append('terminate'),wait=lambda timeout:99)
++        identity={'ProcessId':7,'CreationDate':'exact','ExecutablePath':'approved'}
++        for current in (None,{**identity,'CreationDate':'reused'}):
++            with self.assertRaises(p.AdmissionError):timer.terminate(process,identity,current,lambda n,v:events.append(v))
++        self.assertNotIn('terminate',events)
++        self.assertEqual(timer.terminate(process,identity,dict(identity),lambda n,v:events.append(v)),99)
++        self.assertEqual(events[-1],'terminate');self.assertTrue(events[-2]['forced']);self.assertFalse(events[-2]['cleanup_pass'])
++
++    def test_profile_raw_hash_retained_and_native_reuse_invalidated(self):
++        with tempfile.TemporaryDirectory() as temp:
++            path=Path(temp)/'profile.json';path.write_text(json.dumps({'app':{'hydra':{'renderSettings':{'saveUsdAttributes':True}}},'secret':'never dump'}))
++            snapshot=p.profile_snapshot(path);self.assertEqual(snapshot['raw_sha256'],p.digest(path));self.assertFalse(snapshot['native_reuse_valid'])
++            self.assertEqual(snapshot['historical_drift'],'UNKNOWN');self.assertNotIn('never dump',json.dumps(snapshot))
++            self.assertTrue(snapshot['settings']['/app/hydra/renderSettings/saveUsdAttributes']['value'])
++            self.assertFalse(snapshot['settings']['/xr/persistence/enabled']['present'])
++            checks=p.Checks(Path(temp)/'effective.json')
++            with self.assertRaises(p.AdmissionError):p.effective_settings(SimpleNamespace(get=lambda _:True),checks)
++            before=snapshot['raw_sha256'];path.write_text('{}');self.assertNotEqual(p.profile_snapshot(path)['raw_sha256'],before)
++
++if __name__=='__main__':unittest.main(verbosity=2)
+--- prior/launch.py
++++ admission/launch.py
+@@ -2,6 +2,7 @@
+ from pathlib import Path
+ sys.dont_write_bytecode=True
+ from prepare import ROOT,OUT,old,sha,save,current_dependencies
++from preflight import FailureDeadline
+ from tools import launch_xr_interface as launcher,launch_kit1103
+ os.environ['XR_GATEWAY_WEBSOCKETS_PATH']=old.WS
+ from tools.serve_xr_participant import websocket_api
+@@ -13,7 +14,10 @@
+ def inventory():return json.loads(subprocess.check_output(['powershell','-NoProfile','-Command','Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name,ExecutablePath,CreationDate | ConvertTo-Json -Depth 3'],text=True))
+ assert not (OUT/'launch.json').exists()
+ before=inventory();save('processes_before.json',before);assert not any(x['Name'].lower()=='kit.exe' for x in before)
+-save('dependency_before_launch.json',current_dependencies());save('source_before_launch.json',old.snapshot());assert not old.snapshot()['mismatches']
++dependencies=current_dependencies();save('dependency_before_launch.json',dependencies)
++expected_profile=json.loads((OUT/'current_profile.json').read_text())
++assert dependencies['profile']['raw_sha256']==expected_profile['raw_sha256']
++save('source_before_launch.json',old.snapshot());assert not old.snapshot()['mismatches']
+ save('helper_freeze.json',{p.name:sha(p) for p in OUT.glob('*.py')})
+ config,control=launcher.load_config(PRIVATE/'interface.json');save('private_config_fingerprints.json',{n:sha(PRIVATE/n) for n in ('interface.json','control.json','xr-demo.test.pem')})
+ launcher.verify();launch_kit1103.prepare_profile();server=launcher.ParticipantServer(config,control);process=None;code=1
+@@ -31,8 +35,14 @@
+         process=subprocess.Popen(command,cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT)
+         identity=next(x for x in inventory() if x['ProcessId']==process.pid);save('ownership.json',{'pid':process.pid,'identity':identity,'parent_pid':os.getpid()});print(json.dumps({'kit_pid':process.pid,'https_parent_pid':os.getpid(),'origin':'https://localhost:19444','proof_path':str(PRIVATE/'enrollment-proof.txt')}),flush=True)
+         try:
+-            deadline=time.monotonic()+840;observations=[];last_outcome=None;ready_captured=False
++            deadline=time.monotonic()+840;observations=[];last_outcome=None;ready_captured=False;admission=FailureDeadline()
+             while process.poll() is None:
++                receipt=OUT/'native_package_admission.json'
++                if receipt.exists():
++                    if receipt.stat().st_size>128*1024:raise ValueError('admission_receipt_bound')
++                    if admission.observe(json.loads(receipt.read_text()),time.monotonic()):
++                        current=next((x for x in inventory() if x['ProcessId']==process.pid),None)
++                        code=admission.terminate(process,identity,current,save);break
+                 outcome=server.get_media_outcomes()
+                 if outcome!=last_outcome and len(observations)<32:
+                     observations.append({'utc':time.time(),'outcomes':outcome});save('media_outcomes_observations.json',observations);last_outcome=outcome
+@@ -41,11 +51,11 @@
+                 if time.monotonic()>=deadline:raise subprocess.TimeoutExpired(command,840)
+                 try:process.wait(timeout=.25)
+                 except subprocess.TimeoutExpired:pass
+-            code=process.returncode
++            code=process.returncode if admission.first is None else 1
+         except subprocess.TimeoutExpired:
+             current=next((x for x in inventory() if x['ProcessId']==process.pid),None);assert current and all(current[k]==identity[k] for k in ('ProcessId','CreationDate','ExecutablePath'))
+             save('forced_exit_failure.json',{'identity_verified':True});process.terminate();code=process.wait(15)
+-        save('exit.json',{'code':code,'natural':not (OUT/'forced_exit_failure.json').exists(),'scene_sha256':sha(ROOT/'scenes/highway_v4_physics.usda')})
++        save('exit.json',{'code':code,'natural':not (OUT/'forced_exit_failure.json').exists() and not (OUT/'failure_cleanup.json').exists(),'admission_failed':admission.first is not None,'cleanup_pass':False if admission.first is not None else None,'scene_sha256':sha(ROOT/'scenes/highway_v4_physics.usda')})
+ finally:
+     save('media_outcomes_before_shutdown.json',{'utc':time.time(),'outcomes':server.get_media_outcomes()})
+     server.shutdown();save('https_shutdown.json',{'returned':True})
+--- prior/prepare.py
++++ admission/prepare.py
+@@ -1,13 +1,22 @@
+-import sys,json,hashlib,importlib.util
++"""Read-only fingerprints used by the versioned parent; no automatic preparation."""
++import sys
++sys.dont_write_bytecode=True
++import os,json,hashlib,importlib.util
+ from pathlib import Path
+-sys.dont_write_bytecode=True
+-OUT=Path(__file__).resolve().parent;ROOT=OUT.parents[5];sys.path.insert(0,str(ROOT))
+-from tools.qa import qa_harness as q
+-spec=importlib.util.spec_from_file_location('qa_warning_offline',OUT.parent/'offline.py');old=importlib.util.module_from_spec(spec);spec.loader.exec_module(old)
++ROOT=Path('D:/ov/LLM-PDA-Simulator');OUT=Path(os.environ['TASK32_QA_OUT']);sys.path.insert(0,str(ROOT))
++E=ROOT/'docs/qa/evidence/TASK-0032'
++spec=importlib.util.spec_from_file_location('qa_warning_offline',E/'qa_cycle_15_warning/offline.py')
++old=importlib.util.module_from_spec(spec);spec.loader.exec_module(old)
++from preflight import profile_snapshot
++PROFILE=Path('D:/ov/kit-app-template-llmpda-1103/_profiles/task3-1103/data/Kit/llmpda.sim.xr/0.1/user.config.json')
+ def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+-def save(n,v):(OUT/n).write_text(json.dumps(v,indent=2)+'\n')
++def save(n,v):(OUT/n).write_text(json.dumps(v,indent=2)+'\n',encoding='utf-8')
+ def current_dependencies():
+- before=json.loads((OUT.parent.parent/'qa_cycle_15/browser_run/dependency_after.json').read_text());files={p:sha(p) for p in before['files']}
+- receipt=json.loads((OUT/'package_manifest.json').read_text());base=Path(receipt['path'])
+- for p,h in receipt['files'].items():assert sha(base/p)==h;files[str(base/p)]=h
+- return {'files':files,'python_node':old.facts(),'profile_exclusions':[],'renderer_package':receipt['id']}
++    before=json.loads((E/'qa_cycle_15_warning/browser_run/dependency_after.json').read_text())
++    files={p:sha(p) for p in before['files']}
++    receipt=json.loads((OUT/'package_manifest.json').read_text());base=Path(receipt['path'])
++    for p,h in receipt['files'].items():
++        if sha(base/p)!=h:raise ValueError('package_changed')
++        files[str(base/p)]=h
++    return {'files':files,'python_node':old.facts(),'profile_exclusions':[],'renderer_package':receipt['id'],
++            'profile':profile_snapshot(PROFILE),'historical_profile_drift':'UNKNOWN','native_reuse_valid':False}

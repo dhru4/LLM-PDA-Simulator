@@ -1,0 +1,1 @@
+async function(name){var before=new Date().toISOString(); var bytes=await qa16r3Raw.screenshot({fullPage:false}); await qa16r2Fs.writeFile(qa16r3Evidence+'/'+name+'.jpg',bytes); await qa16r2Fs.writeFile(qa16r3Evidence+'/'+name+'.json',JSON.stringify({before,after:new Date().toISOString(),bytes:bytes.length})); await nodeRepl.emitImage(bytes);}

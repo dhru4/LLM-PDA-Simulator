@@ -1,0 +1,97 @@
+{
+  "checks": [
+    {
+      "check_id": "T32-project",
+      "comparison": {
+        "result": "INVALIDATE",
+        "reference": "93b2180367dca6de048656509ac0493595f298db2a9b3bcc68b703c4aab0f999",
+        "current": "96102a8a6426be18051db9f7f346d2d863684b30e7a4b2009cde9f1502d0e44c"
+      },
+      "changed": [
+        "clients/xr_participant/app.js",
+        "clients/xr_participant/tests/app.test.mjs"
+      ],
+      "native_provenance_limitation": null
+    },
+    {
+      "check_id": "T32-usd",
+      "comparison": {
+        "result": "INVALIDATE",
+        "reference": "93b2180367dca6de048656509ac0493595f298db2a9b3bcc68b703c4aab0f999",
+        "current": "96102a8a6426be18051db9f7f346d2d863684b30e7a4b2009cde9f1502d0e44c"
+      },
+      "changed": [
+        "clients/xr_participant/app.js",
+        "clients/xr_participant/tests/app.test.mjs"
+      ],
+      "native_provenance_limitation": null
+    },
+    {
+      "check_id": "T32-unittest",
+      "comparison": {
+        "result": "INVALIDATE",
+        "reference": "93b2180367dca6de048656509ac0493595f298db2a9b3bcc68b703c4aab0f999",
+        "current": "96102a8a6426be18051db9f7f346d2d863684b30e7a4b2009cde9f1502d0e44c"
+      },
+      "changed": [
+        "clients/xr_participant/app.js",
+        "clients/xr_participant/tests/app.test.mjs"
+      ],
+      "native_provenance_limitation": null
+    },
+    {
+      "check_id": "T32-build",
+      "comparison": {
+        "result": "INVALIDATE",
+        "reference": "93b2180367dca6de048656509ac0493595f298db2a9b3bcc68b703c4aab0f999",
+        "current": "96102a8a6426be18051db9f7f346d2d863684b30e7a4b2009cde9f1502d0e44c"
+      },
+      "changed": [
+        "clients/xr_participant/app.js",
+        "clients/xr_participant/tests/app.test.mjs"
+      ],
+      "native_provenance_limitation": null
+    },
+    {
+      "check_id": "T32-javascript",
+      "comparison": {
+        "result": "INVALIDATE",
+        "reference": "e24bf6d27ab6da0e49bdb2c782a8ebc2898b8ee240ce30f73f59be417280383f",
+        "current": "8ffad7addb8f423139e591555c395184fe8ebed9d34e94a236599779044deef2"
+      },
+      "changed": [
+        "clients/xr_participant/app.js",
+        "clients/xr_participant/tests/app.test.mjs"
+      ],
+      "native_provenance_limitation": null
+    },
+    {
+      "check_id": "T32-native_smoke",
+      "comparison": {
+        "result": "INVALIDATE",
+        "reference": "a40ca7ae384329660bc68b4c3a36a30643ed23af7a9174044edf6ec721da4e79",
+        "current": "1f83e09f9c6596857918d0ba295455e8d7402af2032ec41483558ed7a44412c3"
+      },
+      "changed": [
+        "clients/xr_participant/app.js",
+        "clients/xr_participant/tests/app.test.mjs"
+      ],
+      "native_provenance_limitation": "Historical profile drift and missing ws-before hash retained"
+    },
+    {
+      "check_id": "T32-native_feature_baseline",
+      "comparison": {
+        "result": "INVALIDATE",
+        "reference": "b654ae3c2c1e4052f995f494d5e458f3961e26544fb05cf282b973408c2978a6",
+        "current": "1a3392ff39144b147d527fafd86dbbc6937e915b98da9c113e009a9c9b688938"
+      },
+      "changed": [
+        "clients/xr_participant/app.js",
+        "clients/xr_participant/tests/app.test.mjs"
+      ],
+      "native_provenance_limitation": "Historical profile drift and missing ws-before hash retained"
+    }
+  ],
+  "decision": "Fresh invalidated JS and four offline commands; no unrelated whole native repeat planned. Existing native observations retained without invented reuse; fresh integration readiness required during browser run.",
+  "profile_exclusions": []
+}

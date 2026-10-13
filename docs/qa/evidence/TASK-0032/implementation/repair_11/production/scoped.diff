@@ -1,0 +1,500 @@
+--- app_exts/llmpda.xr.participant/llmpda_xr_participant/extension.py (before)
++++ app_exts/llmpda.xr.participant/llmpda_xr_participant/extension.py (after)
+@@ -3,7 +3,7 @@
+ import os
+ from pathlib import Path
+ import omni.ext
+-from .media import MediaOwner,MANIFEST,PHASES,REASONS
++from .media import MediaOwner,MANIFEST,PHASES,REASONS,FAILURE_FIELDS,SETTING_OPERATIONS,VALUE_TYPES,ITEM_TYPES,CLEANUP_PHASES,ERROR_NAMES
+ 
+ _active=None
+ 
+@@ -37,6 +37,21 @@
+     except Exception:return None
+ 
+ 
++def get_media_failure_details():
++    """Copy only bounded native failure facts; never expose settings or exceptions."""
++    try:
++        if _active is None or _active.media is None:return None
++        value=_active.media.failure_details()
++        if type(value) is not dict or set(value)!=set(FAILURE_FIELDS):return None
++        for key,low,high in (('setting_ordinal',1,17),('cleanup_restore_ordinal',1,17),('child_count',0,65),('array_length',0,65)):
++            if value[key] is not None and (type(value[key]) is not int or not low<=value[key]<=high):return None
++        for key,allowed in (('setting_operation',SETTING_OPERATIONS),('requested_type',VALUE_TYPES),('observed_type',VALUE_TYPES),
++                            ('item_type',ITEM_TYPES),('cleanup_phase',CLEANUP_PHASES),('cleanup_error_name',ERROR_NAMES)):
++            if value[key] is not None and (type(value[key]) is not str or value[key] not in allowed):return None
++        return {key:value[key] for key in FAILURE_FIELDS}
++    except Exception:return None
++
++
+ def interface_config(path):
+     source=Path(__file__).resolve().parents[3]/'tools/serve_xr_participant.py'
+     spec=importlib.util.spec_from_file_location('llmpda_participant_local_config',source)
+@@ -54,6 +69,7 @@
+             self.failure_code='unavailable';return
+         try:
+             import carb.settings
++            import carb.dictionary
+             import omni.kit.app
+             import omni.usd
+             from omni.kit.xr.core import XRCore,XRSettings
+@@ -68,7 +84,8 @@
+             def opened():return context.get_stage_state()==omni.usd.StageState.OPENED
+             def current_stage():return context.get_stage() if opened() else None
+             self.media=MediaOwner(XRCore.get_singleton(),XRSettings.get_singleton(),carb.settings.get_settings(),app,
+-                                  current_stage,load_scene_interface_manifest(MANIFEST),stage_opened=opened)
++                                  current_stage,load_scene_interface_manifest(MANIFEST),stage_opened=opened,
++                                  dictionary=carb.dictionary.get_dictionary(),item_types=carb.dictionary.ItemType)
+             def subscribe(callback):
+                 def update(event):
+                     self.media.update();callback(event)
+--- app_exts/llmpda.xr.participant/llmpda_xr_participant/media.py (before)
++++ app_exts/llmpda.xr.participant/llmpda_xr_participant/media.py (after)
+@@ -18,6 +18,21 @@
+     'alphaBlend/translucencyAsOpacityOverride':False,'scale/factor':1.0,'scale/relative':True,
+     'device/requestQuadviewMode':False,'device/requestARBlendMode':False,'device/requestTabletMode':False,
+ }
++FAILURE_FIELDS=('setting_ordinal','setting_operation','requested_type','observed_type','item_type',
++    'child_count','array_length','cleanup_phase','cleanup_restore_ordinal','cleanup_error_name')
++SETTING_OPERATIONS=frozenset(('snapshot','write','readback','coherence','restore'))
++VALUE_TYPES=frozenset(('none','bool','int','float','str','list','tuple','dict','other'))
++ITEM_TYPES=frozenset(('MISSING','BOOL','INT','FLOAT','STRING','DICTIONARY','COUNT','OTHER'))
++CLEANUP_PHASES=frozenset(('disable_request','inactive_wait','anchor_detach','setting_restore','render_barrier','inactive_recheck'))
++ERROR_NAMES=frozenset(('TimeoutError','CancelledError','ValueError','RuntimeError','Other'))
++
++
++def value_type(value):
++    return {type(None):'none',bool:'bool',int:'int',float:'float',str:'str',list:'list',tuple:'tuple',dict:'dict'}.get(type(value),'other')
++
++
++def bounded_count(value):
++    return min(65,value) if type(value) is int and value>=0 else None
+ 
+ 
+ async def render_completion():
+@@ -79,11 +94,13 @@
+ 
+ 
+ class MediaOwner:
+-    def __init__(self,core,xr_settings,settings,app,stage_getter,contract,*,resolver=resolve_view,render_barrier=render_completion,stage_opened=lambda:True):
++    def __init__(self,core,xr_settings,settings,app,stage_getter,contract,*,resolver=resolve_view,render_barrier=render_completion,stage_opened=lambda:True,dictionary=None,item_types=None):
+         self.core,self.xr_settings,self.settings,self.app=core,xr_settings,settings,app
+         self.stage_getter,self.contract,self.resolver=stage_getter,contract,resolver
+         self.render_barrier=render_barrier
+         self.stage_opened=stage_opened
++        self.dictionary,self.item_types=dictionary,item_types
++        self.gui_path=None;self.ordinals={};self._details=dict.fromkeys(FAILURE_FIELDS)
+         self.phase='waiting_stage';self.failure_phase=None;self.failure_reason=None;self.scene_admitted=False
+         self.stage=None;self.previous={};self.owned={};self.profile=False;self.anchor=False
+         self.stopping=False;self.failed=False;self.cleanup_failed=False;self.closed=False;self.stop_task=None;self.connection=None;self.calibrations=0
+@@ -97,9 +114,92 @@
+             token=('profile/gui/layers' if key=='gui/layers' else 'profile/persistent/'+key,'vr')
+             path=self.xr_settings.get_setting_location(token)
+             if path not in {'/xr/'+key,'/xr/profile/vr/'+key}:raise ValueError('unavailable')
++            if key=='gui/layers':self.gui_path=path
+             result.append((path,value))
+         if len(set(path for path,_ in result))!=len(result):raise ValueError('unavailable')
++        self.ordinals={path:index for index,(path,_) in enumerate(result,1)}
+         return result
++    def _layers_snapshot(self,facts):
++        """One trusted collection only; release the borrowed public Item on every path."""
++        item=None
++        try:
++            value=self.settings.get(self.gui_path);facts['observed_type']=value_type(value)
++            item=self.settings.get_settings_dictionary(self.gui_path)
++            if item is None:
++                facts['item_type']='MISSING'
++                if value is not None:raise ValueError('unavailable')
++                return ('missing',())
++            if self.dictionary is None or self.item_types is None:raise ValueError('unavailable')
++            kind=self.dictionary.get_item_type(item)
++            names={getattr(self.item_types,name):name for name in ('BOOL','INT','FLOAT','STRING','DICTIONARY','COUNT')}
++            facts['item_type']=names.get(kind,'OTHER')
++            if kind!=self.item_types.DICTIONARY:raise ValueError('unavailable')
++            children=self.dictionary.get_item_child_count(item);facts['child_count']=bounded_count(children)
++            length=self.dictionary.get_array_length(item);facts['array_length']=bounded_count(length)
++            accessible=self.dictionary.is_accessible_as_array_of(self.item_types.STRING,item)
++            if type(children) is not int or type(length) is not int or type(accessible) is not bool:raise ValueError('unavailable')
++            if children==length==0 and type(value) is dict and not value:return ('empty_dictionary',())
++            if not (0<children==length<=64 and accessible and type(value) in (list,tuple) and len(value)==length):raise ValueError('unavailable')
++            if any(type(entry) is not str for entry in value):raise ValueError('unavailable')
++            sizes=[len(entry.encode('utf-8')) for entry in value]
++            if any(size>256 for size in sizes) or sum(sizes)>16384:raise ValueError('unavailable')
++            return ('string_array',tuple(value))
++        finally:item=None
++    def _setting_failure(self,path,operation,value,facts):
++        if self._details['setting_ordinal'] is None:
++            self._details.update(setting_ordinal=self.ordinals[path],setting_operation=operation,requested_type=value_type(value),
++                observed_type=facts.get('observed_type'),item_type=facts.get('item_type'),
++                child_count=facts.get('child_count'),array_length=facts.get('array_length'))
++    def _cleanup_failure(self,phase,error,ordinal=None):
++        if self._details['cleanup_phase'] is None:
++            name=type(error).__name__
++            self._details.update(cleanup_phase=phase,cleanup_restore_ordinal=ordinal,
++                cleanup_error_name=name if name in ERROR_NAMES else 'Other')
++    def _write_setting(self,path,value):
++        facts={};operation='snapshot'
++        try:
++            if path==self.gui_path:
++                self.previous[path]=self._layers_snapshot(facts)
++                self.owned[path]=None  # Pending typed write: never equate an unverified/missing tree with owned empty.
++                operation='write';self.settings.set_string_array(path,[])
++                operation='readback';fingerprint=self._layers_snapshot(facts)
++                if fingerprint!=('empty_dictionary',()):raise ValueError('unavailable')
++                self.owned[path]=fingerprint
++            else:
++                previous=self.settings.get(path);facts['observed_type']=value_type(previous)
++                self.previous[path]=copy.deepcopy(previous);self.owned[path]=copy.deepcopy(value)
++                operation='write';self.settings.set(path,copy.deepcopy(value))
++                operation='readback';observed=self.settings.get(path);facts['observed_type']=value_type(observed)
++                if observed!=value:raise ValueError('unavailable')
++        except BaseException:
++            self._setting_failure(path,operation,value,facts);raise
++    def _coherent(self,path,value):
++        facts={}
++        try:
++            if path==self.gui_path:matches=self._layers_snapshot(facts)==value
++            else:
++                observed=self.settings.get(path);facts['observed_type']=value_type(observed);matches=observed==value
++            if not matches:raise ValueError('unavailable')
++        except BaseException:
++            self._setting_failure(path,'coherence',[] if path==self.gui_path else value,facts);raise
++    def _restore_setting(self,path,value):
++        facts={}
++        try:
++            previous=self.previous[path]
++            if path==self.gui_path:
++                current=self._layers_snapshot(facts)
++                if value is None:raise ValueError('unavailable')
++                if current==value:
++                    if previous[0]=='missing':self.settings.destroy_item(path)
++                    else:self.settings.set_string_array(path,list(previous[1]))
++                    if self._layers_snapshot(facts)!=previous:raise ValueError('unavailable')
++            elif self.settings.get(path)==value:
++                if previous is None:self.settings.destroy_item(path)
++                else:self.settings.set(path,copy.deepcopy(previous))
++                observed=self.settings.get(path);facts['observed_type']=value_type(observed)
++                if observed!=previous:raise ValueError('unavailable')
++        except BaseException:
++            self._setting_failure(path,'restore',[] if path==self.gui_path else self.previous[path],facts);raise
+     def update(self):
+         if self.closed or self.stopping or self.failed:return
+         phase='waiting_stage';reason='stage_access'
+@@ -123,14 +223,14 @@
+                 plan=self.plan()
+                 for path,value in plan:
+                     phase=self.phase='settings_write';reason='settings_operation'
+-                    self.previous[path]=copy.deepcopy(self.settings.get(path));self.owned[path]=copy.deepcopy(value)
+-                    self.settings.set(path,copy.deepcopy(value))
+-                    reason='settings_readback'
+-                    if self.settings.get(path)!=value:raise ValueError('unavailable')
++                    try:self._write_setting(path,value)
++                    except BaseException:
++                        if self._details['setting_operation']=='readback':reason='settings_readback'
++                        raise
+                 phase=self.phase='profile_request';reason='profile_request'
+                 self.stage=stage;self.profile=True;self.core.request_enable_profile('vr')
+             phase=self.phase='owned_settings';reason='owned_settings_changed'
+-            if any(self.settings.get(path)!=value for path,value in self.owned.items()):raise ValueError('unavailable')
++            for path,value in self.owned.items():self._coherent(path,value)
+             phase=self.phase='head_read';reason='device_read'
+             device=self.core.get_input_device('/user/head') if self.core.is_xr_enabled() else None
+             if device is None:self.connection=None;return
+@@ -150,9 +250,11 @@
+         self.stopping=True;self.phase='stopping'
+         if self.profile:
+             try:self.core.request_disable_profile()
+-            except Exception:self._first_failure('stopping','cleanup_operation');self.failed=True;self.cleanup_failed=True
++            except BaseException as error:
++                self._cleanup_failure('disable_request',error);self._first_failure('stopping','cleanup_operation');self.failed=True;self.cleanup_failed=True
+         self.stop_task=asyncio.ensure_future(self.finish_stop());return self.stop_task
+     async def finish_stop(self):
++        phase='inactive_wait';ordinal=None
+         try:
+             deadline=time.monotonic()+30
+             for _ in range(300):
+@@ -162,19 +264,19 @@
+                 await asyncio.wait_for(self.app.next_update_async(),remaining)
+             if self.core.is_xr_enabled():raise ValueError('unavailable')
+             self.profile=False
++            phase='anchor_detach'
+             if self.anchor:self.core.detach_stage_anchor();self.anchor=False
++            phase='setting_restore'
+             for path,value in tuple(self.owned.items()):
+-                if self.settings.get(path)==value:
+-                    previous=self.previous[path]
+-                    if previous is None:self.settings.destroy_item(path)
+-                    else:self.settings.set(path,copy.deepcopy(previous))
+-                    if self.settings.get(path)!=previous:raise ValueError('unavailable')
++                ordinal=self.ordinals[path];self._restore_setting(path,value)
+                 del self.owned[path];del self.previous[path]
+             # Observe native render completion after inactivity/restoration.
+-            await asyncio.wait_for(self.render_barrier(),5)
++            ordinal=None;phase='render_barrier';await asyncio.wait_for(self.render_barrier(),5)
++            phase='inactive_recheck'
+             if self.core.is_xr_enabled():raise ValueError('unavailable')
+             return not self.cleanup_failed
+-        except BaseException:self._first_failure('stopping','cleanup_operation');self.failed=True;self.cleanup_failed=True;return False
++        except BaseException as error:
++            self._cleanup_failure(phase,error,ordinal);self._first_failure('stopping','cleanup_operation');self.failed=True;self.cleanup_failed=True;return False
+         finally:self.stopping=False;self.phase='failed' if self.failed else 'closed'
+     def status(self):
+         return dict(profile_owned=self.profile,anchor_owned=self.anchor,stopping=self.stopping,failed=self.failed,
+@@ -182,3 +284,5 @@
+     def diagnostics(self):
+         return dict(phase=self.phase,failure_phase=self.failure_phase,failure_reason=self.failure_reason,
+                     scene_admitted=self.scene_admitted,cleanup_failed=self.cleanup_failed)
++    def failure_details(self):
++        return dict(self._details)
+--- tests/test_xr_interface_composition.py (before)
++++ tests/test_xr_interface_composition.py (after)
+@@ -8,6 +8,7 @@
+ from types import ModuleType,SimpleNamespace
+ import unittest
+ import weakref
++from enum import IntEnum
+ from unittest.mock import patch
+ from test_xr_interface_preparation import PreparationService
+ from test_xr_gateway_protocol import ROOT
+@@ -16,6 +17,34 @@
+ if str(PARTICIPANT) not in sys.path:sys.path.insert(0,str(PARTICIPANT))
+ from llmpda_xr_participant.media import MediaOwner,rigid
+ from llmpda_xr_participant import media as participant_media
++
++GUI='/xr/profile/vr/gui/layers'
++
++
++class ItemTypes(IntEnum):
++    BOOL=1;INT=2;FLOAT=3;STRING=4;DICTIONARY=5;COUNT=6
++
++
++def carb_adapter(values,write):
++    """Installed v4 observation: generic empty containers missing; typed empty exists."""
++    live=weakref.WeakSet();typed=[]
++    class Item:
++        def __init__(self,value):self.value=value;live.add(self)
++        def __bool__(self):return bool(self.value)
++    def generic(path,value):
++        write(path,value)
++        if type(value) in (list,dict) and not value:values.pop(path,None)
++    def string_array(path,value):
++        typed.append((path,list(value)));write(path,list(value) if value else {})
++    settings=SimpleNamespace(get=lambda path:values.get(path),set=generic,set_string_array=string_array,
++        get_settings_dictionary=lambda path:Item(values[path]) if path in values else None,
++        destroy_item=lambda path:values.pop(path,None),typed_writes=typed)
++    dictionary=SimpleNamespace(live=live,
++        get_item_type=lambda item:{bool:ItemTypes.BOOL,int:ItemTypes.INT,float:ItemTypes.FLOAT,str:ItemTypes.STRING,list:ItemTypes.DICTIONARY,tuple:ItemTypes.DICTIONARY,dict:ItemTypes.DICTIONARY}.get(type(item.value),ItemTypes.COUNT),
++        get_item_child_count=lambda item:len(item.value),
++        get_array_length=lambda item:len(item.value) if type(item.value) in (list,tuple) else 0,
++        is_accessible_as_array_of=lambda kind,item:type(item.value) in (list,tuple) and bool(item.value) and all(type(entry) is str for entry in item.value))
++    return settings,dictionary
+ 
+ 
+ def approved_stage():
+@@ -40,7 +69,7 @@
+         roles=[SimpleNamespace(role_id='ego',actor_kind='ego',path='/ego'),SimpleNamespace(role_id='ego.camera',actor_kind='camera',path='/ego/camera')])
+     stage=[approved];opened=[True];values={'/xr/persistence/enabled':False};calls=[];active=[False]
+     def write(key,value):calls.append(('write',key));values[key]=value
+-    settings=SimpleNamespace(get=lambda key:values.get(key),set=write,destroy_item=lambda key:values.pop(key,None))
++    settings,dictionary=carb_adapter(values,write)
+     head=SimpleNamespace(get_pose_desc=lambda:SimpleNamespace(validity_flags=3,pose_matrix=identity))
+     def enable(name):calls.append(('enable',name));active[0]=True
+     def disable():calls.append(('disable',));active[0]=False
+@@ -49,9 +78,9 @@
+         get_world_transform_matrix=lambda prim:prim.matrix,schedule_teleport_to_view=lambda *_:calls.append(('anchor',)),detach_stage_anchor=lambda:calls.append(('detach',)))
+     xr=SimpleNamespace(get_setting_location=lambda token:'/xr/system/openxr/runtime' if isinstance(token,str)
+         else '/xr/profile/vr/'+token[0].replace('profile/persistent/','').replace('profile/',''))
+-    owner=MediaOwner(core,xr,settings,None,lambda:stage[0],contract,stage_opened=lambda:opened[0],render_barrier=lambda:asyncio.sleep(0))
++    owner=MediaOwner(core,xr,settings,None,lambda:stage[0],contract,stage_opened=lambda:opened[0],render_barrier=lambda:asyncio.sleep(0),dictionary=dictionary,item_types=ItemTypes)
+     pxr=ModuleType('pxr');pxr.UsdGeom=SimpleNamespace(Xform='Xform',Camera='Camera',GetStageMetersPerUnit=lambda stage:stage.units)
+-    return SimpleNamespace(owner=owner,stage=stage,opened=opened,approved=approved,contract=contract,values=values,calls=calls,core=core,xr=xr,settings=settings,pxr=pxr,head=head)
++    return SimpleNamespace(owner=owner,stage=stage,opened=opened,approved=approved,contract=contract,values=values,calls=calls,core=core,xr=xr,settings=settings,dictionary=dictionary,pxr=pxr,head=head)
+ 
+ 
+ def editor_fixture():
+@@ -93,7 +122,7 @@
+         stage[0]=original;service.closed=True;self.assertEqual(editor.ensure_existing_study_service(),(None,None))
+         editor.manager=None;editor._composition_closed=True;self.assertEqual(editor.ensure_existing_study_service(),(None,None));self.assertEqual(len(created),1)
+     async def test_task7_composition_has_single_post_update_owner_and_no_auto_prepare(self):
+-        modules={name:ModuleType(name) for name in ['omni','omni.ext','omni.kit','omni.kit.app','omni.usd','omni.kit.xr','omni.kit.xr.core','omni.kit.xr.system','omni.kit.xr.system.openxr','carb','carb.settings','llm_pda_simulator.extension','llm_pda_simulator.omniverse_world_adapter','llmpda_xr_gateway.extension']}
++        modules={name:ModuleType(name) for name in ['omni','omni.ext','omni.kit','omni.kit.app','omni.usd','omni.kit.xr','omni.kit.xr.core','omni.kit.xr.system','omni.kit.xr.system.openxr','carb','carb.settings','carb.dictionary','llm_pda_simulator.extension','llm_pda_simulator.omniverse_world_adapter','llmpda_xr_gateway.extension']}
+         for name,module in modules.items():
+             if '.' in name and name.rsplit('.',1)[0] in modules:setattr(modules[name.rsplit('.',1)[0]],name.rsplit('.',1)[1],module)
+         modules['omni.ext'].IExt=object;subscriptions=[];calls=[];constructed=[];settings_reads=[];service=PreparationService();stage=object()
+@@ -124,6 +153,7 @@
+         registry=[{'type':'cloudxr-webrtc'}]
+         modules['omni.kit.xr.system.openxr'].get_available_runtime_services=lambda:registry
+         modules['carb.settings'].get_settings=lambda:(settings_reads.append('settings'),object())[1];modules['llm_pda_simulator.extension'].ensure_existing_study_service=lambda:(service,stage)
++        modules['carb.dictionary'].get_dictionary=lambda:object();modules['carb.dictionary'].ItemType=ItemTypes
+         modules['llm_pda_simulator.omniverse_world_adapter'].load_scene_interface_manifest=lambda _:object();modules['llmpda_xr_gateway.extension'].GatewayOwner=Gateway
+         with patch.dict(sys.modules,modules),patch.dict('os.environ',{'LLMPDA_XR_INTERFACE_CONFIG':'external'},clear=True):
+             spec=importlib.util.spec_from_file_location('llmpda_xr_participant._composition_test',PARTICIPANT/'llmpda_xr_participant/extension.py');module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+@@ -193,19 +223,20 @@
+             def write(key,value):
+                 writes.append((key,value))
+                 if not (readback_failure and key==runtime):values[key]=value
+-            settings=SimpleNamespace(get=lambda key:values.get(key),set=write,destroy_item=lambda key:values.pop(key,None))
++            settings,dictionary=carb_adapter(values,write)
+             head=SimpleNamespace(get_pose_desc=lambda:SimpleNamespace(validity_flags=3,pose_matrix=identity))
+             def enable(name):
+                 self.assertEqual(writes[0],(runtime,'cloudxr-webrtc'))
+                 self.assertEqual(values[runtime],'cloudxr-webrtc')
+-                self.assertTrue(all(settings.get(path)==value for path,value in owner.owned.items()))
++                self.assertTrue(all(settings.get(path)==value for path,value in owner.owned.items() if path!=GUI))
++                self.assertEqual(settings.get(GUI),{});self.assertEqual(owner.owned[GUI],('empty_dictionary',()))
+                 calls.append(('enable',name));active[0]=True
+             core=SimpleNamespace(is_xr_enabled=lambda:active[0],get_profile=lambda _:SimpleNamespace(get_persistent_path=lambda:'/xr/profile/vr/'),
+                 request_enable_profile=enable,
+                 request_disable_profile=lambda:(calls.append('disable'),active.__setitem__(0,False)),
+                 get_input_device=lambda _:head,schedule_teleport_to_view=lambda path,matrix:calls.append(('anchor',path)),detach_stage_anchor=lambda:calls.append('detach'))
+             xr=SimpleNamespace(get_setting_location=lambda token:'/xr/system/openxr/runtime' if isinstance(token,str) else '/xr/profile/vr/'+token[0].replace('profile/persistent/','').replace('profile/',''))
+-            owner=MediaOwner(core,xr,settings,None,lambda:stage[0],SimpleNamespace(root_layer='highway_v4_physics.usda'),resolver=lambda *_:('/ego',identity))
++            owner=MediaOwner(core,xr,settings,None,lambda:stage[0],SimpleNamespace(root_layer='highway_v4_physics.usda'),resolver=lambda *_:('/ego',identity),dictionary=dictionary,item_types=ItemTypes)
+             self.assertIs(owner.render_barrier,participant_media.render_completion)
+             if readback_failure:
+                 owner.render_barrier=lambda:asyncio.sleep(0)
+@@ -420,3 +451,143 @@
+         g.owner.render_barrier=lambda:(_ for _ in ()).throw(RuntimeError('SECRET-barrier'))
+         self.assertFalse(await g.owner.stop());self.assertEqual(g.owner.diagnostics()['failure_reason'],'cleanup_operation')
+         self.assertEqual(g.calls.count(('disable',)),1);self.assertEqual(g.owner.owned,{})
++
++    async def test_gui_layers_typed_empty_readback_preserves_scalar_checks(self):
++        f=native_media_fixture()
++        f.settings.set(GUI,[]);self.assertIsNone(f.settings.get(GUI));self.assertIsNone(f.settings.get_settings_dictionary(GUI))
++        with patch.dict(sys.modules,{'pxr':f.pxr}):f.owner.update();f.owner.update()
++        self.assertFalse(f.owner.failed);self.assertEqual(len(f.owner.owned),17)
++        self.assertEqual(f.settings.typed_writes,[(GUI,[])]);self.assertEqual(f.values[GUI],{})
++        self.assertEqual(f.calls.count(('enable','vr')),1);self.assertEqual(len(f.dictionary.live),0)
++        self.assertTrue(await f.owner.stop());self.assertNotIn(GUI,f.values)
++        g=native_media_fixture();original=g.settings.set
++        def mismatch(path,value):original(path,'mismatch' if path.endswith('/system/display') else value)
++        g.settings.set=mismatch
++        with patch.dict(sys.modules,{'pxr':g.pxr}):g.owner.update()
++        self.assertTrue(g.owner.failed);self.assertEqual(g.settings.typed_writes,[])
++        self.assertEqual(g.owner.failure_details()['setting_ordinal'],2);self.assertTrue(await g.owner.stop())
++
++    async def test_gui_layers_missing_readback_is_not_owned_empty(self):
++        f=native_media_fixture();f.settings.set_string_array=lambda path,_:f.values.pop(path,None)
++        with patch.dict(sys.modules,{'pxr':f.pxr}):f.owner.update()
++        self.assertTrue(f.owner.failed);self.assertNotIn(('enable','vr'),f.calls)
++        detail=f.owner.failure_details();self.assertEqual(detail['setting_ordinal'],8)
++        self.assertEqual(detail['setting_operation'],'readback');self.assertEqual(detail['item_type'],'MISSING')
++        self.assertIsNone(f.owner.owned[GUI]);self.assertFalse(await f.owner.stop())
++        self.assertIn(GUI,f.owner.owned);self.assertNotIn(GUI,f.values);self.assertEqual(len(f.dictionary.live),0)
++
++    async def test_gui_layers_restores_missing_empty_and_nonempty_snapshots(self):
++        for prior in (None,{},['controllers','tooltips'],('controllers','tooltips')):
++            with self.subTest(prior_type=type(prior).__name__):
++                f=native_media_fixture()
++                if prior is not None:f.values[GUI]=prior
++                with patch.dict(sys.modules,{'pxr':f.pxr}):f.owner.update()
++                self.assertFalse(f.owner.failed);self.assertEqual(f.values[GUI],{})
++                # A same-effective-empty foreign write is indistinguishable by this contract.
++                f.settings.set_string_array(GUI,[])
++                task=f.owner.stop();self.assertIs(f.owner.stop(),task);self.assertTrue(await task)
++                self.assertEqual(f.calls.count(('disable',)),1)
++                self.assertEqual(f.values.get(GUI),list(prior) if type(prior) is tuple else prior)
++                self.assertEqual(f.owner.owned,{});self.assertEqual(len(f.dictionary.live),0)
++
++    async def test_gui_layers_preserves_foreign_missing_nonempty_and_malformed_values(self):
++        for foreign in (None,['foreign'],{'nested':object()}):
++            with self.subTest(foreign_type=type(foreign).__name__):
++                f=native_media_fixture();f.values[GUI]=['controllers']
++                with patch.dict(sys.modules,{'pxr':f.pxr}):f.owner.update()
++                if foreign is None:f.values.pop(GUI)
++                else:f.values[GUI]=foreign
++                before=len(f.settings.typed_writes);result=await f.owner.stop()
++                self.assertEqual(len(f.settings.typed_writes),before)
++                self.assertIs(f.values.get(GUI),foreign);self.assertEqual(len(f.dictionary.live),0)
++                if type(foreign) is dict:
++                    self.assertFalse(result);self.assertIn(GUI,f.owner.owned)
++                    self.assertEqual(f.owner.failure_details()['cleanup_restore_ordinal'],8)
++                else:self.assertTrue(result);self.assertEqual(f.owner.owned,{})
++
++    async def test_gui_layers_rejects_mixed_scalar_and_oversize_snapshot(self):
++        malformed=[True,1,'controllers',['valid',1],[['nested']],['x'*257],['x']*65,['\ud800'],{'key':'value'}]
++        for prior in malformed:
++            with self.subTest(kind=type(prior).__name__):
++                f=native_media_fixture();f.values[GUI]=prior
++                with patch.dict(sys.modules,{'pxr':f.pxr}):f.owner.update()
++                self.assertTrue(f.owner.failed);self.assertEqual(f.settings.typed_writes,[])
++                self.assertTrue(await f.owner.stop());self.assertIs(f.values[GUI],prior)
++                detail=f.owner.failure_details();self.assertEqual(detail['setting_ordinal'],8)
++                self.assertEqual(detail['setting_operation'],'snapshot');self.assertEqual(len(f.dictionary.live),0)
++                self.assertNotIn('controllers',repr(detail))
++        for defect in ('inconsistent','count','access'):
++            f=native_media_fixture();f.values[GUI]=['valid']
++            if defect=='inconsistent':f.settings.get_settings_dictionary=lambda _:None
++            elif defect=='count':f.dictionary.get_item_child_count=lambda _:False
++            else:f.dictionary.is_accessible_as_array_of=lambda *_:False
++            with patch.dict(sys.modules,{'pxr':f.pxr}):f.owner.update()
++            self.assertTrue(f.owner.failed);self.assertTrue(await f.owner.stop());self.assertEqual(f.settings.typed_writes,[])
++
++    async def test_gui_layers_failed_write_and_restore_keep_truthful_ownership(self):
++        for partial in (False,True):
++            f=native_media_fixture();write=f.settings.set_string_array
++            def broken(path,value):
++                if partial:write(path,value)
++                raise RuntimeError('SECRET-write')
++            f.settings.set_string_array=broken
++            with patch.dict(sys.modules,{'pxr':f.pxr}):f.owner.update()
++            self.assertFalse(await f.owner.stop());self.assertIn(GUI,f.owner.owned)
++            detail=f.owner.failure_details();self.assertEqual(detail['setting_operation'],'write')
++            self.assertEqual(detail['cleanup_phase'],'setting_restore');self.assertEqual(detail['cleanup_restore_ordinal'],8)
++            self.assertNotIn('SECRET',repr(detail));self.assertEqual(len(f.dictionary.live),0)
++        g=native_media_fixture();g.values[GUI]=['controllers']
++        with patch.dict(sys.modules,{'pxr':g.pxr}):g.owner.update()
++        g.settings.set_string_array=lambda *_:(_ for _ in ()).throw(RuntimeError('SECRET-restore'))
++        self.assertFalse(await g.owner.stop());self.assertEqual(g.values[GUI],{})
++        self.assertIn(GUI,g.owner.owned);self.assertEqual(g.owner.failure_details()['setting_operation'],'restore')
++        self.assertEqual(g.owner.failure_details()['cleanup_error_name'],'RuntimeError')
++
++    async def test_media_failure_details_latches_primary_and_separates_cleanup(self):
++        f=native_media_fixture()
++        with patch.dict(sys.modules,{'pxr':f.pxr}):f.owner.update()
++        f.values['/xr/profile/vr/system/display']='foreign'
++        f.settings.destroy_item=lambda _:(_ for _ in ()).throw(RuntimeError('SECRET-cleanup'))
++        with patch.dict(sys.modules,{'pxr':f.pxr}):f.owner.update()
++        primary=f.owner.failure_details();self.assertEqual(primary['setting_ordinal'],2)
++        self.assertEqual(primary['setting_operation'],'coherence');self.assertFalse(await f.owner.stop())
++        final=f.owner.failure_details();self.assertEqual(final['setting_ordinal'],2)
++        self.assertEqual(final['cleanup_restore_ordinal'],1);self.assertEqual(final['cleanup_phase'],'setting_restore')
++        for phase in participant_media.CLEANUP_PHASES:
++            for error_type in (TimeoutError,asyncio.CancelledError):
++                with self.subTest(phase=phase,error=error_type.__name__):
++                    g=native_media_fixture()
++                    with patch.dict(sys.modules,{'pxr':g.pxr}):g.owner.update()
++                    def fail(*_):raise error_type('SECRET')
++                    if phase=='disable_request':g.core.request_disable_profile=fail;g.core.is_xr_enabled=lambda:False
++                    elif phase=='inactive_wait':
++                        g.core.request_disable_profile=lambda:None;g.owner.app=SimpleNamespace(next_update_async=fail)
++                    elif phase=='anchor_detach':g.core.detach_stage_anchor=fail
++                    elif phase=='setting_restore':g.settings.destroy_item=fail
++                    elif phase=='render_barrier':g.owner.render_barrier=fail
++                    else:
++                        checks=[0]
++                        def active():
++                            checks[0]+=1
++                            if checks[0]==3:fail()
++                            return False
++                        g.core.is_xr_enabled=active
++                    task=g.owner.stop();self.assertIs(g.owner.stop(),task);self.assertFalse(await task)
++                    detail=g.owner.failure_details();self.assertEqual(detail['cleanup_phase'],phase)
++                    self.assertEqual(detail['cleanup_error_name'],error_type.__name__)
++                    self.assertNotIn('SECRET',repr(detail))
++
++    async def test_media_failure_details_accessor_is_bounded_copied_and_unavailable(self):
++        tree=ast.parse((PARTICIPANT/'llmpda_xr_participant/extension.py').read_text(encoding='utf-8'))
++        functions=[node for node in tree.body if isinstance(node,ast.FunctionDef) and node.name=='get_media_failure_details']
++        scope={'_active':None,**{name:getattr(participant_media,name) for name in ('FAILURE_FIELDS','SETTING_OPERATIONS','VALUE_TYPES','ITEM_TYPES','CLEANUP_PHASES','ERROR_NAMES')}}
++        exec(compile(ast.Module(body=functions,type_ignores=[]),'public-failure-details','exec'),scope)
++        read=scope['get_media_failure_details'];self.assertIsNone(read());f=native_media_fixture();scope['_active']=SimpleNamespace(media=f.owner)
++        record=read();self.assertEqual(set(record),set(participant_media.FAILURE_FIELDS));self.assertEqual(len(record),10)
++        record['setting_ordinal']=True;self.assertIsNone(read()['setting_ordinal']);self.assertIsNot(read(),record)
++        for key,bad in [('setting_ordinal',True),('setting_ordinal',0),('setting_ordinal',18),('child_count',66),('cleanup_restore_ordinal',False),('observed_type','SECRET'),('cleanup_error_name','OSError'),('item_type',object())]:
++            with patch.object(f.owner,'failure_details',return_value={**f.owner.failure_details(),key:bad}):self.assertIsNone(read())
++        with patch.object(f.owner,'failure_details',return_value={**f.owner.failure_details(),'path':'SECRET'}):self.assertIsNone(read())
++        with patch.object(f.owner,'failure_details',side_effect=RuntimeError('SECRET')):self.assertIsNone(read())
++        self.assertEqual(len(f.owner.status()),6);self.assertEqual(len(f.owner.diagnostics()),5)
++        await f.owner.stop();scope['_active']=None;self.assertIsNone(read())

@@ -1,0 +1,95 @@
+--- settings-contract-probe-v2.py
++++ settings-contract-probe-v3.py
+@@ -10,7 +10,7 @@
+ from omni.kit.xr.core import XRCore
+ 
+ ROOT=Path('D:/ov/LLM-PDA-Simulator')
+-OUT=ROOT/'docs/qa/evidence/TASK-0032/research/repair_11/probe'
++OUT=ROOT/'docs/qa/evidence/TASK-0032/implementation/repair_11/probe_v3/native'
+ PREFIX='/exts/llmpda.xr.participant/repair11SettingsContractProbe'
+ APP=omni.kit.app.get_app()
+ 
+@@ -30,7 +30,7 @@
+         return
+     settings=carb.settings.get_settings();dictionary=carb.dictionary.get_dictionary()
+     receipt={'executed':True,'settings_prefix_owned':False,'rows':[],
+-        'no_scene_service_session_browser_or_transport_requested':True,'cleanup_absent':False,'error_phase':None}
++        'no_scene_service_session_browser_or_transport_requested':True,'cleanup_absent':False,'error_phase':None,'error_name':None}
+     owns=False;phase='preconditions';code=1;began=time.monotonic()
+     try:
+         OUT.mkdir(parents=True,exist_ok=True)
+@@ -55,42 +55,59 @@
+         serializer=carb.dictionary.get_json_serializer()
+         for label,value,typed in cases:
+             if time.monotonic()-began>10:raise TimeoutError('bounded_work')
+-            phase='write';path=PREFIX+'/'+label
+-            # The entire prefix was verified absent. Every write is under it.
+-            owns=True;receipt['settings_prefix_owned']=True
+-            if typed:settings.set_string_array(path,value)
+-            else:settings.set(path,value)
++            path=PREFIX+'/'+label
++            row={'case':label,'requested_type':kind(value),'requested_length':length(value),
++                'observed_type':None,'observed_length':None,'python_equal':None,
++                'item_type':None,'array_length':None,'child_count':None,
++                'accessible_as_string_array':None,'json_shape':'unavailable',
++                'subphase':'write','complete':False}
++            receipt['rows'].append(row)
+             item=None
+             try:
+-                phase='read';observed=settings.get(path)
++                phase=row['subphase']='write'
++                owns=True;receipt['settings_prefix_owned']=True
++                if typed:settings.set_string_array(path,value)
++                else:settings.set(path,value)
++                phase=row['subphase']='get'
++                observed=settings.get(path)
++                row.update(observed_type=kind(observed),observed_length=length(observed),python_equal=observed==value)
++                phase=row['subphase']='get_item'
+                 item=settings.get_settings_dictionary(path)
+-                if item is None:raise ValueError('written_item_missing')
++                if item is None:
++                    row['item_type']='MISSING'
++                    row['complete']=True
++                    continue
++                phase=row['subphase']='item_type'
+                 item_type=dictionary.get_item_type(item)
++                phase=row['subphase']='enum'
+                 enums={getattr(carb.dictionary.ItemType,n):n for n in ('BOOL','INT','FLOAT','STRING','DICTIONARY','COUNT')}
+-                row={'case':label,'requested_type':kind(value),'observed_type':kind(observed),
+-                    'requested_length':length(value),'observed_length':length(observed),'python_equal':observed==value,
+-                    'item_type':enums.get(item_type,'OTHER'),'array_length':None,'child_count':None,
+-                    'accessible_as_string_array':None,'json_shape':'unavailable'}
++                row['item_type']=enums.get(item_type,'OTHER')
+                 if item_type==carb.dictionary.ItemType.DICTIONARY:
++                    phase=row['subphase']='array_length'
+                     row['array_length']=min(65,dictionary.get_array_length(item))
++                    phase=row['subphase']='child_count'
+                     row['child_count']=min(65,dictionary.get_item_child_count(item))
++                    phase=row['subphase']='array_access'
+                     row['accessible_as_string_array']=dictionary.is_accessible_as_array_of(carb.dictionary.ItemType.STRING,item)
+                 if serializer is not None and item_type==carb.dictionary.ItemType.DICTIONARY:
+-                    phase='serialize';encoded=serializer.create_string_buffer_from_dictionary(item)
++                    phase=row['subphase']='serialize'
++                    encoded=serializer.create_string_buffer_from_dictionary(item)
+                     if type(encoded) is not str or len(encoded.encode('utf-8'))>4096:raise ValueError('serializer_bound')
++                    phase=row['subphase']='parse_shape'
+                     decoded=json.loads(encoded);row['json_shape']=shape(decoded)
+-                    # No serialized values, strings, names or buffers leave this scope.
+                     del decoded,encoded
+                 elif item_type!=carb.dictionary.ItemType.DICTIONARY:
+                     row['json_shape']='not_applicable'
++                row['complete']=True
+             finally:
+                 item=None
+-            receipt['rows'].append(row)
+         phase='postconditions'
+         if XRCore.get_singleton().is_xr_enabled():raise ValueError('xr_became_active')
+         receipt['bounded_work_complete']=True;code=0
+-    except BaseException:
++    except BaseException as error:
+         receipt['error_phase']=phase
++        name=type(error).__name__
++        receipt['error_name']=name if name in ('ValueError','RuntimeError','TypeError','AttributeError','TimeoutError','CancelledError') else 'Other'
+         # No exception object/text/stack or setting content is written.
+     finally:
+         if owns:

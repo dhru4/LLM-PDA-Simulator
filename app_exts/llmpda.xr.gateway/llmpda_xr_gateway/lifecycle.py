@@ -7,8 +7,8 @@ from collections import deque
 from dataclasses import dataclass
 import re
 import time
-from llm_pda_simulator.xr_command_audit import CommandRecord, AuditBusy, AuditUnavailable
-from .protocol import LIFECYCLE_COMMANDS, MUTATIONS, ProtocolError
+from llm_pda_simulator.xr_command_audit import CommandRecord, AuditBusy, AuditUnavailable, SCHEMA, SCHEMA_V2
+from .protocol import LIFECYCLE_COMMANDS, MUTATIONS, ProtocolError, lifecycle_commands_for, mutations_for
 
 
 @dataclass(frozen=True)
@@ -64,6 +64,9 @@ class ReadWork:
 
 class LifecyclePipeline:
     def __init__(self, dispatcher, journal):
+        self.schema = SCHEMA_V2 if dispatcher.sessions.protocol_version == 4 else SCHEMA
+        if journal.schema != self.schema:
+            raise ProtocolError("audit_unavailable")
         self.dispatcher, self.journal = dispatcher, journal
         self.queue = deque()
         self.attempts = 0
@@ -87,7 +90,7 @@ class LifecyclePipeline:
         if self.stopping or generation in self.force_close or d.closing_generation == generation:
             self.dropped = min(2**53-1,self.dropped+1)
             raise ProtocolError("expired")
-        if message.type not in LIFECYCLE_COMMANDS:
+        if message.type not in lifecycle_commands_for(d.sessions.protocol_version):
             if not d.rate.take(1,d.clock()):
                 self.force_close.add(generation)
                 raise ProtocolError("limit")
@@ -153,7 +156,7 @@ class LifecyclePipeline:
                              work.message.request_id,work.message.sequence,work.clocks.monotonic_ns,work.clocks.utc_ns,
                              None if phase=="intent" else receipt["accepted"],
                              None if phase=="intent" else receipt["resulting_state"],
-                             "pending" if phase=="intent" else receipt["reason"])
+                             "pending" if phase=="intent" else receipt["reason"], schema=self.schema)
 
     def _failed(self, work):
         self.failed = True
@@ -162,6 +165,8 @@ class LifecyclePipeline:
         if work.receipt is None: work.receipt = self._receipt(work,False,"audit_failed")
         work.receipt = dict(work.receipt,audit="failed",reason="audit_failed")
         work.receipt["status"] = dict(work.receipt["status"],startAllowed=False,resetAllowed=False,reason="not_ready")
+        if self.dispatcher.sessions.protocol_version == 4:
+            work.receipt["status"]["prepareAllowed"] = False
         self.failed_records.append(work)
         self._deliver(work,close=True)
         # A live client must get the truthful final receipt before socket close.
@@ -202,7 +207,7 @@ class LifecyclePipeline:
             if not isinstance(work,Attempt):
                 if draining:
                     self.queue.popleft(); continue
-                mutation = work.message.type in MUTATIONS
+                mutation = work.message.type in mutations_for(d.sessions.protocol_version)
                 if (mutation and mutations) or (not mutation and reads>=4): break
                 self.queue.popleft()
                 if not d.sessions.valid(work.generation): continue

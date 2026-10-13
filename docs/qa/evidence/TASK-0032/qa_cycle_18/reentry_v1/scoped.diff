@@ -1,0 +1,212 @@
+--- frozen_B1_v2/supervisor.py
++++ reentry_v1/supervisor.py
+@@ -2,7 +2,8 @@
+ import argparse,hashlib,importlib.util,json,os,pathlib,runpy,shutil,subprocess,sys,time,urllib.request
+ sys.dont_write_bytecode=True
+ HERE=pathlib.Path(__file__).resolve().parent;N=HERE.parent;ROOT=N.parents[4];E=N.parent
+-sys.path.insert(0,str(ROOT));sys.path.insert(0,str(N));sys.path.insert(0,str(HERE))
++sys.path.insert(0,str(ROOT));sys.path.insert(0,str(N));sys.path.insert(0,str(E/"qa_cycle_17"));sys.path.insert(0,str(HERE))
++from cleanup_steps import run_steps, require_same_identity
+ import source_expectations_v17 as o
+ from publication import publish
+ from preflight import profile_snapshot,FailureDeadline,read_completion
+@@ -45,7 +46,7 @@
+   save('default_tls_ready.json',{'status':response.status,'bytes':len(body),'default_certificate_hostname_verification':True,'origin':'https://localhost:19444','safe_headers':{k:response.headers.get(k) for k in ('Content-Security-Policy','Permissions-Policy','Cache-Control','Referrer-Policy')}})
+   command+=['--ext-folder',read(out/'package_manifest.json')['folder'],'--/log/file='+str(out/'kit.log'),'--exec',str(out/'bootstrap.py')]
+   env=launcher.build_child_environment(PRIVATE/'interface.json');env.update(TASK32_QA_OUT=str(out),XR_GATEWAY_WEBSOCKETS_PATH=o.WS,PYTHONDONTWRITEBYTECODE='1')
+-  save('launch.json',{'argv':command,'deadline_seconds':840,'max_trials':2,'parent_pid':os.getpid()})
++  save('launch.json',{'argv':command,'deadline_seconds':840,'max_trials':0,'parent_pid':os.getpid()})
+   with (out/'console.log').open('xb') as log:
+    process=subprocess.Popen(command,cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT);identity=next(x for x in inventory() if x['ProcessId']==process.pid);save('ownership.json',identity)
+    print(json.dumps({'kit_pid':process.pid,'parent_pid':os.getpid(),'proof_path':str(PRIVATE/'enrollment-proof.txt'),'origin':'https://localhost:19444','expires_at':control['grant_expires_at']}),flush=True)
+@@ -65,21 +66,43 @@
+     except subprocess.TimeoutExpired:pass
+    code=process.returncode
+  finally:
+-  save('exit.json',{'code':code,'natural':natural});save('media_before_shutdown.json',server.get_media_outcomes());server.shutdown();save('https_shutdown.json',{'returned':True});save('media_after_shutdown.json',server.get_media_outcomes())
+-  after=inventory();actions=[]
+-  if identity is not None:
++  actions=[]
++  def shutdown_https():
++   server.shutdown();save('https_shutdown.json',{'returned':True})
++  def cleanup_helpers():
++   after=inventory();errors=[]
++   if identity is None:return
+    for target in after:
+-    if target['ParentProcessId']==identity['ProcessId'] and target['ProcessId'] not in {x['ProcessId'] for x in processes} and target['Name'].lower() in ('omni.telemetry.transmitter.exe','nvngx_update.exe'):
+-     current=next((x for x in inventory() if x['ProcessId']==target['ProcessId']),None)
+-     if current is None:continue
+-     assert all(current[k]==target[k] for k in ('ProcessId','CreationUtc','ExecutablePath','ParentProcessId'))
+-     # PowerShell rechecks the exact birth/path/parent atomically before terminating only this owned helper.
++    if target['ParentProcessId']!=identity['ProcessId'] or target['ProcessId'] in {x['ProcessId'] for x in processes} or target['Name'].lower() not in ('omni.telemetry.transmitter.exe','nvngx_update.exe'):continue
++    current=next((x for x in inventory() if x['ProcessId']==target['ProcessId']),None)
++    if current is None:
++     actions.append({'identity':target,'already_absent':True});continue
++    try:
++     require_same_identity(target,current)
+      cleanup_script="$p=Get-CimInstance Win32_Process -Filter 'ProcessId="+str(int(target['ProcessId']))+"'; if($null -ne $p){if($p.ParentProcessId -ne "+str(int(identity['ProcessId']))+" -or $p.CreationDate.ToUniversalTime().ToString('o') -ne '"+target['CreationUtc']+"' -or $p.ExecutablePath -ne '"+target['ExecutablePath'].replace("'","''")+"'){throw 'identity mismatch'};Stop-Process -Id $p.ProcessId -Force}"
+-     subprocess.run(['powershell','-NoProfile','-Command',cleanup_script],check=True);actions.append({'identity':target,'terminated_after_native_exit':True})
+-  save('owned_helper_cleanup.json',actions);save('dependency_after.json',facts());save('processes_after.json',inventory());save('listeners_after.json',listeners());removed=[]
+-  for name,digest in private_hashes.items():
+-   path=PRIVATE/name
+-   if path.exists():assert sha(path)==digest;path.unlink();removed.append(name)
+-  save('credentials_cleanup.json',{'removed':removed,'all_absent':all(not (PRIVATE/name).exists() for name in private_names),'persistent_TLS_untouched':True})
+- return code if natural else 1
++     subprocess.run(['powershell','-NoProfile','-Command',cleanup_script],check=True)
++     actions.append({'identity':target,'terminated_after_native_exit':True})
++    except Exception as error:
++     errors.append({'expected':target,'observed':current,'error_name':type(error).__name__,'guard_bypassed':False})
++   save('owned_helper_cleanup.json',{'actions':actions,'failures':errors})
++   if errors:raise AssertionError('owned_helper_identity_or_cleanup')
++  def cleanup_credentials():
++   removed=[]
++   for name,digest in private_hashes.items():
++    path=PRIVATE/name
++    if path.exists():assert sha(path)==digest;path.unlink();removed.append(name)
++   save('credentials_cleanup.json',{'removed':removed,'all_absent':all(not (PRIVATE/name).exists() for name in private_names),'persistent_TLS_untouched':True})
++  errors=run_steps([
++   ('native_exit_receipt',lambda:save('exit.json',{'code':code,'natural':natural})),
++   ('media_before_shutdown',lambda:save('media_before_shutdown.json',server.get_media_outcomes())),
++   ('https_shutdown',shutdown_https),
++   ('media_after_shutdown',lambda:save('media_after_shutdown.json',server.get_media_outcomes())),
++   ('owned_helpers',cleanup_helpers),
++   ('dependency_after',lambda:save('dependency_after.json',facts())),
++   ('processes_after',lambda:save('processes_after.json',inventory())),
++   ('listeners_after',lambda:save('listeners_after.json',listeners())),
++   ('credentials',cleanup_credentials)])
++  save('supervisor_cleanup.json',{'passed':not errors,'errors':errors,'identity_guard_unchanged_fail_closed':True})
++ return code if natural and not errors else 1
++
+ if __name__=='__main__':raise SystemExit(main())
+--- frozen_B1_v2/native_observer.py
++++ reentry_v1/native_observer.py
+@@ -89,13 +89,15 @@
+             check('journal_bound_'+label,len(data)<=4*1024*1024)
+             (OUT/('journal_'+label+'.ndjson')).write_bytes(data)
+             return row
++        baseline=(service.status().state.value,service.status().event_sequence,service.trial_status()['time_s'],service.trial_status()['events_fired'],service.trial_status()['logger']['active'])
++        write('zero_trial_baseline.json',{'state_event_time_events_logger':baseline})
+         action_index=1;seen_actions=set();trial_count=0;was_playing=False
+         deadline=time.monotonic()+780;last=0
+         while not (OUT/'stop.json').exists() and time.monotonic()<deadline:
+             await updates(1);observer.tick();playing=omni.timeline.get_timeline_interface().is_playing()
+             if playing:
+                 if not was_playing:
+-                    trial_count+=1;check('at_most_two_trials',trial_count<=2,trial_count)
++                    trial_count+=1;check('zero_trials',trial_count==0,trial_count)
+                 if trial_begin is None:trial_begin=time.monotonic();frames=0
+                 frames+=1;s=service.trial_status()
+                 if time.monotonic()-trial_begin>120 or frames>3000 or s['time_s']>20:raise AssertionError('native_trial_bound_exceeded')
+@@ -104,20 +106,9 @@
+             actionpath=OUT/f'action_{action_index}.json'
+             if actionpath.exists():
+                 action=json.loads(actionpath.read_text(encoding='utf-8'));name=action.get('action');label=action.get('label')
+-                check('action_schema',set(action)=={'action','label'} and name in ('snapshot','control_loss','media_loss') and type(label) is str and label in ('connected','selected','ready','input_cancelled','confirm_cancelled','control_loss','control_recovered','running_exit','reconnected','completed','complete_exit','final_connected','media_loss','media_inactive') and label not in seen_actions)
++                check('action_schema',set(action)=={'action','label'} and name=='snapshot' and type(label) is str and label in ('connected','complete_exit','reconnected','final_connected') and label not in seen_actions)
+                 seen_actions.add(label)
+                 before=await boundary(label+'_before')
+-                if name!='snapshot':
+-                    check('loss_only_stopped',not playing and not service.trial_status()['logger']['active'])
+-                    if name=='control_loss':owner.dispatcher.invalidate()
+-                    else:XRCore.get_singleton().request_disable_profile()
+-                    await updates(3)
+-                    after=await boundary(label+'_after')
+-                    check('loss_no_service_mutation',all(before[k]==after[k] for k in ('runtime_state','event_sequence','preparation','time_s','events_fired','logger_active','timeline')))
+-                    if name=='media_loss':
+-                        bound=time.monotonic()+30
+-                        while XRCore.get_singleton().is_xr_enabled() and time.monotonic()<bound:await updates(1)
+-                        check('requested_native_profile_inactive',not XRCore.get_singleton().is_xr_enabled())
+                 write(f'action_{action_index}_result.json',{'passed':True,'action':name,'label':label,'utc':time.time()});action_index+=1
+             if time.monotonic()-last>=.25:
+                 sample_began=time.perf_counter();last=time.monotonic();s=service.trial_status();window=omni.ui.Workspace.get_window('LLM-PDA Participant Warning');visual=service.visual_presentation()
+@@ -125,6 +116,8 @@
+                 observer.sample(row,sample_began)
+                 if not s['logger']['active']:await archive_logs(service,observer)
+         if not (OUT/'stop.json').exists():raise AssertionError('bounded_browser_wait_expired')
++        final=(service.status().state.value,service.status().event_sequence,service.trial_status()['time_s'],service.trial_status()['events_fired'],service.trial_status()['logger']['active'])
++        check('zero_world_mutations',trial_count==0 and final==baseline,{'before':baseline,'after':final,'trials':trial_count})
+         write('observer_stop.json',{'explicit_stop':True,'utc':time.time()})
+     except Exception:
+         code=1;write('native_failure.json',{'traceback':traceback.format_exc()});print(traceback.format_exc())
+--- frozen_B1_v2/recipe.json
++++ reentry_v1/recipe.json
+@@ -1,7 +1,7 @@
+ {
+-  "schema": "task32_B1_browser_residual_v1",
++  "schema": "task32_reentry_v1",
+   "status": "FROZEN_PENDING_ROOT_RUNTIME_ADMISSION",
+-  "regular_production_count": 16,
++  "regular_production_count": 17,
+   "source_checkpoint_sha256": "a51163da293fae7847bfefaacd70412c87d21327eaab9e970eecdc031e407c80",
+   "gate_sha256": "ea3f003b3b042c2ba7fd6f42b74fe694fe46b7b56d936e0978d3b456a5b537b3",
+   "original_anchor_expected": "5ba451b66c3a12edc94310dfafd8e1762fdef9147c81763c88b83a66d52c783a",
+@@ -95,7 +95,7 @@
+     "tests/test_xr_warning_view.py": "16f3eb2cd44edb11fb2b3b6815ecf3203e11e4ee461d57f9e179525ce6cbf7c8"
+   },
+   "profile_facts": {
+-    "raw_sha256": "69fb67e5e4e0dd40e00d144d37c6792937c835944f359e1ada9144c56e89e332",
++    "raw_sha256": "d7e2cacd26c94bbbf46b9e8a126f382762030664b0dd2297e90d2632c67eb927",
+     "settings": {
+       "/app/hydra/renderSettings/saveUsdAttributes": {
+         "present": false,
+@@ -131,7 +131,7 @@
+     "publication.py",
+     "native_observer.py"
+   ],
+-  "proposed_output": "docs/qa/evidence/TASK-0032/qa_cycle_17_browser_residual_v1",
++  "proposed_output": "docs/qa/evidence/TASK-0032/qa_cycle_18_reentry_v1",
+   "manual_enrollment": "Root proof transfer/manual current Done only, once native79/native17/TLS ready. No secret automation.",
+   "bounds": {
+     "grant_s": 900,
+@@ -140,27 +140,20 @@
+     "trial_wall_s": 120,
+     "trial_sim_s": 20,
+     "trial_updates": 3000,
+-    "max_trials": 2,
++    "max_trials": 0,
+     "sample_count": 4096,
+     "sample_interval_s": 0.25,
+     "render_barrier_s": 30,
+-    "snapshots": 14
++    "snapshots": 4
+   },
+   "script": "browser_steps.md",
+-  "exact_input": "Unchanged approved early_tor fixture/no_warning_control; existing local deployment filtered to control only, unique synthetic context. No visual/audio trial.",
+-  "loss_seams": {
+-    "control": "public Dispatcher.invalidate once stopped: host session invalidation, actual disconnected UI + ordinary Connect required",
+-    "media": "public XRCore.request_disable_profile once finally stopped: actual inactive/loss UI/cleanup, no native profile recovery claim"
+-  },
++  "exact_input": "Existing scene and filtered no_warning catalog available but no selection or scientific commands; zero trials.",
++  "loss_seams": {},
+   "scope_rows": [
+-    "R09",
+-    "R10",
+-    "R17",
+-    "R18",
+-    "R19"
++    "R18-focused-reentry-diagnostic"
+   ],
+   "obligation_source": "qa_scope_r1 actual readiness/confirm/cancel/EXIT/loss/reconnect/repeated cleanup, AC2/3/4. T32-063,074,075 source/runtime relationship plus exact frozen named JS cases, not planning-derived new obligations.",
+-  "helper_tests": "3 focused residual writer cases; original package/helper/offline passes reused unchanged",
++  "helper_tests": "Focused cleanup fail-closed/independent-finalization and finite console sanitizer fixtures only; no production suites",
+   "runtime_authorized": false,
+   "source_edits": false,
+   "security_proof": "Current exact offline T32-056/077\u2013082 and named security tests kept offline; actual browser manual enrollment/TLS/Connect/media and safe served headers observed live, no raw authentication capture. Final union reconciles provenance honestly.",
+@@ -172,5 +165,16 @@
+     "N2B PRE/POST",
+     "native Meta text/audio + bounded container owner decision"
+   ],
+-  "overall_pass": false
++  "overall_pass": false,
++  "phases": {
++    "A": "Zero-trial EMPTY local EXIT and second entry only. Known failure -> seal cause evidence; successful EMPTY path does not repair/prove prior COMPLETE-specific issue. No acceptance continuation without Root decision."
++  },
++  "diagnostic_bounds": {
++    "connects": 2,
++    "xr_entry_attempts": 2,
++    "local_exit": 1,
++    "console_calls": 12,
++    "records_per_prefix_call": 64,
++    "safe_line_bytes": 512
++  }
+ }

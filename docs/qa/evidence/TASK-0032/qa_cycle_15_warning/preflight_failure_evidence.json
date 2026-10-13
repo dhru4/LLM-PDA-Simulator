@@ -1,0 +1,37 @@
+{
+  "receipt": {
+    "passed": false,
+    "utc": 1791572397.5658243,
+    "error_name": "AssertionError",
+    "phase": "public_package_preflight"
+  },
+  "utc": "2026-10-09T18:59:57.565824+00:00",
+  "first_failed_tier": 2,
+  "classification": "UNKNOWN",
+  "expected": "Public enabled renderer packageId/path/all-file hashes and seven unchanged dependency identities match frozen official package/provenance before observer entry",
+  "actual": "AssertionError caught by public_package_preflight; individual operands/line were not retained",
+  "candidate_assertions": [
+    "Renderer packageId and resolved path equality",
+    "Renderer all-file byte hashes",
+    "Each of seven public dependency packageId/path/config-hash comparisons"
+  ],
+  "bounded_log_excerpt": [
+    {
+      "line": 256,
+      "text": "[6.622s] [ext: omni.kit.scene_view.xr-1.0.4] startup"
+    },
+    {
+      "line": 258,
+      "text": "[7.644s] app ready"
+    },
+    {
+      "line": 259,
+      "text": "[17.661s] RTX ready"
+    }
+  ],
+  "root_cause_limit": "Exact failed operand not recoverable from existing receipt/log. Do not infer renderer API defect or package incompatibility. All original isolated archive bytes remain exact after exit.",
+  "native_observer_executed": false,
+  "trial_count": 0,
+  "browser_enrollment_executed": false,
+  "audio_executed": false
+}

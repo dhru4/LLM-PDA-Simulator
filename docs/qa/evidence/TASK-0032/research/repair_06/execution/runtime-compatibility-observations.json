@@ -1,0 +1,48 @@
+{
+  "utc": "2026-10-08T19:31:15.269397+00:00",
+  "disposition": "BLOCKED_VENDOR_COMPATIBILITY; no documented exact supported remedy established",
+  "source51_unchanged": true,
+  "checkpoint_sha256": "2e11b4133570e9c1d9fdfe665ef60e44bb5c0b43d626f3a993544ebe70df5ab1",
+  "actual_probe_capabilities": {
+    "XR_EXT_hand_interaction": true,
+    "XR_EXT_hand_tracking": true,
+    "XR_EXT_win32_appcontainer_compatible": false,
+    "XR_MSFT_hand_interaction": false
+  },
+  "probe_calls": [
+    {
+      "count": 86,
+      "phase": "count",
+      "result": 0
+    },
+    {
+      "capacity": 86,
+      "count": 86,
+      "phase": "array",
+      "result": 0
+    }
+  ],
+  "probe_ownership": "Implementation approved isolated process; Research read receipts only",
+  "elapsed_seconds": 0.5,
+  "natural_exit": true,
+  "chromium_contract": "Exact154 normal kXrCompositing delegate requests AppContainer unless disabled; helper requires compatible extension only when actual current token is AppContainer; historical token not observed",
+  "official_meta_search_scope": [
+    "https://developers.meta.com/vr/downloads/package/meta-xr-simulator-windows/",
+    "https://developers.meta.com/vr/release-notes/",
+    "https://developers.meta.com/vr/documentation/native/xrsim-getting-started/"
+  ],
+  "official_meta_result": "Current Windows207.0 Sep24,2026; documented features/setup contain no verified Chrome AppContainer package/profile/install remedy. Search absence not global impossibility.",
+  "production_scope": [],
+  "research_native_execution": false,
+  "no_vendor_message_or_upload": true,
+  "artifact_sha256": {
+    "docs/qa/evidence/TASK-0032/implementation/repair_06/stageb-result.json": "04a060153f863d61c5a854498cbaf786db8ce4a672eff6fd25d30b6c193bbd70",
+    "docs/qa/evidence/TASK-0032/implementation/repair_06/stageb-supervisor-result.json": "ab6d551c6939dd8090f9ae0b69c1cacc36b4e25129cb49a9ac8fc890c771f2f0",
+    "docs/qa/evidence/TASK-0032/implementation/repair_06/stageb-preflight.json": "6fbe302ec8ab9e44a63f7129af1286027e22163a87c87569bfa4360a9e3fce5d",
+    "docs/qa/evidence/TASK-0032/implementation/repair_06/stageb-after.json": "f7c3609081a97b1e44e95be015f8f5671b85dcf25d44e5e8b5bd38df8b2a81cf",
+    "docs/qa/evidence/TASK-0032/research/repair_06/execution/chrome-xr-sandbox-default.json": "75d54696186e0cf8946b82eb125001dfa1025219f28cf05c67ed642ce393689e",
+    "docs/qa/evidence/TASK-0032/research/repair_06/execution/chrome-xr-delegate-contract.json": "bac98552fc6a1bd76d59dc235761bb689641dec74f98edd05b8242d000cb950f",
+    "docs/qa/evidence/TASK-0032/research/repair_06/execution/runtime-compatibility-decision.md": "676314e383e5f459bd9a0cd0db6418606bd3fd7313040f4714447f64bb82ac36",
+    "docs/qa/evidence/TASK-0032/research/repair_06/execution/meta-support-question.md": "a675d87d835334b3f033329768a86d3cda393727210b2c6bad67569e6648019a"
+  }
+}

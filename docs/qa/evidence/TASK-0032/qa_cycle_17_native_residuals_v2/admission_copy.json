@@ -1,0 +1,90 @@
+{
+  "schema": "task32_root_runtime_admission_v1",
+  "task": "TASK-0032 / XR Integration Task7",
+  "date": "2026-10-10",
+  "runtime_authorized": true,
+  "helper_freeze_sha256": "b220fe06aa8925c744796213c5c312099363628fade50bcccd98d76a3a0ad0f2",
+  "recipe_sha256": "b24847311a0e1405852d2312f577ccef9899e2d53cdaee08906b2cb1cc8fe11f",
+  "profile_facts": {
+    "xr": {
+      "raw_sha256": "69fb67e5e4e0dd40e00d144d37c6792937c835944f359e1ada9144c56e89e332",
+      "allowlisted_settings": {
+        "/app/hydra/renderSettings/saveUsdAttributes": {
+          "present": false,
+          "value": null,
+          "valid_type": true
+        },
+        "/xr/persistence/enabled": {
+          "present": false,
+          "value": null,
+          "valid_type": true
+        },
+        "/xr/system/openxr/runtime": {
+          "present": false,
+          "value": null,
+          "valid_type": true
+        }
+      },
+      "unrecorded_semantic_drift": "UNKNOWN",
+      "profile_exclusions": []
+    },
+    "desktop": {
+      "raw_sha256": "8994db868a0146b19b76f1b309397b5ccedb23cc283d1f752abc72d7b71feaf5",
+      "allowlisted_settings": {
+        "/app/hydra/renderSettings/saveUsdAttributes": {
+          "present": false,
+          "value": null,
+          "valid_type": true
+        },
+        "/xr/persistence/enabled": {
+          "present": false,
+          "value": null,
+          "valid_type": true
+        },
+        "/xr/system/openxr/runtime": {
+          "present": false,
+          "value": null,
+          "valid_type": true
+        }
+      },
+      "unrecorded_semantic_drift": "UNKNOWN",
+      "profile_exclusions": []
+    }
+  },
+  "source_checkpoint_sha256": "a51163da293fae7847bfefaacd70412c87d21327eaab9e970eecdc031e407c80",
+  "pre_qa_ready_sha256": "ea3f003b3b042c2ba7fd6f42b74fe694fe46b7b56d936e0978d3b456a5b537b3",
+  "original_anchor_canonical_sha256": "5ba451b66c3a12edc94310dfafd8e1762fdef9147c81763c88b83a66d52c783a",
+  "warning_anchor_canonical_sha256": "62563f71765e1433688ecac19ad1194f1518b3636ceafe7be2ea860514f9ae18",
+  "independent_review": {
+    "freeze_files": 15,
+    "static_pins": 35,
+    "source_files": 54,
+    "profiles": 2,
+    "mismatches": 0
+  },
+  "scope": {
+    "R08": "Existing no_warning prepared transforms and public desktop service.run/reset; exactly3updates then time0/events empty/HMIclear/perceptionnull/loggerinactive/timelinefalse/preparedworldpositions. Existing nonzero input-clear edge remains unproved, no injected driving input.",
+    "R13": "Actual accepted desktop app with participant/Meta/streaming disabled; sole editor-owned service; public prepare/run/reset, logs/nooverwrite and unsavedstage/naturalexit. Desktop GUI mouse action not claimed.",
+    "R14": "Ordinary managed gateway v4 initially; v1/v2 implicit default, v3/v4 explicit local markers, defaultloadrejectv3/v4, safe no-ready START results, direct v1 vs wrapped v2/v3/v4 production clients; final v4 restored and claimrelease. v1/v2 internal owner fields unobserved; managed disable/noauditwriter plus following sameport successful bind proves released transport.",
+    "R15": "Native actual unknownselection/invalidload/repeatedselection/unpreparedSTART/actualPREPARE readiness/runningselection rejection, safe projection/no extra transition. Source/context/permission/replay/stalemode edge rows remain for later reviewed phase."
+  },
+  "bounds": {
+    "process_seconds": 360,
+    "work_seconds": 240,
+    "cleanup_reserve_seconds": 120,
+    "client_seconds": 90,
+    "trial_simulation_seconds": 20,
+    "trial_wall_seconds": 120,
+    "trial_updates": 3000,
+    "max_trials": 1,
+    "render_frame_barrier_seconds": 30
+  },
+  "owner_authority": "Continue already-defined remaining acceptance; no warning/audio replay or speculative renderer changes. One no_warning public-service trial for missing reset/desktop facts only. No production edits.",
+  "counter": {
+    "regular_production_repairs": 16,
+    "increment": 0
+  },
+  "reuse": "Gate28/source and eligible sealed offline evidence unchanged. No broad rerun.",
+  "full_task_pass": false,
+  "git_actions_authorized": false
+}

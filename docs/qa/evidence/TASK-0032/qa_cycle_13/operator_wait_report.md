@@ -1,0 +1,11 @@
+# QA13 operator wait checkpoint
+
+QA13 is unfinished; no overall PASS/FAIL verdict and no newly observed product defect. Root directed bounded cleanup after no owner Done/redirect. The last safe URL observation03:30:34UTC remained /participant/enroll. No authentication values were read, no Connect/EnterXR/selection/trial request or timing arm occurred.
+
+Independent READY105/source51/history1363 and diagnostic233 exact. Five offline phases explicitly PASS_REUSED through unchanged harness fingerprints/runtime dependencies (507Python/49JS/fourcommands);14 new helper tests PASS in pinned KitPython3.12.13. Approved v3 helper/recipe pins and full before/after dependencies retained; no profile exclusions.
+
+Kit29608/HTTPS9092 admission passed: sole editor service EMPTY/IDLE, approvedstage/currentviewport2framebarrier, healthy17owned cloudxr-webrtc and real0.0.0.0:49100 PID-owned listener. CompleteNDJSON2854 rows match writer count/nooverflow; all EMPTY/IDLE/time0/event0/no display. Journalheaderonly, signalingzeroattempts.
+
+Controlled stop before780s; all10 teardown checks pass, originalruntime/system andGUI shape restored, publicowner/workers/writer/subscription/claim released, stopped timeline/unsavedstageclosed. Naturalexit1 reflects unarmed observer quality, not a measured overhead failure. No actual traceback/AttributeError. HTTPS returnedshutdown; noownedprocess/listener/kills. Dproof deleted only after matching current Cproofhash; matching external control/interface/proof removed, persistentCA/cert/key/trust preserved. SourceUSD/51 and allprotectedhistory exact.
+
+Resume SAME cycle13 only after Root admission/owner readiness in a NEW unique directory; preserve this seal. Recheck exact fingerprints rather than repeat eligible offline work. Fresh finite lease and native endpoint/readiness are required; Root handles approved manual proof delivery. Then exact ?dev=iwer before Connect, armreceiptfresh<25s, single Connect and actual active decoded stereo within30s window; quality<=5%/50ms and clean monitoring required before simulatedheadlook/pinch/lifecycle acceptance. SeparateactualMeta and allremainingnative/security/confidence remain required. No automatic grant renewal/newcycle/source/Git actions.

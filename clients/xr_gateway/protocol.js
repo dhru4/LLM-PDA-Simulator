@@ -17,7 +17,9 @@ const bytes = value => new TextEncoder().encode(value).length;
 const integer = (x, low = 0, high = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(x) && x >= low && x <= high;
 function require(ok) { if (!ok) throw new Error('invalid'); }
 function match(re, value) { return typeof value === 'string' && re.exec(value)?.[0] === value; }
-export function profile(version) { require(Number.isInteger(version) && [1,2,3].includes(version)); return version; }
+export function profile(version) { require(Number.isInteger(version) && [1,2,3,4].includes(version)); return version; }
+export function commandsFor(version) { return profile(version) === 4 ? [...COMMANDS,'PREPARE'] : COMMANDS; }
+export function lifecycleCommandsFor(version) { return profile(version) === 4 ? [...lifecycleCommands,'PREPARE'] : lifecycleCommands; }
 export function subprotocol(version = 1) { return `llmpda.xr.control.v${profile(version)}`; }
 function exact(value, keys) {
   require(value !== null && typeof value === 'object' && !Array.isArray(value));
@@ -81,9 +83,10 @@ export function strictJSON(text) {
   const result = value(0); ws(); require(pos === text.length); return result;
 }
 
-export function safeStatus(value) {
-  exact(value,[...flags,'selected_id','reason']);
-  require(flags.every(key => typeof value[key] === 'boolean') && (value.selected_id === null || match(id,value.selected_id)) && reasons.has(value.reason));
+export function safeStatus(value, version = 2) {
+  const currentFlags=version===4?[...flags,'prepareAllowed','preparing']:flags;
+  exact(value,[...currentFlags,'selected_id','reason']);
+  require(currentFlags.every(key => typeof value[key] === 'boolean') && (value.selected_id === null || match(id,value.selected_id)) && reasons.has(value.reason));
   return value;
 }
 
@@ -95,10 +98,11 @@ export function safeText(value, maximum = 80) {
 
 function v2Response(kind,p,version=2) {
   if (kind === 'error') {
-    exact(p,['code','host_revision','status']); require((version===3?v3Codes:v2Codes).has(p.code)); safeStatus(p.status);
+    exact(p,['code','host_revision','status']); require((version>=3?v3Codes:v2Codes).has(p.code)); safeStatus(p.status,version);
   } else if (Object.hasOwn(p,'commands')) {
-    exact(p,['version','commands','host_revision']);
-    require(p.version === version && Array.isArray(p.commands) && p.commands.length <= 6 && new Set(p.commands).size === p.commands.length && p.commands.every(x => COMMANDS.includes(x)));
+    exact(p,version===4?['version','commands','host_revision','status']:['version','commands','host_revision']);
+    require(p.version === version && Array.isArray(p.commands) && p.commands.length <= commandsFor(version).length && new Set(p.commands).size === p.commands.length && p.commands.every(x => commandsFor(version).includes(x)));
+    if(version===4) safeStatus(p.status,version);
   } else if (Object.hasOwn(p,'entries')) {
     exact(p,['entries','next_cursor','host_revision']);
     require(Array.isArray(p.entries) && p.entries.length <= 2 && (p.next_cursor === null || integer(p.next_cursor,0,63)));
@@ -107,14 +111,14 @@ function v2Response(kind,p,version=2) {
       require(match(id,entry.id)); safeText(entry.label);
       if (Object.hasOwn(entry,'description')) safeText(entry.description,160);
     }
-  } else if (version===3 && Object.hasOwn(p,'command')) {
+  } else if (version>=3 && Object.hasOwn(p,'command')) {
     exact(p,['command','accepted','resulting_state','reason','audit','host_revision','status']);
-    require(lifecycleCommands.includes(p.command) && typeof p.accepted==='boolean' && resultingStates.has(p.resulting_state) && ['durable','failed'].includes(p.audit));
+    require(lifecycleCommandsFor(version).includes(p.command) && typeof p.accepted==='boolean' && resultingStates.has(p.resulting_state) && ['durable','failed'].includes(p.audit));
     require(p.accepted ? p.reason===(p.audit==='durable'?'none':'audit_failed') : v3Codes.has(p.reason));
-    safeStatus(p.status);
+    safeStatus(p.status,version);
   } else {
     exact(p,['outcome','host_revision','status']);
-    require((version===3?['status','selected']:Object.values(OUTCOMES)).includes(p.outcome)); safeStatus(p.status);
+    require((version>=3?['status','selected']:Object.values(OUTCOMES)).includes(p.outcome)); safeStatus(p.status,version);
   }
   require(integer(p.host_revision));
 }
@@ -154,7 +158,7 @@ export function validate(raw, server = false, version = 1) {
   } else if (m.type === 'status') exact(p,[]);
   else if (m.type === 'catalog') { exact(p,['cursor']); require(integer(p.cursor,0,63)); }
   else {
-    require(['select','START','RESET','ABORT'].includes(m.type));
+    require(['select',...lifecycleCommandsFor(version)].includes(m.type));
     exact(p,m.type === 'select' ? ['selection_id','host_revision'] : ['host_revision']);
     require(integer(p.host_revision));
     if (m.type === 'select') require(match(id,p.selection_id));

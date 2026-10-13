@@ -1,0 +1,25 @@
+# TASK-0032 cumulative QA9 — FAIL
+
+**UNKNOWN**, first failed Tier2. The fresh public media snapshot already reports failure before the QA observer opens the approved driving scene. No enrollment request, browser interaction, selection, lifecycle command or retry occurred.
+
+At 2026-10-08 22:46:24.341 UTC, `get_media_status()` returned profile_owned=false, anchor_owned=false, stopping=false, failed=true, setting_count=0, calibrations=0. The public resolved runtime path was `/xr/system/openxr/runtime`; readback was `system`. The assertion `media_not_failed_before_scene` failed at22:46:24.345 UTC. No selected WebRTC profile or actual49100 listener admission was reached, and neither native_ready nor native_admission was published. Registration alone is not operational readiness.
+
+Existing Kit log4092–4093 registers cloudxr-webrtc/CloudXR WebRTC. Log4157–4159 shows anonymous World0.usd/session layers before the observed failure. Static production MediaOwner.update resolves any non-null current stage before assigning its profile; its exception handler marks failed and stops without retaining the exception. resolve_view validates root layer, units, roles and transforms. These facts support investigation of startup-stage readiness but do not establish which check failed. The underlying exception, exact stage operand at the failed callback and whether it reached plan are unknown. No vendor, signaling or codec fault is inferred; the browser signaling path was not attempted.
+
+## Verification and checkpoint reuse
+
+Independent frozen gate READY105 and externally supplied canonical5ba451b66c3a12edc94310dfafd8e1762fdef9147c81763c88b83a66d52c783a verified. Current51-source checkpoint cf2f0b234f3ce5729a970f0203c3149c3713a5cea0fb1f437f66d4aa6f950511 matches actual files. Exactly media.py, extension.py and composition tests changed; other48 remain exact.
+
+The existing harness map correctly INVALIDATED four repository-command phases. Fresh project validation, USD validation, all485 Python tests and extension build passed. JS44 is PASS_REUSED from immutable QA8 through identical file fingerprint13d0b05b91eda068b6b8c95015ac825f8abb8b0c03179ea40b44b76e3e20d23e, exact Python/Node binaries/version facts and explicit reuse provenance. No retrospective dependency narrowing. All old runtime factory receipts invalidated; no earlier native PASS used to validate the new factory.
+
+New QA-only helper adds fixed public status before stage open/after frame readiness, exact registry/readback, bounded actual PID-owned49100 admission, periodic status and cleanup restoration. Helpers and unchanged diagnostic inputs frozen before launch. Current dependencies match QA8 before launch; before/after raw facts are retained without profile exclusions. Protected6777/preexisting1052/acceptedTask6raw1381, refs/index, source51, all1007 prior QA artifacts, portable-probe12 and offline33 seal are unchanged. Final checkpoint preserves four PASS_CURRENT offline phases, one PASS_REUSED JS phase, FAIL native smoke and required NOT_EXECUTED phases.
+
+## Cleanup and scope limits
+
+Owned Kit36724 and HTTPSparent30764 ended naturally. Kit exit1 explicitly reports the failed assertion; it is not a successful exit0 or a forced termination. HTTPS shutdown returned. Nine native assertions passed and one failed. Cleanup observed XR inactive, current same-context two-frame barriers, public media owner unavailable after disable, runtime `system` unchanged, stopped timeline and unsaved stage closure. Source USD SHA22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266 unchanged. There is a retained extension-reference warning and renderer frame-in-shutdown warning; no suppression or rerun.
+
+No owner/service identity or audit journal was captured because failure precedes those steps; do not claim their per-resource release. OS identity checks instead establish no remaining owned process or listeners19443/19444/49100, no kills and no owner process touched. Exact launch-matching ephemeral control/interface/proof files were removed; approved D proof copy absent. Persistent CA, leaf certificate/key and trust unchanged. Browser/Meta windows were not touched.
+
+Operational native WebRTC selection/profile/listener, scene/service smoke, browser Connect/actual decoded cockpit-highway BOTH views, simulated head-look/pinch participant selection/PREPARE/START/completion/RESET/EXIT-ABORT/reconnect, separate actual installed Meta native tier, remaining native baseline/security/edge and final confidence are NOT_EXECUTED and block PASS. No physical-headset or real-hand/eye claim.
+
+Proposed next step for Root review only: inspect ordinary startup stage sequencing and the resolver/plan failure boundary with a narrowly bounded public diagnostic, then design an explicitly scoped readiness/error-handling correction if evidence supports it. Do not guess the caught exception, force a stage or profile, skip validation, repair during QA or run an automatic cycle10. HUMAN_REVIEW_REQUIRED; source remains frozen. Full raw logs and exact receipts remain under browser_run.

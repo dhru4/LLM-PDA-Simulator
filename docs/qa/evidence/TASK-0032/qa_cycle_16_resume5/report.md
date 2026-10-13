@@ -1,0 +1,9 @@
+# QA-unblock16 resume5 — enrollment pending
+
+The revised evidence writer completed package admission79/79; fresh native admission,17 media settings, same editor service, PID-owned49100 listener and default verified HTTPS passed. Eight eligible offline phases were independently reused, and14 exact unchanged helper tests were reused. No receipt was read until the completion marker was published.
+
+The owner did not confirm enrollment before the planned21:33UTC cutoff; the browser remained on /participant/enroll. No participant Connect, XR browser entry, monitor arm, selection, PREPARE, START or scientific mutation occurred. Browser quality and warning acceptance remain NOT_EXECUTED. This is an incomplete operator wait, not a new production defect or QA repair cycle. No overall PASS/FAIL verdict is issued for this incomplete continuation.
+
+Controlled cleanup closed the owned page, stopped the observer, released media/gateway/audit resources, stopped timeline and closed the unsaved stage. Kit exited naturally with code1 because the frozen observer correctly reports its unarmed quality gate as false; this does not establish full native acceptance. All other native checks passed. HTTPS shutdown returned, both owned PIDs and test listeners are absent. Exactmatching C credentials/configs and the approved D proof copy are gone; persistent TLS assets remain. Source54 and prior2239 sealed files remain exact. Full raw profile hashes and safe snapshots are preserved with no exclusions/native reuse.
+
+Resume only when the owner returns, in a new unique directory with fresh finite credentials and revalidated source/helper/profile/dependency facts. Keep the corrected order: Connect and actual decoded stereo first, arm once30seconds, verify usable clean quality, then select/Prepare/one warning trial. No automatic lease or runtime retry is authorized by this checkpoint.

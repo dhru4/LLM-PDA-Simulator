@@ -4,7 +4,7 @@ import secrets
 import threading
 import time
 from dataclasses import dataclass, field
-from .protocol import COMMANDS, GRANT, ID, ProtocolError, matches, encode, profile
+from .protocol import COMMANDS, GRANT, ID, ProtocolError, matches, encode, profile, commands_for
 
 
 class Bucket:
@@ -34,7 +34,7 @@ class Enrollment:
 class Sessions:
     def __init__(self, grant, client_id, permissions, *, clock=time.monotonic, protocol_version=1):
         self.protocol_version = profile(protocol_version)
-        if not matches(GRANT, grant) or not matches(ID, client_id) or not set(permissions) <= COMMANDS:
+        if not matches(GRANT, grant) or not matches(ID, client_id) or not set(permissions) <= commands_for(self.protocol_version):
             raise ProtocolError()
         self.clock, self.grant, self.client_id = clock, grant, client_id
         self.permissions = frozenset(permissions)

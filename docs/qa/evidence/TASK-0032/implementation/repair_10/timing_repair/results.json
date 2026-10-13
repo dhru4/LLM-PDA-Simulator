@@ -1,0 +1,107 @@
+[
+  {
+    "name": "focused",
+    "command": [
+      "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-p",
+      "test_xr_interface_composition.py",
+      "-v"
+    ],
+    "exit": 0,
+    "seconds": 0.25,
+    "log": "focused-final.log",
+    "sha256": "131a3b62c87c8dec54b26bd9ad8171dddbee869817987aa5a564b196f448aa4a"
+  },
+  {
+    "name": "web_host",
+    "command": [
+      "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-p",
+      "test_xr_interface_web_host.py",
+      "-v"
+    ],
+    "exit": 0,
+    "seconds": 9.063,
+    "log": "web_host-final.log",
+    "sha256": "06a9a78123b1533c6febac8495dea61ab0ebba8dd0ecbe5f1e45394bace54327"
+  },
+  {
+    "name": "javascript",
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "D:\\ov\\LLM-PDA-Simulator\\clients\\xr_gateway\\tests\\gateway.test.mjs",
+      "D:\\ov\\LLM-PDA-Simulator\\clients\\xr_gateway\\tests\\lifecycle.test.mjs",
+      "D:\\ov\\LLM-PDA-Simulator\\clients\\xr_gateway\\tests\\participant.test.mjs",
+      "D:\\ov\\LLM-PDA-Simulator\\clients\\xr_participant\\tests\\app.test.mjs",
+      "D:\\ov\\LLM-PDA-Simulator\\clients\\xr_participant\\tests\\input.test.mjs",
+      "D:\\ov\\LLM-PDA-Simulator\\clients\\xr_participant\\tests\\media.test.mjs",
+      "D:\\ov\\LLM-PDA-Simulator\\clients\\xr_participant\\tests\\security.test.mjs"
+    ],
+    "exit": 0,
+    "seconds": 0.187,
+    "log": "javascript-final.log",
+    "sha256": "57adffbe1c00a6fd0a605512d615a937b7ac7458a2950f87a012ed2abba481e4"
+  },
+  {
+    "name": "project",
+    "command": [
+      "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+      "tools/validate_project.py"
+    ],
+    "exit": 0,
+    "seconds": 0.141,
+    "log": "project-final.log",
+    "sha256": "9df5f655db1f1ccf84bc2a136689fa18db7a959f1c85970f4b331bb0eb6a96e8"
+  },
+  {
+    "name": "usd",
+    "command": [
+      "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+      "tools/validate_usd_paths.py",
+      "scenes/highway_v4_physics.usda"
+    ],
+    "exit": 0,
+    "seconds": 0.062,
+    "log": "usd-final.log",
+    "sha256": "e275e487ee5747fc89b4bb51ba9769fd7fd5172e5c0216a71c1bdfaecf2774b1"
+  },
+  {
+    "name": "unittest",
+    "command": [
+      "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-v"
+    ],
+    "exit": 0,
+    "seconds": 56.172,
+    "log": "unittest-final.log",
+    "sha256": "b76d23e7162ad6b5d4afc1b4762d28e620c3cd67dd1be330a3303f1bfb19a80c"
+  },
+  {
+    "name": "build",
+    "command": [
+      "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+      "tools/build_extension.py"
+    ],
+    "exit": 0,
+    "seconds": 0.391,
+    "log": "build-final.log",
+    "sha256": "3cf089eab871d8a3bc9547af9e30fa9c9d1fca7e74ccd5d5b20b3a12c7e1aea0"
+  }
+]

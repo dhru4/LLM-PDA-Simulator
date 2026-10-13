@@ -1,0 +1,37 @@
+# Final conditional cycle7 — pinned SDK local data fetch/CSP
+
+**RECOMMEND_DESIGN_REVIEW.** Approve one explicit header compatibility clarification in `tools/serve_xr_participant.py`, with regression coverage in existing `tests/test_xr_interface_web_host.py`. Proposed exact directive: `connect-src 'self' {configured_wss_endpoint} data:`. No other production file or directive changes; the other49 candidate files and pinned SDK remain exact.
+
+## Evidence and cause limits
+
+QA's preserved `meta/sdk_failure_source.json` identifies pinned CloudXR.js6.1 `ce()` calling `await fetch('data:image/avif;base64,...').then(response=>response.blob())`, then createImageBitmap. It runs through getPlatformDetails/startAsync before createStreamClient. SDK SHA256 is `c8849de91ffa06abddc282f64d2b406f6e27b135ac567d473b6397d3634b1a7a`. The literal is1343 characters, SHA256 `138c89cb6435e50728ccbd677bdb726557ec883c69060120239fe7de5c0ceef1`; it supplies its own bytes and no remote authority. Research independently located and hashed that exact literal in unchanged source.
+
+QA observed TypeError/Failed to fetch at this callsite, actual IWER stereo local panels and no decoded imagery. Current shared `_headers` omits data: from connect-src. This is a concrete source/standards incompatibility consistent with the observed failure; QA did **not** capture an explicit CSP violation event, so do not claim direct browser proof of the denial or exclude every alternative. Grant validity and local panels do not prove the SDK stream started. Native CloudXR version speculation is not needed for this earlier client-local boundary.
+
+## Public contract
+
+[W3C CSP3 connect-src](https://www.w3.org/TR/2026/WD-CSP3-20260916/#directive-connect-src) governs script Fetch, and its scheme-source grammar/matching permits explicit data:. HTTPS self and WSS do not match data URLs. [WHATWG Fetch main fetch](https://fetch.spec.whatwg.org/#main-fetch) checks CSP before scheme fetching; its [data-URL processing](https://fetch.spec.whatwg.org/#data-urls) constructs the response from embedded MIME/body bytes instead of an HTTP endpoint. Hence data: belongs in connect-src for this fetch; adding img-src data: would not authorize the actual operation. The SDK already handles bitmap decode rejection as a false capability, while the earlier fetch rejection escapes this startup probe.
+
+Pinned vendor bytes provide version-specific requirement proof; no official NVIDIA CSP recipe specifying this exception was established. This recommendation rests on that exact public SDK artifact and primary web standards, not guessed internal interfaces or newer SDK behavior.
+
+## Security scope and approval
+
+Add only the literal data: scheme-source to `_headers`' existing connect-src, used consistently on the Task7 host responses. Keep default-src none, script/style self, current img/media/worker self+blob allowances, frame-ancestors none, base-uri none, form-action self, Permissions-Policy, nosniff, no-store and referrer policy unchanged. Exact configured WSS authority still comes from validated private operator config. No wildcard, https:/wss: broad scheme, unsafe-inline/eval, blob: connect permission, arbitrary proxy endpoint or script data: allowance.
+
+**This is a real local fetch permission expansion**, requiring explicit Root approval under the frozen R1 do-not-broaden-silently constraint. CSP cannot constrain this scheme-source to one MIME, payload size or literal hash; it permits data fetches generally to trusted page scripts. The known pinned probe is small and constant, but that fact is not a global browser allocation bound. Data URLs do not create an external network destination; they do not gain script execution, navigation/frame permission, TLS bypass or server authentication. Existing scripts, strict routes, finite host/transport admission, external secret handling and all source pins remain the security boundary. No governance change is necessary on the inspected rules; Root must record this exact exception before Implementation. If frozen authority explicitly prohibits data fetches beyond its documented bounded external-destination contract, route that conflict instead of modifying the anchor.
+
+Do not patch the vendor, intercept global fetch, return a fake successful capability, expose the probe through a new route, or disable CSP. No browser/runtime/security changes. Apply compatibility for this pinned SDK host regardless of dev flag, so a normal/headset path does not retain the same unhandled local fetch conflict; it does not install IWER on those routes.
+
+## Meaningful focused verification
+
+Strengthen existing frozen `test_enrollment_cookie_bootstrap_is_exact_origin_one_use_and_secret_safe`: parse the actual verified-TLS response's CSP, reject duplicate directives, assert the **complete expected directive map**, and require connect-src exactly self, configured WSS, data:. Assert no added data: in script/style/default/frame or any other directive, no wildcard/unsafe token, no proof/grant in headers, unchanged cookie/bootstrap/auth/privacy behavior. Compare live enrollment/page/bootstrap headers where applicable; both development-enabled and development-disabled host configurations must retain the same narrow policy.
+
+Add `test_csp_pinned_sdk_data_probe_is_local_and_other_directives_stay_closed` in the same module: inspect the actually served policy, validate exact external-destination tokens and all non-connect directives, and ground the SDK exception in the pinned artifact/literal scheme+MIME+length/hash. It must fail on a removed data: allowance or any added arbitrary network/script permission. Do not write a homemade CSP/browser evaluator or mock fetch success and call that browser proof. Existing fixed-upstream, authentication, pre-TLS bounds, frame/compression/backlog and owned shutdown tests remain unchanged in meaning; no frozen case weakened or obligation deleted.
+
+Implementation performs the four required repository commands and relevant JS regression, seals its two-file checkpoint and unchanged other49/vendor proof; Root runs the unchanged105 gate using the independently supplied canonical anchor. Research runs no tests or browser/native session.
+
+## Fresh independent QA and stop rule
+
+After approval/implementation/gate, QA should capture the actual response CSP on the same trusted authenticated dev route and ordinary supported IWER entry. Preserve finite sanitized SDK failure diagnostics if any; do not change browser security or inject JS to fake the probe. Establish SDK startup/signaling and **actual decoded native cockpit/highway in both XR views**, with the participant panel; connection/frame counters/local panels alone still fail media. Verify actual production simulated head-look/hand-pinch selection, PREPARE/START, completion, RESET, durable EXIT-ABORT, uncertainty/loss/reconnect and all remaining frozen security/native/confidence gates. Separate Meta native tier remains independently required with exact reuse admission or fresh evidence.
+
+This correction is sufficient to remove this CSP scheme denial as a standards matter, not proof of full SDK interoperability, decoder success or media acceptance. No additional permission is preapproved if the next operation fails. Same final cumulative7/conditional1of1 Research→Implementation→Gate→QA chain; a further failure stops for HUMAN_REVIEW_REQUIRED under Root's routing, with no automatic repair. All old QA/seals/design/authority/copy/science remain immutable.

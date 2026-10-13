@@ -1,0 +1,17 @@
+{
+  "status": "FAIL",
+  "classification": "ENVIRONMENT_ERROR",
+  "tier": 3,
+  "check": "browser trusted deployment prerequisite",
+  "expected": "Operator-approved trusted HTTPS/WSS hostname with matching certificate/key deployment and exact Origin/SAN, required for real browser/IWER/native decoded stereo",
+  "observed": "No deployment hostname or certificate/key paths supplied. Root confirmed owner answer still pending after native smoke. Planning inventory did not establish trusted deployment; zero scoped certificate matches is not proof no certificate exists elsewhere.",
+  "actual_browser_checks": "NOT_EXECUTED",
+  "planning_receipt": {
+    "path": "qa_planning/host_browser_trust_inventory.json",
+    "sha256": "79a9502a7f709c530a655d1b3ec1434a7f906adc397ccc5330a23fa55483082c"
+  },
+  "trust_changes": false,
+  "tls_bypass": false,
+  "node_is_browser_proof": false,
+  "physical_headset_required": false
+}

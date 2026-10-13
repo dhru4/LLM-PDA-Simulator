@@ -1,0 +1,102 @@
+{
+  "version": 4,
+  "mode": "feature",
+  "verifiedTLS": true,
+  "browser": false,
+  "checks": [
+    "hello_version",
+    "select_unknown_selection"
+  ],
+  "responses": [
+    {
+      "command": "status",
+      "response": {
+        "outcome": "status",
+        "host_revision": 1,
+        "status": {
+          "running": false,
+          "ready": false,
+          "scenarioLoaded": false,
+          "completed": false,
+          "startAllowed": false,
+          "connected": true,
+          "aborted": false,
+          "resetAllowed": false,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": null,
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "command": "status",
+      "response": {
+        "outcome": "status",
+        "host_revision": 1,
+        "status": {
+          "running": false,
+          "ready": false,
+          "scenarioLoaded": false,
+          "completed": false,
+          "startAllowed": false,
+          "connected": true,
+          "aborted": false,
+          "resetAllowed": false,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": null,
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "command": "status",
+      "response": {
+        "outcome": "status",
+        "host_revision": 1,
+        "status": {
+          "running": false,
+          "ready": false,
+          "scenarioLoaded": false,
+          "completed": false,
+          "startAllowed": false,
+          "connected": true,
+          "aborted": false,
+          "resetAllowed": false,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": null,
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "command": "select",
+      "response": {
+        "outcome": "selected",
+        "host_revision": 3,
+        "status": {
+          "running": false,
+          "ready": false,
+          "scenarioLoaded": true,
+          "completed": false,
+          "startAllowed": false,
+          "connected": true,
+          "aborted": false,
+          "resetAllowed": true,
+          "prepareAllowed": true,
+          "preparing": false,
+          "selected_id": "invalid",
+          "reason": "stale"
+        }
+      }
+    }
+  ],
+  "pass": false,
+  "error": {
+    "name": "AssertionError",
+    "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'expected load_failed'\n- 'load_failed'\n",
+    "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'expected load_failed'\n- 'load_failed'\n\n    at denied (file:///D:/ov/LLM-PDA-Simulator/docs/qa/evidence/TASK-0032/qa_cycle_17/native_residuals_v3/client.mjs:20:132)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///D:/ov/LLM-PDA-Simulator/docs/qa/evidence/TASK-0032/qa_cycle_17/native_residuals_v3/client.mjs:29:3"
+  }
+}

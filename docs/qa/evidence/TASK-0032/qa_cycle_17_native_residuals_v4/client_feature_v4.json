@@ -1,0 +1,345 @@
+{
+  "version": 4,
+  "mode": "feature",
+  "verifiedTLS": true,
+  "browser": false,
+  "checks": [
+    "hello_version",
+    "select_unknown_selection",
+    "select_load_failed",
+    "unprepared_start_safe",
+    "prepare_durable",
+    "prepared_authoritative",
+    "hello_version",
+    "actual_running_projection",
+    "select_invalid_state",
+    "hello_version",
+    "reset_projection"
+  ],
+  "responses": [
+    {
+      "command": "status",
+      "response": {
+        "outcome": "status",
+        "host_revision": 1,
+        "status": {
+          "running": false,
+          "startAllowed": false,
+          "aborted": false,
+          "scenarioLoaded": false,
+          "ready": false,
+          "completed": false,
+          "resetAllowed": false,
+          "connected": true,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": null,
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "command": "status",
+      "response": {
+        "outcome": "status",
+        "host_revision": 1,
+        "status": {
+          "running": false,
+          "startAllowed": false,
+          "aborted": false,
+          "scenarioLoaded": false,
+          "ready": false,
+          "completed": false,
+          "resetAllowed": false,
+          "connected": true,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": null,
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "command": "status",
+      "response": {
+        "outcome": "status",
+        "host_revision": 1,
+        "status": {
+          "running": false,
+          "startAllowed": false,
+          "aborted": false,
+          "scenarioLoaded": false,
+          "ready": false,
+          "completed": false,
+          "resetAllowed": false,
+          "connected": true,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": null,
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "command": "status",
+      "response": {
+        "outcome": "status",
+        "host_revision": 3,
+        "status": {
+          "running": false,
+          "startAllowed": false,
+          "aborted": false,
+          "scenarioLoaded": false,
+          "ready": false,
+          "completed": false,
+          "resetAllowed": false,
+          "connected": true,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": null,
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "command": "select",
+      "response": {
+        "outcome": "selected",
+        "host_revision": 5,
+        "status": {
+          "running": false,
+          "startAllowed": false,
+          "aborted": false,
+          "scenarioLoaded": true,
+          "ready": false,
+          "completed": false,
+          "resetAllowed": true,
+          "connected": true,
+          "prepareAllowed": true,
+          "preparing": false,
+          "selected_id": "control",
+          "reason": "stale"
+        }
+      }
+    },
+    {
+      "command": "status",
+      "response": {
+        "outcome": "status",
+        "host_revision": 5,
+        "status": {
+          "running": false,
+          "startAllowed": false,
+          "aborted": false,
+          "scenarioLoaded": true,
+          "ready": false,
+          "completed": false,
+          "resetAllowed": true,
+          "connected": true,
+          "prepareAllowed": true,
+          "preparing": false,
+          "selected_id": "control",
+          "reason": "stale"
+        }
+      }
+    },
+    {
+      "command": "select",
+      "response": {
+        "outcome": "selected",
+        "host_revision": 7,
+        "status": {
+          "running": false,
+          "startAllowed": false,
+          "aborted": false,
+          "scenarioLoaded": true,
+          "ready": false,
+          "completed": false,
+          "resetAllowed": true,
+          "connected": true,
+          "prepareAllowed": true,
+          "preparing": false,
+          "selected_id": "control",
+          "reason": "stale"
+        }
+      }
+    },
+    {
+      "command": "status",
+      "response": {
+        "outcome": "status",
+        "host_revision": 7,
+        "status": {
+          "running": false,
+          "startAllowed": false,
+          "aborted": false,
+          "scenarioLoaded": true,
+          "ready": false,
+          "completed": false,
+          "resetAllowed": true,
+          "connected": true,
+          "prepareAllowed": true,
+          "preparing": false,
+          "selected_id": "control",
+          "reason": "stale"
+        }
+      }
+    },
+    {
+      "command": "START",
+      "response": {
+        "command": "START",
+        "accepted": false,
+        "resulting_state": "READY",
+        "reason": "not_ready",
+        "audit": "durable",
+        "host_revision": 7,
+        "status": {
+          "running": false,
+          "startAllowed": false,
+          "aborted": false,
+          "scenarioLoaded": true,
+          "ready": false,
+          "completed": false,
+          "resetAllowed": true,
+          "connected": true,
+          "prepareAllowed": true,
+          "preparing": false,
+          "selected_id": "control",
+          "reason": "stale"
+        }
+      }
+    },
+    {
+      "command": "status",
+      "response": {
+        "outcome": "status",
+        "host_revision": 7,
+        "status": {
+          "running": false,
+          "startAllowed": false,
+          "aborted": false,
+          "scenarioLoaded": true,
+          "ready": false,
+          "completed": false,
+          "resetAllowed": true,
+          "connected": true,
+          "prepareAllowed": true,
+          "preparing": false,
+          "selected_id": "control",
+          "reason": "stale"
+        }
+      }
+    },
+    {
+      "command": "PREPARE",
+      "response": {
+        "command": "PREPARE",
+        "accepted": true,
+        "resulting_state": "READY",
+        "reason": "none",
+        "audit": "durable",
+        "host_revision": 9,
+        "status": {
+          "running": false,
+          "startAllowed": true,
+          "aborted": false,
+          "scenarioLoaded": true,
+          "ready": true,
+          "completed": false,
+          "resetAllowed": true,
+          "connected": true,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": "control",
+          "reason": "none"
+        }
+      }
+    },
+    {
+      "command": "status",
+      "response": {
+        "outcome": "status",
+        "host_revision": 9,
+        "status": {
+          "running": false,
+          "startAllowed": true,
+          "aborted": false,
+          "scenarioLoaded": true,
+          "ready": true,
+          "completed": false,
+          "resetAllowed": true,
+          "connected": true,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": "control",
+          "reason": "none"
+        }
+      }
+    },
+    {
+      "command": "status",
+      "response": {
+        "outcome": "status",
+        "host_revision": 10,
+        "status": {
+          "running": true,
+          "startAllowed": false,
+          "aborted": false,
+          "scenarioLoaded": true,
+          "ready": false,
+          "completed": false,
+          "resetAllowed": true,
+          "connected": true,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": null,
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "command": "status",
+      "response": {
+        "outcome": "status",
+        "host_revision": 10,
+        "status": {
+          "running": true,
+          "startAllowed": false,
+          "aborted": false,
+          "scenarioLoaded": true,
+          "ready": false,
+          "completed": false,
+          "resetAllowed": true,
+          "connected": true,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": null,
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "command": "status",
+      "response": {
+        "outcome": "status",
+        "host_revision": 11,
+        "status": {
+          "running": false,
+          "startAllowed": false,
+          "aborted": false,
+          "scenarioLoaded": true,
+          "ready": false,
+          "completed": false,
+          "resetAllowed": true,
+          "connected": true,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": null,
+          "reason": "no_selection"
+        }
+      }
+    }
+  ],
+  "pass": true
+}

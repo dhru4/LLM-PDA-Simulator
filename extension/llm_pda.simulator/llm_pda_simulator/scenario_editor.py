@@ -59,6 +59,7 @@ class ScenarioEditor:
     """Single fixed-scene researcher control panel over StudyService."""
 
     def __init__(self, parent_set_status=None):
+        self._composition_closed = False
         self._external_status = parent_set_status
         self.manager = None
         self.manager_stage = None
@@ -117,6 +118,7 @@ class ScenarioEditor:
         self.warning_execution_combo = None
 
     def shutdown(self):
+        self._composition_closed = True
         if self._configuration_picker is not None:
             try:
                 self._configuration_picker.hide()
@@ -157,6 +159,19 @@ class ScenarioEditor:
                 or self.manager.status().closed):
             return None, None
         return self.manager, stage
+
+    def ensure_existing_study_service(self):
+        """Opt-in frontend creation through this editor, never a panel action."""
+        stage = omni.usd.get_context().get_stage()
+        if self._composition_closed or stage is None:
+            return None, None
+        if self.manager is not None:
+            return self.get_existing_study_service()
+        try:
+            self._ensure_manager()
+            return self.get_existing_study_service()
+        except Exception:
+            return None, None
 
     def _ensure_manager(self):
         stage = omni.usd.get_context().get_stage()

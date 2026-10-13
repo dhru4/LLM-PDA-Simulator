@@ -1,0 +1,153 @@
+"""Public view ownership only. No timeline, service mutation, or USD authoring."""
+import asyncio
+import copy
+import math
+from pathlib import Path
+import time
+
+ROOT=Path(__file__).resolve().parents[3]
+MANIFEST=ROOT/'scenes/highway_v4_interface.json'
+VALUES={
+    'system/display':'OpenXR','enableNavigationControls':False,'adjustForUserHeight':False,
+    'controllers/visible':False,'tooltips/visible':False,'tools/layout':'','gui/layers':[],
+    'alphaBlend/mode':'opaque','alphaBlend/overrideStage':False,'matteObject/overrideStage':False,
+    'alphaBlend/translucencyAsOpacityOverride':False,'scale/factor':1.0,'scale/relative':True,
+    'device/requestQuadviewMode':False,'device/requestARBlendMode':False,'device/requestTabletMode':False,
+}
+
+
+async def render_completion():
+    from omni.kit.viewport.utility import get_active_viewport
+    viewport=get_active_viewport(usd_context_name='')
+    if viewport is None:raise ValueError('unavailable')
+    context=viewport.usd_context
+    context_name=viewport.usd_context_name
+    viewport_id=viewport.id
+    handle=viewport.frame_info.get('viewport_handle')
+    if context is None or context_name!='' or viewport_id is None or handle is None:
+        raise ValueError('unavailable')
+    # This is the current render context, including stage ID zero after close.
+    # It need not retain the original driving stage during normal teardown.
+    stage_id=context.get_stage_id()
+
+    def validate_target():
+        active=get_active_viewport(usd_context_name='')
+        if (active is not viewport or viewport.usd_context is not context
+                or viewport.usd_context_name!=context_name or viewport.id!=viewport_id
+                or viewport.frame_info.get('viewport_handle')!=handle
+                or context.get_stage_id()!=stage_id):
+            raise ValueError('unavailable')
+
+    validate_target()
+    # The installed public UsdContext owns this targeted NEW_FRAME wait.
+    await context.next_frame_async(viewport,n_frames=2)
+    validate_target()
+
+
+def rigid(matrix):
+    rows=tuple(tuple(float(matrix[r][c]) for c in range(4)) for r in range(4))
+    if not all(math.isfinite(x) for row in rows for x in row):raise ValueError('unavailable')
+    if any(abs(rows[r][3])>1e-6 for r in range(3)) or abs(rows[3][3]-1)>1e-6:raise ValueError('unavailable')
+    for a in range(3):
+        for b in range(3):
+            if abs(sum(rows[a][k]*rows[b][k] for k in range(3))-(1 if a==b else 0))>1e-5:raise ValueError('unavailable')
+    determinant=sum(rows[0][i]*(rows[1][(i+1)%3]*rows[2][(i+2)%3]-rows[1][(i+2)%3]*rows[2][(i+1)%3]) for i in range(3))
+    if abs(determinant-1)>1e-5:raise ValueError('unavailable')
+    return matrix
+
+
+def resolve_view(stage,core,contract):
+    from pxr import UsdGeom
+    if stage is None:raise ValueError('unavailable')
+    root=Path(stage.GetRootLayer().realPath).resolve()
+    units=UsdGeom.GetStageMetersPerUnit(stage)
+    if not math.isfinite(units) or units<=0 or root!= (MANIFEST.parent/contract.root_layer).resolve() or abs(units-contract.meters_per_unit)>1e-12:raise ValueError('unavailable')
+    roles={}
+    for name,kind in (('ego','ego'),('ego.camera','camera')):
+        matches=[role for role in contract.roles if role.role_id==name and role.actor_kind==kind]
+        if len(matches)!=1 or not matches[0].path:raise ValueError('unavailable')
+        roles[name]=matches[0].path
+    ego=stage.GetPrimAtPath(roles['ego']);camera=stage.GetPrimAtPath(roles['ego.camera'])
+    if not all(prim and prim.IsActive() and prim.IsDefined() for prim in (ego,camera)):raise ValueError('unavailable')
+    if not ego.IsA(UsdGeom.Xform) or not camera.IsA(UsdGeom.Camera) or str(camera.GetParent().GetPath())!=roles['ego']:raise ValueError('unavailable')
+    rigid(core.get_world_transform_matrix(ego))
+    return roles['ego'],rigid(core.get_world_transform_matrix(camera))
+
+
+class MediaOwner:
+    def __init__(self,core,xr_settings,settings,app,stage_getter,contract,*,resolver=resolve_view,render_barrier=render_completion):
+        self.core,self.xr_settings,self.settings,self.app=core,xr_settings,settings,app
+        self.stage_getter,self.contract,self.resolver=stage_getter,contract,resolver
+        self.render_barrier=render_barrier
+        self.stage=None;self.previous={};self.owned={};self.profile=False;self.anchor=False
+        self.stopping=False;self.failed=False;self.cleanup_failed=False;self.closed=False;self.stop_task=None;self.connection=None;self.calibrations=0
+        if settings.get('/xr/persistence/enabled') is not False or core.is_xr_enabled():raise ValueError('unavailable')
+    def plan(self):
+        if self.settings.get('/xr/persistence/enabled') is not False:raise ValueError('unavailable')
+        runtime=self.xr_settings.get_setting_location('persistent/system/openxr/runtime')
+        if runtime!='/xr/system/openxr/runtime' or self.core.get_profile('vr').get_persistent_path()!='/xr/profile/vr/':raise ValueError('unavailable')
+        result=[(runtime,'cloudxr')]
+        for key,value in VALUES.items():
+            token=('profile/gui/layers' if key=='gui/layers' else 'profile/persistent/'+key,'vr')
+            path=self.xr_settings.get_setting_location(token)
+            if path not in {'/xr/'+key,'/xr/profile/vr/'+key}:raise ValueError('unavailable')
+            result.append((path,value))
+        if len(set(path for path,_ in result))!=len(result):raise ValueError('unavailable')
+        return result
+    def update(self):
+        if self.closed or self.stopping or self.failed:return
+        try:
+            stage=self.stage_getter()
+            if self.stage is not None and stage is not self.stage:raise ValueError('unavailable')
+            if stage is None:return
+            anchor,matrix=self.resolver(stage,self.core,self.contract)
+            if not self.profile:
+                for path,value in self.plan():
+                    self.previous[path]=copy.deepcopy(self.settings.get(path));self.owned[path]=copy.deepcopy(value)
+                    self.settings.set(path,copy.deepcopy(value))
+                    if self.settings.get(path)!=value:raise ValueError('unavailable')
+                self.stage=stage;self.profile=True;self.core.request_enable_profile('vr')
+            if any(self.settings.get(path)!=value for path,value in self.owned.items()):raise ValueError('unavailable')
+            device=self.core.get_input_device('/user/head') if self.core.is_xr_enabled() else None
+            if device is None:self.connection=None;return
+            pose=device.get_pose_desc()
+            if int(pose.validity_flags)&3!=3:return
+            rigid(pose.pose_matrix)
+            if self.connection is None or device!=self.connection:
+                self.anchor=True;self.core.schedule_teleport_to_view(anchor,matrix);self.connection=device;self.calibrations+=1
+        except Exception:self.failed=True;self.stop()
+    def stop(self):
+        self.closed=True
+        if self.stop_task is not None:return self.stop_task
+        self.stopping=True
+        if self.profile:
+            try:self.core.request_disable_profile()
+            except Exception:self.failed=True;self.cleanup_failed=True
+        self.stop_task=asyncio.ensure_future(self.finish_stop());return self.stop_task
+    async def finish_stop(self):
+        try:
+            deadline=time.monotonic()+30
+            for _ in range(300):
+                if not self.core.is_xr_enabled():break
+                remaining=deadline-time.monotonic()
+                if remaining<=0:break
+                await asyncio.wait_for(self.app.next_update_async(),remaining)
+            if self.core.is_xr_enabled():raise ValueError('unavailable')
+            self.profile=False
+            if self.anchor:self.core.detach_stage_anchor();self.anchor=False
+            for path,value in tuple(self.owned.items()):
+                if self.settings.get(path)==value:
+                    previous=self.previous[path]
+                    if previous is None:self.settings.destroy_item(path)
+                    else:self.settings.set(path,copy.deepcopy(previous))
+                    if self.settings.get(path)!=previous:raise ValueError('unavailable')
+                del self.owned[path];del self.previous[path]
+            # Observe native render completion after inactivity/restoration.
+            await asyncio.wait_for(self.render_barrier(),5)
+            if self.core.is_xr_enabled():raise ValueError('unavailable')
+            return not self.cleanup_failed
+        except BaseException:self.failed=True;self.cleanup_failed=True;return False
+        finally:self.stopping=False
+    def status(self):
+        return dict(profile_owned=self.profile,anchor_owned=self.anchor,stopping=self.stopping,failed=self.failed,
+                    setting_count=len(self.owned),calibrations=self.calibrations)

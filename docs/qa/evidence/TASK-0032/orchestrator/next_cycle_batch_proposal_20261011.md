@@ -1,0 +1,37 @@
+# Task7 proposed next complete cycle — owner review required
+
+This is a proposal only. Research, implementation and another runtime have not been dispatched. The routed production count remains17; prior evidence/history/counters are preserved. The owner requested a complete next-cycle plan before authorizing that cycle.
+
+## Current findings
+
+| Finding | Recorded result | Treatment |
+|---|---|---|
+| Post-reentry START confirmation targeting | After successful ABORTED re-entry, Ready/modal displayed; simulated yaw5/pitch−5 showed focus:null. One pinch registered1/1 without activation; no second START. | OPEN/UNKNOWN: production targeting/session issue versus acquisition fixture has not been established. |
+| QA visible pose-control acquisition | Some coordinate-style locator clicks did not move the simulated pose; ordinary keyboard activation of those same visible controls did. A stale AX click/catalog aim also did not activate. | Recorded QA acquisition observations to review with the targeting finding; not established simulator or production defects. |
+| Prior renderer initialization on re-entry | Current repaired ABORTED and COMPLETE re-entry each produced a new Connected/stream_started result and actual decoded cockpit/highway imagery in both views. | Tested media boundaries pass; no additional renderer repair proposed. Historical failures and unrecorded historical inner GL cause remain preserved. |
+| Deliberate final native-profile loss | Actual profile inactive, unchanged world/journal, approved browser loss feedback, disabled controls and disposed view/input; clean owned shutdown. | Expected test stimulus/result, not a spontaneous new error. |
+
+The later remaining-checks session established one natural completion, completed EXIT with no ABORT, COMPLETE-state re-entry without automatic START and final stopped loss handling. It did not retest or resolve the earlier post-ABORT confirmation issue. Native Meta text/audio and all other eligible passed evidence retain their stated limits. Browser input here is IWER simulated input, not real Meta hand/eye tracking. Full Task7 PASS remains blocked by the open required targeting acceptance result.
+
+## Proposed one-cycle batch
+
+1. **Research all recorded acquisition findings together.** Use the preserved focus/frame/pose/pinch/UI/native/journal receipts and the exact current participant media/input/panel code. Identify whether visible QA controls address the current emulated session, whether current viewer pose/reference space and panel transforms agree, and whether input handlers/target state are owned and refreshed for that generation. Distinguish a stale acquisition assumption from a demonstrated production defect. Use only supported public browser/IWER/WebXR/CloudXR APIs and documentation; no broad native/renderer/scenario investigation or speculative runtime trials.
+2. **Approve one minimal design and implement one focused batch.** If the cause is fixture-only, correct that fixture without changing working production code. If a concrete production defect exists, fix only the affected targeting/input ownership or transform seam. Include meaningful regression coverage for confirmation targeting and pinch after teardown/re-entry, plus stale-generation rejection/no duplicated handlers where affected. Preserve renderer repair, approved wording/EXIT behavior, protocol/TLS/authentication, service lifecycle, warning/audio, scientific behavior and source USD. Do not add another simulator state machine or research-gaze transport.
+3. **Finish the batch before runtime QA.** Run affected local checks, the frozen Pre-QA gate where required, and independent impact/checkpoint eligibility review. Preserve all historical failures and reuse every unrelated pass that remains eligible. No full suite or simulation between individual changes.
+4. **Use one bounded acceptance session for affected input.** Reach the actual post-ABORT re-entry prerequisite through ordinary participant controls; require fresh current-generation look targeting, stable Confirm focus and one pinch activation. Record authoritative accepted command results, single START execution and subscription/input cleanup. Exercise the post-COMPLETE input boundary only if the demonstrated cause/design affects it. Retain previously proved completion/media/loss/native Meta/security/audit results instead of replaying them merely to restate PASS. Visible DOM fallback cannot count as the required XR pinch pass.
+5. **Close with independent frozen security/confidence reconciliation.** Collect and report any new independent error; no unapproved additional repair cycle or lease. Full PASS requires every remaining mandatory result, eligible provenance and owned cleanup. Only after full PASS may Root commit/push the Task7 branch and stop for manual acceptance; do not merge.
+
+## Remaining acceptance
+
+| Remaining check | Required result | Current status |
+|---|---|---|
+| START confirmation after ABORTED re-entry | Fresh current-generation look targeting acquires Confirm; a real simulated pinch activates it, with exactly one authoritative accepted START. | Failed acquisition observation remains OPEN/UNKNOWN; the subsequent collection run did not retest it. |
+| Directly affected input ownership/generation checks | If the eventual change affects these seams: current session input works, retired callbacks cannot act, handlers are not duplicated, and owned input/frame/GL resources are released. | Revalidate only the checks the approved change invalidates; retain unchanged eligible passes. |
+| Final full security/confidence/acceptance reconciliation | Exact frozen105+13 authority, applicable automated checks, provenance/reuse, all required runtime results and cleanup must pass together. | Reconciliation performed; full acceptance FAIL because the targeting requirement remains open. Repeat the final decision after resolution. |
+| Manual researcher acceptance | Owner accepts the final QA-passed Task7 branch before merge. | Later release gate; not an additional automated QA trial. |
+
+Three consecutive XR generations in one session are not a frozen acceptance requirement. They were an earlier combined recipe: initial entry, ABORTED re-entry, COMPLETE re-entry. Both re-entry transitions now have actual decoded proof in separate admitted sessions; retain that exact provenance, without inventing a three-generation gate. The frozen requirements are reconnect/repeated ownership cleanup/no automatic START, as specified in `qa_scope_r1.md`, not a numeric three-entry obligation.
+
+Already passed or scoped eligible: approved selection/PREPARE, initial START, natural completion, running EXIT/one ABORT, completed EXIT/no ABORT, decoded ABORTED and COMPLETE re-entry, final stopped profile loss/input removal, native Meta visual text/objective audio-production evidence, warning placement/expiry/reset, desktop/protocol, audit failures, event isolation and owned cleanup. No additional mandatory Meta-only acceptance test is identified under the approved native Meta plus browser/IWER tier split. Physical headset/real sensing/audio audibility remain the previously stated limits, not newly required tests.
+
+No new warning, audio, desktop, scenario, renderer cleanup, physical headset, real hand/eye or broad research task is proposed. No additional production repair, Research delegation, runtime, commit, push or merge occurs until the owner reviews and authorizes this complete cycle.

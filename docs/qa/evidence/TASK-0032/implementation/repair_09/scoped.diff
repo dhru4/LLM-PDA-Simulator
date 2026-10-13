@@ -1,0 +1,190 @@
+--- app_exts/llmpda.xr.participant/llmpda_xr_participant/extension.py (before)
++++ app_exts/llmpda.xr.participant/llmpda_xr_participant/extension.py (after)
+@@ -6,6 +6,20 @@
+ from .media import MediaOwner,MANIFEST
+ 
+ _active=None
++
++
++def get_media_status():
++    """Copy local media ownership facts without exposing the owner or its settings."""
++    if _active is None or _active.media is None:return None
++    try:
++        status=_active.media.status()
++        fields={'profile_owned':bool,'anchor_owned':bool,'stopping':bool,'failed':bool,
++                'setting_count':int,'calibrations':int}
++        if type(status) is not dict or set(status)!=set(fields):return None
++        if any(type(status[key]) is not kind for key,kind in fields.items()):return None
++        if status['setting_count']<0 or status['calibrations']<0:return None
++        return {key:status[key] for key in fields}
++    except Exception:return None
+ 
+ 
+ def interface_config(path):
+@@ -33,7 +47,7 @@
+             from llm_pda_simulator.extension import ensure_existing_study_service
+             from llm_pda_simulator.omniverse_world_adapter import load_scene_interface_manifest
+             config,control=interface_config(path)
+-            if not any(service['type']=='cloudxr' for service in get_available_runtime_services()):raise ValueError('unavailable')
++            if not any(service['type']=='cloudxr-webrtc' for service in get_available_runtime_services()):raise ValueError('unavailable')
+             app=omni.kit.app.get_app()
+             self.media=MediaOwner(XRCore.get_singleton(),XRSettings.get_singleton(),carb.settings.get_settings(),app,
+                                   lambda:omni.usd.get_context().get_stage(),load_scene_interface_manifest(MANIFEST))
+--- app_exts/llmpda.xr.participant/llmpda_xr_participant/media.py (before)
++++ app_exts/llmpda.xr.participant/llmpda_xr_participant/media.py (after)
+@@ -86,7 +86,7 @@
+         if self.settings.get('/xr/persistence/enabled') is not False:raise ValueError('unavailable')
+         runtime=self.xr_settings.get_setting_location('persistent/system/openxr/runtime')
+         if runtime!='/xr/system/openxr/runtime' or self.core.get_profile('vr').get_persistent_path()!='/xr/profile/vr/':raise ValueError('unavailable')
+-        result=[(runtime,'cloudxr')]
++        result=[(runtime,'cloudxr-webrtc')]
+         for key,value in VALUES.items():
+             token=('profile/gui/layers' if key=='gui/layers' else 'profile/persistent/'+key,'vr')
+             path=self.xr_settings.get_setting_location(token)
+--- tests/test_xr_interface_composition.py (before)
++++ tests/test_xr_interface_composition.py (after)
+@@ -60,7 +60,7 @@
+         modules={name:ModuleType(name) for name in ['omni','omni.ext','omni.kit','omni.kit.app','omni.usd','omni.kit.xr','omni.kit.xr.core','omni.kit.xr.system','omni.kit.xr.system.openxr','carb','carb.settings','llm_pda_simulator.extension','llm_pda_simulator.omniverse_world_adapter','llmpda_xr_gateway.extension']}
+         for name,module in modules.items():
+             if '.' in name and name.rsplit('.',1)[0] in modules:setattr(modules[name.rsplit('.',1)[0]],name.rsplit('.',1)[1],module)
+-        modules['omni.ext'].IExt=object;subscriptions=[];calls=[];service=PreparationService();stage=object()
++        modules['omni.ext'].IExt=object;subscriptions=[];calls=[];constructed=[];settings_reads=[];service=PreparationService();stage=object()
+         class Subscription:
+             def __init__(self,callback):self.callback=callback;self.closed=False;subscriptions.append(self)
+             def unsubscribe(self):self.closed=True
+@@ -68,24 +68,54 @@
+             def get_update_event_stream(self):raise AssertionError('ordinary update forbidden')
+             def get_post_update_event_stream(self):return SimpleNamespace(create_subscription_to_pop=lambda callback,**_:Subscription(callback))
+         class Gateway:
+-            def __init__(self,config,accessor,subscribe):self.sub=subscribe(lambda _:calls.append(accessor()));self.version=config['protocol_version']
++            def __init__(self,config,accessor,subscribe):constructed.append('gateway');self.sub=subscribe(lambda _:calls.append(accessor()));self.version=config['protocol_version']
+             def shutdown(self):self.sub.unsubscribe()
+         class Media:
+-            def __init__(self,*_):self.updates=0
++            def __init__(self,*_):
++                constructed.append('media');self.updates=0;self.stop_result=True
++                self.facts=dict(profile_owned=False,anchor_owned=False,stopping=False,failed=False,setting_count=0,calibrations=0)
+             def update(self):self.updates+=1
+-            def stop(self):future=asyncio.get_running_loop().create_future();future.set_result(True);return future
++            def status(self):return self.facts
++            def stop(self):
++                self.facts['stopping']=True
++                future=asyncio.get_running_loop().create_future();future.set_result(self.stop_result);return future
+         modules['omni.kit.app'].get_app=lambda:App();modules['omni.usd'].get_context=lambda:SimpleNamespace(get_stage=lambda:stage)
+         modules['omni.kit.xr.core'].XRCore=modules['omni.kit.xr.core'].XRSettings=SimpleNamespace(get_singleton=lambda:object())
+-        modules['omni.kit.xr.system.openxr'].get_available_runtime_services=lambda:[{'type':'cloudxr'}]
+-        modules['carb.settings'].get_settings=lambda:object();modules['llm_pda_simulator.extension'].ensure_existing_study_service=lambda:(service,stage)
++        registry=[{'type':'cloudxr-webrtc'}]
++        modules['omni.kit.xr.system.openxr'].get_available_runtime_services=lambda:registry
++        modules['carb.settings'].get_settings=lambda:(settings_reads.append('settings'),object())[1];modules['llm_pda_simulator.extension'].ensure_existing_study_service=lambda:(service,stage)
+         modules['llm_pda_simulator.omniverse_world_adapter'].load_scene_interface_manifest=lambda _:object();modules['llmpda_xr_gateway.extension'].GatewayOwner=Gateway
+         with patch.dict(sys.modules,modules),patch.dict('os.environ',{'LLMPDA_XR_INTERFACE_CONFIG':'external'},clear=True):
+             spec=importlib.util.spec_from_file_location('llmpda_xr_participant._composition_test',PARTICIPANT/'llmpda_xr_participant/extension.py');module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+             with patch.object(module,'MediaOwner',Media),patch.object(module,'interface_config',side_effect=lambda _:({},dict(protocol_version=4))):
+-                for _ in range(3):
++                self.assertIsNone(module.get_media_status())
++                for unavailable in ([],[{'type':'cloudxr'}],[{'type':'CloudXR WebRTC'}],None,[{}]):
++                    registry=unavailable;owner=module.ParticipantExtension();owner.on_startup('test')
++                    self.assertEqual(owner.failure_code,'unavailable');self.assertIsNone(owner.media);self.assertIsNone(owner.gateway)
++                    self.assertEqual(constructed,[]);self.assertEqual(subscriptions,[]);self.assertEqual(settings_reads,[])
++                    self.assertIsNone(module.get_media_status())
++                with patch.object(modules['omni.kit.xr.system.openxr'],'get_available_runtime_services',side_effect=RuntimeError('unavailable')):
++                    owner=module.ParticipantExtension();owner.on_startup('test');self.assertEqual(owner.failure_code,'unavailable')
++                    self.assertEqual(constructed,[]);self.assertEqual(settings_reads,[])
++                for registry in ([{'type':'cloudxr-webrtc'}],[{'type':'cloudxr'},{'type':'cloudxr-webrtc'}],[{'type':'cloudxr-webrtc'}]):
+                     owner=module.ParticipantExtension();owner.on_startup('test');self.assertIsNone(owner.failure_code);self.assertEqual(owner.gateway.version,4)
+                     self.assertEqual(sum(not x.closed for x in subscriptions),1);subscriptions[-1].callback(None);self.assertIs(calls[-1][0],service)
++                    facts=module.get_media_status();self.assertEqual(facts,owner.media.facts);self.assertIsNot(facts,owner.media.facts)
++                    self.assertIsNot(module.get_media_status(),facts);facts['failed']=True;facts['extra']=object()
++                    self.assertFalse(module.get_media_status()['failed']);self.assertNotIn('extra',module.get_media_status())
++                    owner.media.facts['failed']=True;self.assertTrue(module.get_media_status()['failed']);owner.media.facts['failed']=False
++                    with patch.object(owner.media,'status',side_effect=RuntimeError('private')):self.assertIsNone(module.get_media_status())
++                    with patch.object(owner.media,'status',return_value={**owner.media.facts,'owner':owner}):self.assertIsNone(module.get_media_status())
++                    with patch.object(owner.media,'status',return_value={**owner.media.facts,'setting_count':object()}):self.assertIsNone(module.get_media_status())
++                    count=len(constructed);duplicate=module.ParticipantExtension();duplicate.on_startup('test')
++                    self.assertEqual(duplicate.failure_code,'unavailable');self.assertEqual(len(constructed),count)
+                     owner.on_shutdown();await asyncio.sleep(0);self.assertIsNone(module._active)
++                    self.assertIsNone(module.get_media_status())
++                self.assertTrue(all(x.closed for x in subscriptions));self.assertEqual(service.mutations,[])
++                self.assertEqual(constructed,['media','gateway']*3)
++                owner=module.ParticipantExtension();owner.on_startup('test');owner.media.stop_result=False;owner.media.facts['failed']=True
++                owner.on_shutdown();self.assertTrue(module.get_media_status()['stopping']);await asyncio.sleep(0)
++                self.assertIs(module._active,owner);self.assertTrue(module.get_media_status()['failed'])
+                 self.assertTrue(all(x.closed for x in subscriptions));self.assertEqual(service.mutations,[])
+     async def test_media_view_only_anchor_and_owned_setting_cleanup(self):
+         identity=((1,0,0,0),(0,1,0,0),(0,0,1,0),(0,0,0,1))
+@@ -112,19 +142,36 @@
+                 self.usd_context=context;self.usd_context_name='';self.id='main'
+                 self.frame_info={'viewport_handle':41}
+ 
+-        def fixture():
+-            values={'/xr/persistence/enabled':False};calls=[];active=[False];stage=[object()]
+-            settings=SimpleNamespace(get=lambda key:values.get(key),set=lambda key,value:values.__setitem__(key,value),destroy_item=lambda key:values.pop(key,None))
++        def fixture(prior_runtime=None,external_runtime=None,readback_failure=False):
++            values={'/xr/persistence/enabled':False};calls=[];writes=[];active=[False];stage=[object()]
++            runtime='/xr/system/openxr/runtime'
++            if prior_runtime is not None:values[runtime]=prior_runtime
++            def write(key,value):
++                writes.append((key,value))
++                if not (readback_failure and key==runtime):values[key]=value
++            settings=SimpleNamespace(get=lambda key:values.get(key),set=write,destroy_item=lambda key:values.pop(key,None))
+             head=SimpleNamespace(get_pose_desc=lambda:SimpleNamespace(validity_flags=3,pose_matrix=identity))
++            def enable(name):
++                self.assertEqual(writes[0],(runtime,'cloudxr-webrtc'))
++                self.assertEqual(values[runtime],'cloudxr-webrtc')
++                self.assertTrue(all(settings.get(path)==value for path,value in owner.owned.items()))
++                calls.append(('enable',name));active[0]=True
+             core=SimpleNamespace(is_xr_enabled=lambda:active[0],get_profile=lambda _:SimpleNamespace(get_persistent_path=lambda:'/xr/profile/vr/'),
+-                request_enable_profile=lambda name:(calls.append(('enable',name)),active.__setitem__(0,True)),
++                request_enable_profile=enable,
+                 request_disable_profile=lambda:(calls.append('disable'),active.__setitem__(0,False)),
+                 get_input_device=lambda _:head,schedule_teleport_to_view=lambda path,matrix:calls.append(('anchor',path)),detach_stage_anchor=lambda:calls.append('detach'))
+             xr=SimpleNamespace(get_setting_location=lambda token:'/xr/system/openxr/runtime' if isinstance(token,str) else '/xr/profile/vr/'+token[0].replace('profile/persistent/','').replace('profile/',''))
+             owner=MediaOwner(core,xr,settings,None,lambda:stage[0],object(),resolver=lambda *_:('/ego',identity))
+             self.assertIs(owner.render_barrier,participant_media.render_completion)
++            if readback_failure:
++                owner.render_barrier=lambda:asyncio.sleep(0)
++                owner.update();owner.update()
++                self.assertTrue(owner.failed);self.assertFalse(owner.profile);self.assertFalse(active[0])
++                self.assertEqual(calls,[]);self.assertEqual(writes,[(runtime,'cloudxr-webrtc')])
++                return owner,values,writes
+             owner.update();owner.update();self.assertEqual(owner.calibrations,1)
+-            self.assertEqual(values['/xr/system/openxr/runtime'],'cloudxr')
++            self.assertEqual(values[runtime],'cloudxr-webrtc');self.assertEqual(calls.count(('enable','vr')),1)
++            if external_runtime is not None:values[runtime]=external_runtime
+             values['/xr/profile/vr/tooltips/visible']='external change'
+             context=Context();viewport=Viewport(context);current=[viewport]
+             self.assertFalse(hasattr(viewport,'next_frame_async'))
+@@ -132,13 +179,31 @@
+                 self.assertFalse(active[0]);self.assertFalse(owner.profile)
+                 self.assertEqual(owner.owned,{})
+                 self.assertEqual(calls[-2:],['disable','detach'])
+-                self.assertEqual(values,{'/xr/persistence/enabled':False,'/xr/profile/vr/tooltips/visible':'external change'})
++                expected={'/xr/persistence/enabled':False,'/xr/profile/vr/tooltips/visible':'external change'}
++                restored=external_runtime if external_runtime is not None else prior_runtime
++                if restored is not None:expected[runtime]=restored
++                self.assertEqual(values,expected)
+             context.admit=admitted
+             utility=ModuleType('omni.kit.viewport.utility')
+             def get_active_viewport(*,usd_context_name):
+                 self.assertEqual(usd_context_name,'');return current[0]
+             utility.get_active_viewport=get_active_viewport
+             return owner,context,viewport,current,utility,active,stage
++
++        # Ignored/failed runtime readback never reaches native profile enable.
++        for prior_runtime in (None,'cloudxr'):
++            owner,values,writes=fixture(prior_runtime=prior_runtime,readback_failure=True)
++            self.assertTrue(await owner.stop());self.assertTrue(owner.failed)
++            self.assertEqual(values.get('/xr/system/openxr/runtime'),prior_runtime);self.assertEqual(owner.owned,{})
++
++        # The prior native selection is restored only while the setting is owned.
++        for external_runtime in (None,'external-runtime'):
++            owner,context,viewport,current,utility,active,stage=fixture(prior_runtime='cloudxr',external_runtime=external_runtime)
++            with patch.dict(sys.modules,{'omni.kit.viewport.utility':utility}):
++                task=owner.stop()
++                async with asyncio.timeout(1):await context.entered.wait()
++                context.events.put_nowait(41);context.events.put_nowait(41);self.assertTrue(await task)
++            self.assertTrue(context.unwound);self.assertFalse(owner.cleanup_failed)
+ 
+         # Normal receipt, replacement before admission, and already-closed stage.
+         for stage_id in (17,99,0):

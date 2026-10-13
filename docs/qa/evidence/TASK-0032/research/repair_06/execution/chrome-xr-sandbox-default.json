@@ -1,0 +1,28 @@
+{
+  "url": "https://chromium.googlesource.com/chromium/src/+/refs/tags/154.0.8037.98/sandbox/policy/win/sandbox_win.cc?format=TEXT",
+  "sha256": "f7fd05a10e764e101d6f8960151eebc7a3bb76d7a60e837fa09f2e5df88b17ad",
+  "bytes": 43077,
+  "mode": "static exact-tag public source only",
+  "matches": [
+    {
+      "line": 324,
+      "context": "    CheckDuplicateHandle(handle.Get());\n  }\n\n  return TRUE;\n}\n#endif\n\nbool IsAppContainerEnabled() {\n  if (!sandbox::features::IsAppContainerSandboxSupported())\n    return false;\n\n  return base::FeatureList::IsEnabled(features::kRendererAppContainer);\n}\n\nstd::string_view GetAppContainerNameFromType(Sandbox sandbox_type) {\n  switch (sandbox_type) {\n    case Sandbox::kXrCompositing:"
+    },
+    {
+      "line": 333,
+      "context": "    return false;\n\n  return base::FeatureList::IsEnabled(features::kRendererAppContainer);\n}\n\nstd::string_view GetAppContainerNameFromType(Sandbox sandbox_type) {\n  switch (sandbox_type) {\n    case Sandbox::kXrCompositing:\n      return \"cr.sb.xr\";\n    case Sandbox::kMediaFoundationCdm:\n      return \"cr.sb.cdm\";\n    case Sandbox::kNetwork:\n      return \"cr.sb.net\";\n    case Sandbox::kOnDeviceModelExecution:\n      return \"cr.sb.odm\";\n    case Sandbox::kPrintCompositor:\n      return \"cr.sb.prnc\";"
+    },
+    {
+      "line": 383,
+      "context": "    container->AddCapability(cap);\n  }\n}\n\nResultCode SetupAppContainerProfile(AppContainer* container,\n                                    const base::CommandLine& command_line,\n                                    Sandbox sandbox_type) {\n  if (sandbox_type != Sandbox::kXrCompositing &&\n      sandbox_type != Sandbox::kMediaFoundationCdm &&\n      sandbox_type != Sandbox::kNetwork &&\n      sandbox_type != Sandbox::kOnDeviceModelExecution &&\n      !(sandbox_type == Sandbox::kPrintCompositor &&\n        base::FeatureList::IsEnabled(\n            sandbox::policy::features::kPrintCompositorLPAC)) &&\n      sandbox_type != Sandbox::kProxyResolver &&\n      sandbox_type != Sandbox::kWebNNModelCompilation) {\n    return SBOX_ERROR_UNSUPPORTED;"
+    },
+    {
+      "line": 398,
+      "context": "      sandbox_type != Sandbox::kWebNNModelCompilation) {\n    return SBOX_ERROR_UNSUPPORTED;\n  }\n\n  container->AddCapability(kLpacChromeInstallFiles);\n  container->AddCapability(kRegistryRead);\n\n  if (sandbox_type == Sandbox::kXrCompositing) {\n    container->AddCapability(kChromeInstallFiles);\n    container->AddCapability(kLpacPnpNotifications);\n    AddCapabilitiesFromString(container, command_line.GetSwitchValueNative(\n                                             switches::kAddXrAppContainerCaps));\n    // Note: does not use LPAC.\n  }\n\n  if (sandbox_type == Sandbox::kMediaFoundationCdm) {\n    // Please refer to the following design doc on why we add the capabilities:"
+    },
+    {
+      "line": 1063,
+      "context": "    return \"Unknown\";\n  }\n  switch (sandbox_type.value()) {\n    case Sandbox::kNoSandbox:\n      return \"Unsandboxed\";\n    case Sandbox::kNoSandboxAndElevatedPrivileges:\n      return \"Unsandboxed (Elevated)\";\n    case Sandbox::kXrCompositing:\n      return \"XR Compositing\";\n    case Sandbox::kRenderer:\n      return \"Renderer\";\n    case Sandbox::kUtility:\n      return \"Utility\";\n    case Sandbox::kGpu:\n      return \"GPU\";\n    case Sandbox::kNetwork:\n      return \"Network\";"
+    }
+  ]
+}

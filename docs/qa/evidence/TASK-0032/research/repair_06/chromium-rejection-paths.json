@@ -1,0 +1,335 @@
+[
+  {
+    "url": "https://chromium.googlesource.com/chromium/src/+/refs/tags/154.0.8037.98/third_party/blink/renderer/modules/xr/xr_system.cc?format=TEXT",
+    "bytes": 73503,
+    "sha256": "f39c26a2308e1988b869fda93b17566d9271f7241b99596a25ddb7eaf871c2d6",
+    "matches": [
+      {
+        "line": 75,
+        "context": "    \"The requested session requires user activation.\";\n\nconst char kSessionNotSupported[] =\n    \"The specified session configuration is not supported.\";\n\nconst char kInvalidRequiredFeatures[] ="
+      },
+      {
+        "line": 78,
+        "context": "    \"The specified session configuration is not supported.\";\n\nconst char kInvalidRequiredFeatures[] =\n    \"The session request contains invalid requiredFeatures and could not be \"\n    \"fullfilled.\";\n"
+      },
+      {
+        "line": 285,
+        "context": "      return \"The user denied some part of the requested configuration\";\n    case device::mojom::RequestSessionError::NO_RUNTIME_FOUND:\n      return \"No runtimes supported the requested configuration\";\n    case device::mojom::RequestSessionError::UNKNOWN_RUNTIME_ERROR:\n      return \"Something went wrong initializing the session in the runtime\";\n    case device::mojom::RequestSessionError::RUNTIME_INSTALL_FAILURE:"
+      },
+      {
+        "line": 339,
+        "context": "  // The only exception to this is the 'viewer' feature.\n  if (!LocalFrame::HasTransientUserActivation(frame)) {\n    if (query.InvalidOptionalFeatures() || query.InvalidRequiredFeatures()) {\n      return kRequestRequiresUserActivation;\n    }\n"
+      },
+      {
+        "line": 343,
+        "context": "    }\n\n    // If any required features (besides 'viewer') were requested, reject.\n    for (auto feature : query.RequiredFeatures()) {\n      if (feature != device::mojom::XRSessionFeature::REF_SPACE_VIEWER) {\n        return kRequestRequiresUserActivation;"
+      },
+      {
+        "line": 344,
+        "context": "\n    // If any required features (besides 'viewer') were requested, reject.\n    for (auto feature : query.RequiredFeatures()) {\n      if (feature != device::mojom::XRSessionFeature::REF_SPACE_VIEWER) {\n        return kRequestRequiresUserActivation;\n      }"
+      },
+      {
+        "line": 452,
+        "context": "    ScriptPromiseResolver<XRSession>* resolver,\n    device::mojom::blink::XRSessionMode session_mode,\n    RequestedXRSessionFeatureSet required_features,\n    RequestedXRSessionFeatureSet optional_features)\n    : resolver_(resolver),\n      mode_(session_mode),"
+      },
+      {
+        "line": 456,
+        "context": "    : resolver_(resolver),\n      mode_(session_mode),\n      required_features_(std::move(required_features)),\n      optional_features_(std::move(optional_features)),\n      ukm_source_id_(ukm_source_id),\n      trace_id_(base::trace_event::GetNextGlobalTraceId()) {"
+      },
+      {
+        "line": 539,
+        "context": "  using device::mojom::XRSessionFeatureRequestStatus;\n\n  if (RequiredFeatures().Contains(feature)) {\n    // In the case of required features, accepted/rejected state is\n    // the same as the entire session.\n    return XRSessionFeatureRequestStatus::kRequired;"
+      },
+      {
+        "line": 540,
+        "context": "\n  if (RequiredFeatures().Contains(feature)) {\n    // In the case of required features, accepted/rejected state is\n    // the same as the entire session.\n    return XRSessionFeatureRequestStatus::kRequired;\n  }"
+      },
+      {
+        "line": 694,
+        "context": "\nconst XRSessionFeatureSet&\nXRSystem::PendingRequestSessionQuery::RequiredFeatures() const {\n  return required_features_.valid_features;\n}\n"
+      },
+      {
+        "line": 695,
+        "context": "const XRSessionFeatureSet&\nXRSystem::PendingRequestSessionQuery::RequiredFeatures() const {\n  return required_features_.valid_features;\n}\n\nconst XRSessionFeatureSet&"
+      },
+      {
+        "line": 705,
+        "context": "bool XRSystem::PendingRequestSessionQuery::HasFeature(\n    device::mojom::XRSessionFeature feature) const {\n  return RequiredFeatures().Contains(feature) ||\n         OptionalFeatures().Contains(feature);\n}\n"
+      },
+      {
+        "line": 709,
+        "context": "}\n\nbool XRSystem::PendingRequestSessionQuery::InvalidRequiredFeatures() const {\n  return required_features_.invalid_features;\n}\n"
+      },
+      {
+        "line": 710,
+        "context": "\nbool XRSystem::PendingRequestSessionQuery::InvalidRequiredFeatures() const {\n  return required_features_.invalid_features;\n}\n\nbool XRSystem::PendingRequestSessionQuery::InvalidOptionalFeatures() const {"
+      },
+      {
+        "line": 728,
+        "context": "  }\n\n  // If any required features require sensors, then sensors are required.\n  for (const auto& feature : RequiredFeatures()) {\n    if (feature != device::mojom::XRSessionFeature::REF_SPACE_VIEWER) {\n      sensor_requirement_ = SensorRequirement::kRequired;"
+      },
+      {
+        "line": 729,
+        "context": "\n  // If any required features require sensors, then sensors are required.\n  for (const auto& feature : RequiredFeatures()) {\n    if (feature != device::mojom::XRSessionFeature::REF_SPACE_VIEWER) {\n      sensor_requirement_ = SensorRequirement::kRequired;\n      return;"
+      },
+      {
+        "line": 759,
+        "context": "  session_options->mode = query.mode();\n\n  session_options->required_features.assign(query.RequiredFeatures());\n  session_options->optional_features.assign(query.OptionalFeatures());\n\n  session_options->tracked_images.resize(query.TrackedImages().size());"
+      },
+      {
+        "line": 1084,
+        "context": "  if (!service_.is_bound()) {\n    DVLOG(2) << __func__ << \": rejecting session - service is not bound\";\n    query->RejectWithDOMException(DOMExceptionCode::kNotSupportedError,\n                                  kNoDevicesMessage, exception_state);\n    return;\n  }"
+      },
+      {
+        "line": 1089,
+        "context": "  }\n\n  // Reject session if any of the required features were invalid.\n  if (query->InvalidRequiredFeatures()) {\n    DVLOG(2) << __func__ << \": rejecting session - invalid required features\";\n    query->RejectWithDOMException(DOMExceptionCode::kNotSupportedError,"
+      },
+      {
+        "line": 1090,
+        "context": "\n  // Reject session if any of the required features were invalid.\n  if (query->InvalidRequiredFeatures()) {\n    DVLOG(2) << __func__ << \": rejecting session - invalid required features\";\n    query->RejectWithDOMException(DOMExceptionCode::kNotSupportedError,\n                                  kInvalidRequiredFeatures, exception_state);"
+      },
+      {
+        "line": 1091,
+        "context": "  // Reject session if any of the required features were invalid.\n  if (query->InvalidRequiredFeatures()) {\n    DVLOG(2) << __func__ << \": rejecting session - invalid required features\";\n    query->RejectWithDOMException(DOMExceptionCode::kNotSupportedError,\n                                  kInvalidRequiredFeatures, exception_state);\n    return;"
+      },
+      {
+        "line": 1092,
+        "context": "  if (query->InvalidRequiredFeatures()) {\n    DVLOG(2) << __func__ << \": rejecting session - invalid required features\";\n    query->RejectWithDOMException(DOMExceptionCode::kNotSupportedError,\n                                  kInvalidRequiredFeatures, exception_state);\n    return;\n  }"
+      },
+      {
+        "line": 1093,
+        "context": "    DVLOG(2) << __func__ << \": rejecting session - invalid required features\";\n    query->RejectWithDOMException(DOMExceptionCode::kNotSupportedError,\n                                  kInvalidRequiredFeatures, exception_state);\n    return;\n  }\n"
+      },
+      {
+        "line": 1145,
+        "context": "  }\n\n  // Reject session if any of the required features were invalid.\n  if (query->InvalidRequiredFeatures()) {\n    DVLOG(2) << __func__ << \": rejecting session - invalid required features\";\n    query->RejectWithDOMException(DOMExceptionCode::kNotSupportedError,"
+      },
+      {
+        "line": 1146,
+        "context": "\n  // Reject session if any of the required features were invalid.\n  if (query->InvalidRequiredFeatures()) {\n    DVLOG(2) << __func__ << \": rejecting session - invalid required features\";\n    query->RejectWithDOMException(DOMExceptionCode::kNotSupportedError,\n                                  kInvalidRequiredFeatures, exception_state);"
+      },
+      {
+        "line": 1147,
+        "context": "  // Reject session if any of the required features were invalid.\n  if (query->InvalidRequiredFeatures()) {\n    DVLOG(2) << __func__ << \": rejecting session - invalid required features\";\n    query->RejectWithDOMException(DOMExceptionCode::kNotSupportedError,\n                                  kInvalidRequiredFeatures, exception_state);\n    return;"
+      },
+      {
+        "line": 1148,
+        "context": "  if (query->InvalidRequiredFeatures()) {\n    DVLOG(2) << __func__ << \": rejecting session - invalid required features\";\n    query->RejectWithDOMException(DOMExceptionCode::kNotSupportedError,\n                                  kInvalidRequiredFeatures, exception_state);\n    return;\n  }"
+      },
+      {
+        "line": 1149,
+        "context": "    DVLOG(2) << __func__ << \": rejecting session - invalid required features\";\n    query->RejectWithDOMException(DOMExceptionCode::kNotSupportedError,\n                                  kInvalidRequiredFeatures, exception_state);\n    return;\n  }\n"
+      },
+      {
+        "line": 1174,
+        "context": "  if (!service_.is_bound()) {\n    DVLOG(2) << __func__ << \": rejecting session - no service\";\n    query->RejectWithDOMException(DOMExceptionCode::kNotSupportedError,\n                                  kNoDevicesMessage, exception_state);\n    return;\n  }"
+      },
+      {
+        "line": 1279,
+        "context": "  }\n\n  // Parse required feature strings\n  RequestedXRSessionFeatureSet required_features;\n  if (session_init && session_init->hasRequiredFeatures()) {\n    required_features = ParseRequestedFeatures("
+      },
+      {
+        "line": 1280,
+        "context": "\n  // Parse required feature strings\n  RequestedXRSessionFeatureSet required_features;\n  if (session_init && session_init->hasRequiredFeatures()) {\n    required_features = ParseRequestedFeatures(\n        session_init->requiredFeatures(), session_mode, session_init,"
+      },
+      {
+        "line": 1281,
+        "context": "  // Parse required feature strings\n  RequestedXRSessionFeatureSet required_features;\n  if (session_init && session_init->hasRequiredFeatures()) {\n    required_features = ParseRequestedFeatures(\n        session_init->requiredFeatures(), session_mode, session_init,\n        mojom::blink::ConsoleMessageLevel::kError);"
+      },
+      {
+        "line": 1282,
+        "context": "  RequestedXRSessionFeatureSet required_features;\n  if (session_init && session_init->hasRequiredFeatures()) {\n    required_features = ParseRequestedFeatures(\n        session_init->requiredFeatures(), session_mode, session_init,\n        mojom::blink::ConsoleMessageLevel::kError);\n  }"
+      },
+      {
+        "line": 1296,
+        "context": "\n  // Certain session modes imply default features.\n  // Add those default features as required features now.\n  base::span<const device::mojom::XRSessionFeature> default_features;\n  switch (session_mode) {\n    case device::mojom::blink::XRSessionMode::kImmersiveVr:"
+      },
+      {
+        "line": 1312,
+        "context": "  for (const auto& feature : default_features) {\n    if (HasRequiredPermissionsPolicy(GetExecutionContext(), feature)) {\n      required_features.valid_features.insert(feature);\n    } else {\n      DVLOG(2) << __func__\n               << \": permissions policy not satisfied for a default feature: \""
+      },
+      {
+        "line": 1323,
+        "context": "                  \"' please ensure that appropriate permissions policy is \"\n                  \"enabled.\"}));\n      required_features.invalid_features = true;\n    }\n  }\n"
+      },
+      {
+        "line": 1334,
+        "context": "      MakeGarbageCollected<PendingRequestSessionQuery>(\n          DomWindow()->UkmSourceID(), resolver, session_mode,\n          std::move(required_features), std::move(optional_features));\n\n  if (query->HasFeature(device::mojom::XRSessionFeature::DOM_OVERLAY)) {\n    // Prerequisites were checked by IsFeatureValidForMode and IDL."
+      },
+      {
+        "line": 1577,
+        "context": "                GetConsoleMessage(result->get_failure_reason())});\n    AddConsoleMessage(mojom::blink::ConsoleMessageLevel::kError, error_message);\n    query->RejectWithDOMException(DOMExceptionCode::kNotSupportedError,\n                                  kSessionNotSupported, nullptr);\n    return;\n  }"
+      },
+      {
+        "line": 1578,
+        "context": "    AddConsoleMessage(mojom::blink::ConsoleMessageLevel::kError, error_message);\n    query->RejectWithDOMException(DOMExceptionCode::kNotSupportedError,\n                                  kSessionNotSupported, nullptr);\n    return;\n  }\n"
+      }
+    ]
+  },
+  {
+    "url": "https://chromium.googlesource.com/chromium/src/+/refs/tags/154.0.8037.98/content/browser/xr/service/vr_service_impl.cc?format=TEXT",
+    "bytes": 41184,
+    "sha256": "b5d2a51bd089a1b3267941a5b684a15cf25c001bff129297e16df39dd0e08efa",
+    "matches": [
+      {
+        "line": 82,
+        "context": "\n// Helper, returns collection of permissions required for XR session creation\n// for session with enabled features listed in |required_features| and\n// |optional_features|. The order in the result does not matter as the\n// permissions API does not honor it.\nstd::vector<blink::PermissionType> GetRequiredPermissionsForFeatures("
+      },
+      {
+        "line": 85,
+        "context": "// |optional_features|. The order in the result does not matter as the\n// permissions API does not honor it.\nstd::vector<blink::PermissionType> GetRequiredPermissionsForFeatures(\n    const std::unordered_set<device::mojom::XRSessionFeature>&\n        required_features,\n    const std::unordered_set<device::mojom::XRSessionFeature>&"
+      },
+      {
+        "line": 87,
+        "context": "std::vector<blink::PermissionType> GetRequiredPermissionsForFeatures(\n    const std::unordered_set<device::mojom::XRSessionFeature>&\n        required_features,\n    const std::unordered_set<device::mojom::XRSessionFeature>&\n        optional_features) {\n  std::vector<blink::PermissionType> permissions;"
+      },
+      {
+        "line": 92,
+        "context": "  std::vector<blink::PermissionType> permissions;\n\n  for (const auto& required_feature : required_features) {\n    auto feature_permission =\n        content::XrPermissionResults::GetPermissionFor(required_feature);\n    if (feature_permission &&"
+      },
+      {
+        "line": 94,
+        "context": "  for (const auto& required_feature : required_features) {\n    auto feature_permission =\n        content::XrPermissionResults::GetPermissionFor(required_feature);\n    if (feature_permission &&\n        !std::ranges::contains(permissions, *feature_permission)) {\n      permissions.push_back(*feature_permission);"
+      },
+      {
+        "line": 114,
+        "context": "\n// TODO(crbug.com/40930146): Replace with std::ranges::set_difference\nstd::unordered_set<device::mojom::XRSessionFeature> GetMissingRequiredFeatures(\n    const std::unordered_set<device::mojom::XRSessionFeature>& enabled_features,\n    const std::unordered_set<device::mojom::XRSessionFeature>&\n        required_features) {"
+      },
+      {
+        "line": 117,
+        "context": "    const std::unordered_set<device::mojom::XRSessionFeature>& enabled_features,\n    const std::unordered_set<device::mojom::XRSessionFeature>&\n        required_features) {\n  DVLOG(3) << __func__\n           << \": enabled_features.size()=\" << enabled_features.size();\n"
+      },
+      {
+        "line": 121,
+        "context": "           << \": enabled_features.size()=\" << enabled_features.size();\n\n  std::unordered_set<device::mojom::XRSessionFeature> missing_required_features;\n\n  for (const auto& required_feature : required_features) {\n    if (!enabled_features.contains(required_feature)) {"
+      },
+      {
+        "line": 123,
+        "context": "  std::unordered_set<device::mojom::XRSessionFeature> missing_required_features;\n\n  for (const auto& required_feature : required_features) {\n    if (!enabled_features.contains(required_feature)) {\n      DVLOG(2) << __func__\n               << \": one of the required features was not enabled on the \""
+      },
+      {
+        "line": 124,
+        "context": "\n  for (const auto& required_feature : required_features) {\n    if (!enabled_features.contains(required_feature)) {\n      DVLOG(2) << __func__\n               << \": one of the required features was not enabled on the \"\n                  \"created session, feature: \""
+      },
+      {
+        "line": 126,
+        "context": "    if (!enabled_features.contains(required_feature)) {\n      DVLOG(2) << __func__\n               << \": one of the required features was not enabled on the \"\n                  \"created session, feature: \"\n               << required_feature;\n      missing_required_features.insert(required_feature);"
+      },
+      {
+        "line": 128,
+        "context": "               << \": one of the required features was not enabled on the \"\n                  \"created session, feature: \"\n               << required_feature;\n      missing_required_features.insert(required_feature);\n    }\n  }"
+      },
+      {
+        "line": 129,
+        "context": "                  \"created session, feature: \"\n               << required_feature;\n      missing_required_features.insert(required_feature);\n    }\n  }\n"
+      },
+      {
+        "line": 133,
+        "context": "  }\n\n  return missing_required_features;\n}\n\nvoid RejectSession(device::mojom::VRService::RequestSessionCallback callback,"
+      },
+      {
+        "line": 177,
+        "context": "    device::mojom::XRDeviceId runtime_id)\n    : callback(std::move(callback)),\n      required_features(options->required_features.begin(),\n                        options->required_features.end()),\n      optional_features(options->optional_features.begin(),\n                        options->optional_features.end()),"
+      },
+      {
+        "line": 178,
+        "context": "    : callback(std::move(callback)),\n      required_features(options->required_features.begin(),\n                        options->required_features.end()),\n      optional_features(options->optional_features.begin(),\n                        options->optional_features.end()),\n      options(std::move(options)),"
+      },
+      {
+        "line": 366,
+        "context": "      session->enabled_features.begin(), session->enabled_features.end());\n\n  auto missing_required_features =\n      GetMissingRequiredFeatures(enabled_features, request.required_features);\n  if (!missing_required_features.empty()) {\n    // UNKNOWN_FAILURE since a runtime should not return a session if there"
+      },
+      {
+        "line": 367,
+        "context": "\n  auto missing_required_features =\n      GetMissingRequiredFeatures(enabled_features, request.required_features);\n  if (!missing_required_features.empty()) {\n    // UNKNOWN_FAILURE since a runtime should not return a session if there\n    // exists a required feature that was not enabled - this would signify a bug"
+      },
+      {
+        "line": 368,
+        "context": "  auto missing_required_features =\n      GetMissingRequiredFeatures(enabled_features, request.required_features);\n  if (!missing_required_features.empty()) {\n    // UNKNOWN_FAILURE since a runtime should not return a session if there\n    // exists a required feature that was not enabled - this would signify a bug\n    // in the runtime."
+      },
+      {
+        "line": 370,
+        "context": "  if (!missing_required_features.empty()) {\n    // UNKNOWN_FAILURE since a runtime should not return a session if there\n    // exists a required feature that was not enabled - this would signify a bug\n    // in the runtime.\n\n    TRACE_EVENT("
+      },
+      {
+        "line": 375,
+        "context": "    TRACE_EVENT(\n        \"xr\",\n        \"VRServiceImpl::OnInlineSessionCreated: required feature not granted\",\n        perfetto::Flow::Global(request.options->trace_id));\n\n    RejectSession(std::move(request.callback), request.options->trace_id,"
+      },
+      {
+        "line": 380,
+        "context": "    RejectSession(std::move(request.callback), request.options->trace_id,\n                  device::mojom::RequestSessionError::UNKNOWN_FAILURE,\n                  \"Required feature not granted.\", &missing_required_features);\n    return;\n  }\n"
+      },
+      {
+        "line": 413,
+        "context": "      session->enabled_features.begin(), session->enabled_features.end());\n\n  auto missing_required_features =\n      GetMissingRequiredFeatures(enabled_features, request.required_features);\n  if (!missing_required_features.empty()) {\n    // UNKNOWN_FAILURE since a runtime should not return a session if there"
+      },
+      {
+        "line": 414,
+        "context": "\n  auto missing_required_features =\n      GetMissingRequiredFeatures(enabled_features, request.required_features);\n  if (!missing_required_features.empty()) {\n    // UNKNOWN_FAILURE since a runtime should not return a session if there\n    // exists a required feature that was not enabled - this would signify a bug"
+      },
+      {
+        "line": 415,
+        "context": "  auto missing_required_features =\n      GetMissingRequiredFeatures(enabled_features, request.required_features);\n  if (!missing_required_features.empty()) {\n    // UNKNOWN_FAILURE since a runtime should not return a session if there\n    // exists a required feature that was not enabled - this would signify a bug\n    // in the runtime."
+      },
+      {
+        "line": 417,
+        "context": "  if (!missing_required_features.empty()) {\n    // UNKNOWN_FAILURE since a runtime should not return a session if there\n    // exists a required feature that was not enabled - this would signify a bug\n    // in the runtime.\n\n    TRACE_EVENT(\"xr\","
+      },
+      {
+        "line": 421,
+        "context": "\n    TRACE_EVENT(\"xr\",\n                \"VRServiceImpl::OnImmersiveSessionCreated: required feature \"\n                \"not granted\",\n                perfetto::Flow::Global(request.options->trace_id));\n"
+      },
+      {
+        "line": 427,
+        "context": "    RejectSession(std::move(request.callback), request.options->trace_id,\n                  device::mojom::RequestSessionError::UNKNOWN_FAILURE,\n                  \"Required feature not granted.\", &missing_required_features);\n    return;\n  }\n"
+      },
+      {
+        "line": 556,
+        "context": "    RejectSession(std::move(callback), options->trace_id,\n                  device::mojom::RequestSessionError::NO_RUNTIME_FOUND,\n                  \"No runtime found for the given session options.\");\n    return;\n  }\n"
+      },
+      {
+        "line": 707,
+        "context": "\n  const std::vector<blink::PermissionType> permissions_for_features =\n      GetRequiredPermissionsForFeatures(request.required_features,\n                                        request.optional_features);\n\n  auto result_callback ="
+      },
+      {
+        "line": 744,
+        "context": "\n  std::unordered_set<device::mojom::XRSessionFeature> rejected_features;\n  for (auto& required_feature : request.required_features) {\n    if (!permission_results.HasPermissionsFor(required_feature)) {\n      DVLOG(1) << __func__ << \": required_feature=\" << required_feature\n               << \" lacks neccessary permissions\";"
+      },
+      {
+        "line": 745,
+        "context": "  std::unordered_set<device::mojom::XRSessionFeature> rejected_features;\n  for (auto& required_feature : request.required_features) {\n    if (!permission_results.HasPermissionsFor(required_feature)) {\n      DVLOG(1) << __func__ << \": required_feature=\" << required_feature\n               << \" lacks neccessary permissions\";\n"
+      },
+      {
+        "line": 746,
+        "context": "  for (auto& required_feature : request.required_features) {\n    if (!permission_results.HasPermissionsFor(required_feature)) {\n      DVLOG(1) << __func__ << \": required_feature=\" << required_feature\n               << \" lacks neccessary permissions\";\n\n      rejected_features.insert(required_feature);"
+      },
+      {
+        "line": 749,
+        "context": "               << \" lacks neccessary permissions\";\n\n      rejected_features.insert(required_feature);\n    }\n  }\n"
+      },
+      {
+        "line": 756,
+        "context": "    RejectSession(std::move(request.callback), request.options->trace_id,\n                  device::mojom::RequestSessionError::USER_DENIED_CONSENT,\n                  \"Lacks necessary permissions for the required feature.\",\n                  &rejected_features);\n    return;\n  }"
+      },
+      {
+        "line": 869,
+        "context": "  // Make the resolved enabled features available to the runtime.\n\n  runtime_options->required_features.assign(request.required_features.begin(),\n                                            request.required_features.end());\n  runtime_options->optional_features.assign(request.optional_features.begin(),\n                                            request.optional_features.end());"
+      },
+      {
+        "line": 870,
+        "context": "\n  runtime_options->required_features.assign(request.required_features.begin(),\n                                            request.required_features.end());\n  runtime_options->optional_features.assign(request.optional_features.begin(),\n                                            request.optional_features.end());\n#if BUILDFLAG(IS_ANDROID)"
+      }
+    ]
+  },
+  {
+    "url": "https://chromium.googlesource.com/chromium/src/+/refs/tags/154.0.8037.98/content/browser/xr/service/xr_runtime_manager_impl.cc?format=TEXT",
+    "bytes": 23154,
+    "sha256": "8d3816e4035dc750fb73195d1b16c7a1076afe8130b2bd9f5bf791d24f7950a8",
+    "matches": [
+      {
+        "line": 284,
+        "context": "  // Return the runtime from above if we got one and it supports all required\n  // features.\n  return runtime && runtime->SupportsAllFeatures(options->required_features)\n             ? runtime\n             : nullptr;\n}"
+      }
+    ]
+  }
+]

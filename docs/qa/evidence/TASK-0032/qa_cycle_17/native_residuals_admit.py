@@ -1,0 +1,44 @@
+import sys,json,hashlib,importlib.util
+from pathlib import Path
+sys.dont_write_bytecode=True
+N=Path(__file__).resolve().parent;E=N.parent;R=N.parents[4];H=N/'native_residuals_v2'
+sys.path.insert(0,str(R));sys.path.insert(0,str(N))
+import source_expectations_v17 as o
+from tools.qa import qa_harness as q
+read=o.read;sha=o.sha
+assert sha(H/'freeze.json')=='b220fe06aa8925c744796213c5c312099363628fade50bcccd98d76a3a0ad0f2'
+assert sha(H/'recipe.json')=='b24847311a0e1405852d2312f577ccef9899e2d53cdaee08906b2cb1cc8fe11f'
+assert q.sha256_json(read(o.ANCHOR))=='5ba451b66c3a12edc94310dfafd8e1762fdef9147c81763c88b83a66d52c783a'
+assert q.sha256_json(read(o.WARNING_ANCHOR))=='62563f71765e1433688ecac19ad1194f1518b3636ceafe7be2ea860514f9ae18'
+assert sha(E/'orchestrator/pre_qa_28_placement_batch_ready.json')=='ea3f003b3b042c2ba7fd6f42b74fe694fe46b7b56d936e0978d3b456a5b537b3'
+assert sha(E/'orchestrator/qa17_native_residuals_v2_admission.json')=='d9fd41b07baacc0a6084d2834d600dbaa9b4f47b9e272678f356e9e8fb56eee2'
+assert read(E/'orchestrator/qa17_native_residuals_v2_admission.json')['runtime_authorized'] is True
+assert o.snapshot()['count']==54 and not o.snapshot()['mismatches']
+assert o.facts()==read(N/'runtime_after_offline.json')
+sys.path.insert(0,str(H));spec=importlib.util.spec_from_file_location('residuals_supervisor',H/'supervisor.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+assert m.profiles()==read(H/'recipe.json')['profile_facts']
+for name,h in read(H/'freeze.json')['files'].items():assert sha(H/name)==h,name
+for name,h in read(H/'recipe.json')['static_pins'].items():assert sha(Path(name) if Path(name).is_absolute() else R/name)==h,name
+count=0
+for folder,meta in read(N/'history_before.json').items():
+ base=E/folder;seals=[p for p in (base/'sealed_hashes.json',base/'operator_wait_sealed_hashes.json') if p.exists() and sha(p)==meta['seal_sha256']];assert len(seals)==1
+ for name,h in read(seals[0]).items():assert sha(base/name)==h;count+=1
+for base,seal,h in [(N,'warning_phase_sealed_hashes.json','48ce615eb1866793e961691b8be7ad46fc3e0abcbc60d96b2de15164d3c442f6'),(E/'qa_cycle_17_meta_audio','sealed_hashes.json','02cf38db9b53f9440c5151198dc013d2f59d6e350ce57b9466388dd5c0d8132f'),(E/'qa_cycle_17_meta_text_audio_v3','sealed_hashes.json','b58aaf149e902a28158f59b187c86afcdc44e58d0c49e629457599b10ecc2cca'),(E/'qa_cycle_17_meta_capture_preflight_v4','sealed_hashes.json','af7145511b9c5e73d0e91ff45639221dba6afb92cf086cc510c0e9b165e41c1d'),(E/'qa_cycle_17_meta_text_audio_v5','sealed_hashes.json','42b8a58c4874b4ee3491e3f8fc0d2567845bbd00a43a61191214de2761d90e38')]:
+ assert sha(base/seal)==h
+ for name,digest in read(base/seal).items():assert sha(base/name)==digest;count+=1
+base=E/'qa_cycle_17_native_renderer_lifetime_v1'
+assert sha(base/'sealed_hashes.json')=='8032e7dea1ff0578e9fe3032481f29049381db58690610accddc4bf755f993d4'
+for name,h in read(base/'sealed_hashes.json').items():assert sha(base/name)==h;count+=1
+reuse=[]
+base=E/'qa_cycle_17_native_renderer_census_v3'
+assert sha(base/'sealed_hashes.json')=='1f8c31566e99048967a76c3b22fa40fe92bbb3e8a45a6de7a6f39c6c03a73a72'
+for name,h in read(base/'sealed_hashes.json').items():assert sha(base/name)==h;count+=1
+for row in q.load_checkpoint(N/'phase_checkpoint_offline.json')['checks']:
+ if row['status'] not in ('PASS_CURRENT','PASS_REUSED'):continue
+ old=row['fingerprint_facts'];current=q.fingerprint(R,[x['path'] for x in old['files']],old['metadata']);comparison=q.compare_fingerprints(old,current);assert comparison['result']=='REUSE'
+ reuse.append({'check_id':row['check_id'],'status':'PASS_REUSED','comparison':comparison})
+pres=o.preservation();assert not pres['failures']
+result={'gate':'PRE_QA_READY118 unchanged','source54_exact':True,'preserved_files':count,'preservation':pres,'profiles':m.profiles(),'reuse':reuse,'runtime':'N1 desktop residuals; one approved no_warning trial; no browser/Meta/warning/audio replay','admission_sha256':sha(E/'orchestrator/qa17_native_residuals_v2_admission.json')}
+(N/'native_residuals_admission_verification.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
+print(json.dumps({'ready':True,'preserved_files':count,'reused_checks':len(reuse)}))
+

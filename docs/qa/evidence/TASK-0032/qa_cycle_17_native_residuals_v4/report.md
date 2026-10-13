@@ -1,0 +1,11 @@
+# N1 native residual phase: scoped PASS
+
+Frozen v4 ran once in accepted desktop Kit110.3, owned PID15352, with participant/Meta/streaming disabled. 63 native assertions and five verified-TLS production client sessions passed. Eight current offline phases were reused; no warning/audio/browser happyflow was replayed.
+
+The sole editor-owned StudyService handled unknown ID rejection without mutation, nonexecuting invalid-lane load failure, repeated selection, durable unprepared START rejection and real PREPARE. One approved no_warning public desktop run started, running selection was rejected without transition, then public RESET restored prepared ego/front world positions within1e-5 after exactly three updates. Time0/events empty/HMI clear/perception null/logger inactive/timeline stopped were observed; logs remained unique and unchanged. Nonzero transient XR input was not injected and that edge remains unproved.
+
+Production v1 direct snapshot and v2/v3/v4 wrapped status/rejection contracts passed in normal managed startup. Default loader accepts1/2 and rejects3/4; explicit child markers accept3/4. Final v4 worked. Each managed shutdown released audit claims/writers and, where public owner observations exist, sockets/workers/acceptor/subscription/journal. Subsequent same-port binding proves legacy transport release without private owner access.
+
+Config/child marker restored; same-context render barrier and unsaved stage close passed; natural Kit exit0. Owned process/listeners absent, ephemeral credentials removed, existing Meta frontend unchanged. Source54, source USD, all2853 prior sealed entries, static pins and protected baseline exact. In-memory root hashes differ following intentional public world preparation and are diagnostic only. Desktop profilec8169e… changed tob46c2744c97084d63e720b76746323455e757f797ad93954ff0ad075a2c3ee66; XR69fb… unchanged. Three safe settings absent, other drift UNKNOWN, no restoration/exclusions.
+
+This closes only the stated N1 residuals. Browser confirmation/cancel/EXIT/loss, live Kit security/sentinel/ownership/fault/quarantine, remaining warning lifecycle and final confidence are still required where not independently mapped to exact current proofs. R11 ordinary selected/stale renewal plus subsequent PREPARE is separately PASS_REUSED; no long renewal repeat. No overall Task7 PASS.

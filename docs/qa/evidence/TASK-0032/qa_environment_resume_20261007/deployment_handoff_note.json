@@ -1,0 +1,42 @@
+{
+  "purpose": "Planning-only update from Root; no independent browser/TLS verification or QA admission",
+  "reported_setup": {
+    "trust_scope": "CurrentUser Root only",
+    "ca_thumbprint": "9B8CB555F4AFA0FC1D3758811D92C0862D1C3EDA",
+    "mkcert_version": "1.4.4",
+    "mkcert_binary_sha256": "d2660b50a9ed59eada480750561c96abc2ed4c9a38c6a24d93e30e0977631398",
+    "private_base": "C:/Users/Dhru/AppData/Local/LLMPDA/XR-Task7",
+    "certificate": "C:/Users/Dhru/AppData/Local/LLMPDA/XR-Task7/xr-demo.test.pem",
+    "key_path_only": "C:/Users/Dhru/AppData/Local/LLMPDA/XR-Task7/xr-demo.test-key.pem",
+    "sans_reported": ["xr-demo.test", "localhost", "127.0.0.1", "::1"],
+    "hosts_update": "User cancelled; do not retry or bypass"
+  },
+  "approved_localhost_fallback": {
+    "address": "127.0.0.1",
+    "https_authority": "localhost:19444",
+    "origin": "https://localhost:19444",
+    "wss_authority": "localhost:19443",
+    "lan_approved": false,
+    "development_enabled": true,
+    "protocol_version": 4,
+    "permissions": ["status", "catalog", "select", "PREPARE", "START", "RESET", "ABORT"],
+    "media_example_within_approved_bounds": {"perEyeWidth": 1024, "perEyeHeight": 1024, "deviceFrameRate": 60, "maxStreamingBitrateKbps": 50000}
+  },
+  "private_config_recipe": {
+    "generation": "Outside repository immediately before admitted launch. Independently generate grant and enrollment_proof with secrets.token_urlsafe(32), absolute grant expiry now+900s maximum. Never print values.",
+    "catalog": "Exact already admitted early-TOR fixture and fixed_visual_only/no_warning_control definitions; VALIDATION/PREPARED; fresh synthetic context and existing warning acknowledgement. No new scientific definitions.",
+    "server_lifecycle": "Existing launch_xr_interface starts ParticipantServer and owned Kit; record both owners, natural cleanup and all public resource barriers.",
+    "proof_delivery": "Owner-visible local private view only; owner types/pastes proof into ordinary password field at /participant/enroll. No tool stdout/chat/repository/URL or request-body capture. Proof never imported through browser automation.",
+    "post_enrollment_route": "/participant/?dev=iwer",
+    "configuration_contents_in_evidence": false
+  },
+  "still_required": [
+    "Fresh Root PRE_QA_READY and independent admission/reuse decision",
+    "Verify normal default-TLS chain and exact origin/SAN",
+    "Verify actual host-managed Chrome trusts origin without bypass",
+    "Complete original browser/IWER/native decoded-media and remaining native/security/confidence gates"
+  ],
+  "qa_launched": false,
+  "secrets_read_or_generated_by_qa": false,
+  "trust_or_network_changed_by_qa": false
+}

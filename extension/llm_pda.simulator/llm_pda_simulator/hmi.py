@@ -319,3 +319,10 @@ class HMIManager:
             "tactile_backend_connected": bool(self.tactile.backend_connected),
             "audio_last_error": self.audio.last_error,
         }
+
+    def visual_presentation(self):
+        """Copy the executed visual widget state; historical plans are not visibility."""
+        window, label = self.visual.window, self.visual.label
+        if window is None or label is None:
+            return None
+        return {"visible": bool(window.visible), "text": label.text}

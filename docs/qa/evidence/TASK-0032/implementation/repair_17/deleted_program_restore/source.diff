@@ -1,0 +1,109 @@
+--- before/clients/xr_participant/panel.js
++++ after/clients/xr_participant/panel.js
+@@ -10,7 +10,7 @@
+   gl.activeTexture(gl.TEXTURE0);saved.texture=p('TEXTURE_BINDING_2D');
+   try{return action();}finally{
+     gl.bindTexture(gl.TEXTURE_2D,saved.texture);gl.activeTexture(saved.active);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,saved.flip);
+-    gl.useProgram(saved.program);gl.bindVertexArray(saved.vao);gl.bindBuffer(gl.ARRAY_BUFFER,saved.buffer);
++    gl.useProgram(saved.program!==null&&gl.isProgram(saved.program)&&gl.getProgramParameter(saved.program,gl.DELETE_STATUS)===false?saved.program:null);gl.bindVertexArray(saved.vao);gl.bindBuffer(gl.ARRAY_BUFFER,saved.buffer);
+     gl.bindFramebuffer(gl.FRAMEBUFFER,saved.framebuffer);gl.viewport(...saved.viewport);gl.colorMask(...saved.mask);
+     gl.blendFuncSeparate(saved.srcRGB,saved.dstRGB,saved.srcA,saved.dstA);gl.blendEquationSeparate(saved.equationRGB,saved.equationA);
+     for(const [name,value] of enabled)gl[value?'enable':'disable'](gl[name]);
+--- before/clients/xr_participant/tests/media.test.mjs
++++ after/clients/xr_participant/tests/media.test.mjs
+@@ -1,4 +1,76 @@
+-import test from 'node:test';import assert from 'node:assert/strict';import {XRView} from '../media.js';import {Panel} from '../panel.js';
++import test from 'node:test';import assert from 'node:assert/strict';import {XRView} from '../media.js';import {Panel,withGlState} from '../panel.js';
++// Public WebGL deferred deletion: deleting the current program marks it until unbound;
++// isProgram can remain true, while using a marked program raises INVALID_OPERATION.
++function publicGl(){
++ const state={},enabled=new Set(),programs=new Map(),queries=[],uses=[];let pending=0,reads=0;
++ const gl={INVALID_OPERATION:1282,INVALID_VALUE:1281,NO_ERROR:0,makeXRCompatible:async()=>{}};
++ for(const name of ['CURRENT_PROGRAM','VERTEX_ARRAY_BINDING','ARRAY_BUFFER_BINDING','FRAMEBUFFER_BINDING','VIEWPORT','ACTIVE_TEXTURE','UNPACK_FLIP_Y_WEBGL','COLOR_WRITEMASK','BLEND_SRC_RGB','BLEND_DST_RGB','BLEND_SRC_ALPHA','BLEND_DST_ALPHA','BLEND_EQUATION_RGB','BLEND_EQUATION_ALPHA','TEXTURE_BINDING_2D','TEXTURE0','TEXTURE_2D','ARRAY_BUFFER','FRAMEBUFFER','DEPTH_TEST','CULL_FACE','SCISSOR_TEST','BLEND','DELETE_STATUS'])gl[name]=name;
++ Object.assign(state,{CURRENT_PROGRAM:null,VIEWPORT:[3,4,640,480],COLOR_WRITEMASK:[true,false,true,false],ACTIVE_TEXTURE:gl.TEXTURE0,UNPACK_FLIP_Y_WEBGL:true});
++ for(const name of ['VERTEX_ARRAY_BINDING','ARRAY_BUFFER_BINDING','FRAMEBUFFER_BINDING','TEXTURE_BINDING_2D'])state[name]={name};
++ for(const [index,name] of ['BLEND_SRC_RGB','BLEND_DST_RGB','BLEND_SRC_ALPHA','BLEND_DST_ALPHA','BLEND_EQUATION_RGB','BLEND_EQUATION_ALPHA'].entries())state[name]=index+1;
++ enabled.add(gl.DEPTH_TEST);enabled.add(gl.SCISSOR_TEST);
++ gl.getParameter=name=>state[name];gl.isEnabled=name=>enabled.has(name);
++ gl.enable=name=>enabled.add(name);gl.disable=name=>enabled.delete(name);
++ gl.createProgram=()=>{const p={};programs.set(p,false);return p;};gl.isProgram=p=>programs.has(p);
++ gl.deleteProgram=p=>{if(programs.has(p)){if(state.CURRENT_PROGRAM===p)programs.set(p,true);else programs.delete(p);}};
++ gl.getProgramParameter=(p,name)=>{queries.push([p,name]);if(!programs.has(p)){pending ||= gl.INVALID_VALUE;return null;}assert.equal(name,gl.DELETE_STATUS);return programs.get(p);};
++ gl.useProgram=p=>{uses.push(p);if(p!==null&&(!programs.has(p)||programs.get(p))){pending ||= gl.INVALID_OPERATION;return;}
++  const old=state.CURRENT_PROGRAM;state.CURRENT_PROGRAM=p;if(old!==p&&programs.get(old)===true)programs.delete(old);};
++ gl.getError=()=>{reads++;const result=pending;pending=0;return result;};
++ for(const [method,key] of [['activeTexture','ACTIVE_TEXTURE'],['bindVertexArray','VERTEX_ARRAY_BINDING']])gl[method]=value=>{state[key]=value;};
++ for(const [method,key] of [['bindTexture','TEXTURE_BINDING_2D'],['bindBuffer','ARRAY_BUFFER_BINDING'],['bindFramebuffer','FRAMEBUFFER_BINDING']])gl[method]=(_,value)=>{state[key]=value;};
++ gl.pixelStorei=(key,value)=>{state[key]=value;};gl.viewport=(...value)=>{state.VIEWPORT=value;};gl.colorMask=(...value)=>{state.COLOR_WRITEMASK=value;};
++ gl.blendFuncSeparate=(...values)=>['BLEND_SRC_RGB','BLEND_DST_RGB','BLEND_SRC_ALPHA','BLEND_DST_ALPHA'].forEach((key,i)=>{state[key]=values[i];});
++ gl.blendEquationSeparate=(...values)=>['BLEND_EQUATION_RGB','BLEND_EQUATION_ALPHA'].forEach((key,i)=>{state[key]=values[i];});
++ return {gl,state,enabled,queries,uses,get pending(){return pending;},get reads(){return reads;},setError(value){pending=value;}};
++}
++
++test('gl_state_restore_skips_current_marked_deleted_program_even_when_isProgram_true',()=>{
++ const m=publicGl(),p=m.gl.createProgram();m.gl.useProgram(p);m.gl.deleteProgram(p);assert.equal(m.gl.isProgram(p),true);
++ m.gl.useProgram(p);assert.equal(m.gl.getError(),m.gl.INVALID_OPERATION); // Establish the model's unsafe public operation.
++ const reads=m.reads;withGlState(m.gl,()=>{});assert.equal(m.state.CURRENT_PROGRAM,null);assert.equal(m.pending,0);assert.equal(m.reads,reads);
++ assert.deepEqual(m.queries,[[p,m.gl.DELETE_STATUS]]);
++});
++test('gl_state_restore_preserves_live_program_and_other_state',()=>{
++ const m=publicGl(),p=m.gl.createProgram(),other=m.gl.createProgram();m.gl.useProgram(p);
++ const saved={...m.state},enabled=[...m.enabled].sort(),result={};
++ assert.equal(withGlState(m.gl,()=>{m.gl.useProgram(other);for(const key of Object.keys(m.state))if(key!=='CURRENT_PROGRAM')m.state[key]=null;m.enabled.clear();m.enabled.add(m.gl.BLEND);return result;}),result);
++ assert.deepEqual(m.state,saved);assert.deepEqual([...m.enabled].sort(),enabled);assert.equal(m.pending,0);assert.equal(m.reads,0);
++ const empty=publicGl();withGlState(empty.gl,()=>empty.gl.useProgram(empty.gl.createProgram()));assert.equal(empty.state.CURRENT_PROGRAM,null);assert.deepEqual(empty.queries,[]);
++});
++test('gl_state_restore_skips_destroyed_program_without_invalid_delete_status_query',()=>{
++ const m=publicGl(),p=m.gl.createProgram();m.gl.useProgram(p);
++ withGlState(m.gl,()=>{m.gl.useProgram(null);m.gl.deleteProgram(p);assert.equal(m.gl.isProgram(p),false);});
++ assert.equal(m.state.CURRENT_PROGRAM,null);assert.deepEqual(m.queries,[]);assert.equal(m.pending,0);
++});
++test('gl_state_restore_detects_program_deleted_during_action',()=>{
++ const m=publicGl(),p=m.gl.createProgram();m.gl.useProgram(p);
++ withGlState(m.gl,()=>m.gl.deleteProgram(p));assert.equal(m.state.CURRENT_PROGRAM,null);assert.equal(m.pending,0);
++ assert.deepEqual(m.queries,[[p,m.gl.DELETE_STATUS]]);
++});
++test('gl_state_restore_keeps_primary_exception_and_never_drains_errors',()=>{
++ const m=publicGl(),p=m.gl.createProgram(),error=Error('original action');m.gl.useProgram(p);m.setError(m.gl.INVALID_VALUE);
++ assert.throws(()=>withGlState(m.gl,()=>{m.gl.deleteProgram(p);throw error;}),value=>value===error);
++ assert.equal(m.pending,m.gl.INVALID_VALUE);assert.equal(m.reads,0);assert.equal(m.state.CURRENT_PROGRAM,null);
++});
++test('same_canvas_second_entry_after_sdk_program_deletion_has_no_invalid_restore',async()=>{
++ const m=publicGl(),first=fixture(),second=fixture();first.canvas.getContext=()=>m.gl;second.view.canvas=first.canvas;
++ function configure(f){
++  const program=m.gl.createProgram(),panelProgram=m.gl.createProgram(),draw=f.panel.draw.bind(f.panel),dispose=f.panel.dispose.bind(f.panel),disconnect=f.media.disconnect.bind(f.media);
++  f.panel.draw=view=>{draw(view);m.gl.useProgram(panelProgram);};f.panel.dispose=()=>{dispose();m.gl.deleteProgram(panelProgram);};
++  f.media.render=()=>{f.calls.push('media');m.gl.useProgram(program);};f.media.disconnect=()=>{disconnect();m.gl.deleteProgram(program);};
++  const create=f.view.sdk.createSession.bind(f.view.sdk);f.view.sdk.createSession=(...args)=>{if(m.gl.getError()!==m.gl.NO_ERROR)throw Error('Failed to initialize WebGL renderer');return create(...args);};
++  return program;
++ }
++ const firstProgram=configure(first);configure(second);
++ await first.view.enter({});first.delegates.onStreamStarted();first.session.callback(1,first.frame);assert.equal(m.state.CURRENT_PROGRAM,firstProgram);
++ const late=first.session.callback,stale=first.delegates;await first.view.leave();assert.equal(m.gl.isProgram(firstProgram),true);assert.equal(m.gl.getProgramParameter(firstProgram,m.gl.DELETE_STATUS),true);
++ const old=[...first.calls];await second.view.enter({});second.delegates.onStreamStarted();second.session.callback(2,second.frame);
++ assert.equal(second.view.streaming,true);assert.equal(m.pending,0);assert.deepEqual(second.calls.slice(-4),['tracking','media','left','right']);
++ stale.onStreamStopped();stale.onStreamStarted();late(3,first.frame);assert.deepEqual(first.calls,old);assert.equal(second.view.streaming,true);
++ await second.view.leave();for(const f of [first,second]){assert.equal(f.calls.filter(x=>x==='disconnect').length,1);assert.equal(f.calls.filter(x=>x==='delete').length,1);assert.equal(f.calls.filter(x=>x==='end').length,1);assert.equal(f.calls.filter(x=>x==='input-dispose').length,1);assert.equal(f.view.listeners.length,0);assert.equal(f.view.frameId,null);assert.equal(f.view.session,null);assert.equal(f.view.media,null);}
++ assert.equal(first.canvas.hidden,true);
++});
+ function fixture(){
+  const calls=[],session=new EventTarget(),space=new EventTarget(),canvas=new EventTarget();session.inputSources=[];session.end=async()=>{calls.push('end');session.dispatchEvent(new Event('end'));};session.cancelAnimationFrame=id=>calls.push(['cancel',id]);session.requestAnimationFrame=fn=>(session.callback=fn,1);session.requestReferenceSpace=async()=>space;session.updateRenderState=()=>{};
+  const identity=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],gl={makeXRCompatible:async()=>{},getParameter:name=>name==='VIEWPORT'?[0,0,1,1]:name==='COLOR_WRITEMASK'?[true,true,true,true]:null,isEnabled:()=>false};
+--- before/tests/test_xr_interface_composition.py
++++ after/tests/test_xr_interface_composition.py
+@@ -173,12 +173,13 @@
+         checkpoint=json.loads((ROOT/'docs/qa/evidence/TASK-0032/implementation/repair_14/checkpoint-after.json').read_text())
+         protected=[name for name in checkpoint['files'] if name.startswith(('clients/','app_exts/llmpda.xr.gateway/')) or name.endswith('/media.py')]
+         self.assertGreater(len(protected),20)
+-        # Root-reviewed SDK-only diagnostic delta, 2026-10-11, same cycle17.
++        # Root-reviewed SDK diagnostic and program-restoration guard, 2026-10-11, same cycle17.
+         overrides={
+             'clients/xr_participant/app.js':'926b01f50c6634c75c7b9ce6585999252d7d61a12d0701eee65eb68fa1730cfe',
+             'clients/xr_participant/media.js':'fccb2e16a96bab448783ef30bbadf4a80a58b81257c8143f748dd51f3f1393c5',
++            'clients/xr_participant/panel.js':'e13a176fe6c13ad1e117aa28a8847301f0ee1a9f7e1cb900db023a6eb1bb01df',
+             'clients/xr_participant/tests/app.test.mjs':'c7ac0291e23ba48afed571a4fa8396143a7d7fc5fd6fb9713c878e513ce9cf7d',
+-            'clients/xr_participant/tests/media.test.mjs':'e70a1dce72427fe146c268954ff5b7055f2b49d0fc5f8a5926fd10148e7eaaca',
++            'clients/xr_participant/tests/media.test.mjs':'0872b956a42378a8e1cf535aac608b47cccafe457f41b79f51d7b972ebbe7c5c',
+             'clients/xr_participant/tests/security.test.mjs':'e65d6a952948a0a71352d7f1d17a9632faa2c5eec4a70ceafd69d08b84732393',
+         }
+         self.assertTrue(overrides.keys()<=set(protected))

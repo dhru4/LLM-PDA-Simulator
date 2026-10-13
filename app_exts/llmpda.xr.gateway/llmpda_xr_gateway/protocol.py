@@ -42,9 +42,21 @@ def matches(pattern, value):
 
 
 def profile(version):
-    if type(version) is not int or version not in (1, 2, 3):
+    if type(version) is not int or version not in (1, 2, 3, 4):
         raise ProtocolError()
     return version
+
+
+def commands_for(version):
+    return COMMANDS | {"PREPARE"} if profile(version) == 4 else COMMANDS
+
+
+def mutations_for(version):
+    return MUTATIONS | {"PREPARE"} if profile(version) == 4 else MUTATIONS
+
+
+def lifecycle_commands_for(version):
+    return LIFECYCLE_COMMANDS | {"PREPARE"} if profile(version) == 4 else LIFECYCLE_COMMANDS
 
 
 def safe_text(value, maximum=80):
@@ -63,9 +75,10 @@ def safe_text(value, maximum=80):
         raise ProtocolError()
 
 
-def safe_status(value):
-    exact(value, FLAGS | {"selected_id", "reason"})
-    if any(type(value[name]) is not bool for name in FLAGS):
+def safe_status(value, version=2):
+    flags = FLAGS | {"prepareAllowed", "preparing"} if version == 4 else FLAGS
+    exact(value, flags | {"selected_id", "reason"})
+    if any(type(value[name]) is not bool for name in flags):
         raise ProtocolError()
     if value["selected_id"] is not None and not matches(ID, value["selected_id"]):
         raise ProtocolError()
@@ -137,7 +150,7 @@ def _payload(kind, payload, server, version=1):
         exact(payload, {"cursor"})
         if not integer(payload["cursor"], 0, 63):
             raise ProtocolError()
-    elif kind in MUTATIONS:
+    elif kind in mutations_for(version):
         exact(payload, {"selection_id", "host_revision"} if kind == "select" else {"host_revision"})
         if not integer(payload["host_revision"]):
             raise ProtocolError()
@@ -183,16 +196,18 @@ def _payload(kind, payload, server, version=1):
 def _v2_response(kind, payload, version=2):
     if kind == "error":
         exact(payload, {"code", "host_revision", "status"})
-        if payload["code"] not in (V3_CODES if version == 3 else V2_CODES):
+        if payload["code"] not in (V3_CODES if version >= 3 else V2_CODES):
             raise ProtocolError()
-        safe_status(payload["status"])
+        safe_status(payload["status"], version)
     elif kind == "result" and "commands" in payload:
-        exact(payload, {"version", "commands", "host_revision"})
+        exact(payload, {"version", "commands", "host_revision"} | ({"status"} if version == 4 else set()))
         if type(payload["version"]) is not int or payload["version"] != version:
             raise ProtocolError()
         commands = payload["commands"]
-        if type(commands) is not list or len(commands) > 6 or any(x not in COMMANDS for x in commands) or len(set(commands)) != len(commands):
+        if type(commands) is not list or len(commands) > len(commands_for(version)) or any(x not in commands_for(version) for x in commands) or len(set(commands)) != len(commands):
             raise ProtocolError()
+        if version == 4:
+            safe_status(payload["status"], version)
     elif kind == "result" and "entries" in payload:
         exact(payload, {"entries", "next_cursor", "host_revision"})
         if type(payload["entries"]) is not list or len(payload["entries"]) > 2:
@@ -201,9 +216,9 @@ def _v2_response(kind, payload, version=2):
             catalog_entry(entry)
         if payload["next_cursor"] is not None and not integer(payload["next_cursor"], 0, 63):
             raise ProtocolError()
-    elif kind == "result" and version == 3 and "command" in payload:
+    elif kind == "result" and version >= 3 and "command" in payload:
         exact(payload, {"command", "accepted", "resulting_state", "reason", "audit", "host_revision", "status"})
-        if (payload["command"] not in LIFECYCLE_COMMANDS or type(payload["accepted"]) is not bool or
+        if (payload["command"] not in lifecycle_commands_for(version) or type(payload["accepted"]) is not bool or
                 payload["resulting_state"] not in RESULT_STATES or payload["audit"] not in {"durable", "failed"} or
                 payload["reason"] not in V3_CODES | {"none"}):
             raise ProtocolError()
@@ -212,12 +227,12 @@ def _v2_response(kind, payload, version=2):
                 raise ProtocolError()
         elif payload["reason"] == "none":
             raise ProtocolError()
-        safe_status(payload["status"])
+        safe_status(payload["status"], version)
     elif kind == "result":
         exact(payload, {"outcome", "host_revision", "status"})
-        if payload["outcome"] not in ({"status", "selected"} if version == 3 else OUTCOMES.values()):
+        if payload["outcome"] not in ({"status", "selected"} if version >= 3 else OUTCOMES.values()):
             raise ProtocolError()
-        safe_status(payload["status"])
+        safe_status(payload["status"], version)
     else:
         raise ProtocolError()
     if not integer(payload["host_revision"]):

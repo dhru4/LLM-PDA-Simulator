@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "task": "TASK-0032",
+  "cycle": 18,
+  "method": "read-only source and sealed safe evidence; no test/browser/runtime execution",
+  "checkpoint": {
+    "path": "docs\\qa\\evidence\\TASK-0032\\implementation\\repair_17\\deleted_program_restore\\checkpoint-after.json",
+    "sha256": "a0417150e0983d2f30ee21818a2bedec20ea23b06d2025a456045bf99f15b10e",
+    "file_count": 54,
+    "mismatches": []
+  },
+  "sources": {
+    "clients/xr_participant/interaction.js": "8907fa1698e4ffce41e41e0d36dad5d9c1e999dc46e05185de303cb1f810579c",
+    "clients/xr_participant/app.js": "926b01f50c6634c75c7b9ce6585999252d7d61a12d0701eee65eb68fa1730cfe",
+    "clients/xr_participant/media.js": "fccb2e16a96bab448783ef30bbadf4a80a58b81257c8143f748dd51f3f1393c5",
+    "clients/xr_participant/panel.js": "e13a176fe6c13ad1e117aa28a8847301f0ee1a9f7e1cb900db023a6eb1bb01df",
+    "clients/xr_participant/tests/input.test.mjs": "56dbfc6b45447bae2c5a062d1a2ca8ccfe184d1fd778f4a88a688aeb69ae3c2b",
+    "tests/test_xr_interface_composition.py": "022111d10e978af0ffb79030e17b333095004dfa9e36dd9f5557b5e12bb5b768"
+  },
+  "evidence": {
+    "docs/qa/evidence/TASK-0032/qa_cycle_18_deleted_program_reentry_v1_resume1/trial2_confirm_focus.json": "228fac52081b18a967dd306de191c255f6305158bc6562303fe9f51e1c4c9858",
+    "docs/qa/evidence/TASK-0032/qa_cycle_18_deleted_program_reentry_v1_resume1/input_boundary_final.json": "78d474fa0c627739a49496a666a42aa62c65812c64c416709f928ee0fa248133",
+    "docs/qa/evidence/TASK-0032/qa_cycle_18_deleted_program_reentry_v1_resume1/trial2_confirmation_view.jpg": "067a7644c5e528c3aa67505b59ad9bd123fb08a74ac3bd9f3d27307ee3692ad1",
+    "docs/qa/evidence/TASK-0032/qa_cycle_18_deleted_program_reentry_v1_resume1/enter2.json": "73ded2fe731be184d7b364202c51d60292e4681611ec2d2deb88873228a376e9",
+    "docs/qa/evidence/TASK-0032/qa_cycle_18_deleted_program_reentry_v1_resume1/generation2_state.json": "be649b02f99094656779722e4bc457c0f9d3990a4a5895a2825b4625e2372da5",
+    "docs/qa/evidence/TASK-0032/qa_cycle_18_deleted_program_reentry_v1_resume1/trial2_ready.json": "63b0c0c3297ad90831bf50cc4cce51c4cbe44582978c68c4b8cc117b31436f2d",
+    "docs/qa/evidence/TASK-0032/qa_cycle_18_deleted_program_reentry_v1_resume1/trial2_confirmation.json": "96ae9d8b9b6a46264bdcfffa1eb08e6032b8db25d61aafd789ebed33eab3a1f3",
+    "docs/qa/evidence/TASK-0032/qa_cycle_18_deleted_program_reentry_v1_resume1/running_exit_batch.json": "a643ee52fbccd4cb514ecbb04c4ae9f83b214bd2db400d6bf6217b093d60aa58",
+    "docs/qa/evidence/TASK-0032/qa_cycle_18_deleted_program_reentry_v1_resume1/report.md": "4b3b156e5f06042ec8fd24ca08638bdfc4379937fa15431b9e66ee180584a8ac",
+    "docs/qa/evidence/TASK-0032/qa_cycle_18_deleted_program_reentry_v1_resume1/phase_checkpoint_final.json": "07437c3a9f740b26ebeb76f52c61fc6a46af672bdd6237bdc78a98f1e3a29385"
+  },
+  "screenshot_inspected": true,
+  "actual_historical_viewer_matrix": "NOT_RECORDED",
+  "actual_historical_panel_anchor": "NOT_RECORDED",
+  "source_defect": "new developer counters initialize to zero without applying neutral quaternion to retained device before new panel anchor",
+  "historical_attribution": "reachable source path consistent with retained evidence; actual anchor not established",
+  "call_order": [
+    "app.js195-197 developerControls before await view.enter",
+    "media.js106-117 frame receipt and viewer pose",
+    "Interaction.frame before Panel.anchor",
+    "Panel.anchor captures first valid pose once"
+  ],
+  "behavioral_scope": [
+    "clients/xr_participant/interaction.js",
+    "clients/xr_participant/tests/input.test.mjs"
+  ],
+  "root_fixture_only_scope": "tests/test_xr_interface_composition.py",
+  "fixture_update_condition": "pause after two changed hashes for Root-authorized exact literal overrides; preserve enumeration/guards",
+  "acquisition": "verify actual visible yaw/pitch delta and stable confirm focus before one pinch; never treat sent click as applied pose",
+  "physical_headset_claim": "none",
+  "research_execution": "none"
+}

@@ -1,0 +1,207 @@
+import ast
+import asyncio
+import contextlib
+import gc
+import importlib.util
+from pathlib import Path
+import sys
+from types import ModuleType,SimpleNamespace
+import unittest
+import weakref
+from unittest.mock import patch
+from test_xr_interface_preparation import PreparationService
+from test_xr_gateway_protocol import ROOT
+
+PARTICIPANT=ROOT/'app_exts/llmpda.xr.participant'
+if str(PARTICIPANT) not in sys.path:sys.path.insert(0,str(PARTICIPANT))
+from llmpda_xr_participant.media import MediaOwner,rigid
+from llmpda_xr_participant import media as participant_media
+
+
+def editor_fixture():
+    tree=ast.parse((ROOT/'extension/llm_pda.simulator/llm_pda_simulator/scenario_editor.py').read_text(encoding='utf-8'))
+    cls=next(n for n in tree.body if isinstance(n,ast.ClassDef) and n.name=='ScenarioEditor')
+    cls.body=[n for n in cls.body if isinstance(n,ast.FunctionDef) and n.name in {'get_existing_study_service','ensure_existing_study_service'}]
+    stage=[object()];scope={'omni':SimpleNamespace(usd=SimpleNamespace(get_context=lambda:SimpleNamespace(get_stage=lambda:stage[0])))}
+    exec(compile(ast.Module(body=[cls],type_ignores=[]),'actual-editor-accessors','exec'),scope)
+    editor=scope['ScenarioEditor']();editor._composition_closed=False;editor.manager=None;editor.manager_stage=None;created=[]
+    def create():editor.manager=PreparationService();editor.manager_stage=stage[0];created.append(editor.manager)
+    editor._ensure_manager=create
+    return editor,stage,created
+
+
+class CompositionTests(unittest.IsolatedAsyncioTestCase):
+    async def test_opt_in_accessor_borrows_same_editor_service_without_panel(self):
+        editor,stage,created=editor_fixture();self.assertEqual(editor.get_existing_study_service(),(None,None))
+        service,identity=editor.ensure_existing_study_service();self.assertIs(identity,stage[0]);self.assertIs(service,editor.manager)
+        self.assertEqual(editor.ensure_existing_study_service(),(service,identity));self.assertEqual(len(created),1);self.assertEqual(service.mutations,[])
+        tree=ast.parse((ROOT/'extension/llm_pda.simulator/llm_pda_simulator/extension.py').read_text(encoding='utf-8'))
+        methods=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='ensure_existing_study_service']
+        scope={'_active_extension':lambda:SimpleNamespace(ensure_existing_study_service=editor.ensure_existing_study_service)}
+        # Exercise the public module delegation with its existing weak publication.
+        import weakref
+        owner=SimpleNamespace()
+        class Owner:
+            def ensure_existing_study_service(self):return editor.ensure_existing_study_service()
+        owner=Owner();scope={'_published_owner':weakref.ref(owner)}
+        function=methods[0];names={n.id for n in ast.walk(function) if isinstance(n,ast.Name)}
+        for name in names:
+            if name.startswith('_') and name not in scope:scope[name]=weakref.ref(owner)
+        exec(compile(ast.Module(body=methods,type_ignores=[]),'public-ensure','exec'),scope)
+        self.assertIs(scope['ensure_existing_study_service']()[0],service)
+    async def test_unavailable_closed_or_replaced_stage_fails_closed(self):
+        editor,stage,created=editor_fixture();original=stage[0];stage[0]=None
+        self.assertEqual(editor.ensure_existing_study_service(),(None,None));self.assertEqual(created,[])
+        stage[0]=original;service,_=editor.ensure_existing_study_service();stage[0]=object()
+        self.assertEqual(editor.ensure_existing_study_service(),(None,None));self.assertEqual(len(created),1)
+        stage[0]=original;service.closed=True;self.assertEqual(editor.ensure_existing_study_service(),(None,None))
+        editor.manager=None;editor._composition_closed=True;self.assertEqual(editor.ensure_existing_study_service(),(None,None));self.assertEqual(len(created),1)
+    async def test_task7_composition_has_single_post_update_owner_and_no_auto_prepare(self):
+        modules={name:ModuleType(name) for name in ['omni','omni.ext','omni.kit','omni.kit.app','omni.usd','omni.kit.xr','omni.kit.xr.core','omni.kit.xr.system','omni.kit.xr.system.openxr','carb','carb.settings','llm_pda_simulator.extension','llm_pda_simulator.omniverse_world_adapter','llmpda_xr_gateway.extension']}
+        for name,module in modules.items():
+            if '.' in name and name.rsplit('.',1)[0] in modules:setattr(modules[name.rsplit('.',1)[0]],name.rsplit('.',1)[1],module)
+        modules['omni.ext'].IExt=object;subscriptions=[];calls=[];service=PreparationService();stage=object()
+        class Subscription:
+            def __init__(self,callback):self.callback=callback;self.closed=False;subscriptions.append(self)
+            def unsubscribe(self):self.closed=True
+        class App:
+            def get_update_event_stream(self):raise AssertionError('ordinary update forbidden')
+            def get_post_update_event_stream(self):return SimpleNamespace(create_subscription_to_pop=lambda callback,**_:Subscription(callback))
+        class Gateway:
+            def __init__(self,config,accessor,subscribe):self.sub=subscribe(lambda _:calls.append(accessor()));self.version=config['protocol_version']
+            def shutdown(self):self.sub.unsubscribe()
+        class Media:
+            def __init__(self,*_):self.updates=0
+            def update(self):self.updates+=1
+            def stop(self):future=asyncio.get_running_loop().create_future();future.set_result(True);return future
+        modules['omni.kit.app'].get_app=lambda:App();modules['omni.usd'].get_context=lambda:SimpleNamespace(get_stage=lambda:stage)
+        modules['omni.kit.xr.core'].XRCore=modules['omni.kit.xr.core'].XRSettings=SimpleNamespace(get_singleton=lambda:object())
+        modules['omni.kit.xr.system.openxr'].get_available_runtime_services=lambda:[{'type':'cloudxr'}]
+        modules['carb.settings'].get_settings=lambda:object();modules['llm_pda_simulator.extension'].ensure_existing_study_service=lambda:(service,stage)
+        modules['llm_pda_simulator.omniverse_world_adapter'].load_scene_interface_manifest=lambda _:object();modules['llmpda_xr_gateway.extension'].GatewayOwner=Gateway
+        with patch.dict(sys.modules,modules),patch.dict('os.environ',{'LLMPDA_XR_INTERFACE_CONFIG':'external'},clear=True):
+            spec=importlib.util.spec_from_file_location('llmpda_xr_participant._composition_test',PARTICIPANT/'llmpda_xr_participant/extension.py');module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+            with patch.object(module,'MediaOwner',Media),patch.object(module,'interface_config',side_effect=lambda _:({},dict(protocol_version=4))):
+                for _ in range(3):
+                    owner=module.ParticipantExtension();owner.on_startup('test');self.assertIsNone(owner.failure_code);self.assertEqual(owner.gateway.version,4)
+                    self.assertEqual(sum(not x.closed for x in subscriptions),1);subscriptions[-1].callback(None);self.assertIs(calls[-1][0],service)
+                    owner.on_shutdown();await asyncio.sleep(0);self.assertIsNone(module._active)
+                self.assertTrue(all(x.closed for x in subscriptions));self.assertEqual(service.mutations,[])
+    async def test_media_view_only_anchor_and_owned_setting_cleanup(self):
+        identity=((1,0,0,0),(0,1,0,0),(0,0,1,0),(0,0,0,1))
+        self.assertIs(rigid(identity),identity)
+        with self.assertRaises(ValueError):rigid(((2,0,0,0),*identity[1:]))
+
+        class Context:
+            """Offline public contract: independently delivered targeted frame events."""
+            def __init__(self):
+                self.stage_id=17;self.events=asyncio.Queue();self.entered=asyncio.Event()
+                self.unwound=False;self.calls=[];self.received=0;self.admit=None
+            def get_stage_id(self):return self.stage_id
+            async def next_frame_async(self,viewport,n_frames=1):
+                self.calls.append((viewport,n_frames));self.admit();self.entered.set()
+                try:
+                    while self.received<n_frames:
+                        receipt=await self.events.get()
+                        if isinstance(receipt,BaseException):raise receipt
+                        if receipt==viewport.frame_info.get('viewport_handle'):self.received+=1
+                finally:self.unwound=True
+
+        class Viewport:
+            def __init__(self,context):
+                self.usd_context=context;self.usd_context_name='';self.id='main'
+                self.frame_info={'viewport_handle':41}
+
+        def fixture():
+            values={'/xr/persistence/enabled':False};calls=[];active=[False];stage=[object()]
+            settings=SimpleNamespace(get=lambda key:values.get(key),set=lambda key,value:values.__setitem__(key,value),destroy_item=lambda key:values.pop(key,None))
+            head=SimpleNamespace(get_pose_desc=lambda:SimpleNamespace(validity_flags=3,pose_matrix=identity))
+            core=SimpleNamespace(is_xr_enabled=lambda:active[0],get_profile=lambda _:SimpleNamespace(get_persistent_path=lambda:'/xr/profile/vr/'),
+                request_enable_profile=lambda name:(calls.append(('enable',name)),active.__setitem__(0,True)),
+                request_disable_profile=lambda:(calls.append('disable'),active.__setitem__(0,False)),
+                get_input_device=lambda _:head,schedule_teleport_to_view=lambda path,matrix:calls.append(('anchor',path)),detach_stage_anchor=lambda:calls.append('detach'))
+            xr=SimpleNamespace(get_setting_location=lambda token:'/xr/system/openxr/runtime' if isinstance(token,str) else '/xr/profile/vr/'+token[0].replace('profile/persistent/','').replace('profile/',''))
+            owner=MediaOwner(core,xr,settings,None,lambda:stage[0],object(),resolver=lambda *_:('/ego',identity))
+            self.assertIs(owner.render_barrier,participant_media.render_completion)
+            owner.update();owner.update();self.assertEqual(owner.calibrations,1)
+            self.assertEqual(values['/xr/system/openxr/runtime'],'cloudxr')
+            values['/xr/profile/vr/tooltips/visible']='external change'
+            context=Context();viewport=Viewport(context);current=[viewport]
+            self.assertFalse(hasattr(viewport,'next_frame_async'))
+            def admitted():
+                self.assertFalse(active[0]);self.assertFalse(owner.profile)
+                self.assertEqual(owner.owned,{})
+                self.assertEqual(calls[-2:],['disable','detach'])
+                self.assertEqual(values,{'/xr/persistence/enabled':False,'/xr/profile/vr/tooltips/visible':'external change'})
+            context.admit=admitted
+            utility=ModuleType('omni.kit.viewport.utility')
+            def get_active_viewport(*,usd_context_name):
+                self.assertEqual(usd_context_name,'');return current[0]
+            utility.get_active_viewport=get_active_viewport
+            return owner,context,viewport,current,utility,active,stage
+
+        # Normal receipt, replacement before admission, and already-closed stage.
+        for stage_id in (17,99,0):
+            with self.subTest(entry_stage_id=stage_id):
+                owner,context,viewport,current,utility,active,stage=fixture()
+                context.stage_id=stage_id
+                if stage_id!=17:stage[0]=None if stage_id==0 else object()
+                with patch.dict(sys.modules,{'omni.kit.viewport.utility':utility}):
+                    task=owner.stop()
+                    async with asyncio.timeout(1):await context.entered.wait()
+                    self.assertEqual(context.calls,[(viewport,2)]);self.assertFalse(task.done())
+                    context.events.put_nowait(999);context.events.put_nowait(41)
+                    await asyncio.sleep(0);self.assertFalse(task.done());self.assertEqual(context.received,1)
+                    context.events.put_nowait(41);self.assertTrue(await task)
+                self.assertTrue(context.unwound);self.assertFalse(owner.cleanup_failed)
+
+        for defect in ('none','expired','missing_handle','wrong_context_name','missing_context'):
+            with self.subTest(admission_failure=defect):
+                owner,context,viewport,current,utility,active,stage=fixture()
+                if defect=='none':current[0]=None
+                elif defect=='expired':current[0]=weakref.proxy(viewport);del viewport;gc.collect()
+                elif defect=='missing_handle':viewport.frame_info={}
+                elif defect=='wrong_context_name':viewport.usd_context_name='other'
+                elif defect=='missing_context':viewport.usd_context=None
+                with patch.dict(sys.modules,{'omni.kit.viewport.utility':utility}):self.assertFalse(await owner.stop())
+                self.assertTrue(owner.cleanup_failed);self.assertEqual(context.calls,[])
+
+        defects=('stage','closed_stage','context','viewport','viewport_id','context_name','handle','lost',
+                 'expired','renderer_exception','cancel','timeout','reenabled')
+        for defect in defects:
+            with self.subTest(receipt_failure=defect):
+                owner,context,viewport,current,utility,active,stage=fixture()
+                # Hold only a proxy in production when exercising expiration.
+                if defect=='expired':current[0]=weakref.proxy(viewport)
+                pending_before=asyncio.all_tasks()
+                timeout_patch=contextlib.nullcontext()
+                if defect=='timeout':
+                    real_wait_for=asyncio.wait_for
+                    async def immediate_timeout(awaitable,timeout):
+                        self.assertEqual(timeout,5)
+                        return await real_wait_for(awaitable,.001)
+                    timeout_patch=patch.object(participant_media.asyncio,'wait_for',side_effect=immediate_timeout)
+                with patch.dict(sys.modules,{'omni.kit.viewport.utility':utility}),timeout_patch:
+                    task=owner.stop()
+                    async with asyncio.timeout(1):await context.entered.wait()
+                    self.assertFalse(task.done());self.assertEqual(context.calls[0][1],2)
+                    if defect=='stage':context.stage_id=99
+                    elif defect=='closed_stage':context.stage_id=0
+                    elif defect=='context':viewport.usd_context=Context()
+                    elif defect=='viewport':current[0]=Viewport(context)
+                    elif defect=='viewport_id':viewport.id='replacement'
+                    elif defect=='context_name':viewport.usd_context_name='other'
+                    elif defect=='handle':viewport.frame_info={'viewport_handle':42}
+                    elif defect=='lost':current[0]=None
+                    elif defect=='expired':del viewport;gc.collect()
+                    elif defect=='renderer_exception':context.events.put_nowait(RuntimeError('renderer failed'))
+                    elif defect=='cancel':task.cancel()
+                    elif defect=='timeout':pass  # Real wait_for cancels and awaits its child.
+                    elif defect=='reenabled':active[0]=True
+                    if defect not in {'renderer_exception','cancel','timeout'}:
+                        context.events.put_nowait(42 if defect=='handle' else 41)
+                        context.events.put_nowait(42 if defect=='handle' else 41)
+                    self.assertFalse(await task)
+                self.assertTrue(context.unwound);self.assertTrue(owner.failed);self.assertTrue(owner.cleanup_failed)
+                self.assertFalse(owner.stopping)
+                self.assertEqual(asyncio.all_tasks()-pending_before,set())

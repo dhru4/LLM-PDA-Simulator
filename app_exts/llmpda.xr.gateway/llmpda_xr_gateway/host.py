@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 import hashlib
 import json
-from .protocol import COMMANDS, ID, OUTCOMES, ProtocolError, matches, profile
+from .protocol import COMMANDS, ID, OUTCOMES, ProtocolError, matches, profile, commands_for, lifecycle_commands_for
 from . import participant
 
 
@@ -89,6 +89,7 @@ class Host:
         self.revision = 0
         self.selected = None
         self.selection_sources = self.selection_context = None
+        self.prepare_attempted = False
         self.observation = self.boundary = None
         self.snapshot = self._unavailable()
 
@@ -123,7 +124,7 @@ class Host:
             raise ProtocolError("unavailable")
         state = state_label(status.state)
         permissions = frozenset(self.permission_policy())
-        if not permissions <= COMMANDS:
+        if not permissions <= commands_for(self.protocol_version):
             raise ProtocolError("unavailable")
         context = self.context_supplier(self.selected) if self.selected else None
         sources = service.warning_preparation_sources()
@@ -140,7 +141,9 @@ class Host:
         if self.protocol_version >= 2:
             self.participant_observation = participant.capture(
                 service, state, self.selected, context, sources, preparation, artifact,
-                source_digest == self.selection_sources, context_digest == self.selection_context, permissions)
+                source_digest == self.selection_sources, context_digest == self.selection_context, permissions,
+                prepare_attempted=self.prepare_attempted if self.protocol_version == 4 else False,
+                version=self.protocol_version)
             # Local preparation can populate previously empty public identity.
             # Reobserve/revise without retiring the approved selection/session.
             observation += (self.participant_observation,)
@@ -194,10 +197,10 @@ class Host:
         """Caller must observe immediately before this method on the Kit thread."""
         if message.version != self.protocol_version:
             raise ProtocolError()
-        if self.protocol_version == 3:
-            if message.type in {"START", "RESET", "ABORT", "select"} and self.audit_failed:
+        if self.protocol_version >= 3:
+            if message.type in lifecycle_commands_for(self.protocol_version) | {"select"} and self.audit_failed:
                 raise ProtocolError("audit_failed")
-            if message.type in {"START", "RESET", "ABORT"} and (not self.audit_ready or not audit_permitted):
+            if message.type in lifecycle_commands_for(self.protocol_version) and (not self.audit_ready or not audit_permitted):
                 raise ProtocolError("audit_unavailable")
         if self.protocol_version >= 2:
             return self._execute_participant(message, session_valid, session_permissions)
@@ -259,9 +262,10 @@ class Host:
 
     def participant_status(self, session_valid, session_permissions):
         view = participant.project(self.participant_observation, connected=session_valid,
-                                   permissions=session_permissions)
-        if self.protocol_version == 3 and (not self.audit_ready or self.audit_failed):
+                                   permissions=session_permissions, version=self.protocol_version)
+        if self.protocol_version >= 3 and (not self.audit_ready or self.audit_failed):
             view["startAllowed"] = view["resetAllowed"] = False
+            if self.protocol_version == 4: view["prepareAllowed"] = False
             if view["connected"]: view["reason"] = "not_ready"
         return view
 
@@ -292,6 +296,8 @@ class Host:
                 raise ProtocolError("unknown_selection")
             if not participant.selection_allowed(self.participant_observation):
                 raise ProtocolError("invalid_state")
+        elif kind == "PREPARE" and (self.protocol_version != 4 or not view["prepareAllowed"]):
+            raise ProtocolError("not_ready")
         elif kind == "START" and not view["startAllowed"]:
             raise ProtocolError("not_ready")
         elif kind == "RESET" and not view["resetAllowed"]:
@@ -299,7 +305,7 @@ class Host:
         elif kind == "ABORT" and (not self.participant_observation.coherent or
                                   self.participant_observation.runtime not in {"ARMED", "RUNNING", "FINALIZED"}):
             raise ProtocolError("invalid_state")
-        elif kind not in {"START", "RESET", "ABORT", "select"}:
+        elif kind not in lifecycle_commands_for(self.protocol_version) | {"select"}:
             raise ProtocolError()
         try:
             if kind == "select":
@@ -314,6 +320,12 @@ class Host:
                 self.selected = bundle
                 self.selection_sources = digest(self.service.warning_preparation_sources())
                 self.selection_context = digest(self.context_supplier(bundle))
+                self.prepare_attempted = False
+            elif kind == "PREPARE":
+                self.prepare_attempted = True
+                result = self.service.prepare_warning(self.context_supplier(self.selected))
+                if type(result) is not dict or result.get("status") not in {"PREPARED", "PREPARING"}:
+                    raise ProtocolError("rejected")
             elif kind == "START":
                 self.service.start(self.context_supplier(self.selected))
             elif kind == "RESET":
@@ -334,4 +346,4 @@ class Host:
             raise ProtocolError("load_failed" if kind == "select" else "rejected") from None
         self.revision += 1
         self.observe(owned=True)
-        return self._participant_result(kind, session_valid, session_permissions)
+        return self._participant_result("status" if kind == "PREPARE" else kind, session_valid, session_permissions)

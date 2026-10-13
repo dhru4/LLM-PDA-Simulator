@@ -1,0 +1,209 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {XRView} from '../media.js';import {Panel} from '../panel.js';
+function fixture(){
+ const calls=[],session=new EventTarget(),space=new EventTarget(),canvas=new EventTarget();session.inputSources=[];session.end=async()=>{calls.push('end');session.dispatchEvent(new Event('end'));};session.cancelAnimationFrame=id=>calls.push(['cancel',id]);session.requestAnimationFrame=fn=>(session.callback=fn,1);session.requestReferenceSpace=async()=>space;session.updateRenderState=()=>{};
+ const identity=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],gl={makeXRCompatible:async()=>{},getParameter:name=>name==='VIEWPORT'?[0,0,1,1]:name==='COLOR_WRITEMASK'?[true,true,true,true]:null,isEnabled:()=>false};
+ for(const name of ['VIEWPORT','COLOR_WRITEMASK'])gl[name]=name;
+ for(const name of ['activeTexture','bindTexture','pixelStorei','useProgram','bindVertexArray','bindBuffer','bindFramebuffer','viewport','colorMask','blendFuncSeparate','blendEquationSeparate','enable','disable'])gl[name]=()=>{};
+ canvas.getContext=()=>gl;const panel={anchor(){},setContent(){},draw(view){calls.push(view.eye);},dispose(){calls.push('delete');}};
+ const interaction={attach(){calls.push('attach');},frame(){calls.push('input-frame');},dispose(){calls.push('input-dispose');},focus:null};
+ const media={state:'Connected',connect(){calls.push('connect');},disconnect(){calls.push('disconnect');},sendTrackingStateToServer(){if(this.state!=='Connected')throw Error('not connected');calls.push('tracking');},render(){calls.push('media');}};
+ let options,delegates;const sdk={createSession(o,d){options=o;delegates=d;return media;}};
+ const view=new XRView({canvas,interaction,content:()=>({}),sdk,navigatorObject:{xr:{requestSession:async(mode,features)=>{assert.equal(mode,'immersive-vr');assert.deepEqual(features.requiredFeatures,['local','hand-tracking']);return session;}}},Layer:class{getViewport(){return {x:0,y:0,width:1,height:1};}},panelFactory:()=>panel,origin:'https://localhost:8443',onLost:()=>calls.push('lost')});
+ const pose={transform:{matrix:identity},views:[{eye:'left'},{eye:'right'}]},frame={session,getViewerPose:()=>pose};
+ return {view,session,canvas,calls,frame,gl,media,panel,get options(){return options;},get delegates(){return delegates;}};
+}
+test('public_cloudxr_render_precedes_per_eye_panel_without_color_clear',async()=>{const f=fixture();await f.view.enter({perEyeWidth:1024,perEyeHeight:1024});assert.equal(f.view.streaming,false);f.delegates.onStreamStarted();f.session.callback(100,f.frame);assert.deepEqual(f.calls.slice(-4),['tracking','media','left','right']);assert.equal(f.options.signalingResourcePath,'participant/media');assert.deepEqual(f.options.telemetry,{enabled:false});assert.equal(f.view.streaming,true);await f.view.leave();});
+test('xr_permission_hand_and_gl_loss_cleanup_owned_resources',async()=>{const f=fixture();f.view.navigatorObject.xr.requestSession=async()=>{throw Object.assign(Error('private'),{name:'NotAllowedError'});};await assert.rejects(f.view.enter({}),{name:'NotAllowedError'});assert.equal(f.view.session,null);const g=fixture();await g.view.enter({});g.canvas.dispatchEvent(new Event('webglcontextlost',{cancelable:true}));await new Promise(resolve=>setImmediate(resolve));assert.ok(g.calls.includes('lost'));assert.ok(g.calls.includes('disconnect'));assert.equal(g.view.session,null);
+ const deleted=[];let created=0;const gl={VERTEX_SHADER:1,FRAGMENT_SHADER:2,COMPILE_STATUS:3,createShader(){return ++created;},shaderSource(){},compileShader(){},getShaderParameter(value){return value===1;},deleteShader(value){deleted.push(value);}};
+ assert.throws(()=>new Panel(gl,{canvasFactory:()=>({getContext:()=>({})})}));assert.deepEqual(deleted,[2,1]);});
+test('repeated_enter_exit_releases_all_listeners_frames_and_gl_objects',async()=>{const f=fixture();for(let i=0;i<3;i++){await f.view.enter({});assert.equal(f.view.listeners.length,2);assert.equal(f.canvas.hidden,false);await f.view.leave();assert.equal(f.canvas.hidden,true);assert.equal(f.view.listeners.length,0);assert.equal(f.view.frameId,null);}assert.equal(f.calls.filter(x=>x==='disconnect').length,3);assert.equal(f.calls.filter(x=>x==='delete').length,3);f.canvas.dispatchEvent(new Event('webglcontextlost'));assert.equal(f.calls.filter(x=>x==='lost').length,0);});
+test('media_callbacks_cannot_mutate_or_log_gaze',async()=>{const f=fixture();await f.view.enter({});assert.deepEqual(Object.keys(f.delegates).sort(),['onStreamStarted','onStreamStopped']);assert.ok(!Object.hasOwn(f.options,'availableMessageChannels'));f.delegates.onStreamStopped();await new Promise(resolve=>setImmediate(resolve));assert.equal(f.view.session,null);assert.equal(f.calls.filter(x=>x==='disconnect').length,1);});
+
+test('xr_entry_guard_diagnostics_distinguish_navigator_and_sdk_without_request',async()=>{
+ for(const missing of ['navigator','sdk']){
+  const f=fixture(),diagnostics=[];let requests=0;f.view.onDiagnostic=record=>diagnostics.push(record);
+  f.view.navigatorObject.xr.requestSession=()=>{requests++;throw Error('should not request');};
+  if(missing==='navigator')f.view.navigatorObject={};else f.view.sdk={};
+  await assert.rejects(f.view.enter({}));assert.equal(requests,0);
+  assert.deepEqual(diagnostics,[{stage:missing==='navigator'?'navigator_guard':'sdk_factory_guard',error_name:'Error',session_created:false,sdk_factory_present:missing!=='sdk',cleanup_error_name:null}]);
+  assert.equal(f.view.session,null);assert.equal(f.view.listeners.length,0);
+ }
+});
+
+test('xr_entry_required_features_rejection_preserves_stage_and_exception_name',async()=>{
+ for(const name of ['NotSupportedError','SecurityError','NotAllowedError']){
+  const f=fixture(),error=Object.assign(Error('private failure'),{name}),requests=[];
+  f.view.navigatorObject.xr.requestSession=(...args)=>{requests.push(args);return Promise.reject(error);};
+  const pending=f.view.enter({secret:'not logged'});
+  assert.deepEqual(requests,[['immersive-vr',{requiredFeatures:['local','hand-tracking']}]],'request remains before first await');
+  await assert.rejects(pending,value=>value===error);
+  assert.equal(f.view.lastFailure.stage,'request_session');assert.equal(f.view.lastFailure.error_name,name);
+  assert.equal(f.view.lastFailure.session_created,false);assert.equal(f.calls.includes('connect'),false);
+  assert.equal(f.calls.includes('attach'),false);assert.equal(f.calls.includes('end'),false);
+ }
+});
+
+test('xr_entry_later_failures_preserve_primary_stage_and_release_owned_resources',async()=>{
+ for(const stage of ['webgl_context','make_xr_compatible','reference_space','xr_layer','panel','secure_origin','sdk_create_session','sdk_connect','frame_schedule']){
+  const f=fixture(),error=Object.assign(Error('private primary'),{name:'OperationError'}),records=[];
+  f.view.onDiagnostic=record=>records.push(record);const fail=()=>{throw error;};
+  if(stage==='webgl_context')f.canvas.getContext=fail;
+  if(stage==='make_xr_compatible')f.gl.makeXRCompatible=fail;
+  if(stage==='reference_space')f.session.requestReferenceSpace=fail;
+  if(stage==='xr_layer')f.view.Layer=class{constructor(){fail();}};
+  if(stage==='panel')f.view.panelFactory=fail;
+  if(stage==='secure_origin')f.view.origin='http://localhost';
+  if(stage==='sdk_create_session')f.view.sdk.createSession=fail;
+  if(stage==='sdk_connect')f.media.connect=fail;
+  if(stage==='frame_schedule')f.session.requestAnimationFrame=fail;
+  // Independent cleanup failure must not erase the stage or strand resources.
+  f.view.onEnd=()=>{throw new TypeError('private cleanup');};
+  await assert.rejects(f.view.enter({}),value=>stage==='secure_origin'?value.message==='unavailable':value===error);
+  assert.equal(records.length,1);assert.equal(records[0].stage,stage);
+  assert.equal(records[0].error_name,stage==='secure_origin'?'Error':'OperationError');
+  assert.equal(records[0].cleanup_error_name,'TypeError');assert.equal(records[0].session_created,true);
+  assert.equal(f.calls.filter(x=>x==='end').length,1);assert.equal(f.view.listeners.length,0);
+  for(const key of ['session','media','panel','frameId','space','layer','gl'])assert.equal(f.view[key],null,key);
+  assert.equal(f.canvas.hidden,true);assert.equal(f.view.starting,false);
+  assert.equal(f.calls.filter(x=>x==='disconnect').length,['sdk_connect','frame_schedule'].includes(stage)?1:0);
+  assert.equal(f.calls.filter(x=>x==='delete').length,['secure_origin','sdk_create_session','sdk_connect','frame_schedule'].includes(stage)?1:0);
+  f.canvas.dispatchEvent(new Event('webglcontextlost',{cancelable:true}));assert.equal(f.calls.includes('lost'),false);
+ }
+ // Cancelled request/graphics completions do not republish or recreate resources.
+ for(const boundary of ['request','compatible','reference']){
+  const f=fixture();let resolve;
+  const pendingValue=new Promise(done=>{resolve=done;});
+  if(boundary==='request')f.view.navigatorObject.xr.requestSession=()=>pendingValue;
+  if(boundary==='compatible')f.gl.makeXRCompatible=()=>pendingValue;
+  if(boundary==='reference')f.session.requestReferenceSpace=()=>pendingValue;
+  const pending=f.view.enter({});await Promise.resolve();await Promise.resolve();
+  await f.view.leave();resolve(boundary==='request'?f.session:{});
+  await assert.rejects(pending);assert.equal(f.view.lastFailure,null);assert.equal(f.view.media,null);
+  assert.equal(f.calls.filter(x=>x==='end').length,1);assert.equal(f.calls.includes('connect'),false);
+ }
+});
+
+test('xr_entry_diagnostics_never_expose_exception_message_stack_options_or_credentials',async()=>{
+ const f=fixture(),secret='SECRET-cookie-grant-url-path-pose',records=[];
+ const error=Object.assign(Error(secret),{name:secret,cause:{secret},stack:secret});
+ f.view.onDiagnostic=record=>{records.push(record);throw Error(secret);};
+ f.view.navigatorObject.xr.requestSession=()=>Promise.reject(error);
+ await assert.rejects(f.view.enter({secret}),value=>value===error);
+ assert.equal(records.length,1);assert.equal(records[0].error_name,'OTHER');
+ assert.deepEqual(Object.keys(records[0]).sort(),['cleanup_error_name','error_name','sdk_factory_present','session_created','stage']);
+ assert.ok(Object.isFrozen(records[0]));assert.ok(JSON.stringify(records).length<256);assert.ok(!JSON.stringify(records).includes(secret));
+ await assert.rejects(f.view.enter({secret}),value=>value===error);assert.equal(records.length,2);
+ assert.equal(f.view.lastFailure,records[1]);assert.equal(f.view.starting,false);
+ const g=fixture(),frameRecords=[];await g.view.enter({});
+ g.view.onDiagnostic=record=>{frameRecords.push(record);throw error;};
+ const late=g.session.callback;g.frame.getViewerPose=()=>{throw error;};
+ g.media.disconnect=()=>{g.calls.push('disconnect');throw new TypeError(secret);};
+ late(1,g.frame);late(2,g.frame);await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(frameRecords.length,3);const legacy=frameRecords.filter(record=>Object.hasOwn(record,'stage'));
+ assert.equal(legacy.length,1);assert.equal(legacy[0].stage,'frame');
+ assert.equal(legacy[0].cleanup_error_name,'TypeError');assert.equal(legacy[0].error_name,'OTHER');
+ assert.deepEqual(frameRecords.filter(record=>record.event).map(record=>[record.event,record.cleanup]),[['view_loss','pending'],['loss_cleanup','failed']]);
+ assert.ok(!JSON.stringify(frameRecords).includes(secret));
+ assert.equal(g.calls.filter(x=>x==='end').length,1);assert.equal(g.calls.filter(x=>x==='delete').length,1);
+ assert.equal(g.view.session,null);assert.equal(g.view.media,null);assert.equal(g.view.listeners.length,0);
+});
+
+test('cloudxr_tracking_waits_for_connected_stream_receipt',async()=>{
+ const f=fixture();f.media.state='Connecting';await f.view.enter({});
+ for(let i=0;i<3;i++)f.session.callback(i,f.frame);
+ assert.equal(f.calls.filter(x=>x==='input-frame').length,3);assert.equal(f.calls.filter(x=>x==='left').length,3);
+ assert.equal(f.calls.includes('tracking'),false);assert.equal(f.calls.includes('media'),false);assert.equal(f.calls.includes('lost'),false);
+ f.delegates.onStreamStarted();f.session.callback(4,f.frame);assert.equal(f.calls.includes('tracking'),false);
+ f.view.streaming=false;f.media.state='Connected';f.session.callback(5,f.frame);assert.equal(f.calls.includes('tracking'),false);
+ f.delegates.onStreamStarted();f.session.callback(6,f.frame);assert.deepEqual(f.calls.slice(-4),['tracking','media','left','right']);
+ const old=f.delegates,late=f.session.callback;old.onStreamStopped();await new Promise(resolve=>setImmediate(resolve));
+ await f.view.leave();late(7,f.frame);assert.equal(f.calls.filter(x=>x==='disconnect').length,1);
+ assert.equal(f.calls.filter(x=>Array.isArray(x)&&x[0]==='cancel').length,1);
+ await f.view.enter({});old.onStreamStarted();assert.equal(f.view.streaming,false);
+ await f.view.leave();assert.equal(f.calls.filter(x=>x==='end').length,2);
+});
+
+test('media_loss_diagnostics_distinguish_sdk_webgl_and_frame_before_cleanup',async()=>{
+ for(const trigger of ['sdk_stream_stopped','webgl_context_lost','frame']){
+  const f=fixture(),records=[];let finish;
+  f.view.onDiagnostic=record=>{records.push(record);if(record.event==='view_loss')assert.equal(f.calls.includes('disconnect'),false);};
+  f.session.end=()=>{f.calls.push('end');return new Promise(resolve=>{finish=resolve;});};
+  await f.view.enter({});f.delegates.onStreamStarted();f.media.state='Disconnected';
+  const error=Object.assign(new TypeError('SECRET'),{code:0,reasonCode:4294967295});
+  if(trigger==='sdk_stream_stopped')f.delegates.onStreamStopped(error);
+  if(trigger==='webgl_context_lost')f.canvas.dispatchEvent(new Event('webglcontextlost',{cancelable:true}));
+  if(trigger==='frame'){f.frame.getViewerPose=()=>{throw error;};f.session.callback(1,f.frame);}
+  assert.equal(records.length,2,'pending end must not delay first loss');
+  assert.deepEqual(records[1],{event:'view_loss',trigger,error_present:trigger!=='webgl_context_lost',
+   error_name:trigger==='webgl_context_lost'?null:'TypeError',code:trigger==='webgl_context_lost'?null:0,
+   reason_code:trigger==='webgl_context_lost'?null:4294967295,sdk_state:'Disconnected',stream_started:true,
+   session_created:true,cleanup:'pending',cleanup_error_name:null});
+  assert.equal(f.view.session,null);assert.equal(f.view.listeners.length,0);assert.equal(f.calls.filter(x=>x==='end').length,1);
+  finish();await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(records[2].event,'loss_cleanup');assert.equal(records[2].cleanup,'complete');assert.equal(records[2].cleanup_error_name,null);
+  assert.deepEqual(records[2],{...records[1],event:'loss_cleanup',cleanup:'complete'});
+  assert.equal(records.length,trigger==='frame'?4:3);
+ }
+ const f=fixture(),records=[];f.view.onDiagnostic=r=>records.push(r);await f.view.enter({});
+ f.session.end=async()=>{throw new TypeError('SECRET-cleanup');};f.delegates.onStreamStopped();
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(records[1].cleanup,'failed');assert.equal(records[1].cleanup_error_name,'TypeError');
+ assert.equal(records[0].error_present,false);assert.equal(records[0].error_name,null);
+});
+
+test('media_loss_numeric_codes_redact_payloads_and_throwing_getters',async()=>{
+ const keys=['event','trigger','error_present','error_name','code','reason_code','sdk_state','stream_started','session_created','cleanup','cleanup_error_name'].sort();
+ for(const value of [0,-2147483648,4294967295,-2147483649,4294967296,NaN,Infinity,1.5,'0',{},Symbol('SECRET')]){
+  const f=fixture(),records=[],error=Object.assign(new Error('SECRET'),{code:value,reasonCode:value,stack:'SECRET',cause:{secret:'SECRET'}});
+  f.view.onDiagnostic=record=>{records.push(record);throw new Error('SECRET-sink');};await f.view.enter({secret:'SECRET'});
+  f.delegates.onStreamStopped(error);await new Promise(resolve=>setImmediate(resolve));
+  const expected=Number.isSafeInteger(value)&&value>=-2147483648&&value<=4294967295?value:null;
+  assert.equal(records.length,2);assert.equal(records[0].code,expected);assert.equal(records[0].reason_code,expected);
+  for(const record of records){assert.deepEqual(Object.keys(record).sort(),keys);assert.ok(Object.isFrozen(record));
+   assert.ok(Buffer.byteLength('XRView failure '+JSON.stringify(record))<=512);assert.ok(!JSON.stringify(record).includes('SECRET'));}
+  assert.equal(records[1].cleanup,'complete');assert.equal(f.calls.filter(x=>x==='disconnect').length,1);
+ }
+ for(const error of [undefined,null,42,'SECRET',Symbol('SECRET'),Object.defineProperties({},
+  Object.fromEntries(['name','code','reasonCode'].map(key=>[key,{get(){throw Error('SECRET');}}])))]){
+  const f=fixture(),records=[];f.view.onDiagnostic=record=>records.push(record);await f.view.enter({});
+  Object.defineProperty(f.media,'state',{get(){throw Error('SECRET');}});f.delegates.onStreamStopped(error);
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(records[0].sdk_state,'UNKNOWN');assert.equal(records[0].code,null);assert.equal(records[0].reason_code,null);
+  assert.equal(records[0].error_present,error!==undefined&&error!==null);
+  assert.equal(records[0].error_name,error===undefined||error===null?null:'OTHER');assert.ok(!JSON.stringify(records).includes('SECRET'));
+ }
+});
+
+test('media_loss_diagnostics_deduplicate_reentrant_stale_and_manual_cleanup',async()=>{
+ const f=fixture(),records=[];let finish;f.view.onDiagnostic=r=>records.push(r);
+ await f.view.enter({});const old=f.delegates,late=f.session.callback;
+ f.session.end=()=>{f.calls.push('end');return new Promise(resolve=>{finish=resolve;});};
+ f.view.onLost=()=>{f.calls.push('lost');old.onStreamStopped(new Error('later'));f.canvas.dispatchEvent(new Event('webglcontextlost',{cancelable:true}));};
+ f.media.disconnect=()=>{f.calls.push('disconnect');old.onStreamStopped();};
+ const error=Object.defineProperty(new Error('SECRET'),'code',{get(){old.onStreamStopped();return 0;}});
+ old.onStreamStopped(error);old.onStreamStopped();late(1,f.frame);
+ assert.equal(records.length,1);assert.equal(records[0].trigger,'sdk_stream_stopped');assert.equal(records[0].code,0);
+ assert.equal(f.calls.filter(x=>x==='lost').length,1);assert.equal(f.calls.filter(x=>x==='disconnect').length,1);assert.equal(f.calls.filter(x=>x==='end').length,1);
+ f.session.end=async()=>{f.calls.push('end');};await f.view.enter({});
+ old.onStreamStarted();old.onStreamStopped();late(2,f.frame);finish();await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(records.length,1,'superseded cleanup cannot publish into a newer attempt');assert.equal(f.view.streaming,false);
+ f.delegates.onStreamStarted();assert.equal(records.length,2);assert.equal(records[1].event,'stream_started');
+ await f.view.leave();await f.view.leave();assert.equal(records.length,2,'manual cleanup is not a loss');
+ assert.equal(f.calls.filter(x=>x==='end').length,2);assert.equal(f.calls.filter(x=>x==='disconnect').length,2);assert.equal(f.view.listeners.length,0);
+ const g=fixture(),ordinary=[];g.view.onDiagnostic=r=>ordinary.push(r);await g.view.enter({});
+ g.session.dispatchEvent(new Event('end'));assert.deepEqual(ordinary,[]);assert.equal(g.view.session,null);
+});
+
+test('media_stream_start_receipt_is_once_per_generation_and_not_media_success',async()=>{
+ const f=fixture(),records=[];f.view.onDiagnostic=r=>records.push(r);f.media.state='Connecting';await f.view.enter({});
+ f.delegates.onStreamStarted();f.delegates.onStreamStarted();f.session.callback(1,f.frame);
+ assert.equal(records.length,1);assert.deepEqual(records[0],{event:'stream_started',trigger:null,error_present:false,error_name:null,
+  code:null,reason_code:null,sdk_state:'Connecting',stream_started:true,session_created:true,cleanup:'not_applicable',cleanup_error_name:null});
+ assert.equal(f.calls.includes('tracking'),false);assert.equal(f.calls.includes('media'),false);assert.ok(f.calls.includes('left'));
+ f.media.state='Connected';f.session.callback(2,f.frame);assert.ok(f.calls.includes('tracking'));
+ const old=f.delegates;old.onStreamStopped();await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(records.length,3);assert.equal(records[1].stream_started,true);
+ await f.view.enter({});old.onStreamStarted();assert.equal(records.length,3);assert.equal(f.view.streaming,false);
+ f.delegates.onStreamStopped();await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(records.length,5);assert.equal(records[3].stream_started,false);
+});

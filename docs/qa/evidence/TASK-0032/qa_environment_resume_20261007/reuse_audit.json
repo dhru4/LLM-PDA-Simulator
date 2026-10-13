@@ -1,0 +1,171 @@
+{
+  "purpose": "READ_ONLY_PLANNING_NOT_QA_ADMISSION_OR_VERDICT",
+  "candidate_count": 51,
+  "source_mismatches": [],
+  "checkpoint_sha256": "4dbb18bfca269feac020195edb09e37bb963f4ca4203a01e3860c7f327f52ae3",
+  "anchor_canonical_sha256": "5ba451b66c3a12edc94310dfafd8e1762fdef9147c81763c88b83a66d52c783a",
+  "prior_evidence": {
+    "0": {
+      "sealed_count": 22,
+      "failures": [],
+      "seal_sha256": "93bc9332fdfb19c6de1dea19d045317559375039a5d074ae2abeb7896481e33b"
+    },
+    "1": {
+      "sealed_count": 63,
+      "failures": [],
+      "seal_sha256": "175aacea413e87c5ac59b56312d66edda66daff133b8126959c240cbd7c3fd0e"
+    },
+    "2": {
+      "sealed_count": 131,
+      "failures": [],
+      "seal_sha256": "2c5a36b4670cff34711811b565f9cdb50a809f46671374fc7d94240b0e1d7bba"
+    }
+  },
+  "checks": [
+    {
+      "check_id": "T32-project",
+      "original_status": "PASS_CURRENT",
+      "planning_decision": "REUSE_ELIGIBLE_PENDING_ADMISSION",
+      "fingerprint_comparison": {
+        "result": "REUSE",
+        "reference": "93b2180367dca6de048656509ac0493595f298db2a9b3bcc68b703c4aab0f999",
+        "current": "93b2180367dca6de048656509ac0493595f298db2a9b3bcc68b703c4aab0f999"
+      },
+      "repository_file_changes": [],
+      "external_dependency_changes": [],
+      "reason": "Exact repository-harness file/metadata equality and independent binary byte comparison; final admission/dependency review still required after setup. No test rerun now."
+    },
+    {
+      "check_id": "T32-usd",
+      "original_status": "PASS_CURRENT",
+      "planning_decision": "REUSE_ELIGIBLE_PENDING_ADMISSION",
+      "fingerprint_comparison": {
+        "result": "REUSE",
+        "reference": "93b2180367dca6de048656509ac0493595f298db2a9b3bcc68b703c4aab0f999",
+        "current": "93b2180367dca6de048656509ac0493595f298db2a9b3bcc68b703c4aab0f999"
+      },
+      "repository_file_changes": [],
+      "external_dependency_changes": [],
+      "reason": "Exact repository-harness file/metadata equality and independent binary byte comparison; final admission/dependency review still required after setup. No test rerun now."
+    },
+    {
+      "check_id": "T32-unittest",
+      "original_status": "PASS_CURRENT",
+      "planning_decision": "REUSE_ELIGIBLE_PENDING_ADMISSION",
+      "fingerprint_comparison": {
+        "result": "REUSE",
+        "reference": "93b2180367dca6de048656509ac0493595f298db2a9b3bcc68b703c4aab0f999",
+        "current": "93b2180367dca6de048656509ac0493595f298db2a9b3bcc68b703c4aab0f999"
+      },
+      "repository_file_changes": [],
+      "external_dependency_changes": [],
+      "reason": "Exact repository-harness file/metadata equality and independent binary byte comparison; final admission/dependency review still required after setup. No test rerun now."
+    },
+    {
+      "check_id": "T32-build",
+      "original_status": "PASS_CURRENT",
+      "planning_decision": "REUSE_ELIGIBLE_PENDING_ADMISSION",
+      "fingerprint_comparison": {
+        "result": "REUSE",
+        "reference": "93b2180367dca6de048656509ac0493595f298db2a9b3bcc68b703c4aab0f999",
+        "current": "93b2180367dca6de048656509ac0493595f298db2a9b3bcc68b703c4aab0f999"
+      },
+      "repository_file_changes": [],
+      "external_dependency_changes": [],
+      "reason": "Exact repository-harness file/metadata equality and independent binary byte comparison; final admission/dependency review still required after setup. No test rerun now."
+    },
+    {
+      "check_id": "T32-javascript",
+      "original_status": "PASS_REUSED",
+      "planning_decision": "REUSE_ELIGIBLE_PENDING_ADMISSION",
+      "fingerprint_comparison": {
+        "result": "REUSE",
+        "reference": "e24bf6d27ab6da0e49bdb2c782a8ebc2898b8ee240ce30f73f59be417280383f",
+        "current": "e24bf6d27ab6da0e49bdb2c782a8ebc2898b8ee240ce30f73f59be417280383f"
+      },
+      "repository_file_changes": [],
+      "external_dependency_changes": [],
+      "reason": "Exact repository-harness file/metadata equality and independent binary byte comparison; final admission/dependency review still required after setup. No test rerun now."
+    },
+    {
+      "check_id": "T32-native_smoke",
+      "original_status": "PASS_CURRENT",
+      "planning_decision": "HOLD_NATIVE_REUSE",
+      "fingerprint_comparison": {
+        "result": "REUSE",
+        "reference": "a40ca7ae384329660bc68b4c3a36a30643ed23af7a9174044edf6ec721da4e79",
+        "current": "a40ca7ae384329660bc68b4c3a36a30643ed23af7a9174044edf6ec721da4e79"
+      },
+      "repository_file_changes": [],
+      "external_dependency_changes": [
+        {
+          "reference": "runtime_before",
+          "path": "D:\\ov\\kit-app-template-llmpda-1103\\_profiles\\task3-1103\\data\\Kit\\llmpda.sim.xr\\0.1\\user.config.json",
+          "then_sha256": "69fb67e5e4e0dd40e00d144d37c6792937c835944f359e1ada9144c56e89e332",
+          "current_sha256": "e2f69b58ea11f41c2aea9848664ed00d89a21cd85f9174a46c7fedbda6979a73"
+        },
+        {
+          "reference": "runtime_after",
+          "path": "D:\\ov\\kit-app-template-llmpda-1103\\_profiles\\task3-1103\\data\\Kit\\llmpda.sim.xr\\0.1\\user.config.json",
+          "then_sha256": "d6524e73cbf636a11c1840db6e68a4deb86960a226fcee04cfebba34ea50297f",
+          "current_sha256": "e2f69b58ea11f41c2aea9848664ed00d89a21cd85f9174a46c7fedbda6979a73"
+        }
+      ],
+      "reason": "Passed observations retained; native reuse not admitted because raw profile drift has no approved Task32 exclusion and the ws adapter lacks before-launch byte provenance. Changed trusted endpoint/private launch recipe will also require fresh integration evidence."
+    },
+    {
+      "check_id": "T32-native_feature_regression",
+      "original_status": "NOT_EXECUTED",
+      "planning_decision": "REQUIRED_PENDING",
+      "reason": "Required coverage remains incomplete after Tier3 trusted-browser deployment prerequisite failure; no later-tier execution"
+    },
+    {
+      "check_id": "T32-browser_xr_media",
+      "original_status": "NOT_EXECUTED",
+      "planning_decision": "REQUIRED_PENDING",
+      "reason": "Required coverage remains incomplete after Tier3 trusted-browser deployment prerequisite failure; no later-tier execution"
+    },
+    {
+      "check_id": "T32-edge_security",
+      "original_status": "NOT_EXECUTED",
+      "planning_decision": "REQUIRED_PENDING",
+      "reason": "Required coverage remains incomplete after Tier3 trusted-browser deployment prerequisite failure; no later-tier execution"
+    },
+    {
+      "check_id": "T32-final_confidence_gate",
+      "original_status": "NOT_EXECUTED",
+      "planning_decision": "REQUIRED_PENDING",
+      "reason": "Required coverage remains incomplete after Tier3 trusted-browser deployment prerequisite failure; no later-tier execution"
+    },
+    {
+      "check_id": "T32-native_feature_baseline",
+      "original_status": "PASS_CURRENT",
+      "planning_decision": "HOLD_NATIVE_REUSE",
+      "fingerprint_comparison": {
+        "result": "REUSE",
+        "reference": "b654ae3c2c1e4052f995f494d5e458f3961e26544fb05cf282b973408c2978a6",
+        "current": "b654ae3c2c1e4052f995f494d5e458f3961e26544fb05cf282b973408c2978a6"
+      },
+      "repository_file_changes": [],
+      "external_dependency_changes": [
+        {
+          "reference": "runtime_before",
+          "path": "D:\\ov\\kit-app-template-llmpda-1103\\_profiles\\task3-1103\\data\\Kit\\llmpda.sim.xr\\0.1\\user.config.json",
+          "then_sha256": "d6524e73cbf636a11c1840db6e68a4deb86960a226fcee04cfebba34ea50297f",
+          "current_sha256": "e2f69b58ea11f41c2aea9848664ed00d89a21cd85f9174a46c7fedbda6979a73"
+        }
+      ],
+      "reason": "Passed observations retained; native reuse not admitted because raw profile drift has no approved Task32 exclusion and the ws adapter lacks before-launch byte provenance. Changed trusted endpoint/private launch recipe will also require fresh integration evidence."
+    },
+    {
+      "check_id": "T32-browser_trust_prerequisite",
+      "original_status": "FAIL",
+      "planning_decision": "REQUIRED_PENDING",
+      "reason": "No deployment hostname or certificate/key paths supplied. Root confirmed owner answer still pending after native smoke. Planning inventory did not establish trusted deployment; zero scoped certificate matches is not proof no certificate exists elsewhere."
+    }
+  ],
+  "runtime_launched": false,
+  "tests_run": false,
+  "profile_exclusions": [],
+  "old_files_modified": false
+}

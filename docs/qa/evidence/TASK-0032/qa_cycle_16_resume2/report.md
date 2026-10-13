@@ -1,0 +1,9 @@
+# Scoped QA-unblock16 resume2 — FAIL
+
+The package helper durably recorded 71 passing checks, then failed while replacing its JSON receipt on Windows. The same writer failed while recording the exception, so bootstrap did not reach public post_quit. `console.log` records PermissionError / WinError5 at preflight.py atomic Path.replace, Checks.save/check and failure; this is a QA evidence-I/O failure, not a demonstrated simulator defect. Remaining package checks were not durably established. Native observer, enrollment, selection and warning trial were NOT_EXECUTED.
+
+The exact underlying access/sharing operand remains UNKNOWN. Concurrent receipt reading is plausible but not proved. Proposed minimal correction: bounded retry for transient Windows replace denial, receipt reading that permits delete-sharing or avoids write contention, and public shutdown in an independent finally path even if diagnostic persistence fails. Preserve all strict package IDs, paths,42 hashes, peer/Kit checks and settings obligations. No retry occurred here and no production code changed.
+
+After bounded failure observation, Kit27048 was forcibly terminated only after PID, creation time1791575302710, executable and parent24132 matched the owned launch receipt. Natural native shutdown did not pass. HTTPS finally returned; both owned processes and the three test listeners are absent. Exactmatching ephemeral configs/proof were removed; persistent TLS certificate/key/CA/trust remained. No owner process was killed.
+
+The current declared raw profile4980ddd0… and all raw after facts are retained, with no exclusions or native reuse. Source54 and every prior sealed artifact passed final checks. Eight eligible offline phases and ten helper unit tests remain valid prior observations; this scoped FAIL does not replace their results or imply overall Task7 approval. Regular cycle15 remains unchanged under the owner’s QA-unblock exception.

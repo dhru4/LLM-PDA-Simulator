@@ -61,7 +61,10 @@ def validate_upgrade(request, authority, origins, version=1):
         values = request.headers.get_all(name)
         if len(values) != 1 or values[0] not in allowed:
             raise ProtocolError("unauthorized")
-    if request.headers.get_all("Sec-WebSocket-Extensions"):
+    # The browser offers this by default. V4 may decline this exact offer;
+    # server_protocol always uses extensions=[], never enabling compression.
+    offered = request.headers.get_all("Sec-WebSocket-Extensions")
+    if offered and not (version == 4 and offered == ["permessage-deflate; client_max_window_bits"]):
         raise ProtocolError()
 
 
@@ -198,11 +201,11 @@ class WssServer:
                             return
                 try:
                     chunk = sock.recv(2048)
-                    received_ns = (str(time.monotonic_ns()),str(time.time_ns())) if self.protocol_version == 3 else None
+                    received_ns = (str(time.monotonic_ns()),str(time.time_ns())) if self.protocol_version in (3,4) else None
                     # Sample the final chunk before parsing/session/queue work.
                     # Complete text frames in this chunk share this receive sample.
                     receive_clock = None
-                    if self.protocol_version == 3:
+                    if self.protocol_version in (3,4):
                         from .lifecycle import ReceiveClock
                         receive_clock = ReceiveClock(*received_ns)
                 except socket.timeout:

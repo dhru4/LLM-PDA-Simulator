@@ -1,0 +1,31 @@
+{
+  "observed": "XR view lost. Demo may still be running. after one Enter XR",
+  "public_console_info_warn_error": [],
+  "xrview_diagnostic": [],
+  "cause": "UNKNOWN",
+  "source_observations": [
+    {
+      "file": "clients/xr_participant/app.js",
+      "line": 118,
+      "fact": "XRView onLost callback assigns COPY.stream_lost and paints feedback"
+    },
+    {
+      "file": "clients/xr_participant/media.js",
+      "fact": "lost() may be invoked by WebGL context loss, onStreamStopped callback or a frame exception; it calls onLost then leave. Frame exceptions attempt finite frame diagnostic; stream-stop/context-loss paths need not emit that diagnostic."
+    }
+  ],
+  "inference_limit": "Empty captured logs do not identify which loss path ran, prove signaling connection/close, or establish a vendor/runtime incompatibility. No hidden object/JS inspection or new request used.",
+  "source_hashes": {
+    "clients/xr_participant/app.js": "2d2e13629d3e93153f4722f49369e9d61b9097363a1e2de7157c4bb9e499c008",
+    "clients/xr_participant/media.js": "76173fc2a149747d92a3f3a0830e0f67cd77ada6b567c0ccaabda31175ec34e7"
+  },
+  "actual_response_csp": {
+    "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self' wss://localhost:19443 data:; media-src 'self' blob:; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+    "Permissions-Policy": "xr-spatial-tracking=(self)",
+    "X-Content-Type-Options": "nosniff",
+    "Cache-Control": "no-store",
+    "Referrer-Policy": "no-referrer"
+  },
+  "previous_avif_fetch_error_recurred_in_captured_logs": false,
+  "previous_csp_fix_is_not_media_pass": true
+}

@@ -1,0 +1,108 @@
+{
+  "schema": "task32_root_deleted_program_reentry_resume1_admission",
+  "runtime_authorized": true,
+  "date": "2026-10-11",
+  "helper_freeze_sha256": "dacc4fc2712d2cc89633c2147d1faced69407276eaa42df8e7eabf7fec6dc7c1",
+  "recipe_sha256": "7e09aaa1c45a8d76358ed9a697cf10ec09abb21a0738f85b0b43314c410fbfd4",
+  "profile_facts": {
+    "raw_sha256": "8d342ff45abd28e418315706a67978abcfadd8689707a21255560f74955aa5f9",
+    "settings": {
+      "/app/hydra/renderSettings/saveUsdAttributes": {
+        "present": false,
+        "value": null,
+        "valid_type": true,
+        "required": false,
+        "source": "launch_xr_interface CLI and pinned XR app"
+      },
+      "/xr/persistence/enabled": {
+        "present": false,
+        "value": null,
+        "valid_type": true,
+        "required": false,
+        "source": "launch_xr_interface CLI"
+      },
+      "/xr/system/openxr/runtime": {
+        "present": false,
+        "value": null,
+        "valid_type": true,
+        "required": null,
+        "source": "existing MediaOwner sets cloudxr-webrtc after scene admission; observer verifies"
+      }
+    },
+    "historical_drift": "UNKNOWN",
+    "native_reuse_valid": false
+  },
+  "source_checkpoint_sha256": "a0417150e0983d2f30ee21818a2bedec20ea23b06d2025a456045bf99f15b10e",
+  "pre_qa_ready_sha256": "aca5717cb613cd867038531d9cb2bda4672d36fe9e4984f886aaf30717462569",
+  "original_anchor_canonical_sha256": "5ba451b66c3a12edc94310dfafd8e1762fdef9147c81763c88b83a66d52c783a",
+  "warning_anchor_canonical_sha256": "62563f71765e1433688ecac19ad1194f1518b3636ceafe7be2ea860514f9ae18",
+  "bounds": {
+    "grant_s": 900,
+    "parent_s": 840,
+    "native_s": 780,
+    "trial_wall_s": 120,
+    "trial_sim_s": 20,
+    "trial_updates": 3000,
+    "max_trials": 2,
+    "sample_count": 4096,
+    "sample_interval_s": 0.25,
+    "render_barrier_s": 30,
+    "snapshots": 10
+  },
+  "diagnostic_bounds": {
+    "connects": 3,
+    "xr_entry_attempts": 3,
+    "local_exit": 2,
+    "console_calls": 12,
+    "records_per_prefix_call": 64,
+    "safe_line_bytes": 512
+  },
+  "pins": {
+    "freeze.json": "893fa7357d16dfe090bec185880bfa0a2a734f20972a339a74394e6f009b23e3",
+    "recipe.json": "1443e04649d331b8d03e71fb3864c2e83e9e63ca2a535ebf980e09274dede4ff",
+    "phase_checkpoint_offline.json": "7c9a4741bd5ef8547f132ce03f6b97025881cd22010594cea9ce427a7bf605ab",
+    "report.md": "bd0b700aa03e6270640791a65cba6b3682efd7d275495fe86e48cafbdce8be6d",
+    "repair_impact.json": "89b7b22f2a242822d325e6f3012f9aae93b014e2f5c7227e1adf423c8a9e458f",
+    "reuse_decision.json": "85bed872741dd021c02fa792b00c84c13dd67c8703a76e39bf7744f1a79ab823"
+  },
+  "output": "docs/qa/evidence/TASK-0032/qa_cycle_18_deleted_program_reentry_v1_resume1",
+  "verified": {
+    "helpers": 42,
+    "source": 54,
+    "unchanged": 51,
+    "static": 93,
+    "package": 42,
+    "historical_sealed_entries": 4139,
+    "impact": "DETERMINATE",
+    "offline_fresh": "63JS/24composition/517Python/console9/runningExit4",
+    "unaffected_scoped_reuse": 4,
+    "original_helpers": 42,
+    "resume_helpers": 25,
+    "namespace_only_changes": [
+      "browser_steps.md",
+      "console_capture.mjs",
+      "running_exit.mjs",
+      "test_console_capture.mjs",
+      "test_running_exit.mjs"
+    ],
+    "offline_rows_exact_reused": 9
+  },
+  "rules": "ONE shared session, existing exact combinedv3 owner order: gen1 BOTH decoded, approvedselect/PREPARE, first unchangedno_warning trial runningEXIT/Confirm with exactlyone durable ABORT and freshnonrunning beforedisposal; gen2 explicitABORTED reconnect/noautoSTART and actualgeneration-specificConnected/stream_started/BOTHdecoded. Only ifrestored unlock second unchangedno_warning trial to naturalCOMPLETE, completedlocalEXIT, gen3 exactCOMPLETE reconnect/BOTHdecoded. Then invariant comparison and finalfrozenstoppedpublicprofileloss. Max2trials/3Connect/3Enter/2EXIT, no automaticretry. Freshmanualenrollment afteractualnative79/service17/package/TLS readiness and acceptedinstalledinventory beforefinitecredentials. Only fixedfiniteconsole5fieldlegacy plus separatefactoryenum, qualifybeforeConnect. No screenshotcomparison, passedMeta/warning/audio/quality/desktop/securitytrial replay, hiddenJS/private/vendorpatch/errorclearing/canvasreset orproductionchanges. Persistentknownfailure ornewindependenterror/crash stops/seals/proposedplan; nocrashinvestigation. Strictownedcleanup/identityguards unchanged. No extra lease/launch. FinalTask7PASS requires actualremainingfacts and independently reconciledfrozensecurity/confidence union, notfirstgenerationorunitresults. No Git fromthisadmission.",
+  "counter": {
+    "regular_production_repairs": 17,
+    "increment": 0
+  },
+  "full_task_pass": false,
+  "git_actions_authorized": false,
+  "resume_pins": {
+    "freeze.json": "dacc4fc2712d2cc89633c2147d1faced69407276eaa42df8e7eabf7fec6dc7c1",
+    "recipe.json": "7e09aaa1c45a8d76358ed9a697cf10ec09abb21a0738f85b0b43314c410fbfd4",
+    "phase_checkpoint_offline_resume.json": "9b767ffa1ef593a7a483e00cacfdc5d380a758d146ef10fdb4191ae0c7e1b1c8",
+    "verification.json": "9aac2991c32e026f385e78a806c2d69b73886bc521ac141b1aa10b9406011747",
+    "current_profile.json": "1f03974ffacfe6db62b823665abf339608556ee57954f8fc97a726bc0d632920"
+  },
+  "prior_run_seal_sha256": "c7a8835c123ed8d58fc85cf10daa738e2178af63762c0cf167a8124e70fb850c",
+  "owner_authorization": "start the qa again. i am back. i can do the enrollment now",
+  "source_changed": false,
+  "tests_replayed": false
+}

@@ -1,0 +1,136 @@
+--- reentry_v1/native_observer.py
++++ remaining_nonreconnect_v1/native_observer.py
+@@ -2,6 +2,7 @@
+ sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent))
+ from residual_observation import ResidualObservation as Observation
+ from publication import publish
++from loss_guard import action_allowed, stopped_empty, unchanged
+ import omni.kit.app,omni.usd,omni.timeline,omni.ui
+ ROOT=pathlib.Path('D:/ov/LLM-PDA-Simulator');OUT=pathlib.Path(os.environ['TASK32_QA_OUT']);APP=omni.kit.app.get_app();checks=[];samples=[];archives=[];trial_count=0
+ def write(n,x):publish(OUT/n,x)
+@@ -106,9 +107,19 @@
+             actionpath=OUT/f'action_{action_index}.json'
+             if actionpath.exists():
+                 action=json.loads(actionpath.read_text(encoding='utf-8'));name=action.get('action');label=action.get('label')
+-                check('action_schema',set(action)=={'action','label'} and name=='snapshot' and type(label) is str and label in ('connected','complete_exit','reconnected','final_connected') and label not in seen_actions)
++                check('action_schema',action_allowed(action,seen_actions))
+                 seen_actions.add(label)
+                 before=await boundary(label+'_before')
++                check('stopped_empty_'+label,stopped_empty(before),before)
++                if name=='media_loss':
++                    check('profile_active_before_loss',XRCore.get_singleton().is_xr_enabled() and XRCore.get_singleton().is_xr_display_enabled())
++                    XRCore.get_singleton().request_disable_profile()
++                    bound=time.monotonic()+30
++                    while XRCore.get_singleton().is_xr_enabled() and time.monotonic()<bound:await updates(1)
++                    check('requested_native_profile_inactive',not XRCore.get_singleton().is_xr_enabled())
++                    after=await boundary(label+'_after')
++                    check('profile_loss_no_world_mutation',unchanged(before,after),{'before':before,'after':after})
++                    check('profile_loss_no_audited_command',(OUT/('journal_'+label+'_before.ndjson')).read_bytes()==(OUT/('journal_'+label+'_after.ndjson')).read_bytes())
+                 write(f'action_{action_index}_result.json',{'passed':True,'action':name,'label':label,'utc':time.time()});action_index+=1
+             if time.monotonic()-last>=.25:
+                 sample_began=time.perf_counter();last=time.monotonic();s=service.trial_status();window=omni.ui.Workspace.get_window('LLM-PDA Participant Warning');visual=service.visual_presentation()
+@@ -118,7 +129,11 @@
+         if not (OUT/'stop.json').exists():raise AssertionError('bounded_browser_wait_expired')
+         final=(service.status().state.value,service.status().event_sequence,service.trial_status()['time_s'],service.trial_status()['events_fired'],service.trial_status()['logger']['active'])
+         check('zero_world_mutations',trial_count==0 and final==baseline,{'before':baseline,'after':final,'trials':trial_count})
+-        write('observer_stop.json',{'explicit_stop':True,'utc':time.time()})
++        if 'connected' in seen_actions and 'post_loss' in seen_actions:
++            start=json.loads((OUT/'boundary_connected_before.json').read_text());end=json.loads((OUT/'boundary_post_loss_before.json').read_text())
++            check('session_no_world_mutation',unchanged(start,end),{'before':start,'after':end})
++            check('session_no_audited_command',(OUT/'journal_connected_before.ndjson').read_bytes()==(OUT/'journal_post_loss_before.ndjson').read_bytes())
++        write('observer_stop.json',{'explicit_stop':True,'utc':time.time(),'actions':sorted(seen_actions),'loss_executed':'profile_loss' in seen_actions})
+     except Exception:
+         code=1;write('native_failure.json',{'traceback':traceback.format_exc()});print(traceback.format_exc())
+     finally:
+--- reentry_v1/console_capture.mjs
++++ remaining_nonreconnect_v1/console_capture.mjs
+@@ -21,7 +21,7 @@
+   let calls=0;
+   return async function collectDiagnostics(tab,out,label){
+     if(typeof tab?.dev?.logs!=='function')throw new Error('documented_console_API_unavailable');
+-    if(typeof out!=='string'||!out.endsWith('/qa_cycle_18_reentry_v1')||!/^[a-z0-9_]{1,48}$/.test(label))throw new Error('explicit_output_required');
++    if(typeof out!=='string'||!out.endsWith('/qa_cycle_18_remaining_nonreconnect_v1')||!/^[a-z0-9_]{1,48}$/.test(label))throw new Error('explicit_output_required');
+     if(calls>=12)throw new Error('console_call_bound');calls++;
+     const started=new Date().toISOString(),records=[];let rejected=0;
+     for(const filter of prefixes){
+--- reentry_v1/recipe.json
++++ remaining_nonreconnect_v1/recipe.json
+@@ -1,5 +1,5 @@
+ {
+-  "schema": "task32_reentry_v1",
++  "schema": "task32_remaining_nonreconnect_v1",
+   "status": "FROZEN_PENDING_ROOT_RUNTIME_ADMISSION",
+   "regular_production_count": 17,
+   "source_checkpoint_sha256": "a51163da293fae7847bfefaacd70412c87d21327eaab9e970eecdc031e407c80",
+@@ -95,7 +95,7 @@
+     "tests/test_xr_warning_view.py": "16f3eb2cd44edb11fb2b3b6815ecf3203e11e4ee461d57f9e179525ce6cbf7c8"
+   },
+   "profile_facts": {
+-    "raw_sha256": "d7e2cacd26c94bbbf46b9e8a126f382762030664b0dd2297e90d2632c67eb927",
++    "raw_sha256": "1dc5658208cfe5d425c2c56daad81e35117d5527b4e732a6bcea8b4f819e7f51",
+     "settings": {
+       "/app/hydra/renderSettings/saveUsdAttributes": {
+         "present": false,
+@@ -129,9 +129,10 @@
+     "observation.py",
+     "residual_observation.py",
+     "publication.py",
+-    "native_observer.py"
++    "native_observer.py",
++    "loss_guard.py"
+   ],
+-  "proposed_output": "docs/qa/evidence/TASK-0032/qa_cycle_18_reentry_v1",
++  "proposed_output": "docs/qa/evidence/TASK-0032/qa_cycle_18_remaining_nonreconnect_v1",
+   "manual_enrollment": "Root proof transfer/manual current Done only, once native79/native17/TLS ready. No secret automation.",
+   "bounds": {
+     "grant_s": 900,
+@@ -148,12 +149,14 @@
+   },
+   "script": "browser_steps.md",
+   "exact_input": "Existing scene and filtered no_warning catalog available but no selection or scientific commands; zero trials.",
+-  "loss_seams": {},
++  "loss_seams": {
++    "native_profile_loss": "One public XRCore.request_disable_profile() after actual decoded stopped EMPTY view; actual inactive/native state/journal and browser loss required, no recovery/re-entry"
++  },
+   "scope_rows": [
+-    "R18-focused-reentry-diagnostic"
++    "remaining stopped native-profile loss only"
+   ],
+   "obligation_source": "qa_scope_r1 actual readiness/confirm/cancel/EXIT/loss/reconnect/repeated cleanup, AC2/3/4. T32-063,074,075 source/runtime relationship plus exact frozen named JS cases, not planning-derived new obligations.",
+-  "helper_tests": "Focused cleanup fail-closed/independent-finalization and finite console sanitizer fixtures only; no production suites",
++  "helper_tests": "Only new action-sequence and stopped-state nonmutation predicates; existing cleanup and console sanitizer fixtures reused by unchanged code/explicit suffix-only delta",
+   "runtime_authorized": false,
+   "source_edits": false,
+   "security_proof": "Current exact offline T32-056/077\u2013082 and named security tests kept offline; actual browser manual enrollment/TLS/Connect/media and safe served headers observed live, no raw authentication capture. Final union reconciles provenance honestly.",
+@@ -167,14 +170,18 @@
+   ],
+   "overall_pass": false,
+   "phases": {
+-    "A": "Zero-trial EMPTY local EXIT and second entry only. Known failure -> seal cause evidence; successful EMPTY path does not repair/prove prior COMPLETE-specific issue. No acceptance continuation without Root decision."
++    "A": "One fresh EMPTY generation -> public native profile disable -> actual browser media/input loss -> owned cleanup. No trial, selection, Prepare, START, local EXIT, reconnect or recovery."
+   },
+   "diagnostic_bounds": {
+-    "connects": 2,
+-    "xr_entry_attempts": 2,
+-    "local_exit": 1,
++    "connects": 1,
++    "xr_entry_attempts": 1,
++    "profile_disable_requests": 1,
+     "console_calls": 12,
+     "records_per_prefix_call": 64,
+     "safe_line_bytes": 512
++  },
++  "deferred": {
++    "reentry": "SKIPPED_OWNER_DEFERRED; known failure preserved, not fixed",
++    "three_generations": "SKIPPED_OWNER_DEFERRED; no current PASS claim"
+   }
+ }
+--- reentry_v1/current_profile.json
++++ remaining_nonreconnect_v1/current_profile.json
+@@ -1,5 +1,5 @@
+ {
+-  "raw_sha256": "d7e2cacd26c94bbbf46b9e8a126f382762030664b0dd2297e90d2632c67eb927",
++  "raw_sha256": "1dc5658208cfe5d425c2c56daad81e35117d5527b4e732a6bcea8b4f819e7f51",
+   "settings": {
+     "/app/hydra/renderSettings/saveUsdAttributes": {
+       "present": false,

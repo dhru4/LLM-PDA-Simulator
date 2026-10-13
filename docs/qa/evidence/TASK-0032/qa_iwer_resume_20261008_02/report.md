@@ -1,0 +1,25 @@
+# TASK-0032 IWER desktop QA — FAIL
+
+First failed Tier3: required native decoded stereo is absent. Classification recommendation **IMPLEMENTATION_ERROR** at the pinned SDK/server security-policy integration boundary. The SDK fetch failure is directly observed; CSP as its mechanism is a source-supported inference, not a captured browser violation. No further attempt, selection command or source repair occurred.
+
+## Observed result and boundary
+
+Owner manually enrolled in task tab882453092; redirect observed21:15:57.767UTC. QA navigated exact https://localhost:19444/participant/?dev=iwer before one Connect. Both approved catalog labels appeared. One Enter XR produced an IWER stereo session with two local panel views and “Using simulated input.” Both backgrounds remained black through21:18:35.783UTC: no native cockpit/highway imagery. This proves local simulated entry only, not decoded media, head/pinch interaction or Meta input.
+
+Public browser console at21:16:34.391UTC records TypeError: Failed to fetch at cloudxr.js:1:500479, through getPlatformDetails → startAsync → connect. No XRView failure record appeared. Exact pinned SDK SHA c8849de91ffa06abddc282f64d2b406f6e27b135ac567d473b6397d3634b1a7a places that call at a default-method GET of an embedded data:image/avif;base64 URL, before stream-client creation. URL1343characters, SHA138c89cb6435e50728ccbd677bdb726557ec883c69060120239fe7de5c0ceef1. No HTTP endpoint/status applies to that data URL; the browser exposes only the fetch error, no specific CSP/network reason. Server tools/serve_xr_participant.py:238 sends connect-src 'self' plus configured endpoint, without data:. This mismatch supports a local SDK/CSP integration defect; it does not establish CloudXR runtime-version incompatibility. No vendor patch, new diagnostic request, network-origin expansion or browser setting change.
+
+Native samples remain EMPTY/IDLE,time0,event0,XR/displayoff; journal contains its header only. No scenario selection, Prepare, START, RESET or ABORT executed. Explicit stop21:20:44.977UTC left370.2751395702362grant seconds, excluding absolute grant expiry. A single visible EXIT cleanup click produced no observed modal; no EXIT acceptance is claimed. Ordinary navigation to enrollment then disposed the local XR document through production pagehide. Owner tab remains open; no auth value, header or bootstrap secret read.
+
+## Validation and preservation
+
+Independent original read-only anchor canonical5ba451b66c3a12edc94310dfafd8e1762fdef9147c81763c88b83a66d52c783a,105 obligations and exact51-source repair05 checkpoint2e11b4133570e9c1d9fdfe665ef60e44bb5c0b43d626f3a993544ebe70df5ab1 verified. Five offline phases PASS_REUSED through exact repository harness dependencies from fresh QA5:484Python/39JS and all four release commands. No redundant tests. New native public readiness/cleanup15 assertions PASS_CURRENT; production Connect and narrowly scoped local IWER entry PASS_CURRENT. Raw runtime/profile before-after facts retained without exclusions or byte-equality claims across changed profiles.
+
+Source51, protected6777/preexisting1052/acceptedTask6raw1381/refs/index and all767 prior QA sealed files plus portable-probe12 remain unchanged. Original science/fixtures and all prior findings preserved. No source, vendor, policy or Git edits.
+
+## Cleanup and required gaps
+
+Kit3024 and parent14412 naturally exited0; parent HTTPS shutdown returned. All15 assertions passed, including sole editor-owned service, same-context viewport frame barrier, stopped timeline, unsaved stage close, writer/workers/subscription/claim release. Original scene hash22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266 retained; no Kit Error/assertion/traceback. Identity-aware cleanup found no owned helpers or listeners19443/19444/49100; no process killed. Exact matching ephemeral control/interface/proof removed and approved D proof absent. Persistent TLS CA/cert/key/trust and owner processes untouched.
+
+Strict first-failure prevents further testing. Actual decoded native stereo, simulated head-look/pinch selection and Prepare/START/completion/RESET/EXIT/ABORT/loss/reconnect, separate native Meta viewing, remaining native regression/compatibility/faults, Tier4 security/edges and final confidence are NOT_EXECUTED and block PASS. Browser score2/5 for the observed portion: enrollment, Connect and local panels work; required media fails. No physical headset, real eye/hand tracking or native media claim.
+
+Evidence: meta/browser/media_failure.json and media_failure.jpg; entry_initial and connected receipts/images; sdk_failure_source.json and csp_source_boundary.json; complete logs/samples/journal; cleanup/runtime/helper/input receipts; phase_checkpoint_final.json. This observed QA outcome remains cumulative6, conditional repair unused0/1 when failure occurred. Root separately dispatched the reserved Research repair as cumulative7 while QA sealed this outcome; that routing does not alter this FAIL or authorize further QA in this run.

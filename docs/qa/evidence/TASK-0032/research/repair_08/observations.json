@@ -1,0 +1,62 @@
+{
+  "utc": "2026-10-08T22:00:01.934673+00:00",
+  "disposition": "RECOMMEND_DESIGN_REVIEW for diagnostics only; actual cause UNKNOWN",
+  "source51_unchanged": true,
+  "checkpoint_sha256": "8426de8d5988adcf31762fede8557a77e95e1757fbd752c44e6ab67379a563f6",
+  "working_csp_retained": true,
+  "facts": [
+    "one actual IWER entry and view-loss feedback",
+    "no decodedscene or trialcommands",
+    "no finite diagnostics/publicconsole captured"
+  ],
+  "static_paths": [
+    "onStreamStopped argument currently discarded",
+    "webglcontextlost has no diagnostic",
+    "frame diagnostic deferred until leave settles"
+  ],
+  "sdk_public_callback_facts": [
+    "Connected before public onStreamStarted",
+    "startup failure resetError withError and sometimescode",
+    "streamstop resetDisconnected before optionalError/code/reasonCode",
+    "serverdetails may exposeonly rawmessage which remains redacted"
+  ],
+  "static_route_mismatch_established": false,
+  "static_route": "participant/media -> /participant/media/sign_in?peer_id=...&version=2; exact authenticated hostproxy -> fixed loopback /sign_in; actualhandshake not proven",
+  "public_sources": [
+    "https://docs.nvidia.com/cloudxr-sdk/apis/cloudxr-js/6.1.0/api/CloudXR/interfaces/SessionDelegates.html",
+    "https://docs.nvidia.com/cloudxr-sdk/apis/cloudxr-js/6.1.0/api/CloudXR/interfaces/StreamingError.html",
+    "https://docs.nvidia.com/cloudxr-sdk/apis/cloudxr-js/6.1.0/api/CloudXR/enumerations/SessionState.html",
+    "https://docs.nvidia.com/cloudxr-sdk/apis/cloudxr-js/6.1.0/api/CloudXR/interfaces/Session.html"
+  ],
+  "proposed_scope": [
+    "clients/xr_participant/media.js",
+    "clients/xr_participant/app.js",
+    "clients/xr_participant/tests/media.test.mjs",
+    "clients/xr_participant/tests/app.test.mjs",
+    "clients/xr_participant/tests/security.test.mjs"
+  ],
+  "new_diagnostic_rows_per_entry_max": 3,
+  "public_console_line_max_utf8_bytes": 512,
+  "console_prefix": "XRView failure ",
+  "legacy_schema_preserved": true,
+  "numeric_validation": "finite signed32..unsigned32 integerdomain, not semantic code mapping; invalidnull/no stringcoercion",
+  "development_gate": "exact enabled===true; soleexisting console sink",
+  "source_evidence_sha256": {
+    "clients/xr_participant/media.js": "76173fc2a149747d92a3f3a0830e0f67cd77ada6b567c0ccaabda31175ec34e7",
+    "clients/xr_participant/app.js": "2d2e13629d3e93153f4722f49369e9d61b9097363a1e2de7157c4bb9e499c008",
+    "clients/xr_participant/tests/media.test.mjs": "c2c6958175181857efad38c9daf8fdf9deff15ec48e8825724b5ae273896e71c",
+    "clients/xr_participant/tests/app.test.mjs": "177845d821a9f1a12b14177ae07ea765a164c1243a07b40bf55b83aee84f37dc",
+    "clients/xr_participant/tests/security.test.mjs": "ffbae29df53b46cf0de4fb9705a365f872420a7bb5d41d13506589a9fc9942f8",
+    "clients/xr_participant/vendor/cloudxr.js": "c8849de91ffa06abddc282f64d2b406f6e27b135ac567d473b6397d3634b1a7a",
+    "tools/serve_xr_participant.py": "c039c67f495feecdd6939b2718b2cbc8c0ecbd4b6359a09e89069cc49dbfae94",
+    "docs/qa/evidence/TASK-0032/qa_cycle_7/loss_boundary.json": "fcb6c698ed76e291140368fc4e83104f40e2cbeeddc0fc4bf06af515562f93d1",
+    "docs/qa/evidence/TASK-0032/qa_cycle_7/browser_run/browser/media_failure.json": "82ca1372940e70ad4364ef0f844296fe6a47351c116683b5473c4bf11d0d53c2",
+    "docs/qa/evidence/TASK-0032/qa_cycle_7/browser_run/browser/public_logs.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "docs/qa/evidence/TASK-0032/qa_cycle_7/browser_run/native_current.json": "5f2ebab2d489567ac75b9153dc1e8194f5a6fc19dd1e7f1beecf06a91eaf8986",
+    "docs/qa/evidence/TASK-0032/research/repair_08/sdk-loss-contract.json": "e64fa7b5164887f925e4773137ae529eac49982b14aef4857445deb304fc2106",
+    "docs/qa/evidence/TASK-0032/research/repair_08/sdk-public-delegate-route.json": "05f16bcc4d043dcea6c19efea77225cf643010a5838a17803293a8b5f8fb242b",
+    "docs/qa/evidence/TASK-0032/research/repair_08/sdk-signaling-resource-path.json": "898484bf412b5c20edb617e4b109178b6cdbff6ad19c85d20b693b607e7b04ce"
+  },
+  "research_production_edits_tests_browser_native_runs": false,
+  "counter": "same cumulative8/latest1of1; diagnostics are not free probe/nextfailuremayendHUMAN_REVIEW_REQUIRED"
+}

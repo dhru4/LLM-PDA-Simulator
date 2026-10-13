@@ -1,0 +1,108 @@
+--- prior/console_capture.mjs
++++ resume1/console_capture.mjs
+@@ -21,7 +21,7 @@
+   let calls=0;
+   return async function collectDiagnostics(tab,out,label){
+     if(typeof tab?.dev?.logs!=='function')throw new Error('documented_console_API_unavailable');
+-    if(typeof out!=='string'||!out.endsWith('/qa_cycle_18_post_abort_stable_exit_v1')||!/^[a-z0-9_]{1,48}$/.test(label))throw new Error('explicit_output_required');
++    if(typeof out!=='string'||!out.endsWith('/qa_cycle_18_post_abort_stable_exit_v1_resume1')||!/^[a-z0-9_]{1,48}$/.test(label))throw new Error('explicit_output_required');
+     if(calls>=12)throw new Error('console_call_bound');calls++;
+     const started=new Date().toISOString(),records=[];let rejected=0;
+     for(const filter of prefixes){
+--- prior/confirm_second.mjs
++++ resume1/confirm_second.mjs
+@@ -3,7 +3,7 @@
+ import {stableFocus} from './running_exit.mjs';
+ export function pose(state,yaw,pitch){return state.includes('"yaw":'+yaw+',')&&state.includes('"pitch":'+pitch+',');}
+ export async function confirmSecond(ax,tab,out,now=()=>performance.now()){
+- if(typeof out!=='string'||!out.endsWith('/qa_cycle_18_post_abort_stable_exit_v1'))throw new Error('explicit_output_required');
++ if(typeof out!=='string'||!out.endsWith('/qa_cycle_18_post_abort_stable_exit_v1_resume1'))throw new Error('explicit_output_required');
+  const started=now(),events=[];let error=null,submitted=false;
+  const record=state=>{events.push({utc:new Date().toISOString(),elapsed_ms:now()-started,state});};
+  try{
+--- prior/running_exit.mjs
++++ resume1/running_exit.mjs
+@@ -23,7 +23,7 @@
+ const attempted=new Set();
+ // One managed CUA call. Native file reads are bounded QA observation, not simulator control.
+ export async function runningExit(tab,out,expectedIdentity){
+- if(typeof out!=='string'||!out.endsWith('/qa_cycle_18_post_abort_stable_exit_v1'))throw new Error('explicit_output_required');
++ if(typeof out!=='string'||!out.endsWith('/qa_cycle_18_post_abort_stable_exit_v1_resume1'))throw new Error('explicit_output_required');
+  if(attempted.has(out))throw new Error('one_attempt_only');attempted.add(out);
+  let state=await tab.getAXState({emit:false,disableDiffing:true});
+  if(!state.includes('Start this demo?')||!focus(state,'confirm'))throw new Error('fresh_start_confirm_focus_required');
+--- prior/stable_exit_gate.mjs
++++ resume1/stable_exit_gate.mjs
+@@ -17,7 +17,7 @@
+  const file=await open(path,'r');try{const bytes=Buffer.alloc(65537);const {bytesRead}=await file.read(bytes,0,bytes.length,0);if(bytesRead>65536)throw new Error('sample_size_bound');return JSON.parse(bytes.subarray(0,bytesRead).toString('utf8'));}finally{await file.close();}
+ }
+ export async function waitPostTor({out,expected,read=boundedJson,now=()=>performance.now(),wall=()=>Date.now()/1000,pace=ms=>new Promise(resolve=>setTimeout(resolve,ms))}){
+- if(typeof out!=='string'||!out.endsWith('/qa_cycle_18_post_abort_stable_exit_v1'))throw new Error('explicit_output_required');
++ if(typeof out!=='string'||!out.endsWith('/qa_cycle_18_post_abort_stable_exit_v1_resume1'))throw new Error('explicit_output_required');
+  const owned=await read(join(out,'ownership.json')),ready=await read(join(out,'native_ready.json'));
+  if(!identityMatches(expected,owned,ready))throw new Error('owned_run_identity_mismatch');
+  const began=now(),samples=[];
+--- prior/test_stable_exit.mjs
++++ resume1/test_stable_exit.mjs
+@@ -5,14 +5,14 @@
+ const ready={pid:1,utc:98,ready:true,public_service_health:true};
+ const sample={utc:100,time_s:3.2,runtime_state:'running',trial_state:'MANUAL_DRIVING',logger_active:true,events_fired:['diagnostic_early_tor']};
+ test('post_tor_gate_accepts_fresh_manual_running_once',async()=>{
+- let t=0,reads=0;const receipt=await waitPostTor({out:'/test/qa_cycle_18_post_abort_stable_exit_v1',expected:identity,read:async p=>p.endsWith('ownership.json')?identity:p.endsWith('native_ready.json')?ready:(reads++,reads===1?{...sample,trial_state:'AUTOMATED_DRIVING'}:sample),now:()=>t,wall:()=>100.5,pace:async ms=>{assert.equal(ms,250);t+=ms;}});
++ let t=0,reads=0;const receipt=await waitPostTor({out:'/test/qa_cycle_18_post_abort_stable_exit_v1_resume1',expected:identity,read:async p=>p.endsWith('ownership.json')?identity:p.endsWith('native_ready.json')?ready:(reads++,reads===1?{...sample,trial_state:'AUTOMATED_DRIVING'}:sample),now:()=>t,wall:()=>100.5,pace:async ms=>{assert.equal(ms,250);t+=ms;}});
+  assert.equal(receipt.qualified,true);assert.equal(receipt.reads,2);assert.equal(receipt.samples[1].remaining_margin_s,7.3);
+ });
+ test('post_tor_gate_rejects_missing_event_stale_terminal_or_insufficient_margin',async()=>{
+  for(const patch of [{events_fired:[]},{trial_state:'AUTOMATED_DRIVING'},{trial_state:'COMPLETE'},{logger_active:false},{runtime_state:'aborted'},{time_s:NaN},{time_s:-1},{time_s:6},{utc:102},{utc:98}])assert.equal(qualify({...sample,...patch},100.5,98).qualified,false);
+  for(const wall of [NaN,Infinity,-1])assert.equal(qualify(sample,wall,98).qualified,false);
+  assert.equal(identityMatches(identity,{...identity,ProcessId:3},ready),false);assert.equal(identityMatches(identity,identity,{...ready,pid:3}),false);
+- let t=0,reads=0;const r=await waitPostTor({out:'/test/qa_cycle_18_post_abort_stable_exit_v1',expected:identity,read:async p=>p.endsWith('ownership.json')?identity:p.endsWith('native_ready.json')?ready:(reads++,{...sample,trial_state:'AUTOMATED_DRIVING'}),now:()=>t,wall:()=>100.5,pace:async ms=>{t+=ms;}});assert.equal(r.qualified,false);assert.equal(reads,24);assert.ok(t<=6000);
++ let t=0,reads=0;const r=await waitPostTor({out:'/test/qa_cycle_18_post_abort_stable_exit_v1_resume1',expected:identity,read:async p=>p.endsWith('ownership.json')?identity:p.endsWith('native_ready.json')?ready:(reads++,{...sample,trial_state:'AUTOMATED_DRIVING'}),now:()=>t,wall:()=>100.5,pace:async ms=>{t+=ms;}});assert.equal(r.qualified,false);assert.equal(reads,24);assert.ok(t<=6000);
+ });
+ test('post_tor_gate_never_retries_abort_or_unlocks_second_on_rejection',()=>{
+  const stopped={runtime_state:'aborted',timeline:false,logger_active:false};
+@@ -23,7 +23,7 @@
+  const d=await mkdtemp(join(tmpdir(),'qa-stable-size-'));try{const p=join(d,'sample.json');await writeFile(p,' '.repeat(65537));await assert.rejects(boundedJson(p),/sample_size_bound/);}finally{await rm(d,{recursive:true,force:true});}
+ });
+ async function driverFixture(late){
+- const d=await mkdtemp(join(tmpdir(),'qa-stable-driver-'));const out=join(d,'qa_cycle_18_post_abort_stable_exit_v1').replaceAll('\\','/');await mkdir(out);
++ const d=await mkdtemp(join(tmpdir(),'qa-stable-driver-'));const out=join(d,'qa_cycle_18_post_abort_stable_exit_v1_resume1').replaceAll('\\','/');await mkdir(out);
+  let phase='start',yaw=5,pitch=-5;const actions=[];const state=()=>`heading ${phase==='start'?'Start this demo?':phase==='running'?'Running':phase==='exit'?'Exit this demo?':'Demo stopped'}\n1 button Pinch press\n2 button Pinch release\n3 button Reset simulated pose\n4 button Look left\n5 button Look right\n6 button Look up\n7 button Look down\n{"yaw":${yaw},"pitch":${pitch},"focus":"${yaw===-5&&pitch===-25?'exit':'confirm'}"}`;
+  await writeFile(join(out,'ownership.json'),JSON.stringify(identity));await writeFile(join(out,'native_ready.json'),JSON.stringify({...ready,utc:Date.now()/1000-10}));
+  const tab={getAXState:async()=>{await new Promise(r=>setTimeout(r,90));return state();},click:async i=>{actions.push(i);if(i===3)yaw=pitch=0;if(i===4)yaw+=5;if(i===5)yaw-=5;if(i===6)pitch+=5;if(i===7)pitch-=5;if(i===2){if(phase==='start'){phase='running';await writeFile(join(out,'native_current.json'),JSON.stringify({...sample,utc:Date.now()/1000,time_s:late?6:3.2}));}else if(phase==='running')phase='exit';else if(phase==='exit')phase='stopped';}}};
+--- prior/recipe.json
++++ resume1/recipe.json
+@@ -1,5 +1,5 @@
+ {
+-  "schema": "task32_post_abort_stable_exit_v1",
++  "schema": "task32_post_abort_stable_exit_resume1_v1",
+   "status": "FROZEN_PENDING_ROOT_RUNTIME_ADMISSION",
+   "regular_production_count": 18,
+   "source_checkpoint_sha256": "2f2fc7f7c511a63feda1d0512849da39d1e387496ef23be646806c74de7b2d89",
+@@ -107,7 +107,7 @@
+     "docs/qa/evidence/TASK-0032/research/exit_stale_setup_review_20261011.md": "4761772971b758ce7ea1040a8c904d666fa6ebc87484175419d844d505f281c0"
+   },
+   "profile_facts": {
+-    "raw_sha256": "8946ee47d7f5758bc45a9d88009c0fe4af182a8a676c15fe6f29789bebe02aac",
++    "raw_sha256": "c35a03a0f54d18d0d3a7739e2c13c8da9cd6f5ca5e95266d958dea802c94475d",
+     "settings": {
+       "/app/hydra/renderSettings/saveUsdAttributes": {
+         "present": false,
+@@ -144,7 +144,7 @@
+     "native_observer.py",
+     "phase_guard.py"
+   ],
+-  "proposed_output": "docs/qa/evidence/TASK-0032/qa_cycle_18_post_abort_stable_exit_v1",
++  "proposed_output": "docs/qa/evidence/TASK-0032/qa_cycle_18_post_abort_stable_exit_v1_resume1",
+   "manual_enrollment": "Root proof transfer/manual current Done only, once native79/native17/TLS ready. No secret automation.",
+   "bounds": {
+     "grant_s": 900,
+@@ -166,7 +166,7 @@
+     "GEN2_CONFIRM_FOCUS"
+   ],
+   "obligation_source": "qa_scope_r1 actual readiness/confirm/cancel/EXIT/loss/reconnect/repeated cleanup, AC2/3/4. T32-063,074,075 source/runtime relationship plus exact frozen named JS cases, not planning-derived new obligations.",
+-  "helper_tests": "Fresh6 affected pure gate/driver fixtures only. Existing source/offline/phaseguard/console/secondConfirm and cleanup proofs eligible by exact applicable execution mapping; old whole runningExit4 is invalidated for this split driver.",
++  "helper_tests": "PASS_REUSED six stable-exit fixtures by exact inverse namespace equivalence; no test replay. All prior mapped offline evidence preserved.",
+   "runtime_authorized": false,
+   "source_edits": false,
+   "security_proof": "Current exact offline T32-056/077\u2013082 and named security tests kept offline; actual browser manual enrollment/TLS/Connect/media and safe served headers observed live, no raw authentication capture. Final union reconciles provenance honestly.",

@@ -1,0 +1,61 @@
+"""Explicit Task7 composition over the existing editor service and one update owner."""
+import importlib.util
+import os
+from pathlib import Path
+import omni.ext
+from .media import MediaOwner,MANIFEST
+
+_active=None
+
+
+def interface_config(path):
+    source=Path(__file__).resolve().parents[3]/'tools/serve_xr_participant.py'
+    spec=importlib.util.spec_from_file_location('llmpda_participant_local_config',source)
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+    return module.load_config(path)
+
+
+class ParticipantExtension(omni.ext.IExt):
+    def on_startup(self,ext_id):
+        global _active
+        self.gateway=self.media=None;self.failure_code=None
+        path=os.environ.get('LLMPDA_XR_INTERFACE_CONFIG')
+        if not path:return
+        if _active is not None or os.environ.get('LLMPDA_XR_GATEWAY_CONFIG') or os.environ.get('LLMPDA_XR_CONTROL_VERSION'):
+            self.failure_code='unavailable';return
+        try:
+            import carb.settings
+            import omni.kit.app
+            import omni.usd
+            from omni.kit.xr.core import XRCore,XRSettings
+            from omni.kit.xr.system.openxr import get_available_runtime_services
+            from llmpda_xr_gateway.extension import GatewayOwner
+            from llm_pda_simulator.extension import ensure_existing_study_service
+            from llm_pda_simulator.omniverse_world_adapter import load_scene_interface_manifest
+            config,control=interface_config(path)
+            if not any(service['type']=='cloudxr' for service in get_available_runtime_services()):raise ValueError('unavailable')
+            app=omni.kit.app.get_app()
+            self.media=MediaOwner(XRCore.get_singleton(),XRSettings.get_singleton(),carb.settings.get_settings(),app,
+                                  lambda:omni.usd.get_context().get_stage(),load_scene_interface_manifest(MANIFEST))
+            def subscribe(callback):
+                def update(event):
+                    self.media.update();callback(event)
+                return app.get_post_update_event_stream().create_subscription_to_pop(update,name='llmpda.xr.participant')
+            self.gateway=GatewayOwner(control,ensure_existing_study_service,subscribe)
+            _active=self;control.clear();config.clear()
+        except Exception:
+            self.failure_code='unavailable'
+            if self.media is not None:self.media.stop()
+    def on_shutdown(self):
+        global _active
+        try:
+            if self.gateway is not None:self.gateway.shutdown();self.gateway=None
+        except Exception:self.failure_code='unavailable'
+        if self.media is not None:
+            task=self.media.stop()
+            def finished(result):
+                global _active
+                if not result.cancelled() and result.result() and self.gateway is None and _active is self:_active=None
+                else:self.failure_code='unavailable'
+            task.add_done_callback(finished)
+        elif _active is self:_active=None

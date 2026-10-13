@@ -1,0 +1,207 @@
+{
+  "domain_paths": {
+    "authority": [
+      "docs/**",
+      "PROJECT_RULES.md",
+      "AGENTS.md"
+    ],
+    "task32_browser": [
+      "clients/**"
+    ],
+    "task32_native": [
+      "app_exts/**",
+      "extension/**",
+      "tools/**",
+      "tests/**",
+      "apps/**",
+      "scenes/**",
+      "conditions/**",
+      "scenarios/**"
+    ]
+  },
+  "protected_domains": [],
+  "scope_limit": "Task32 evidence-only map. Does not change global harness or authorize reuse without exact fingerprint/dependency and original full-regression checks.",
+  "check_dependencies": {
+    "T32-project": {
+      "domains": [
+        "authority",
+        "task32_native",
+        "task32_browser"
+      ],
+      "dependencies": [
+        "python",
+        "installed_websockets"
+      ]
+    },
+    "T32-usd": {
+      "domains": [
+        "authority",
+        "task32_native",
+        "task32_browser"
+      ],
+      "dependencies": [
+        "python",
+        "installed_websockets"
+      ]
+    },
+    "T32-unittest": {
+      "domains": [
+        "authority",
+        "task32_native",
+        "task32_browser"
+      ],
+      "dependencies": [
+        "python",
+        "installed_websockets"
+      ]
+    },
+    "T32-build": {
+      "domains": [
+        "authority",
+        "task32_native",
+        "task32_browser"
+      ],
+      "dependencies": [
+        "python",
+        "installed_websockets"
+      ]
+    },
+    "T32-javascript": {
+      "domains": [
+        "authority",
+        "task32_browser"
+      ],
+      "dependencies": [
+        "node"
+      ]
+    },
+    "T32-native_smoke": {
+      "domains": [
+        "authority",
+        "task32_native",
+        "task32_browser"
+      ],
+      "dependencies": [
+        "runtime_before",
+        "runtime_after",
+        "python_node_before",
+        "python_node_after",
+        "inputs",
+        "private_config_fingerprints",
+        "helper_freeze",
+        "launch",
+        "profile_exclusions",
+        "diagnostic_provenance",
+        "future_reuse_limit"
+      ]
+    },
+    "T32-native_feature_regression": {
+      "domains": [
+        "authority",
+        "task32_native",
+        "task32_browser"
+      ],
+      "dependencies": [
+        "python",
+        "node",
+        "installed_websockets",
+        "kit",
+        "viewport",
+        "cloudxr",
+        "profile",
+        "browser",
+        "credentials_recipe",
+        "fixtures",
+        "helpers"
+      ]
+    },
+    "T32-browser_xr_media": {
+      "domains": [
+        "authority",
+        "task32_native",
+        "task32_browser"
+      ],
+      "dependencies": [
+        "python",
+        "node",
+        "installed_websockets",
+        "kit",
+        "viewport",
+        "cloudxr",
+        "profile",
+        "browser",
+        "credentials_recipe",
+        "fixtures",
+        "helpers"
+      ]
+    },
+    "T32-edge_security": {
+      "domains": [
+        "authority",
+        "task32_native",
+        "task32_browser"
+      ],
+      "dependencies": [
+        "python",
+        "node",
+        "installed_websockets",
+        "kit",
+        "viewport",
+        "cloudxr",
+        "profile",
+        "browser",
+        "credentials_recipe",
+        "fixtures",
+        "helpers"
+      ]
+    },
+    "T32-final_confidence_gate": {
+      "domains": [
+        "authority",
+        "task32_native",
+        "task32_browser"
+      ],
+      "dependencies": [
+        "python",
+        "node",
+        "installed_websockets",
+        "kit",
+        "viewport",
+        "cloudxr",
+        "profile",
+        "browser",
+        "credentials_recipe",
+        "fixtures",
+        "helpers"
+      ]
+    },
+    "T32-native_feature_baseline": {
+      "domains": [
+        "authority",
+        "task32_native",
+        "task32_browser"
+      ],
+      "dependencies": [
+        "runtime_before",
+        "runtime_after",
+        "python_node_before",
+        "python_node_after",
+        "inputs",
+        "private_config_fingerprints",
+        "helper_freeze",
+        "launch",
+        "profile_exclusions",
+        "diagnostic_provenance",
+        "future_reuse_limit"
+      ]
+    },
+    "T32-browser_trust_prerequisite": {
+      "domains": [
+        "task32_browser"
+      ],
+      "dependencies": [
+        "operator approved trusted deployment"
+      ]
+    }
+  }
+}

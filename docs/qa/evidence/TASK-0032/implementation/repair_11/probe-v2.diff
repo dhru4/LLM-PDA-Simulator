@@ -1,0 +1,55 @@
+--- research/repair_11/settings-contract-probe.py
++++ implementation/repair_11/settings-contract-probe-v2.py
+@@ -60,28 +60,31 @@
+             owns=True;receipt['settings_prefix_owned']=True
+             if typed:settings.set_string_array(path,value)
+             else:settings.set(path,value)
+-            phase='read';observed=settings.get(path)
+-            item=settings.get_settings_dictionary(path)
+-            if item is None:raise ValueError('written_item_missing')
+-            item_type=dictionary.get_item_type(item)
+-            enums={getattr(carb.dictionary.ItemType,n):n for n in ('BOOL','INT','FLOAT','STRING','DICTIONARY','COUNT')}
+-            row={'case':label,'requested_type':kind(value),'observed_type':kind(observed),
+-                'requested_length':length(value),'observed_length':length(observed),'python_equal':observed==value,
+-                'item_type':enums.get(item_type,'OTHER'),'array_length':None,'child_count':None,
+-                'accessible_as_string_array':None,'json_shape':'unavailable'}
+-            if item_type==carb.dictionary.ItemType.DICTIONARY:
+-                row['array_length']=min(65,dictionary.get_array_length(item))
+-                row['child_count']=min(65,dictionary.get_item_child_count(item))
+-                row['accessible_as_string_array']=dictionary.is_accessible_as_array_of(carb.dictionary.ItemType.STRING,item)
+-            if serializer is not None and item_type==carb.dictionary.ItemType.DICTIONARY:
+-                phase='serialize';encoded=serializer.create_string_buffer_from_dictionary(item)
+-                if type(encoded) is not str or len(encoded.encode('utf-8'))>4096:raise ValueError('serializer_bound')
+-                decoded=json.loads(encoded);row['json_shape']=shape(decoded)
+-                # No serialized values, strings, names or buffers leave this scope.
+-                del decoded,encoded
+-            elif item_type!=carb.dictionary.ItemType.DICTIONARY:
+-                row['json_shape']='not_applicable'
+             item=None
++            try:
++                phase='read';observed=settings.get(path)
++                item=settings.get_settings_dictionary(path)
++                if item is None:raise ValueError('written_item_missing')
++                item_type=dictionary.get_item_type(item)
++                enums={getattr(carb.dictionary.ItemType,n):n for n in ('BOOL','INT','FLOAT','STRING','DICTIONARY','COUNT')}
++                row={'case':label,'requested_type':kind(value),'observed_type':kind(observed),
++                    'requested_length':length(value),'observed_length':length(observed),'python_equal':observed==value,
++                    'item_type':enums.get(item_type,'OTHER'),'array_length':None,'child_count':None,
++                    'accessible_as_string_array':None,'json_shape':'unavailable'}
++                if item_type==carb.dictionary.ItemType.DICTIONARY:
++                    row['array_length']=min(65,dictionary.get_array_length(item))
++                    row['child_count']=min(65,dictionary.get_item_child_count(item))
++                    row['accessible_as_string_array']=dictionary.is_accessible_as_array_of(carb.dictionary.ItemType.STRING,item)
++                if serializer is not None and item_type==carb.dictionary.ItemType.DICTIONARY:
++                    phase='serialize';encoded=serializer.create_string_buffer_from_dictionary(item)
++                    if type(encoded) is not str or len(encoded.encode('utf-8'))>4096:raise ValueError('serializer_bound')
++                    decoded=json.loads(encoded);row['json_shape']=shape(decoded)
++                    # No serialized values, strings, names or buffers leave this scope.
++                    del decoded,encoded
++                elif item_type!=carb.dictionary.ItemType.DICTIONARY:
++                    row['json_shape']='not_applicable'
++            finally:
++                item=None
+             receipt['rows'].append(row)
+         phase='postconditions'
+         if XRCore.get_singleton().is_xr_enabled():raise ValueError('xr_became_active')

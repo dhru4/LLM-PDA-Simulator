@@ -1,0 +1,498 @@
+[
+  {
+    "name": "desktop_no_llmpda.xr.participant",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672870.351637
+  },
+  {
+    "name": "desktop_no_llmpda.xr.meta_simulator",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672870.355639
+  },
+  {
+    "name": "desktop_no_llmpda.xr.streaming",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672870.358139
+  },
+  {
+    "name": "desktop_app",
+    "passed": true,
+    "observed": "llmpda.sim",
+    "utc": 1791672870.3606389
+  },
+  {
+    "name": "scene_open",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672871.0552447
+  },
+  {
+    "name": "open_context",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672871.0592484
+  },
+  {
+    "name": "open_same_stage",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672880.2124748
+  },
+  {
+    "name": "v4_same_editor_service",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672880.3135703
+  },
+  {
+    "name": "initial_EMPTY",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672880.9557047
+  },
+  {
+    "name": "unknown_selection_no_mutation",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672881.5124595
+  },
+  {
+    "name": "invalid_bundle_no_execution",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672882.0707362
+  },
+  {
+    "name": "selected_armed",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672882.6345
+  },
+  {
+    "name": "same_selection_reprepared",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672883.193686
+  },
+  {
+    "name": "unprepared_START_no_execution",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672883.760878
+  },
+  {
+    "name": "prepared_no_warning",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672884.580628
+  },
+  {
+    "name": "desktop_public_run",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672885.1714492
+  },
+  {
+    "name": "running_select_rejected_no_transition",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672886.032184
+  },
+  {
+    "name": "trial_bounds_before_reset",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672886.1168337
+  },
+  {
+    "name": "desktop_reset_returns",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672886.2204607
+  },
+  {
+    "name": "reset_exact_three_updates",
+    "passed": true,
+    "observed": {
+      "facts": {
+        "event_sequence": 4,
+        "state": "armed",
+        "trial": {
+          "state": "READY",
+          "time_s": 0.0,
+          "scenario_name": "TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S",
+          "automation_active": false,
+          "runtime_mode": "VALIDATION",
+          "ego_authority_source": null,
+          "ego_authority_epoch": 2,
+          "ego_speed_mps": null,
+          "ego_lane": null,
+          "front_gap_m": null,
+          "front_ttc_s": null,
+          "last_event": "trial_reset",
+          "events_fired": [],
+          "participant_id": "QA32_RESIDUAL_9b4f8eca891a",
+          "session_id": "native_residual",
+          "condition_id": "no_warning_control",
+          "condition_label": "No warning control",
+          "decision_provider": "fixed",
+          "trial_number": 1,
+          "logger": {
+            "active": false,
+            "sample_count": 19,
+            "csv_path": null,
+            "last_saved_csv": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA32_RESIDUAL_9b4f8eca891a\\native_residual\\trial_001_no_warning_control_TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S.csv",
+            "last_saved_events": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA32_RESIDUAL_9b4f8eca891a\\native_residual\\trial_001_no_warning_control_TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S_events.json",
+            "tor_time_s": null,
+            "first_driver_input_time_s": null
+          },
+          "hmi": {
+            "last_warning": null,
+            "history_count": 0,
+            "tactile_backend_connected": false,
+            "audio_last_error": null
+          },
+          "condition": {
+            "active_condition": {
+              "schema": "llm_pda_condition_v1",
+              "software_version": "0.8.0",
+              "condition_id": "no_warning_control",
+              "label": "No warning control",
+              "description": "TOR still changes the vehicle state, but no HMI warning is presented.",
+              "factors": {
+                "warning": "none"
+              },
+              "extensions": {},
+              "decision": {
+                "provider_id": "fixed",
+                "personalize_delivery": false,
+                "personalize_message": false
+              },
+              "warning": {
+                "enabled": false,
+                "message": {
+                  "enabled": true,
+                  "text": "TAKE OVER NOW"
+                },
+                "modalities": {
+                  "visual_text": {
+                    "enabled": false,
+                    "duration_s": 4.0
+                  },
+                  "auditory_tone": {
+                    "enabled": false,
+                    "frequency_hz": 1000.0,
+                    "duration_ms": 500,
+                    "intensity": 1.0
+                  },
+                  "tactile": {
+                    "enabled": false,
+                    "intensity": 1.0,
+                    "duration_ms": 500,
+                    "pattern": "single"
+                  }
+                }
+              }
+            },
+            "available_provider_ids": [
+              "fixed"
+            ],
+            "last_warning_plan": null
+          }
+        },
+        "source": {
+          "visible": false,
+          "text": ""
+        },
+        "timeline": false
+      },
+      "prepared": {
+        "/World/WizardVehicle1/Vehicle": [
+          0.0,
+          60.0,
+          0.0
+        ],
+        "/World/DrivingDemo/CenterFrontVehicle": [
+          0.0,
+          0.0,
+          2400.0
+        ]
+      },
+      "positions": {
+        "/World/WizardVehicle1/Vehicle": [
+          0.0,
+          60.0,
+          0.0
+        ],
+        "/World/DrivingDemo/CenterFrontVehicle": [
+          0.0,
+          0.0,
+          2400.0
+        ]
+      },
+      "updates": 3
+    },
+    "utc": 1791672886.314075
+  },
+  {
+    "name": "trial_logs_not_overwritten",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672886.6857553
+  },
+  {
+    "name": "v4_feature_production_client",
+    "passed": true,
+    "observed": 0,
+    "utc": 1791672886.7678583
+  },
+  {
+    "name": "v4_managed_disabled",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672887.4333916
+  },
+  {
+    "name": "v4_audit_claim_released",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672887.4659185
+  },
+  {
+    "name": "v4_no_audit_writer",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672887.4974313
+  },
+  {
+    "name": "v4_public_owner_released",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672887.529451
+  },
+  {
+    "name": "v1_default_loader",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672887.6517277
+  },
+  {
+    "name": "v1_no_audit_owner",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672887.686263
+  },
+  {
+    "name": "v1_compat_production_client",
+    "passed": true,
+    "observed": 0,
+    "utc": 1791672888.7665226
+  },
+  {
+    "name": "v1_managed_disabled",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672889.4140265
+  },
+  {
+    "name": "v1_audit_claim_released",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672889.4505806
+  },
+  {
+    "name": "v1_no_audit_writer",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672889.4856331
+  },
+  {
+    "name": "v2_default_loader",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672889.6178021
+  },
+  {
+    "name": "v2_no_audit_owner",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672889.6533368
+  },
+  {
+    "name": "v2_compat_production_client",
+    "passed": true,
+    "observed": 0,
+    "utc": 1791672890.765648
+  },
+  {
+    "name": "v2_managed_disabled",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672891.463316
+  },
+  {
+    "name": "v2_audit_claim_released",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672891.4998415
+  },
+  {
+    "name": "v2_no_audit_writer",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672891.5373764
+  },
+  {
+    "name": "v3_default_loader_rejects",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672891.6745937
+  },
+  {
+    "name": "v3_explicit_loader",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672891.7147229
+  },
+  {
+    "name": "v3_actual_managed_owner",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672891.7547863
+  },
+  {
+    "name": "v3_compat_production_client",
+    "passed": true,
+    "observed": 0,
+    "utc": 1791672892.834415
+  },
+  {
+    "name": "v3_managed_disabled",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672893.61339
+  },
+  {
+    "name": "v3_audit_claim_released",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672893.6554103
+  },
+  {
+    "name": "v3_no_audit_writer",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672893.6955042
+  },
+  {
+    "name": "v3_public_owner_released",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672893.7365289
+  },
+  {
+    "name": "v4_default_loader_rejects",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672893.8876016
+  },
+  {
+    "name": "v4_explicit_loader",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672893.931128
+  },
+  {
+    "name": "v4_actual_managed_owner",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672893.972141
+  },
+  {
+    "name": "v4_compat_production_client",
+    "passed": true,
+    "observed": 0,
+    "utc": 1791672895.0602484
+  },
+  {
+    "name": "v4_managed_disabled",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672895.7324255
+  },
+  {
+    "name": "v4_audit_claim_released",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672895.7765763
+  },
+  {
+    "name": "v4_no_audit_writer",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672895.8246398
+  },
+  {
+    "name": "v4_public_owner_released",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672895.879917
+  },
+  {
+    "name": "disk_source_usd_unchanged",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672895.9915526
+  },
+  {
+    "name": "same_live_service",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672896.0368457
+  },
+  {
+    "name": "vfinal_managed_disabled",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672896.1043231
+  },
+  {
+    "name": "vfinal_audit_claim_released",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672896.15293
+  },
+  {
+    "name": "vfinal_no_audit_writer",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672896.200815
+  },
+  {
+    "name": "config_marker_restored",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672896.251261
+  },
+  {
+    "name": "cleanup_context",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672896.3193066
+  },
+  {
+    "name": "cleanup_same_stage",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672896.5026834
+  },
+  {
+    "name": "stage_closed_unsaved",
+    "passed": true,
+    "observed": null,
+    "utc": 1791672897.121768
+  }
+]

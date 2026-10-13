@@ -1,0 +1,196 @@
+--- /dev/null
++++ stable/browser_recipe.md
+@@ -0,0 +1,11 @@
++# Stable-state setup, same focused post-ABORT confirmation
++
++Root exact admission required; no runtime yet. Source54/Gate32/anchors unchanged. Package/native17/sole service/trustedTLS before new manual enrollment; no secret automation. Existing finite900/780/840 and trial120wall/20sim/3000updates unchanged. Max2 unchanged no_warning trials,2 Connect/Enter,one runningEXIT; no recovery/thirdgeneration/newloss/Meta/warning/audio/quality replay.
++
++First generation actual BOTH decoded and ordinary selection/Prepare/Ready, modalSTART acquired simulatedfocus5/-5. `runningExit(ax,out,expectedIdentity)` executes in ONE managed CUA call. Pass the exact current owned Kit identity previously read from current output ownership.json and independently matched to native admission, not an old PID. Initial stableConfirm>=250ms and one START pinch unchanged. Observe Running, then bound reads of current output native_current.json:6s/24reads/250ms/64KiB each, owned identity/native_ready binding, actual MANUAL_DRIVING/event diagnostic_early_tor/loggeractive, finite nonnegative time, sampleage0..1s,11-time-age>=5.75. No fixed-sleep inference, timeline field invention, source edit or publisher change. After qualification immediately ordinary EXIT/Confirm with visible expectedpose/stablefocus/dwell,3.25s elapsed limit including observations. No extra blind pinch after timeout; never retry START/ABORT.
++
++Gate unavailable/stale/margin insufficient, rejected/uncertainABORT, or anynewerror means preserve and stop/cleanup. Successful acquisition alone is not acceptedABORT: existing journal must show accepted+durable and public state/logger/timeline stopped, prior existing phaseguard unlock only after truthful ABORTED. Same snapshot IPC labels/nativeobserver/publication unchanged. Retain exact fresh state before generation2 and disposal.
++
++Only success permits original second ordinary Connect/Enter actual newConnected/stream/BOTHdecoded/noautoSTART, visiblecurrent0/0 and counters, Ready/STARTmodal. Unchanged secondConfirm driver (namespace only) does keyboard5/-5, continuousConfirmfocus>=250ms, onepinch, exact secondSTART receipt/currentgeneration ownership. No DOMConfirm fallback or pose-search. Let the existing short trial stop for safe cleanup, no separate completion test. No new diagnosis/tests during runtime.
++
++Normal pagehide/ownedstop/naturalexit/strictidentity/credential removal/profile/source/history verification; no leaseextension. CloudXR-only restart requires separate Root admission and freshmanualDone. Historical stale operand remains UNKNOWN; this fixture correction is not historical production PASS. Regular18, routed19 history retained under owner QA exception. Runtime NOT_EXECUTED pending exact Root review.
+--- prior/confirm_second.mjs
++++ stable/confirm_second.mjs
+@@ -3,7 +3,7 @@
+ import {stableFocus} from './running_exit.mjs';
+ export function pose(state,yaw,pitch){return state.includes('"yaw":'+yaw+',')&&state.includes('"pitch":'+pitch+',');}
+ export async function confirmSecond(ax,tab,out,now=()=>performance.now()){
+- if(typeof out!=='string'||!out.endsWith('/qa_cycle_18_post_abort_confirm_v1'))throw new Error('explicit_output_required');
++ if(typeof out!=='string'||!out.endsWith('/qa_cycle_18_post_abort_stable_exit_v1'))throw new Error('explicit_output_required');
+  const started=now(),events=[];let error=null,submitted=false;
+  const record=state=>{events.push({utc:new Date().toISOString(),elapsed_ms:now()-started,state});};
+  try{
+--- prior/console_capture.mjs
++++ stable/console_capture.mjs
+@@ -21,7 +21,7 @@
+   let calls=0;
+   return async function collectDiagnostics(tab,out,label){
+     if(typeof tab?.dev?.logs!=='function')throw new Error('documented_console_API_unavailable');
+-    if(typeof out!=='string'||!out.endsWith('/qa_cycle_18_post_abort_confirm_v1')||!/^[a-z0-9_]{1,48}$/.test(label))throw new Error('explicit_output_required');
++    if(typeof out!=='string'||!out.endsWith('/qa_cycle_18_post_abort_stable_exit_v1')||!/^[a-z0-9_]{1,48}$/.test(label))throw new Error('explicit_output_required');
+     if(calls>=12)throw new Error('console_call_bound');calls++;
+     const started=new Date().toISOString(),records=[];let rejected=0;
+     for(const filter of prefixes){
+--- prior/running_exit.mjs
++++ stable/running_exit.mjs
+@@ -1,5 +1,6 @@
+ import {writeFile} from 'node:fs/promises';
+ import {join} from 'node:path';
++import {waitPostTor} from './stable_exit_gate.mjs';
+ 
+ export function button(state,label){
+   const matches=[...state.matchAll(/^\s*(\d+) button ([^\r\n]+)$/gm)].filter(m=>m[2]===label||m[2].startsWith(label+', ID:'));
+@@ -19,36 +20,44 @@
+   throw new Error('focus_dwell_not_observed');
+ }
+ 
+-// One managed CUA call, no hidden page JS, app calls, waits, native commands or model-turn pauses.
+-export async function runningExit(tab,out){
+-  if(typeof out!=='string'||!out.endsWith('/qa_cycle_18_post_abort_confirm_v1'))throw new Error('explicit_output_required');
+-  let state=await tab.getAXState({emit:false,disableDiffing:true});
+-  if(!state.includes('Start this demo?')||!focus(state,'confirm'))throw new Error('fresh_start_confirm_focus_required');
+-  const eligibility=[];
+-  state=await stableFocus(tab,state,'confirm','Start this demo?',s=>eligibility.push({utc:new Date().toISOString(),state:s}),performance.now()+2000);
+-  const started=performance.now(),events=[];let error=null;
+-  const bounded=()=>{if(performance.now()-started>9000)throw new Error('acquisition_deadline');};
+-  async function click(index,label){bounded();const begin=performance.now();await tab.click(index);events.push({action:label,utc:new Date().toISOString(),start_ms:begin-started,end_ms:performance.now()-started});}
+-  async function observe(label){state=await tab.getAXState({emit:false,disableDiffing:true});events.push({observation:label,utc:new Date().toISOString(),elapsed_ms:performance.now()-started,state});bounded();}
+-  async function pinch(label){const press=button(state,'Pinch press'),release=button(state,'Pinch release');await click(press,label+'_press');await click(release,label+'_release');await observe(label);}
+-  async function aim(yaw,pitch,id){
+-    const reset=button(state,'Reset simulated pose'),horizontal=button(state,yaw>0?'Look left':'Look right'),vertical=button(state,pitch>0?'Look up':'Look down');
+-    await click(reset,'reset_simulated_pose');
+-    for(let n=0;n<Math.abs(yaw)/5;n++)await click(horizontal,'look_horizontal');
+-    for(let n=0;n<Math.abs(pitch)/5;n++)await click(vertical,'look_vertical');
+-    await observe('focus_'+id);
+-    state=await stableFocus(tab,state,id,id==='exit'?'heading Running':'Exit this demo?',s=>events.push({observation:'dwell_'+id,utc:new Date().toISOString(),elapsed_ms:performance.now()-started,state:s}),started+9000);
+-  }
+-  try{
+-    await pinch('confirm_START');
+-    const runningDeadline=Math.min(started+9000,performance.now()+2000);
+-    for(let n=0;!state.includes('heading Running')&&n<12&&performance.now()<runningDeadline;n++)await observe('await_running');
+-    if(!state.includes('heading Running'))throw new Error('running_not_observed');
+-    await aim(-5,-25,'exit');await pinch('EXIT');
+-    if(!state.includes('Exit this demo?'))throw new Error('exit_confirmation_not_observed');
+-    await aim(5,-5,'confirm');await pinch('confirm_EXIT');
+-  }catch(e){error=['acquisition_deadline','running_not_observed','focus_not_acquired','exit_confirmation_not_observed','focus_acquisition_deadline','focus_context_changed','focus_dwell_not_observed','visible_button_not_unique'].includes(e.message)?e.message:'tool_action_error';}
+-  const result={started_utc:events[0]?.utc??null,elapsed_ms:performance.now()-started,deadline_ms:9000,error,eligibility,events,trial_count_limit:2,ABORT_acceptance_requires_separate_journal_and_fresh_native_truth:true};
+-  await writeFile(join(out,'running_exit_batch.json'),JSON.stringify(result,null,2)+'\n',{flag:'wx'});
+-  return {error,elapsed_ms:result.elapsed_ms,actions:events.filter(e=>e.action).length};
++const attempted=new Set();
++// One managed CUA call. Native file reads are bounded QA observation, not simulator control.
++export async function runningExit(tab,out,expectedIdentity){
++ if(typeof out!=='string'||!out.endsWith('/qa_cycle_18_post_abort_stable_exit_v1'))throw new Error('explicit_output_required');
++ if(attempted.has(out))throw new Error('one_attempt_only');attempted.add(out);
++ let state=await tab.getAXState({emit:false,disableDiffing:true});
++ if(!state.includes('Start this demo?')||!focus(state,'confirm'))throw new Error('fresh_start_confirm_focus_required');
++ const eligibility=[];
++ state=await stableFocus(tab,state,'confirm','Start this demo?',s=>eligibility.push({utc:new Date().toISOString(),state:s}),performance.now()+2000);
++ const started=performance.now(),events=[];let error=null,gate=null,exitBegan=null;
++ const bounded=()=>{if(exitBegan!==null&&performance.now()-exitBegan>3250)throw new Error('acquisition_deadline');};
++ async function click(index,label){bounded();const begin=performance.now();await tab.click(index);events.push({action:label,utc:new Date().toISOString(),start_ms:begin-started,end_ms:performance.now()-started});bounded();}
++ async function observe(label){state=await tab.getAXState({emit:false,disableDiffing:true});events.push({observation:label,utc:new Date().toISOString(),elapsed_ms:performance.now()-started,state});bounded();}
++ async function pinch(label){const press=button(state,'Pinch press'),release=button(state,'Pinch release');await click(press,label+'_press');await click(release,label+'_release');await observe(label);}
++ async function aim(yaw,pitch,id){
++  const reset=button(state,'Reset simulated pose'),horizontal=button(state,yaw>0?'Look left':'Look right'),vertical=button(state,pitch>0?'Look up':'Look down');
++  await click(reset,'reset_simulated_pose');
++  for(let n=0;n<Math.abs(yaw)/5;n++)await click(horizontal,'look_horizontal');
++  for(let n=0;n<Math.abs(pitch)/5;n++)await click(vertical,'look_vertical');
++  await observe('focus_'+id);
++  state=await stableFocus(tab,state,id,id==='exit'?'heading Running':'Exit this demo?',s=>{events.push({observation:'dwell_'+id,utc:new Date().toISOString(),elapsed_ms:performance.now()-started,state:s});bounded();},exitBegan+3250);
++  if(!state.includes('"yaw":'+yaw+',')||!state.includes('"pitch":'+pitch+','))throw new Error('visible_pose_mismatch');bounded();
++ }
++ try{
++  await pinch('confirm_START');
++  const runningDeadline=performance.now()+2000;
++  for(let n=0;!state.includes('heading Running')&&n<12&&performance.now()<runningDeadline;n++)await observe('await_running');
++  if(!state.includes('heading Running'))throw new Error('running_not_observed');
++  gate=await waitPostTor({out,expected:expectedIdentity});
++  if(!gate.qualified)throw new Error(gate.reason);
++  exitBegan=performance.now();await observe('post_tor_running');
++  if(!state.includes('heading Running'))throw new Error('running_not_observed');
++  await aim(-5,-25,'exit');await pinch('EXIT');
++  if(!state.includes('Exit this demo?'))throw new Error('exit_confirmation_not_observed');
++  await aim(5,-5,'confirm');await pinch('confirm_EXIT');
++ }catch(e){error=['acquisition_deadline','running_not_observed','exit_confirmation_not_observed','focus_acquisition_deadline','focus_context_changed','focus_dwell_not_observed','visible_button_not_unique','visible_pose_mismatch','owned_run_identity_mismatch','sample_size_bound','invalid_sample_clock','insufficient_margin','post_tor_wait_deadline'].includes(e.message)?e.message:'tool_action_error';}
++ const result={started_utc:events[0]?.utc??null,elapsed_ms:performance.now()-started,exit_elapsed_ms:exitBegan===null?null:performance.now()-exitBegan,exit_deadline_ms:3250,error,eligibility,gate,events,trial_count_limit:2,ABORT_acceptance_requires_separate_journal_and_fresh_native_truth:true};
++ await writeFile(join(out,'running_exit_batch.json'),JSON.stringify(result,null,2)+'\n',{flag:'wx'});
++ return {error,elapsed_ms:result.elapsed_ms,exit_elapsed_ms:result.exit_elapsed_ms,gate_qualified:gate?.qualified??false,actions:events.filter(e=>e.action).length};
+ }
++
+--- /dev/null
++++ stable/stable_exit_gate.mjs
+@@ -0,0 +1,35 @@
++import {open} from 'node:fs/promises';
++import {join} from 'node:path';
++const finite=n=>typeof n==='number'&&Number.isFinite(n);
++export function identityMatches(expected,owned,ready){
++ return expected&&Number.isSafeInteger(expected.ProcessId)&&expected.ProcessId>0&&Number.isSafeInteger(expected.ParentProcessId)&&expected.ParentProcessId>0&&typeof expected.CreationUtc==='string'&&typeof expected.ExecutablePath==='string'&&['ProcessId','ParentProcessId','CreationUtc','ExecutablePath'].every(k=>expected[k]===owned?.[k])&&ready?.pid===expected.ProcessId&&ready.ready===true&&ready.public_service_health===true&&finite(ready.utc);
++}
++export function qualify(sample,wallSeconds,readyUtc){
++ if(!sample||!finite(wallSeconds)||!finite(readyUtc)||!finite(sample.utc)||!finite(sample.time_s)||sample.time_s<0)return {qualified:false,reason:'invalid_sample_clock'};
++ const age=wallSeconds-sample.utc,margin=11-sample.time_s-age;
++ if(age<0||sample.utc<readyUtc)return {qualified:false,reason:'invalid_sample_clock'};
++ if(age>1)return {qualified:false,reason:'stale_sample',age_s:age};
++ if(sample.runtime_state!=='running'||sample.trial_state!=='MANUAL_DRIVING'||sample.logger_active!==true||!Array.isArray(sample.events_fired)||!sample.events_fired.includes('diagnostic_early_tor'))return {qualified:false,reason:'post_tor_state_not_observed',age_s:age};
++ if(margin<5.75)return {qualified:false,reason:'insufficient_margin',age_s:age,remaining_margin_s:margin};
++ return {qualified:true,reason:null,age_s:age,remaining_margin_s:margin,sample_utc:sample.utc,time_s:sample.time_s};
++}
++export async function boundedJson(path){
++ const file=await open(path,'r');try{const bytes=Buffer.alloc(65537);const {bytesRead}=await file.read(bytes,0,bytes.length,0);if(bytesRead>65536)throw new Error('sample_size_bound');return JSON.parse(bytes.subarray(0,bytesRead).toString('utf8'));}finally{await file.close();}
++}
++export async function waitPostTor({out,expected,read=boundedJson,now=()=>performance.now(),wall=()=>Date.now()/1000,pace=ms=>new Promise(resolve=>setTimeout(resolve,ms))}){
++ if(typeof out!=='string'||!out.endsWith('/qa_cycle_18_post_abort_stable_exit_v1'))throw new Error('explicit_output_required');
++ const owned=await read(join(out,'ownership.json')),ready=await read(join(out,'native_ready.json'));
++ if(!identityMatches(expected,owned,ready))throw new Error('owned_run_identity_mismatch');
++ const began=now(),samples=[];
++ for(let i=0;i<24;i++){
++  if(now()-began>=6000)break;
++  const sample=await read(join(out,'native_current.json'));const result=qualify(sample,wall(),ready.utc);samples.push({read:i+1,elapsed_ms:now()-began,...result,sample});
++  if(now()-began>6000)return {qualified:false,reads:i+1,elapsed_ms:now()-began,samples,reason:'post_tor_wait_deadline'};
++  if(result.qualified)return {qualified:true,reads:i+1,elapsed_ms:now()-began,samples};
++  if(['invalid_sample_clock','insufficient_margin'].includes(result.reason))return {qualified:false,reads:i+1,elapsed_ms:now()-began,samples,reason:result.reason};
++  if(i<23)await pace(250);
++ }
++ return {qualified:false,reads:samples.length,elapsed_ms:now()-began,samples,reason:'post_tor_wait_deadline'};
++}
++// Pure fixture contract only; runtime unlocking stays in unchanged native PhaseGuard.
++export function durableStopped(receipt,state){return receipt?.accepted===true&&receipt.audit==='durable'&&state?.runtime_state==='aborted'&&state.timeline===false&&state.logger_active===false;}
+--- /dev/null
++++ stable/test_stable_exit.mjs
+@@ -0,0 +1,33 @@
++import {test} from 'node:test';import assert from 'node:assert/strict';
++import {mkdtemp,mkdir,writeFile,readFile,rm} from 'node:fs/promises';import {join} from 'node:path';import {tmpdir} from 'node:os';
++import {identityMatches,qualify,waitPostTor,boundedJson,durableStopped} from './stable_exit_gate.mjs';import {runningExit} from './running_exit.mjs';
++const identity={ProcessId:1,ParentProcessId:2,CreationUtc:'2026-10-11T00:00:00Z',ExecutablePath:'owned/kit.exe'};
++const ready={pid:1,utc:98,ready:true,public_service_health:true};
++const sample={utc:100,time_s:3.2,runtime_state:'running',trial_state:'MANUAL_DRIVING',logger_active:true,events_fired:['diagnostic_early_tor']};
++test('post_tor_gate_accepts_fresh_manual_running_once',async()=>{
++ let t=0,reads=0;const receipt=await waitPostTor({out:'/test/qa_cycle_18_post_abort_stable_exit_v1',expected:identity,read:async p=>p.endsWith('ownership.json')?identity:p.endsWith('native_ready.json')?ready:(reads++,reads===1?{...sample,trial_state:'AUTOMATED_DRIVING'}:sample),now:()=>t,wall:()=>100.5,pace:async ms=>{assert.equal(ms,250);t+=ms;}});
++ assert.equal(receipt.qualified,true);assert.equal(receipt.reads,2);assert.equal(receipt.samples[1].remaining_margin_s,7.3);
++});
++test('post_tor_gate_rejects_missing_event_stale_terminal_or_insufficient_margin',async()=>{
++ for(const patch of [{events_fired:[]},{trial_state:'AUTOMATED_DRIVING'},{trial_state:'COMPLETE'},{logger_active:false},{runtime_state:'aborted'},{time_s:NaN},{time_s:-1},{time_s:6},{utc:102},{utc:98}])assert.equal(qualify({...sample,...patch},100.5,98).qualified,false);
++ for(const wall of [NaN,Infinity,-1])assert.equal(qualify(sample,wall,98).qualified,false);
++ assert.equal(identityMatches(identity,{...identity,ProcessId:3},ready),false);assert.equal(identityMatches(identity,identity,{...ready,pid:3}),false);
++ let t=0,reads=0;const r=await waitPostTor({out:'/test/qa_cycle_18_post_abort_stable_exit_v1',expected:identity,read:async p=>p.endsWith('ownership.json')?identity:p.endsWith('native_ready.json')?ready:(reads++,{...sample,trial_state:'AUTOMATED_DRIVING'}),now:()=>t,wall:()=>100.5,pace:async ms=>{t+=ms;}});assert.equal(r.qualified,false);assert.equal(reads,24);assert.ok(t<=6000);
++});
++test('post_tor_gate_never_retries_abort_or_unlocks_second_on_rejection',()=>{
++ const stopped={runtime_state:'aborted',timeline:false,logger_active:false};
++ for(const receipt of [{accepted:false,audit:'durable'},{accepted:true,audit:'unknown'},null])assert.equal(durableStopped(receipt,stopped),false);
++ assert.equal(durableStopped({accepted:true,audit:'durable'},{...stopped,timeline:true}),false);assert.equal(durableStopped({accepted:true,audit:'durable'},stopped),true);
++});
++test('bounded_read_rejects_over64KiB_without_arbitrary_fallback',async()=>{
++ const d=await mkdtemp(join(tmpdir(),'qa-stable-size-'));try{const p=join(d,'sample.json');await writeFile(p,' '.repeat(65537));await assert.rejects(boundedJson(p),/sample_size_bound/);}finally{await rm(d,{recursive:true,force:true});}
++});
++async function driverFixture(late){
++ const d=await mkdtemp(join(tmpdir(),'qa-stable-driver-'));const out=join(d,'qa_cycle_18_post_abort_stable_exit_v1').replaceAll('\\','/');await mkdir(out);
++ let phase='start',yaw=5,pitch=-5;const actions=[];const state=()=>`heading ${phase==='start'?'Start this demo?':phase==='running'?'Running':phase==='exit'?'Exit this demo?':'Demo stopped'}\n1 button Pinch press\n2 button Pinch release\n3 button Reset simulated pose\n4 button Look left\n5 button Look right\n6 button Look up\n7 button Look down\n{"yaw":${yaw},"pitch":${pitch},"focus":"${yaw===-5&&pitch===-25?'exit':'confirm'}"}`;
++ await writeFile(join(out,'ownership.json'),JSON.stringify(identity));await writeFile(join(out,'native_ready.json'),JSON.stringify({...ready,utc:Date.now()/1000-10}));
++ const tab={getAXState:async()=>{await new Promise(r=>setTimeout(r,90));return state();},click:async i=>{actions.push(i);if(i===3)yaw=pitch=0;if(i===4)yaw+=5;if(i===5)yaw-=5;if(i===6)pitch+=5;if(i===7)pitch-=5;if(i===2){if(phase==='start'){phase='running';await writeFile(join(out,'native_current.json'),JSON.stringify({...sample,utc:Date.now()/1000,time_s:late?6:3.2}));}else if(phase==='running')phase='exit';else if(phase==='exit')phase='stopped';}}};
++ try{const result=await runningExit(tab,out,identity);await assert.rejects(runningExit(tab,out,identity),/one_attempt_only/);return {result,actions,record:JSON.parse(await readFile(join(out,'running_exit_batch.json'),'utf8'))};}finally{await rm(d,{recursive:true,force:true});}
++}
++test('single_START_then_qualified_EXIT_dwell_oneConfirm_within_bound',async()=>{const r=await driverFixture(false);assert.equal(r.result.error,null);assert.equal(r.result.gate_qualified,true);assert.equal(r.actions.filter(x=>x===1).length,3);assert.equal(r.actions.filter(x=>x===2).length,3);assert.ok(r.result.exit_elapsed_ms<=3250);});
++test('unqualified_margin_stops_before_EXIT_no_retry_or_secondSTART',async()=>{const r=await driverFixture(true);assert.equal(r.result.error,'insufficient_margin');assert.deepEqual(r.actions,[1,2]);assert.equal(r.result.exit_elapsed_ms,null);});

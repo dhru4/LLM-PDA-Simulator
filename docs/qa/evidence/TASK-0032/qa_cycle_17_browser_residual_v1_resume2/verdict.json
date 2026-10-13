@@ -1,0 +1,27 @@
+{
+  "verdict": "FAIL",
+  "classification": "UNKNOWN",
+  "first_failed_tier": 3,
+  "first_uncovered_required_case": {
+    "case": "running EXIT accepted ABORT",
+    "classification": "TEST_ERROR",
+    "cause": "observed browser-action scheduling missed 11s trial; no ABORT or production failure inferred"
+  },
+  "new_observed_failure": {
+    "case": "second ordinary Enter XR after completed EXIT",
+    "utc": "2026-10-11T01:36:21.647Z",
+    "public_ui": "XR unavailable.",
+    "internal_diagnostic": "NOT_RECORDED",
+    "underlying_cause": "UNKNOWN",
+    "same_native_crash": false
+  },
+  "native_exit": 0,
+  "parent_exit": 1,
+  "parent_failure": "owned-helper identity guard assertion after successful native exit and HTTPS shutdown; no bypass/kill; subsequent inventory absent",
+  "trials": 1,
+  "source54_exact": true,
+  "prior_files_exact": 3185,
+  "automatic_retry": false,
+  "full_task_pass": false,
+  "proposal": "Owner review of the recorded re-entry boundary, then narrowly approved diagnosis/fix only if demonstrated; separately schedule remaining running EXIT in one bounded supported browser sequence to avoid cross-turn delay. No implementation, investigation or further retry performed."
+}

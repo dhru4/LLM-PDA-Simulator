@@ -1,0 +1,50 @@
+{
+  "method": "static read-only; no test/runtime/browser execution",
+  "cycle": 17,
+  "source_checkpoint_sha256": "b4a843fb18f1b9a5a177da7e214fb6ea7831f210eef08a3434bd0e6582fc1fb8",
+  "source_count": 54,
+  "mismatches": [],
+  "live_inner_predicate": "NOT_RECORDED",
+  "public_defect": "blindly restoring a current program marked for deletion can create INVALID_OPERATION",
+  "public_contract_commit": "eb59c72731d60b8f7d2e13189246a7fd2bbe0e26",
+  "exact_installed_chrome_source_verified": false,
+  "exact_chrome_tag_fetch": "web tool unavailable; no runtime workaround",
+  "public_sources": [
+    "https://registry.khronos.org/webgl/specs/latest/1.0/",
+    "https://registry.khronos.org/webgl/specs/latest/2.0/",
+    "https://chromium.googlesource.com/chromium/src.git/+/eb59c72731d60b8f7d2e13189246a7fd2bbe0e26/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc"
+  ],
+  "sdk_offsets": {
+    "render_useProgram": 1532888,
+    "cleanup_deleteProgram": 1519831,
+    "init_error_checker_call": 1528397,
+    "logOrThrow_definition": 1060801,
+    "renderer_wrapper_throw": 1095488
+  },
+  "files": {
+    "clients/xr_participant/panel.js": {
+      "sha256": "9df715a530d86f975d2ca05394b0d0bc39494ed2d527c179b41307ab8655bd0e",
+      "bytes": 7375
+    },
+    "clients/xr_participant/media.js": {
+      "sha256": "fccb2e16a96bab448783ef30bbadf4a80a58b81257c8143f748dd51f3f1393c5",
+      "bytes": 10582
+    },
+    "clients/xr_participant/app.js": {
+      "sha256": "926b01f50c6634c75c7b9ce6585999252d7d61a12d0701eee65eb68fa1730cfe",
+      "bytes": 16590
+    },
+    "clients/xr_participant/tests/media.test.mjs": {
+      "sha256": "e70a1dce72427fe146c268954ff5b7055f2b49d0fc5f8a5926fd10148e7eaaca",
+      "bytes": 24033
+    },
+    "clients/xr_participant/vendor/cloudxr.js": {
+      "sha256": "c8849de91ffa06abddc282f64d2b406f6e27b135ac567d473b6397d3634b1a7a",
+      "bytes": 1583348
+    },
+    "docs/qa/evidence/TASK-0032/qa_cycle_18_reentry_diagnostic_v2/console_enter2.json": {
+      "sha256": "1ee22d6200f6c84c6cedf770d19ff84f20c1b9b6f6c4bc7826682a3e76ebd9ab",
+      "bytes": 4727
+    }
+  }
+}

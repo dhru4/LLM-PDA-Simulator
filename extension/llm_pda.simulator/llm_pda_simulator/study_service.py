@@ -69,10 +69,11 @@ class StudyService:
     """Authoritative F2 control facade without GUI or Kit types in its API."""
 
     @staticmethod
-    def open_xr_command_audit():
+    def open_xr_command_audit(*, schema=None):
         """Public logging factory; needs no runtime, manager or participant context."""
         from .experiment_logger import ExperimentLogger
-        return ExperimentLogger.open_xr_command_audit()
+        return (ExperimentLogger.open_xr_command_audit() if schema is None else
+                ExperimentLogger.open_xr_command_audit(schema=schema))
 
     SCHEMA: ClassVar[str] = "llm_pda_study_service_v1"
     VERSION: ClassVar[int] = 1
@@ -480,6 +481,13 @@ class StudyService:
 
     def trial_status(self) -> Any:
         return self._runtime.compatibility_trial_status()
+
+    def visual_presentation(self) -> dict[str, Any] | None:
+        """Read current executed visual output from this service's existing HMI."""
+        manager = self._runtime._manager
+        if manager is None or self.status().closed:
+            return None
+        return manager.hmi.visual_presentation()
 
     @property
     def is_applied(self) -> bool:

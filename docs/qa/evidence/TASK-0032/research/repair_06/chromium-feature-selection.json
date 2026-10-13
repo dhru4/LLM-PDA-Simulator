@@ -1,0 +1,77 @@
+[
+  {
+    "url": "https://chromium.googlesource.com/chromium/src/+/refs/tags/154.0.8037.98/third_party/blink/renderer/modules/xr/xr_system.cc?format=TEXT",
+    "bytes": 73503,
+    "sha256": "f39c26a2308e1988b869fda93b17566d9271f7241b99596a25ddb7eaf871c2d6",
+    "matches": [
+      {
+        "line": 75,
+        "context": "const char kRequestRequiresUserActivation[] =\n    \"The requested session requires user activation.\";\n\nconst char kSessionNotSupported[] =\n    \"The specified session configuration is not supported.\";\n\nconst char kInvalidRequiredFeatures[] =\n    \"The session request contains invalid requiredFeatures and could not be \"\n    \"fullfilled.\";\n\nconst char kNoDevicesMessage[] = \"No XR hardware found.\";"
+      },
+      {
+        "line": 82,
+        "context": "    \"The session request contains invalid requiredFeatures and could not be \"\n    \"fullfilled.\";\n\nconst char kNoDevicesMessage[] = \"No XR hardware found.\";\n\nconst char kImmersiveArModeNotValid[] =\n    \"Failed to execute 'requestSession' on 'XRSystem': The provided value \"\n    \"'immersive-ar' is not a valid enum value of type XRSessionMode.\";\n\nconstexpr device::mojom::XRSessionFeature kDefaultImmersiveVrFeatures[] = {\n    device::mojom::XRSessionFeature::REF_SPACE_VIEWER,"
+      },
+      {
+        "line": 169,
+        "context": "    case device::mojom::XRSessionFeature::REF_SPACE_UNBOUNDED:\n    case device::mojom::XRSessionFeature::HIT_TEST:\n    case device::mojom::XRSessionFeature::ANCHORS:\n    case device::mojom::XRSessionFeature::HAND_INPUT:\n    case device::mojom::XRSessionFeature::SECONDARY_VIEWS:\n    case device::mojom::XRSessionFeature::LAYERS:\n    case device::mojom::XRSessionFeature::WEBGPU:\n      return mode == device::mojom::blink::XRSessionMode::kImmersiveVr ||\n             mode == device::mojom::blink::XRSessionMode::kImmersiveAr;\n    case device::mojom::XRSessionFeature::DOM_OVERLAY:\n      if (mode != device::mojom::blink::XRSessionMode::kImmersiveAr)"
+      },
+      {
+        "line": 235,
+        "context": "    case device::mojom::XRSessionFeature::MESH_DETECTION:\n    case device::mojom::XRSessionFeature::DEPTH:\n    case device::mojom::XRSessionFeature::IMAGE_TRACKING:\n    case device::mojom::XRSessionFeature::HAND_INPUT:\n    case device::mojom::XRSessionFeature::SECONDARY_VIEWS:\n    case device::mojom::XRSessionFeature::LAYERS:\n    case device::mojom::XRSessionFeature::FRONT_FACING:\n    case device::mojom::XRSessionFeature::WEBGPU:\n      return context->IsFeatureEnabled(\n          network::mojom::PermissionsPolicyFeature::kWebXr,\n          ReportOptions::kReportOnFailure);"
+      },
+      {
+        "line": 284,
+        "context": "      return \"An error occurred while querying for runtime support\";\n    case device::mojom::RequestSessionError::USER_DENIED_CONSENT:\n      return \"The user denied some part of the requested configuration\";\n    case device::mojom::RequestSessionError::NO_RUNTIME_FOUND:\n      return \"No runtimes supported the requested configuration\";\n    case device::mojom::RequestSessionError::UNKNOWN_RUNTIME_ERROR:\n      return \"Something went wrong initializing the session in the runtime\";\n    case device::mojom::RequestSessionError::RUNTIME_INSTALL_FAILURE:\n      return \"The runtime for this configuration could not be installed\";\n    case device::mojom::RequestSessionError::RUNTIMES_CHANGED:\n      return \"The supported runtimes changed while initializing the session\";"
+      },
+      {
+        "line": 586,
+        "context": "  auto feature_request_image_tracking =\n      GetFeatureRequestStatus(XRSessionFeature::IMAGE_TRACKING, session);\n  auto feature_request_hand_input =\n      GetFeatureRequestStatus(XRSessionFeature::HAND_INPUT, session);\n  auto feature_request_light_estimation =\n      GetFeatureRequestStatus(XRSessionFeature::LIGHT_ESTIMATION, session);\n  auto feature_request_camera_access =\n      GetFeatureRequestStatus(XRSessionFeature::CAMERA_ACCESS, session);\n  auto feature_request_anchors =\n      GetFeatureRequestStatus(XRSessionFeature::ANCHORS, session);\n  auto feature_request_hit_test ="
+      },
+      {
+        "line": 1085,
+        "context": "  if (!service_.is_bound()) {\n    DVLOG(2) << __func__ << \": rejecting session - service is not bound\";\n    query->RejectWithDOMException(DOMExceptionCode::kNotSupportedError,\n                                  kNoDevicesMessage, exception_state);\n    return;\n  }\n\n  // Reject session if any of the required features were invalid.\n  if (query->InvalidRequiredFeatures()) {\n    DVLOG(2) << __func__ << \": rejecting session - invalid required features\";\n    query->RejectWithDOMException(DOMExceptionCode::kNotSupportedError,"
+      },
+      {
+        "line": 1175,
+        "context": "  if (!service_.is_bound()) {\n    DVLOG(2) << __func__ << \": rejecting session - no service\";\n    query->RejectWithDOMException(DOMExceptionCode::kNotSupportedError,\n                                  kNoDevicesMessage, exception_state);\n    return;\n  }\n\n  // Submit the request to VrServiceImpl in the Browser process\n  outstanding_request_queries_.insert(query);\n  auto session_options = XRSessionOptionsFromQuery(*query);\n  service_->RequestSession("
+      },
+      {
+        "line": 1578,
+        "context": "                GetConsoleMessage(result->get_failure_reason())});\n    AddConsoleMessage(mojom::blink::ConsoleMessageLevel::kError, error_message);\n    query->RejectWithDOMException(DOMExceptionCode::kNotSupportedError,\n                                  kSessionNotSupported, nullptr);\n    return;\n  }\n\n  auto session_ptr = std::move(result->get_success()->session);\n  auto metrics_recorder = std::move(result->get_success()->metrics_recorder);\n\n  XRSessionFeatureSet enabled_features;"
+      }
+    ]
+  },
+  {
+    "url": "https://chromium.googlesource.com/chromium/src/+/refs/tags/154.0.8037.98/third_party/blink/renderer/platform/runtime_enabled_features.json5?format=TEXT",
+    "bytes": 232665,
+    "sha256": "99b92e6776a5305543ab196a64128a11e2d4e86667e72e48787b05d45bcb1d2b",
+    "matches": []
+  },
+  {
+    "url": "https://chromium.googlesource.com/chromium/src/+/refs/tags/154.0.8037.98/content/browser/xr/service/xr_runtime_manager_impl.cc?format=TEXT",
+    "bytes": 23154,
+    "sha256": "8d3816e4035dc750fb73195d1b16c7a1076afe8130b2bd9f5bf791d24f7950a8",
+    "matches": [
+      {
+        "line": 267,
+        "context": "  return logger_manager_;\n}\n\nBrowserXRRuntimeImpl* XRRuntimeManagerImpl::GetRuntimeForOptions(\n    device::mojom::XRSessionOptions* options) {\n  BrowserXRRuntimeImpl* runtime = nullptr;\n  switch (options->mode) {\n    case device::mojom::XRSessionMode::kImmersiveAr:\n      runtime = GetImmersiveArRuntime();\n      break;\n    case device::mojom::XRSessionMode::kImmersiveVr:"
+      },
+      {
+        "line": 394,
+        "context": "void XRRuntimeManagerImpl::SupportsSession(\n    device::mojom::XRSessionOptionsPtr options,\n    device::mojom::VRService::SupportsSessionCallback callback) {\n  auto* runtime = GetRuntimeForOptions(options.get());\n\n  if (!runtime) {\n    TRACE_EVENT(\"xr\",\n                \"XRRuntimeManagerImpl::SupportsSession: runtime not found\",\n                perfetto::Flow::Global(options->trace_id));\n\n    std::move(callback).Run(false);"
+      }
+    ]
+  },
+  {
+    "url": "https://chromium.googlesource.com/chromium/src/+/refs/tags/154.0.8037.98/device/vr/openxr/openxr_device.cc?format=TEXT",
+    "bytes": 11380,
+    "sha256": "1adde4b7410bceaf0c1895cfc1d636b0b42dbabef688b7a8a177c106b7b0b177",
+    "matches": [
+      {
+        "line": 34,
+        "context": "                          mojom::XRSessionFeature::REF_SPACE_BOUNDED_FLOOR,\n                          mojom::XRSessionFeature::REF_SPACE_UNBOUNDED,\n                          mojom::XRSessionFeature::ANCHORS,\n                          mojom::XRSessionFeature::HAND_INPUT,\n                          mojom::XRSessionFeature::SECONDARY_VIEWS,\n                          mojom::XRSessionFeature::HIT_TEST,\n                          mojom::XRSessionFeature::LIGHT_ESTIMATION,\n                          mojom::XRSessionFeature::DEPTH}};\n\n  return *kSupportedFeatures;\n}"
+      }
+    ]
+  }
+]

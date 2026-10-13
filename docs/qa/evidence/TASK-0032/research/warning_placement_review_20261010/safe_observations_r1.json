@@ -1,0 +1,59 @@
+{
+  "schema": "task32-warning-placement-proposal-v1",
+  "research_runtime_or_source_edit": false,
+  "source_mapping_count": 54,
+  "source_mismatches": [],
+  "observed_pose": {
+    "kind": "simulated",
+    "yaw_deg": 5,
+    "pitch_deg": -5,
+    "provenance": "QA receipt and screenshot developer panel; unchanged during trial"
+  },
+  "expected_message": "TAKE OVER NOW",
+  "visual_duration_s": 4.0,
+  "capture_brackets": [
+    {
+      "name": "warning_paced_10.jpg",
+      "targetMs": 5000,
+      "startMs": 5006.102799999993,
+      "endMs": 5057.327900000033,
+      "beforeUtc": "2026-10-10T19:20:05.737Z",
+      "afterUtc": "2026-10-10T19:20:05.789Z",
+      "bytes": 77679
+    },
+    {
+      "name": "warning_paced_13.jpg",
+      "targetMs": 6500,
+      "startMs": 6505.704700000002,
+      "endMs": 6601.653900000034,
+      "beforeUtc": "2026-10-10T19:20:07.237Z",
+      "afterUtc": "2026-10-10T19:20:07.333Z",
+      "bytes": 77864
+    }
+  ],
+  "observed_pixels": "Yellow TAKE OVER visible both views; mirror overlaps expected message right end",
+  "source_frame_timestamp_known": false,
+  "proposed_offset_m": [
+    0,
+    -0.1,
+    -1.0
+  ],
+  "current_offset_m": [
+    0,
+    0.15,
+    -1.0
+  ],
+  "pixel_clearance_proved": false,
+  "preserved_refs": {
+    "browser/warning_paced_10.jpg": "711eb8d31e30307ec7ea14315fe1b2479354ebf64daa13186367b45d975f0c12",
+    "browser/warning_paced_13.jpg": "b1cb25a8b8b7b812a33d94a4193ad419a17edef318b588590d17c9db55dc32a9",
+    "browser/warning_paced_ledger.json": "013005843d847e937dcef4d87e6ecdb743164f4a5777f8ff5c2e2efc7777c0b8",
+    "browser_run/native_observer.py": "fc6dc9c83b9788af00cfe05c035601d322b84b1a8d9294262a53be90d815336a",
+    "browser_run/source_before_launch.json": "2d761c3b31e426f00327ba6a8c1a35bead0e8476845e6b600085c8da811c7b12"
+  },
+  "scope_sources": {
+    "app_exts/llmpda.xr.participant/llmpda_xr_participant/warning_view.py": "4a56656c5d0811e78f9bb6f298ee13b5c925d5d46590edc26ac108bf845164c2",
+    "tests/test_xr_warning_view.py": "251176caee7bcd1d630555a36a38b0316f6bfb1b458efbbd435c21e2e09472e9",
+    "conditions/fixed_visual_only.json": "6bc38a3f67e337cd6a0f1cf726d154170497a4d1b01e42f969e8227833a7cb94"
+  }
+}

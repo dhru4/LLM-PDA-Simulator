@@ -76,10 +76,13 @@ class Observation:
     prepared_mode: bool = False
     identity_digest: str = ""
     permissions: frozenset = frozenset()
+    selection_current: bool = False
+    preparing: bool = False
+    prepare_attempted: bool = False
 
 
 def capture(service, runtime, selected, context, sources, preparation, artifact,
-            source_current, context_current, permissions):
+            source_current, context_current, permissions, *, prepare_attempted=False, version=2):
     raw = service.trial_status()
     # Restrict immediately; never cache/hash the raw HMI/logger/research snapshot.
     trial = raw["state"]
@@ -116,17 +119,23 @@ def capture(service, runtime, selected, context, sources, preparation, artifact,
     mode_current = selected is not None and getattr(mode, "value", mode) == selected.runtime_mode and service.warning_execution_mode == selected.warning_execution_mode
     current = bool(selected and source_current and context_current and mode_current and
                    context_matches(context, identity, sources.get("condition")))
+    selection_current = bool(version == 4 and selected and source_current and context_current and mode_current and
+                             context == json.loads(selected.context_json) and
+                             context_matches(context, tuple(context.get(k) for k in IDENTITY_KEYS), sources.get("condition")))
     if artifact is not None and not artifact_current:
         current = False
     return Observation(True, coherent, runtime, trial, active, loaded,
                        selected.id if selected else None, current,
                        preparation.get("status") == "PREPARED" and artifact_current,
                        bool(selected and selected.warning_acknowledged), backend, scene,
-                       service.warning_execution_mode == "PREPARED", digest(identity), frozenset(permissions))
+                       service.warning_execution_mode == "PREPARED", digest(identity), frozenset(permissions),
+                       selection_current, version == 4 and preparation.get("status") == "PREPARING", prepare_attempted)
 
 
-def project(observation, *, connected, permissions):
+def project(observation, *, connected, permissions, version=2):
     view = {key: False for key in FLAGS}
+    if version == 4:
+        view.update(prepareAllowed=False, preparing=False)
     view.update(connected=bool(connected), selected_id=None, reason="unavailable")
     if not connected or not observation.available:
         return view
@@ -138,6 +147,9 @@ def project(observation, *, connected, permissions):
                 running=observation.trial in ACTIVE_TRIALS,
                 completed=observation.trial == "COMPLETE", aborted=observation.trial == "ABORTED",
                 resetAllowed=observation.loaded and observation.runtime in RESET_STATES and "RESET" in allowed)
+    if version == 4:
+        view.update(selected_id=observation.selected_id if observation.selection_current else None,
+                    preparing=observation.preparing, prepareAllowed=preparation_allowed(observation) and "PREPARE" in allowed)
     if observation.runtime != "ARMED" or observation.trial != "READY" or observation.logger_active:
         reason = "invalid_state"
     elif observation.selected_id is None:
@@ -156,6 +168,14 @@ def project(observation, *, connected, permissions):
         reason = "none" if view["startAllowed"] else "unauthorized"
     view["reason"] = reason
     return view
+
+
+def preparation_allowed(observation):
+    return (observation.available and observation.coherent and observation.runtime == "ARMED" and
+            observation.trial == "READY" and not observation.logger_active and observation.loaded and
+            observation.selection_current and observation.prepared_mode and observation.acknowledged and
+            observation.backend_ready and observation.scene_ready and not observation.preparing and
+            not observation.prepare_attempted)
 
 
 def selection_allowed(observation):

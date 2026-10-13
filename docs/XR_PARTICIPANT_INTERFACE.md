@@ -1,0 +1,159 @@
+# XR Integration Task7 participant interface
+
+Task7 is an explicit deployment on accepted Kit 110.3, native CloudXR 6.0.8 and
+CloudXR.js 6.1.0. It borrows the existing editor-owned StudyService through the
+public `ensure_existing_study_service` accessor. The gateway uses one owned
+post-update callback. It does not create a second manager, runtime, logger or
+scientific lifecycle. Normal desktop startup and v1/v2/v3 remain unchanged.
+
+The operator supplies approved scenario/Condition/context bundles. Each Task7
+bundle must explicitly specify `runtime_mode: "VALIDATION"`,
+`warning_execution_mode: "PREPARED"`, and the existing warning acknowledgment.
+No demo mode, default identity, first selection, trial-number increment or hidden
+preparation is inferred. The original scientific logger stays required for running
+coherence. LIVE_EXTERNAL is unavailable through this interface.
+
+## Private deployment inputs
+
+Keep all certificates, keys, grants, proofs and JSON configuration outside the
+repository. Protect them with the operator's filesystem access controls. The tools
+do not print their values, change trust stores, enable insecure origins, alter
+machine XR runtimes or change firewall rules. Both browser HTTPS and control WSS
+must use a CA trusted by the actual browser with an exact SAN/hostname. Node extra-CA
+verification is not browser trust evidence.
+
+Create an external control JSON with exactly these keys:
+
+| Key | Required value |
+|---|---|
+| protocol_version | Integer 4 |
+| address, port, authority | Explicit local bind address, valid port, exact host:port authority |
+| origins | Finite exact HTTPS participant origin list |
+| certificate, private_key | Absolute external PEM paths |
+| client_id | Existing strict gateway identifier |
+| permissions | Approved subset of status, catalog, select, PREPARE, START, RESET, ABORT |
+| grant | Cryptographically generated 32-byte URL-safe token (43 characters) |
+| grant_expires_at | Absolute UTC Unix expiry, at most 900 seconds from generation |
+| catalog | Approved existing bundle objects, including complete context; no paths from the browser |
+| lan_approved | Explicit boolean; false restricts binding to loopback |
+
+Each catalog item uses the unchanged keys `id`, `label`, optional `description`,
+`scenario`, `condition`, `runtime_mode`, `warning_execution_mode`, `context`, and
+`warning_acknowledged`. Scenario and Condition are the approved JSON objects, not
+browser URLs or filenames. Context uses the existing experiment schema exactly.
+Labels/descriptions must satisfy the accepted bounded plain-text catalog contract.
+
+Create an external interface JSON with exactly:
+
+| Key | Required value |
+|---|---|
+| address, port, authority | HTTPS bind and exact host:port |
+| origin | Exact https://authority, present in control origins |
+| certificate, private_key | Absolute external PEM paths |
+| control_config | Absolute path of the external v4 control JSON |
+| enrollment_proof | Independent cryptographically generated 43-character URL-safe token |
+| development_enabled | Explicit boolean; enables only the authenticated dev route |
+| media | perEyeWidth, perEyeHeight, deviceFrameRate, maxStreamingBitrateKbps |
+| lan_approved | Explicit boolean |
+
+Media dimensions are multiples of 64 in 256–4096; frame rate is 30–120; bitrate is
+1000–150000 Kbps. These are configuration bounds, not promised performance. A
+representative media object is `{"perEyeWidth":1024,"perEyeHeight":1024,
+"deviceFrameRate":60,"maxStreamingBitrateKbps":50000}`.
+
+Set `XR_GATEWAY_WEBSOCKETS_PATH` to the installed pinned websockets 12.0 public
+package directory when the Python environment does not already provide it. On the
+approved Windows host this is
+`C:/Users/Dhru/AppData/Local/ov/data/exts/v2/omni.kit.pip_archive-02f133f0ec657f1a/pip_prebundle`.
+The launcher validates the accepted migration receipt/profile through the existing
+Kit launcher. Use the explicit external paths:
+
+```text
+python tools/fetch_xr_participant_dependencies.py --verify
+python tools/launch_xr_interface.py --kit-root <accepted-kit-root> --private-config <external-interface-json> --dry-run
+python tools/launch_xr_interface.py --kit-root <accepted-kit-root> --private-config <external-interface-json>
+```
+
+The Task7 child receives only `LLMPDA_XR_INTERFACE_CONFIG` for this composition;
+legacy gateway/version variables and Meta runtime overrides are excluded from the
+child environment. The accepted Task5 launcher is unchanged. Open the approved
+saved highway stage normally; no researcher panel action or initial bundle is
+needed to create the service. Absent, closed or replaced stages fail closed.
+
+Open `/participant/enroll` on the trusted origin and enter the one-use proof. It is
+sent only in a bounded POST body. The host issues a Secure, HttpOnly, SameSite=Strict
+cookie scoped to `/participant/`. An exact-origin POST bootstrap returns the WSS
+grant only to that enrolled browser; it remains in memory. No proof/grant is placed
+in a URL, storage or logs. Expiry is absolute and reloading never renews it.
+
+## Participant behavior and provenance
+
+The flow is Connect → Enter XR → choose → Prepare → START. Media readiness gates
+local presentation of mutations; the server still decides every command using its
+existing status, revision, permissions and audit admission. Hand-tracking is required;
+there is no controller or insecure fallback. A seated local panel follows no world
+physics and is anchored once about 1.2 m ahead. Current head-look plus a current
+finite hand pose and stable focus for 250 ms are required. Pinch press arms; matching
+release activates once. Loss, cancellation, catalog/revision changes and space reset
+revoke activation; a held pinch must release before rearming. Eyes are unavailable.
+Real, simulated and lost input remain distinct locally and never enter commands or
+scientific logs. CloudXR's ordinary view tracking remains separate.
+
+Only the 41 exact owner-approved strings plus **Prepare** are participant copy.
+Catalog text is operator-approved; raw exceptions, paths, identity, provider details,
+audit filenames and diagnostics are never participant text. Developer controls and
+diagnostics are collapsed and separate. Running controls occupy the lower strip so
+they do not replace HMI study messages. START/RESET confirmations are cancelled if
+their selection/revision changes. A rejected response shows actual projected state;
+it does not imply successful execution. Audit failure or unknown outcome disables
+mutations across reconnects and requests operator review.
+
+Confirmed running EXIT sends ABORT once, requires an accepted durable receipt,
+then performs only read-only reenrollment/status to confirm nonrunning before
+disposing XR/media/control and reporting stopped. Completed/nonrunning EXIT only
+disposes local resources. Unknown or rejected stop cannot claim termination.
+Browser/OS forced exit releases local resources and cannot guarantee ABORT.
+
+V4 PREPARE calls the existing `prepare_warning(exact_selected_context)` once per
+successful selection. START still requires the original current completed artifact
+and identity checks. The schema2 operational command audit records receive clocks,
+intent and actual outcome; schema1 remains default and rejects PREPARE. Failed audit
+ownership stays quarantined using the accepted core ownership marker; reconnect or
+module reload cannot create a replacement writer.
+
+## Fixed resource and media boundary
+
+The HTTPS host admits at most four sockets before TLS, with five-second handshake/
+request deadlines, 4096-byte headers, 32 fields, a 1024-byte request line and a
+256-byte body. Only fixed static GETs and enrollment/bootstrap POSTs exist; there
+are no command POST routes, chunking, pipelining or HTTP keepalive. Static assets are
+capped at 8 MiB, bootstrap at 4096 bytes, enrollment at two/s with burst four. CSP
+has no unsafe-inline/eval, and responses have no-store, nosniff, no-referrer and
+origin-scoped XR permissions. Do not broaden policy if a vendor deployment fails.
+
+CloudXR's public `signalingResourcePath='participant/media'` produces only
+`/participant/media/sign_in`, proxied to fixed `ws://127.0.0.1:49100/sign_in`. At most
+768 bytes of nonsecret negotiation query metadata may pass; no cookie/proof passes
+upstream. There is one authenticated media connection, 64 KiB message bounds, no
+compression/fragmentation, four queued messages/256 KiB per direction, 64 messages/s
+with burst128, five-second upstream/write deadlines, 30-second idle and 900-second
+maximum lifetime. Oversized declared lengths reject before payload arrival. Shutdown
+closes paired sockets and joins owned workers within ten seconds or reports failure.
+
+WebRTC video follows native CloudXR media. These signaling bounds do not bound
+proprietary video buffers or establish vendor generic-message predispatch isolation.
+The client never sends generic application messages or subscribes to their channels.
+Only public view APIs set the transient CloudXR runtime/profile and driver's view;
+there is no USD/physics/timeline write. Owned settings are restored only if unchanged.
+Native inactivity plus a bounded same-context viewport render barrier precede clean
+view release; a disable request alone is insufficient proof.
+
+## Validation limits
+
+Run all four repository checks and the six focused Python suites plus all old/new
+JavaScript tests. Implementation checks do not grant runtime approval. Fresh QA must
+prove actual browser certificate trust, SDK fresh load under CSP, actual decoded
+native stereo media, real production UI hand/head events, exact audit/lifecycle
+behavior, native cleanup and natural exit. IWER is synthetic input, not physical
+hand/eye sensing or optical stereo. Physical headset comfort, wireless quality and
+latency remain manual follow-up claims, never inferred from emulator success.

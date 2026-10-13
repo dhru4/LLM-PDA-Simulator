@@ -1,0 +1,82 @@
+--- QA11/native_observer.py
++++ version2/native_observer.py
+@@ -1,4 +1,6 @@
+-import asyncio,json,os,pathlib,time,traceback,hashlib,subprocess
++import asyncio,json,os,pathlib,time,traceback,hashlib,subprocess,sys
++sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent))
++from observation import Observation,ProfileWindow
+ import omni.kit.app,omni.usd,omni.timeline,omni.ui
+ ROOT=pathlib.Path('D:/ov/LLM-PDA-Simulator');OUT=pathlib.Path(os.environ['TASK32_QA_OUT']);APP=omni.kit.app.get_app();checks=[];samples=[];archives=[]
+ def write(n,x):(OUT/n).write_text(json.dumps(x,indent=2,default=str))
+@@ -12,14 +14,10 @@
+     check(label+'_viewport',viewport is not None and viewport.usd_context_name=='')
+     await asyncio.wait_for(context.next_frame_async(viewport=viewport,n_frames=2),30)
+     check(label+'_frames',context.get_stage() is stage)
+-def archive_logs(service):
++async def archive_logs(service,observer):
+     logger=service.trial_status()['logger']
+-    for key in ('last_saved_csv','last_saved_events'):
+-        if not logger.get(key):continue
+-        p=pathlib.Path(logger[key]);h=hashlib.sha256(p.read_bytes()).hexdigest()
+-        if any(x['original']==str(p) for x in archives):
+-            assert next(x for x in archives if x['original']==str(p))['sha256']==h;continue
+-        dest=OUT/('scientific_'+str(len(archives))+'_'+p.name);dest.write_bytes(p.read_bytes());archives.append({'original':str(p),'copy':dest.name,'sha256':h});write('scientific_logs.json',archives)
++    observer.archive(tuple(logger.get(key) for key in ('last_saved_csv','last_saved_events')))
++
+ def listener_rows():
+     command="@(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object {$_.LocalPort -eq 49100} | Select-Object LocalAddress,LocalPort,OwningProcess) | ConvertTo-Json -Compress"
+     output=subprocess.check_output(['powershell','-NoProfile','-Command',command],text=True,timeout=10,creationflags=subprocess.CREATE_NO_WINDOW).strip()
+@@ -45,7 +43,7 @@
+         return result
+     finally:item=None
+ async def run():
+-    code=0;owner=None;service=None;trial_begin=None;frames=0;initial_media=None
++    code=0;owner=None;service=None;trial_begin=None;frames=0;initial_media=None;observer=Observation(OUT,{})
+     try:
+         await updates(10);em=APP.get_extension_manager();check('ordinary_participant_enabled',em.is_extension_enabled('llmpda.xr.participant'))
+         initial_media=media_snapshot('before_scene_open');write('media_before_scene.json',initial_media);write('gui_shape_before_scene.json',gui_shape())
+@@ -81,19 +79,26 @@
+         check('actual_signaling_listener_owned',owned,{'pid':os.getpid(),'listeners':listeners,'loopback_only_claimed':False})
+         write('native_admission.json',{'passed':True,'utc':time.time(),'pid':os.getpid(),'media':current,'factory_types':types})
+         write('native_ready.json',{'pid':os.getpid(),'utc':time.time(),'ready':True,'stage_id':context.get_stage_id(),'kit':APP.get_kit_version(),'public_service_health':True})
++        from llmpda_xr_gateway.extension import GatewayOwner
++        from llmpda_xr_gateway.dispatcher import Dispatcher
++        from llmpda_xr_gateway.host import Host
++        from llmpda_xr_gateway.lifecycle import LifecyclePipeline
++        targets={(fn.__code__.co_filename,fn.__code__.co_qualname):label for label,fn in (
++            ('gateway',GatewayOwner.update),('dispatcher',Dispatcher.update),('observe',Host.observe),('lifecycle',LifecyclePipeline.update))}
++        observer.profile=ProfileWindow(targets)
+         deadline=time.monotonic()+780;last=0
+         while not (OUT/'stop.json').exists() and time.monotonic()<deadline:
+-            await updates(1);playing=omni.timeline.get_timeline_interface().is_playing()
++            await updates(1);observer.tick();playing=omni.timeline.get_timeline_interface().is_playing()
+             if playing:
+                 if trial_begin is None:trial_begin=time.monotonic();frames=0
+                 frames+=1;s=service.trial_status()
+                 if time.monotonic()-trial_begin>120 or frames>3000 or s['time_s']>20:raise AssertionError('native_trial_bound_exceeded')
+             else:trial_begin=None;frames=0
+             if time.monotonic()-last>=.25:
+-                last=time.monotonic();s=service.trial_status();window=omni.ui.Workspace.get_window('LLM-PDA Participant Warning')
++                sample_began=time.perf_counter();last=time.monotonic();s=service.trial_status();window=omni.ui.Workspace.get_window('LLM-PDA Participant Warning')
+                 row={'utc':time.time(),'runtime_state':service.status().state.value,'event_sequence':service.status().event_sequence,'trial_state':s['state'],'time_s':s['time_s'],'events_fired':s['events_fired'],'automation_active':s['automation_active'],'ego_speed_mps':s['ego_speed_mps'],'hmi':s['hmi'],'warning_visible':window is not None and window.visible,'logger_active':s['logger']['active'],'xr_enabled':XRCore.get_singleton().is_xr_enabled(),'xr_display':XRCore.get_singleton().is_xr_display_enabled(),'media':media_snapshot('sample')}
+-                samples.append(row);write('native_samples.json',samples);write('native_current.json',row)
+-                if not s['logger']['active']:archive_logs(service)
++                observer.sample(row,sample_began)
++                if not s['logger']['active']:await archive_logs(service,observer)
+         if not (OUT/'stop.json').exists():raise AssertionError('bounded_browser_wait_expired')
+         write('observer_stop.json',{'explicit_stop':True,'utc':time.time()})
+     except Exception:
+@@ -103,9 +108,12 @@
+             nonlocal code
+             checks.append({'name':n,'passed':bool(ok),'value':value,'utc':time.time()});write('native_checks.json',checks)
+             if not ok:code=1
++        if observer is not None:
++            try:cleanup_check('observer_evidence_quality',await observer.finish())
++            except Exception:cleanup_check('observer_evidence_quality',False)
+         try:
+             if service is not None and omni.timeline.get_timeline_interface().is_playing():
+-                service.abort();await updates(3);write('cleanup_running_abort.json',{'public_service_abort':True,'reason':'Owned teardown; not browser EXIT evidence'});archive_logs(service)
++                service.abort();await updates(3);write('cleanup_running_abort.json',{'public_service_abort':True,'reason':'Owned teardown; not browser EXIT evidence'});await archive_logs(service,observer);await observer.finish()
+             write('media_before_disable.json',media_snapshot('before_disable'))
+             APP.get_extension_manager().set_extension_enabled_immediate('llmpda.xr.participant',False)
+             from omni.kit.xr.core import XRCore

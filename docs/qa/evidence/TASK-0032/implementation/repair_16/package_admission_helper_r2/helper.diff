@@ -1,0 +1,100 @@
+--- r1/preflight.py
++++ r2/preflight.py
+@@ -4,8 +4,11 @@
+ from pathlib import Path
+ import re
+ import time
++import tomllib
+ 
+ RENDERER='omni.kit.scene_view.xr'
++ARCHIVE_ID='omni.kit.scene_view.xr-1.0.4+00c488ae.wx64.r.cp312'
++RUNTIME_ID='omni.kit.scene_view.xr-1.0.4+wx64.r.cp312'
+ PEERS=('omni.hydra.usdrt_delegate','omni.kit.viewport.registry','omni.kit.viewport.utility','omni.ui','omni.ui.scene','omni.usd','usdrt.scenegraph')
+ ERRORS={'AssertionError','KeyError','TypeError','ValueError','RuntimeError','OSError','PermissionError','FileNotFoundError'}
+ PROFILE_RULES={
+@@ -67,11 +70,17 @@
+         expected_path=Path(expected['path']).resolve()
+         path=checks.call(name,'resolved_path',str(expected_path),'path',lambda:resolved(manager.get_extension_path(eid)),predicate=lambda value:Path(value)==expected_path)
+         return Path(path)
+-    path=identity(RENDERER,renderer)
++    if renderer['id']!=ARCHIVE_ID or renderer['registry_id']!=ARCHIVE_ID or renderer['runtime_id']!=RUNTIME_ID:
++        raise AdmissionError('manual_archive_identity')
++    path=identity(RENDERER,{'id':renderer['runtime_id'],'path':renderer['path']})
+     if type(renderer['files']) is not dict or len(renderer['files'])!=42:raise AdmissionError('manifest_files')
+     for relative,expected in renderer['files'].items():
+         if operand(relative,'file') is None:raise AdmissionError('manifest_file')
+         checks.call(RENDERER,'file:'+relative,expected,'sha',lambda p=path/relative:digest(p))
++    def target():return tomllib.loads((path/'config/extension.gen.toml').read_text())['package']['target']
++    for name,expected in (('config','release'),('python','cp312'),('platform','windows-x86_64')):
++        checks.call(RENDERER,'archive_target:'+name,expected,'id',lambda key=name:target()[key]['0'])
++    checks.call(RENDERER,'archive_target:kitHash_present',False,'bool',lambda:'kitHash' in target())
+     for name in PEERS:
+         expected=packages[name];path=identity(name,{'id':expected['id'],'path':expected['target']})
+         checks.call(name,'config_sha256',expected['config_sha256'],'sha',lambda:digest(path/'config/extension.toml'))
+--- r1/test_preflight.py
++++ r2/test_preflight.py
+@@ -14,9 +14,13 @@
+             folder=root/name;folder.mkdir();(folder/'config').mkdir();(folder/'config/extension.toml').write_text('pinned')
+             self.paths[name]=str(folder);self.ids[name]=name+'-1.0.4+00c488ae.wx64.r.cp312'
+             self.packages[name]={'id':self.ids[name],'target':str(folder),'config_sha256':p.digest(folder/'config/extension.toml')}
+-        for n in range(42):
++        for n in range(41):
+             name=f'file{n}.py';target=Path(self.paths[p.RENDERER])/name;target.write_text(str(n));self.files[name]=p.digest(target)
+-        self.renderer={'id':self.ids[p.RENDERER],'path':self.paths[p.RENDERER],'files':self.files}
++        generated=Path(self.paths[p.RENDERER])/'config/extension.gen.toml'
++        generated.write_text('[package.target.config]\n0="release"\n[package.target.python]\n0="cp312"\n[package.target.platform]\n0="windows-x86_64"\n')
++        self.files['config/extension.gen.toml']=p.digest(generated)
++        self.ids[p.RENDERER]=p.RUNTIME_ID
++        self.renderer={'id':p.ARCHIVE_ID,'registry_id':p.ARCHIVE_ID,'runtime_id':p.RUNTIME_ID,'path':self.paths[p.RENDERER],'files':self.files}
+         self.manager=SimpleNamespace(get_enabled_extension_id=lambda name:name,
+             get_extension_dict=lambda eid:{'package/packageId':self.ids[eid],'SECRET':'must not dump'},
+             get_extension_path=lambda eid:self.paths[eid])
+@@ -25,9 +29,47 @@
+     def receipt(self):return json.loads((self.root/'receipt.json').read_text())
+ 
+ class PreflightTests(unittest.TestCase):
++    def test_manual_archive_runtime_id_is_exact_target_id(self):
++        for actual in (p.RUNTIME_ID,p.ARCHIVE_ID,'omni.kit.scene_view.xr-1.0.5+wx64.r.cp312'):
++            with tempfile.TemporaryDirectory() as temp:
++                f=Fixture(Path(temp));f.ids[p.RENDERER]=actual
++                before=json.dumps(f.renderer,sort_keys=True)
++                if actual==p.RUNTIME_ID:f.run()
++                else:
++                    with self.assertRaises(p.AdmissionError):f.run()
++                    row=f.receipt()['checks'][-1]
++                    self.assertEqual(row['expected'],p.RUNTIME_ID);self.assertEqual(row['actual'],actual)
++                self.assertEqual(json.dumps(f.renderer,sort_keys=True),before)
++                self.assertEqual(f.renderer['id'],p.ARCHIVE_ID);self.assertEqual(len(f.renderer['files']),42)
++        with tempfile.TemporaryDirectory() as temp:
++            f=Fixture(Path(temp));f.renderer['id']=p.RUNTIME_ID
++            with self.assertRaises(p.AdmissionError):f.run()
++
++    def test_registry_archive_id_and_kit_abi_pins_remain_independent(self):
++        with tempfile.TemporaryDirectory() as temp:
++            f=Fixture(Path(temp));f.run()
++            target_rows=[r for r in f.checks.rows if r['operation'].startswith('archive_target:')]
++            self.assertEqual([r['actual'] for r in target_rows],['release','cp312','windows-x86_64',False])
++            (f.root/'package_manifest.json').write_text(json.dumps(f.renderer))
++            def incompatible(*args,**kwargs):raise RuntimeError('actual Kit ABI differs')
++            app=SimpleNamespace(get_extension_manager=lambda:f.manager,post_quit=f.quit.append)
++            base=SimpleNamespace(load_provenance=lambda:{'resolved_packages':list(f.packages.values())},validate_live_runtime=incompatible)
++            self.assertFalse(bootstrap.admit(app,None,base,f.root,lambda:f.observed.append(True)))
++            self.assertEqual(f.observed,[]);self.assertEqual(f.quit,[1])
++            self.assertEqual(f.renderer['registry_id'],p.ARCHIVE_ID)
++
++    def test_wrong_runtime_target_or_modified_generated_config_rejected(self):
++        for modified in ('kitHash=["00c488ae"]\n','[package.target.config]\n0="debug"\n'):
++            with tempfile.TemporaryDirectory() as temp:
++                f=Fixture(Path(temp));generated=Path(f.paths[p.RENDERER])/'config/extension.gen.toml'
++                generated.write_text(modified)
++                with self.assertRaises(p.AdmissionError):f.run()
++                row=f.receipt()['checks'][-1];self.assertEqual(row['operation'],'file:config/extension.gen.toml')
++                self.assertNotEqual(row['expected'],row['actual'])
++
+     def test_exact_renderer_and_seven_peers_pass_before_observer(self):
+         with tempfile.TemporaryDirectory() as temp:
+-            f=Fixture(Path(temp));f.run();self.assertEqual(len(f.receipt()['checks']),73)
++            f=Fixture(Path(temp));f.run();self.assertEqual(len(f.receipt()['checks']),77)
+             self.assertTrue(all(row['passed'] for row in f.receipt()['checks']))
+             if sys.platform=='win32':
+                 f.checks=p.Checks(f.root/'case.json');f.paths={name:path.upper() for name,path in f.paths.items()};f.run()

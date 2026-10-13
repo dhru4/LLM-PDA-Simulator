@@ -1,0 +1,22 @@
+{
+  "schema": "task32_root_native_meta_audio_admission_v1",
+  "task": "TASK-0032",
+  "qa_cycle": 17,
+  "regular_production_repair_count": 16,
+  "runtime_authorized": true,
+  "helper_freeze_sha256": "d6da5cea188e4e69cce0db2865d499bfcc4c35a22a6abc1486a976cc10eba9d6",
+  "recipe_sha256": "84e8a12beb5b05ecfde09e07372fbcf7425b8b3fc601717d74a18093f9d09a39",
+  "profile_sha256": "6f086c6b81dc80d2d71d6e7821adfb1ad15fcf51460404bf17d050f46de6f152",
+  "source_checkpoint_sha256": "a51163da293fae7847bfefaacd70412c87d21327eaab9e970eecdc031e407c80",
+  "scope": "Separate installed Meta native cockpit rendering and existing host visual/auditory warning; exactly one service.run after fresh operator readiness and actual native view observation.",
+  "audibility": "Fresh operator heard yes/no/uncertain required; backend/log success alone is not audible validation. No CloudXR audio or physical headset claim.",
+  "isolation": "CloudXR owned processes/listeners fully gone; child-only supported Meta runtime; no global runtime/profile/audio changes, credentials or competing view owners.",
+  "bounds_seconds": {
+    "native_work": 480,
+    "cleanup_reserve": 120,
+    "supervisor": 600
+  },
+  "profile_limit": "Current raw hash and three absent safe records independently checked; all other historical drift remains UNKNOWN, no restoration/exclusion/native reuse.",
+  "failure_policy": "Preserve first failure. No repeated trial or automatic production repair; new product failure returns with proposed plan. QA-only blockers follow existing task-bounded exception.",
+  "full_task_pass": false
+}

@@ -1,0 +1,45 @@
+{
+  "log_sha256": "b86c12cd3b422da883bb954581770c66a283f8fb08472cdb82f9fddebb1c5c12",
+  "lines": [
+    {
+      "line": 275,
+      "text": "2026-10-09T01:14:44Z [779,972ms] [Error] [asyncio] Exception in callback ParticipantExtension.on_shutdown.<locals>.finished(<Task finishe...> result=True>) at d:/ov/llm-pda-simulator/app_exts/llmpda.xr.participant/llmpda_xr_participant/extension.py:105"
+    },
+    {
+      "line": 276,
+      "text": "handle: <Handle ParticipantExtension.on_shutdown.<locals>.finished(<Task finishe...> result=True>) at d:/ov/llm-pda-simulator/app_exts/llmpda.xr.participant/llmpda_xr_participant/extension.py:105>"
+    },
+    {
+      "line": 277,
+      "text": "Traceback (most recent call last):"
+    },
+    {
+      "line": 278,
+      "text": "  File \"d:\\ov\\kit-app-template-llmpda-1103\\_build\\windows-x86_64\\release\\kit\\python\\Lib\\asyncio\\events.py\", line 88, in _run"
+    },
+    {
+      "line": 279,
+      "text": "    self._context.run(self._callback, *self._args)"
+    },
+    {
+      "line": 280,
+      "text": "  File \"d:/ov/llm-pda-simulator/app_exts/llmpda.xr.participant/llmpda_xr_participant/extension.py\", line 107, in finished"
+    },
+    {
+      "line": 281,
+      "text": "    if not result.cancelled() and result.result() and self.gateway is None and _active is self:_active=None"
+    },
+    {
+      "line": 282,
+      "text": "                                                      ^^^^^^^^^^^^"
+    },
+    {
+      "line": 283,
+      "text": "AttributeError: 'ParticipantExtension' object has no attribute 'gateway'"
+    }
+  ],
+  "provenance": "Actual existing native log, not injected or new reproduction",
+  "primary_failure_earlier": "Browser Connect failure",
+  "cleanup_callback_failed": true,
+  "natural_exit_does_not_imply_clean_shutdown": true
+}

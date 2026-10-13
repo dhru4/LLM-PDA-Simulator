@@ -1,0 +1,7 @@
+# Warning placement phase: PASS; Task7 QA incomplete
+
+Full TAKE OVER NOW is readable in BOTH decoded XR views in paced frames10/13, clear of mirror and participant panel at simulated yaw5/pitch-5. Frame20 and post-reset image show clear. Exactly one START, real3s TOR, natural completion/logging, and one confirmed RESET were recorded; no repeated trial. The21-frame capture spans10.083s and24 total images respect unchanged limits. Host capture brackets are not optical latency evidence.
+
+Strict package79 and27 native/cleanup checks pass. Active decoded stereo30.014s quality passed0.7533% measured cost/max25.386ms with clean monitor release;985/985 samples retained without overflow/failure. Kit1996 naturalexit0, HTTPS10892 shutdown returned; owned processes/listeners absent, matching ephemeral credentials and temporary proof removed, source USD unchanged. Full54 source and2445 historical files preserved. Profile drift to6f086c6… is retained without exclusion or reuse waiver.
+
+Fresh affected offline checks passed:517Python,warning8,composition24,four repository commands,helper14; JS53 and exact pinned Kit helper16 are PASS_REUSED. The initial executable-equality assertion is recorded as environment drift, not product failure. Remaining27-row reconciliation retains all missing/invalidated native/UI/security/audio/confidence gates. No further implementation defect is established by this phase; no overall Task7 PASS or release claim. Continue only reviewed missing-phase recipes.
