@@ -1,0 +1,52 @@
+{
+  "schema": "llmpda_task35_hotspot_repair1_checks_v1",
+  "status": "PASS",
+  "full_tests": 620,
+  "full_seconds": 170.263,
+  "focused_tests": 103,
+  "focused_seconds": 9.123,
+  "launcher_tests": 61,
+  "verified_external_temp": true,
+  "native_application_started": false,
+  "actual_retained_lease_run_touched": false,
+  "checks": [
+    {
+      "command": "python tools/validate_project.py",
+      "exit_code": 0,
+      "log": "project.log",
+      "sha256": "9df5f655db1f1ccf84bc2a136689fa18db7a959f1c85970f4b331bb0eb6a96e8"
+    },
+    {
+      "command": "python tools/validate_usd_paths.py scenes/highway_v4_physics.usda",
+      "exit_code": 0,
+      "log": "usd.log",
+      "sha256": "e275e487ee5747fc89b4bb51ba9769fd7fd5172e5c0216a71c1bdfaecf2774b1"
+    },
+    {
+      "command": "python -m unittest discover -s tests -v",
+      "exit_code": 0,
+      "log": "unittest.log",
+      "sha256": "ac72eb8c456261d3269868c84a0a30753ccc1f210905b98700d4603462533f28"
+    },
+    {
+      "command": "python tools/build_extension.py",
+      "exit_code": 0,
+      "log": "extension.log",
+      "sha256": "3cf089eab871d8a3bc9547af9e30fa9c9d1fca7e74ccd5d5b20b3a12c7e1aea0"
+    },
+    {
+      "command": "python -m unittest discover -s tests -p test_xr_demo_*.py -v",
+      "exit_code": 0,
+      "log": "focused.log",
+      "sha256": "cbf78bbe1a72e415fa2a8aafc56c616e292cbecb3ef9bee5a01c8e3e4717af19"
+    },
+    {
+      "command": "pinned build/xr-demo-build-env/Scripts/python.exe tools/build_xr_demo_exe.py",
+      "exit_code": 0,
+      "log": "exe-build.log",
+      "sha256": "eea78e97044558d97acb22b9c4f80e3f4c48ef6a3b28fed4a71f1d9666f50a88"
+    }
+  ],
+  "initial_failure_preserved": "launcher-initial.log",
+  "initial_failure_fix": "preserve first failed diagnostic phase; validate remaining budget before coroutine creation"
+}

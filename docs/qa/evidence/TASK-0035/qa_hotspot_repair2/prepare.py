@@ -1,0 +1,26 @@
+import hashlib,json,shutil
+from pathlib import Path
+ROOT=Path.cwd();OUT=Path(__file__).resolve().parent;prior=OUT.parent/'qa_hotspot_repair1'
+s=(prior/'offline.py').read_text(encoding='utf8')
+s=s.replace('task35-xr8-hotspot-repair1-preqa-anchor.json','task35-xr8-hotspot-repair2-preqa-anchor.json').replace('30a106352e80af4a28b01681112e38af1612e22b5cd59e400e17e3b686a9036d','2586639e426a86cc08571150e3e34ac62169d310426e194adef3d414799e13f4').replace('task35-hotspot-repair1-preservation.json','task35-hotspot-repair2-preservation.json').replace('a05f0f85482372a3a3551c9cd8b3b16a3d6b9d7b35888b35fa503191001522b7','f462a53ebc958afd38a8229399662b0c62af013d3e4f75d10c58456f56900ceb').replace('48b231a085a3db59a855f0f7ee4921e10465de9e890a534588be79bb682a1136','992b2df5006919ea20db446e37595a1487ba2bfcf1286ffa0e343a60125fb447').replace('12957013','12957390').replace('hotspot_repair1/source-receipt.json','hotspot_repair2/source-receipt.json')
+start=s.index("before_hash=protected.pop(");end=s.index('changed=[',start)
+s=s[:start]+"allowed={'tools/xr_demo_kit_bootstrap.py','tests/test_xr_demo_launcher.py','docs/XR_DEMO_EXE.md','docs/tasks/active/TASK-0035-xr-task-08-quest-reachability.md'}\nfor name,digest in b['before_sources'].items():\n    before=ROOT/'docs/qa/evidence/TASK-0035/orchestrator/hotspot_repair2/before'/name\n    assert hashlib.sha256(before.read_bytes()).hexdigest()==digest\nprotected.update({n:h for n,h in b['before_sources'].items() if n not in allowed})\n"+s[end:]
+compile(s,'offline.py','exec');(OUT/'offline.py').write_text(s,encoding='utf8')
+provenance={}
+for name in ('public_flow.py','qualify_public_flow.py','native_one.py','native_helpers.py','prepare_generation.py'):
+    p=prior/name;provenance[name]=hashlib.sha256(p.read_bytes()).hexdigest();shutil.copyfile(p,OUT/name)
+h=(OUT/'native_helpers.py').read_text(encoding='utf8').replace('48b231a085a3db59a855f0f7ee4921e10465de9e890a534588be79bb682a1136','992b2df5006919ea20db446e37595a1487ba2bfcf1286ffa0e343a60125fb447');(OUT/'native_helpers.py').write_text(h,encoding='utf8')
+n=(OUT/'native_one.py').read_text(encoding='utf8')
+start=n.index("if label=='generation1':");end=n.index('assert not qa.listeners()',start)
+n=n[:start]+"assert not (qa.RUNS/'launcher.lease.json').exists()\ncheck_archive=[p for p in archives_before if json.loads(archives_before[p]).get('run_id')==old_run.name]\nassert len(check_archive)==1 and json.loads(archives_before[check_archive[0]])=={'launcher_pid':28052,'run_id':old_run.name}\nif label=='generation2':assert json.loads((qa.OUT.parent/'generation1/native_result.json').read_text(encoding='utf8'))['passed']\n"+n[end:]
+needle="            if name=='status.json': status=value"
+# New helper snapshots lease identity (no credentials) while live before readiness.
+n=n.replace("        current=", "        current=")
+old="        ev=qa.events(receipt);run=qa.private_run();status=qa.copy_live(run,'hotspot_fresh')"
+new="        ev=qa.events(receipt);run=qa.private_run();status=qa.copy_live(run,'hotspot_fresh')\n        lease_path=qa.RUNS/'launcher.lease.json'\n        if lease_path.is_file():\n            identity_value=json.loads(lease_path.read_text(encoding='utf8'))\n            if identity_value.get('schema')=='llmpda_xr_launcher_lease_v2' and type(identity_value.get('child')) is dict:\n                matches=[]\n                for own_pid,created in ((identity_value['launcher_pid'],identity_value['launcher_created']),(identity_value['child']['pid'],identity_value['child']['created'])):\n                    actual=runtime.process_identity(own_pid);matches.append(actual['state']=='live' and actual['created']==created)\n                if all(matches):record['live_v2_identity_before_ready']={'launcher_pid':identity_value['launcher_pid'],'child_pid':identity_value['child']['pid'],'launcher_creation_matches':True,'child_creation_matches':True};save()"
+assert old in n;n=n.replace(old,new)
+n=n.replace("    record['render_completion_gated_readiness']=True", "    record['render_completion_gated_readiness']=True\n    diagnostic=json.loads((run/'bootstrap-diagnostic.json').read_text(encoding='utf8'))\n    render_samples=[x for x in diagnostic.get('samples',[]) if x['phase'].startswith('render_')]\n    check(any(x['phase']=='render_task_started' for x in render_samples) and any(x['phase']=='render_complete' for x in render_samples),'one_original_render_completion_observed')\n    check(all(x['facts'].get('attempts',x['facts'].get('attempt_count',1))<=1 for x in render_samples),'no_render_retry')\n    record['render_startup_diagnostics']=render_samples")
+compile(n,'native_one.py','exec');(OUT/'native_one.py').write_text(n,encoding='utf8')
+p=(OUT/'prepare_generation.py').read_text(encoding='utf8').replace(" and prior['legacy_recovery']['archive_raw_exact'] and prior['legacy_run_byte_identical_final']", " and prior['legacy_run_byte_identical_final'] and prior['archives_prior_unchanged']")
+(OUT/'prepare_generation.py').write_text(p,encoding='utf8')
+(OUT/'copied_source_provenance.json').write_text(json.dumps({'prior_source_sha256':provenance,'old_evidence_modified':False,'legacy_recovery':'PASS_REUSED from repair1, not reexecuted; no lease recreation','new_delta':'current absent-lease expectation, live v2 identity before ready and finite render diagnostics'},indent=2)+'\n',encoding='utf8')

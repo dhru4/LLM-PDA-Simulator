@@ -1,0 +1,52 @@
+{
+  "case": "occupied",
+  "expected_error": "ports",
+  "started_at": 1791920506.9703271,
+  "exe_sha256": "148f840cffd7929962c192c3d71c19253328e5ae25a25b21af9c2c659adb98cb",
+  "sentinel_pid": 36772,
+  "scene_sha256_before": "22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266",
+  "actual_error": "ports",
+  "events": [
+    {
+      "facts": {},
+      "observed_at": 1791920507.921342,
+      "state": "checking"
+    },
+    {
+      "facts": {},
+      "observed_at": 1791920524.3664825,
+      "state": "stopping"
+    },
+    {
+      "facts": {},
+      "observed_at": 1791920524.3674827,
+      "state": "stopped"
+    },
+    {
+      "facts": {
+        "code": "ports",
+        "message": "A configured HTTPS, WSS or native media port is already in use."
+      },
+      "observed_at": 1791920524.3679829,
+      "state": "error"
+    }
+  ],
+  "seconds_to_error": 17.40315818786621,
+  "screenshots": [
+    {
+      "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0033\\qa_cycle_4\\negative_occupied_error_0.png",
+      "pid": 15616,
+      "title": "LLM-PDA XR Demo"
+    }
+  ],
+  "occupied_sentinel_socket_preserved": true,
+  "launcher_exit_code": 0,
+  "owned_cleanup": true,
+  "sentinel_alive": true,
+  "kit_pid": null,
+  "human_dialog_actions": 0,
+  "raw_logs": [],
+  "scene_sha256_after": "22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266",
+  "sentinel_alive_final": true,
+  "passed": true
+}

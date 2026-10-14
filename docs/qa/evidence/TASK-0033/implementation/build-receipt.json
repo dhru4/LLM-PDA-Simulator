@@ -1,0 +1,76 @@
+{
+  "bundled_launcher_sources": [
+    {
+      "path": "tools/xr_demo_launcher.py",
+      "sha256": "b559d4301e1c54ef4423ff1824ca5535bb6737027c63f6c4aa7e7a3f69cb4e74"
+    },
+    {
+      "path": "tools/xr_demo_runtime.py",
+      "sha256": "b37e562374ff5a3f385406a7756254dfdb66f776394490b2aedf5738f4837989"
+    }
+  ],
+  "command": [
+    "D:\\ov\\LLM-PDA-Simulator\\build\\xr-demo-build-env\\Scripts\\python.exe",
+    "-m",
+    "PyInstaller",
+    "--noconfirm",
+    "--clean",
+    "--onefile",
+    "--windowed",
+    "--name",
+    "LLM-PDA-XR-Demo",
+    "--distpath",
+    "D:\\ov\\LLM-PDA-Simulator\\dist\\xr-demo",
+    "--workpath",
+    "D:\\ov\\LLM-PDA-Simulator\\build\\xr-demo\\work",
+    "--specpath",
+    "D:\\ov\\LLM-PDA-Simulator\\build\\xr-demo",
+    "--paths",
+    "D:\\ov\\LLM-PDA-Simulator\\tools",
+    "--exclude-module",
+    "websockets",
+    "--exclude-module",
+    "tools",
+    "D:\\ov\\LLM-PDA-Simulator\\tools\\xr_demo_launcher.py"
+  ],
+  "credentials_bundled": false,
+  "exe": "D:\\ov\\LLM-PDA-Simulator\\dist\\xr-demo\\LLM-PDA-XR-Demo.exe",
+  "exe_bytes": 11944690,
+  "exe_sha256": "c3832e1c71416c9f82633617074c85c89dcbb2b5360f89583c61b9f2b146707d",
+  "external_dependencies": [
+    "accepted pinned Kit110.3/CloudXR6.0.8 installation/profile",
+    "approved repository and highway scene",
+    "original Task7 protocol/gateway/client/lifecycle/media",
+    "pinned external websockets12.0",
+    "verified CloudXR.js6.1.0/IWER2.2.1 bundles",
+    "private approved templates/cert/key/CA and ACL protected run root",
+    "GPU/driver/network/Quest trust/firewall setup"
+  ],
+  "external_sources": [
+    {
+      "path": "tools/xr_demo_kit_bootstrap.py",
+      "sha256": "3eeaa93592814d80bec043a4a662716dd4a1540ffd3387b4fd6b80ce12b6e99d"
+    },
+    {
+      "path": "tools/launch_xr_interface.py",
+      "sha256": "1df291f82a41963b8bf5021ada5068593fe20d15abdc6eb5b75c20bc425a528c"
+    },
+    {
+      "path": "tools/launch_kit1103.py",
+      "sha256": "edbf77ac80c6ad1f5dde727718d6bc511d2ab64cd43523d224407d02c6e1f9de"
+    },
+    {
+      "path": "tools/serve_xr_participant.py",
+      "sha256": "ff9d95f8383af5f602a0cd67fdb22607afb620cb913c0790c4d79424aee7fb93"
+    },
+    {
+      "path": "tools/fetch_xr_participant_dependencies.py",
+      "sha256": "940d2164848439d719aca48c51d585917fe6cda9d1fee905b044812a9c4b3a72"
+    }
+  ],
+  "pyinstaller": "6.22.3",
+  "python": "3.12.4 (tags/v3.12.4:8e8a4ba, Jun  6 2024, 19:30:16) [MSC v.1940 64 bit (AMD64)]",
+  "qr_included": false,
+  "schema": "llmpda_xr_demo_build_v1",
+  "tcl_tk": "8.6.13"
+}

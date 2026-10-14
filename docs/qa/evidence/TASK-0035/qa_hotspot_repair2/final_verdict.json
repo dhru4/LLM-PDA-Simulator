@@ -1,0 +1,410 @@
+{
+  "verdict": "PASS",
+  "exe_sha256": "992b2df5006919ea20db446e37595a1487ba2bfcf1286ffa0e343a60125fb447",
+  "task_id": "TASK-0035",
+  "qa_cycle": 3,
+  "repair_counter": "2/3",
+  "scope": "manifest sections24-26; host-side hotspot startup/render/readiness/public authentication/normal cleanup/two fresh launches",
+  "independent_offline": [
+    {
+      "check": "project",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/validate_project.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.15119457244873047,
+      "log_sha256": "9df5f655db1f1ccf84bc2a136689fa18db7a959f1c85970f4b331bb0eb6a96e8"
+    },
+    {
+      "check": "usd",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/validate_usd_paths.py",
+        "scenes/highway_v4_physics.usda"
+      ],
+      "exit_code": 0,
+      "seconds": 0.06499004364013672,
+      "log_sha256": "e275e487ee5747fc89b4bb51ba9769fd7fd5172e5c0216a71c1bdfaecf2774b1"
+    },
+    {
+      "check": "full",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "exit_code": 0,
+      "seconds": 62.48159885406494,
+      "log_sha256": "34a7f4a7e1a3f3e3054f095e02a9b5ffcdf3ba8ea92397eaba7257496a57e2d8"
+    },
+    {
+      "check": "extension",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/build_extension.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.4210484027862549,
+      "log_sha256": "3cf089eab871d8a3bc9547af9e30fa9c9d1fca7e74ccd5d5b20b3a12c7e1aea0"
+    }
+  ],
+  "pre_qa": "independent91 PRE_QA_READY/focused113",
+  "generations": [
+    {
+      "ready_seconds": 34.455055952072144,
+      "cleanup_seconds": 1.6211001873016357,
+      "kit_pid": 21944,
+      "run_id": "9c7b68bcde746ff20804fdcb68b43061",
+      "participant_url": "https://192.168.137.1:19444/participant/enroll",
+      "selected": {
+        "ip": "192.168.137.1",
+        "prefix": 24,
+        "guid": "1a2eab90-eb7a-441f-bd52-89c780cec042",
+        "index": 5,
+        "luid": 19985273135824896,
+        "name": "Windows Mobile Hotspot",
+        "standard_token": true
+      },
+      "live_v2_identity_before_ready": {
+        "launcher_pid": 9120,
+        "child_pid": 21944,
+        "launcher_creation_matches": true,
+        "child_creation_matches": true
+      },
+      "render_startup_diagnostics": [
+        {
+          "facts": {
+            "after": {
+              "context_present": true,
+              "default_context": true,
+              "handle_present": false,
+              "id_present": true,
+              "owned_stage": true,
+              "retained_equal": false,
+              "stage_path": true,
+              "viewport_present": true
+            },
+            "attempt": 0,
+            "before": {
+              "context_present": false,
+              "default_context": false,
+              "handle_present": false,
+              "id_present": false,
+              "owned_stage": false,
+              "retained_equal": false,
+              "stage_path": false,
+              "viewport_present": false
+            }
+          },
+          "phase": "render_waiting_initial_target"
+        },
+        {
+          "facts": {
+            "after": {
+              "context_present": true,
+              "default_context": true,
+              "handle_present": true,
+              "id_present": true,
+              "owned_stage": true,
+              "retained_equal": false,
+              "stage_path": true,
+              "viewport_present": true
+            },
+            "attempt": 1,
+            "before": {
+              "context_present": true,
+              "default_context": true,
+              "handle_present": true,
+              "id_present": true,
+              "owned_stage": true,
+              "retained_equal": false,
+              "stage_path": true,
+              "viewport_present": true
+            }
+          },
+          "phase": "render_task_started"
+        },
+        {
+          "facts": {
+            "after": {
+              "context_present": true,
+              "default_context": true,
+              "handle_present": true,
+              "id_present": true,
+              "owned_stage": true,
+              "retained_equal": true,
+              "stage_path": true,
+              "viewport_present": true
+            },
+            "attempt": 1,
+            "before": {
+              "context_present": true,
+              "default_context": true,
+              "handle_present": true,
+              "id_present": true,
+              "owned_stage": true,
+              "retained_equal": false,
+              "stage_path": true,
+              "viewport_present": true
+            }
+          },
+          "phase": "render_complete"
+        }
+      ],
+      "authenticated_public_connection": {
+        "enroll_http": 303,
+        "bootstrap_http": 200,
+        "protocol": 4,
+        "accepted_hello": true,
+        "status": {
+          "aborted": false,
+          "completed": false,
+          "connected": true,
+          "prepareAllowed": false,
+          "preparing": false,
+          "ready": false,
+          "resetAllowed": false,
+          "running": false,
+          "scenarioLoaded": false,
+          "startAllowed": false,
+          "reason": "invalid_state"
+        },
+        "catalog_count": 2,
+        "commands_sent": [
+          "hello",
+          "status",
+          "catalog"
+        ],
+        "credential_source": "normal public enrollment cookie/bootstrap only"
+      },
+      "native_status_connected": {
+        "connected": true,
+        "failed": false,
+        "gateway_ready": true,
+        "media_ready": true,
+        "observed_at": 1792009178.072966,
+        "pid": 21944,
+        "run_id": "9c7b68bcde746ff20804fdcb68b43061",
+        "service_ready": true,
+        "service_state": "EMPTY",
+        "stage_ready": true,
+        "timeline_playing": false
+      },
+      "gui_connected_event": {
+        "facts": {},
+        "observed_at": 1792009178.037017,
+        "state": "connected"
+      },
+      "owned_cleanup": true,
+      "human_dialog_actions": 0,
+      "native_window_actions": 0,
+      "legacy_run_byte_identical_final": true,
+      "archives_prior_unchanged": true,
+      "sentinel_alive_final": true,
+      "owned_state_final": {
+        "kit_alive": false,
+        "launcher_alive": false,
+        "run_retained": false,
+        "lease_retained": false,
+        "listeners": []
+      },
+      "secret_scan_matches": []
+    },
+    {
+      "ready_seconds": 33.63347601890564,
+      "cleanup_seconds": 1.834559440612793,
+      "kit_pid": 7620,
+      "run_id": "c0b547eed32c1c48ef15b8b56dca4e17",
+      "participant_url": "https://192.168.137.1:19444/participant/enroll",
+      "selected": {
+        "ip": "192.168.137.1",
+        "prefix": 24,
+        "guid": "1a2eab90-eb7a-441f-bd52-89c780cec042",
+        "index": 5,
+        "luid": 19985273135824896,
+        "name": "Windows Mobile Hotspot",
+        "standard_token": true
+      },
+      "live_v2_identity_before_ready": {
+        "launcher_pid": 3828,
+        "child_pid": 7620,
+        "launcher_creation_matches": true,
+        "child_creation_matches": true
+      },
+      "render_startup_diagnostics": [
+        {
+          "facts": {
+            "after": {
+              "context_present": true,
+              "default_context": true,
+              "handle_present": false,
+              "id_present": true,
+              "owned_stage": true,
+              "retained_equal": false,
+              "stage_path": true,
+              "viewport_present": true
+            },
+            "attempt": 0,
+            "before": {
+              "context_present": false,
+              "default_context": false,
+              "handle_present": false,
+              "id_present": false,
+              "owned_stage": false,
+              "retained_equal": false,
+              "stage_path": false,
+              "viewport_present": false
+            }
+          },
+          "phase": "render_waiting_initial_target"
+        },
+        {
+          "facts": {
+            "after": {
+              "context_present": true,
+              "default_context": true,
+              "handle_present": true,
+              "id_present": true,
+              "owned_stage": true,
+              "retained_equal": false,
+              "stage_path": true,
+              "viewport_present": true
+            },
+            "attempt": 1,
+            "before": {
+              "context_present": true,
+              "default_context": true,
+              "handle_present": true,
+              "id_present": true,
+              "owned_stage": true,
+              "retained_equal": false,
+              "stage_path": true,
+              "viewport_present": true
+            }
+          },
+          "phase": "render_task_started"
+        },
+        {
+          "facts": {
+            "after": {
+              "context_present": true,
+              "default_context": true,
+              "handle_present": true,
+              "id_present": true,
+              "owned_stage": true,
+              "retained_equal": true,
+              "stage_path": true,
+              "viewport_present": true
+            },
+            "attempt": 1,
+            "before": {
+              "context_present": true,
+              "default_context": true,
+              "handle_present": true,
+              "id_present": true,
+              "owned_stage": true,
+              "retained_equal": false,
+              "stage_path": true,
+              "viewport_present": true
+            }
+          },
+          "phase": "render_complete"
+        }
+      ],
+      "authenticated_public_connection": {
+        "enroll_http": 303,
+        "bootstrap_http": 200,
+        "protocol": 4,
+        "accepted_hello": true,
+        "status": {
+          "aborted": false,
+          "completed": false,
+          "connected": true,
+          "prepareAllowed": false,
+          "preparing": false,
+          "ready": false,
+          "resetAllowed": false,
+          "running": false,
+          "scenarioLoaded": false,
+          "startAllowed": false,
+          "reason": "invalid_state"
+        },
+        "catalog_count": 2,
+        "commands_sent": [
+          "hello",
+          "status",
+          "catalog"
+        ],
+        "credential_source": "normal public enrollment cookie/bootstrap only"
+      },
+      "native_status_connected": {
+        "connected": true,
+        "failed": false,
+        "gateway_ready": true,
+        "media_ready": true,
+        "observed_at": 1792009276.6173313,
+        "pid": 7620,
+        "run_id": "c0b547eed32c1c48ef15b8b56dca4e17",
+        "service_ready": true,
+        "service_state": "EMPTY",
+        "stage_ready": true,
+        "timeline_playing": false
+      },
+      "gui_connected_event": {
+        "facts": {},
+        "observed_at": 1792009276.7640805,
+        "state": "connected"
+      },
+      "owned_cleanup": true,
+      "human_dialog_actions": 0,
+      "native_window_actions": 0,
+      "legacy_run_byte_identical_final": true,
+      "archives_prior_unchanged": true,
+      "sentinel_alive_final": true,
+      "owned_state_final": {
+        "kit_alive": false,
+        "launcher_alive": false,
+        "run_retained": false,
+        "lease_retained": false,
+        "listeners": []
+      },
+      "secret_scan_matches": []
+    }
+  ],
+  "preservation": {
+    "protected_files": 14810,
+    "changed": [],
+    "before_sources_preserved": true,
+    "current_three_sources_match": true,
+    "head": "d7d791fe50f9b467a613b9a10db7fc0705ad678c",
+    "main": "ed505ed37ea917c95188d1f9576020e803150406",
+    "exe_sha256": "992b2df5006919ea20db446e37595a1487ba2bfcf1286ffa0e343a60125fb447",
+    "scene_sha256": "22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266",
+    "passed": true
+  },
+  "legacy_recovery": {
+    "state": "PASS_REUSED",
+    "source_task": "TASK-0035",
+    "source_qa_cycle": 2,
+    "source_exe_sha256": "48b231a085a3db59a855f0f7ee4921e10465de9e890a534588be79bb682a1136",
+    "source_receipt_sha256": "7dd524f7b43e14a1007562348b798db6d79da99dbb95d170318b10f4a71b6c5d",
+    "runtime_source_fingerprint_unchanged": true,
+    "reason": "Only startup viewport bootstrap/test/docs changed; actual prior dead-lease recovery proved, archived lease not recreated; current old run/archive byte comparisons pass both fresh generations"
+  },
+  "old_private_run_archives_preserved_current": true,
+  "no_current_owned_PIDs_listeners_runs_lease": true,
+  "public_flow_qualification": "actual helper happy/empty catalog +8 negative cases freshly qualified; finite stage/traceback and credential redaction",
+  "limitations": [
+    "normal public enrollment/cookie/bootstrap plus original authenticated v4 hello/status/catalog tested through route/protocol; no browser Connect UI claim",
+    "physical second-device/Quest/EnterXR/stereo unexecuted and not required for host gate",
+    "prior r2 bare assertion/drain and repair1 exact target cause remain UNKNOWN; no retroactive diagnosis",
+    "Task7 Confirm/look-focus UNKNOWN/unfixed, no select/PREPARE/START/RESET/ABORT or scientific behavior retest",
+    "no manual save-prompt actions, forcedkill, lease recreation, network/profile/trust/firewall/core timeout changes, production QA repair or Git mutation",
+    "No third launch; manual acceptance and conditional commit/push remain root-owned, no merge/tag"
+  ]
+}

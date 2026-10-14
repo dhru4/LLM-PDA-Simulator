@@ -1,0 +1,65 @@
+"""Packaging isolation, frozen discovery and absence of trial authority."""
+import ast
+import json
+from pathlib import Path
+import sys
+import unittest
+from unittest.mock import patch
+
+from tools import build_xr_demo_exe as build
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class PackagingTests(unittest.TestCase):
+    def test_onefile_windowed_explicit_entrypoint_without_data_globs(self):
+        command = build.build_command()
+        self.assertIn("--onefile", command); self.assertIn("--windowed", command)
+        self.assertEqual(command[-1], str(ROOT / "tools/xr_demo_launcher.py"))
+        self.assertEqual(command[command.index("--name") + 1], "LLM-PDA-XR-Demo")
+        self.assertNotIn("--add-data", command); self.assertNotIn("--collect-all", command)
+        self.assertEqual(build.LAUNCHER_SOURCES, ("tools/xr_demo_launcher.py", "tools/xr_demo_runtime.py"))
+        self.assertIn("--exclude-module", command); self.assertIn("websockets", command)
+
+    def test_launcher_never_has_trial_control_calls_or_parallel_owners(self):
+        prohibited = {"start_trial", "prepare_trial", "select_trial", "prepare_warning", "reset_trial", "abort_trial",
+                      "StudyService", "PlatformRuntime", "GatewayOwner", "WssServer", "MediaOwner"}
+        for name in ("xr_demo_launcher.py", "xr_demo_runtime.py", "xr_demo_kit_bootstrap.py"):
+            tree = ast.parse((ROOT / "tools" / name).read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Call):
+                    called = node.func.id if isinstance(node.func, ast.Name) else node.func.attr if isinstance(node.func, ast.Attribute) else ""
+                    self.assertNotIn(called, prohibited, (name, called))
+        runtime = (ROOT / "tools/xr_demo_runtime.py").read_text()
+        self.assertNotIn("CERT_NONE", runtime); self.assertNotIn("check_hostname = False", runtime)
+        self.assertNotIn("taskkill", runtime); self.assertNotIn(".kill(", runtime); self.assertNotIn(".terminate(", runtime)
+
+    def test_no_secret_assets_in_collection_manifest_when_built(self):
+        toc = ROOT / "build/xr-demo/work/LLM-PDA-XR-Demo/Analysis-00.toc"
+        if not toc.exists(): self.skipTest("Actual Windows build is independently required")
+        text = toc.read_text(encoding="utf-8")
+        for forbidden in ("interface-template.json", "control-template.json", "launcher.profile.json", "XR-Task8/runs", ".pem", ".key"):
+            self.assertNotIn(forbidden, text)
+        self.assertNotIn("llmpda_xr_gateway", text)
+        self.assertNotIn("llm_pda_simulator", text)
+
+    def test_artifact_receipt_hash_and_launcher_sources_when_built(self):
+        receipt_path = ROOT / "dist/xr-demo/build-receipt.json"
+        if not receipt_path.exists(): self.skipTest("Actual Windows build is independently required")
+        receipt = json.loads(receipt_path.read_text())
+        self.assertEqual(receipt["pyinstaller"], build.PYINSTALLER_VERSION)
+        self.assertFalse(receipt["credentials_bundled"])
+        self.assertFalse(receipt["qr_included"])
+        self.assertEqual(build.sha256(receipt["exe"]), receipt["exe_sha256"])
+        for entry in receipt["bundled_launcher_sources"] + receipt["external_sources"]:
+            self.assertEqual(build.sha256(ROOT / entry["path"]), entry["sha256"])
+
+    def test_frozen_profile_discovery_uses_executable_parent_not_extraction(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import xr_demo_launcher as gui
+        with patch.object(gui.sys, "frozen", True, create=True), patch.object(gui.sys, "executable", "D:/external/launcher folder/demo.exe"), \
+                patch.object(gui.Path, "is_file", return_value=True):
+            self.assertEqual(gui.discover_profile(), Path("D:/external/launcher folder/LLMPDA-XR-Demo.profile.json"))
+
+
+if __name__ == "__main__": unittest.main()

@@ -1,0 +1,183 @@
+{
+  "verdict": "PASS",
+  "task": "TASK-0033",
+  "cycle": 4,
+  "repair_counter": "3/3",
+  "scope": "owner-reduced; no stop while scene loading, enrollment, START or headset action",
+  "exe_sha256": "148f840cffd7929962c192c3d71c19253328e5ae25a25b21af9c2c659adb98cb",
+  "required_ready_generations": [
+    {
+      "label": "generation1a",
+      "mode": "close",
+      "kit_pid": 8320,
+      "run_id": "77a14f43616bbeac89817d7e7881b3bd",
+      "ready_seconds": 25.785871505737305,
+      "cleanup_seconds": 6.218935012817383,
+      "participant_url": "https://10.31.60.196:19444/participant/enroll",
+      "native_status": {
+        "connected": false,
+        "failed": false,
+        "gateway_ready": true,
+        "media_ready": true,
+        "observed_at": 1791920220.6612556,
+        "pid": 8320,
+        "run_id": "77a14f43616bbeac89817d7e7881b3bd",
+        "service_ready": true,
+        "service_state": "EMPTY",
+        "stage_ready": true,
+        "timeline_playing": false
+      },
+      "native_log_flags": {
+        "shutdown_cancelled": false,
+        "approved_scene_open": true,
+        "has_start_trial": false,
+        "secret_values_absent": true
+      },
+      "owned_cleanup": true,
+      "human_dialog_actions": 0,
+      "sentinel_alive_final": true
+    },
+    {
+      "label": "generation2",
+      "mode": "timer",
+      "kit_pid": 32864,
+      "run_id": "ded9dd066144819dccb384f4fb1d8c2c",
+      "ready_seconds": 26.284096240997314,
+      "cleanup_seconds": 1.8511505126953125,
+      "participant_url": "https://10.31.60.196:19444/participant/enroll",
+      "native_status": {
+        "connected": false,
+        "failed": false,
+        "gateway_ready": true,
+        "media_ready": true,
+        "observed_at": 1791920285.139889,
+        "pid": 32864,
+        "run_id": "ded9dd066144819dccb384f4fb1d8c2c",
+        "service_ready": true,
+        "service_state": "EMPTY",
+        "stage_ready": true,
+        "timeline_playing": false
+      },
+      "native_log_flags": {
+        "shutdown_cancelled": false,
+        "approved_scene_open": true,
+        "has_start_trial": false,
+        "secret_values_absent": true
+      },
+      "owned_cleanup": true,
+      "human_dialog_actions": 0,
+      "sentinel_alive_final": true
+    },
+    {
+      "label": "generation3",
+      "mode": "close",
+      "kit_pid": 38592,
+      "run_id": "22ba2069df80637c476ad8d04d4677ab",
+      "ready_seconds": 27.596433401107788,
+      "cleanup_seconds": 6.218070983886719,
+      "participant_url": "https://10.31.60.196:19444/participant/enroll",
+      "native_status": {
+        "connected": false,
+        "failed": false,
+        "gateway_ready": true,
+        "media_ready": true,
+        "observed_at": 1791920440.941462,
+        "pid": 38592,
+        "run_id": "22ba2069df80637c476ad8d04d4677ab",
+        "service_ready": true,
+        "service_state": "EMPTY",
+        "stage_ready": true,
+        "timeline_playing": false
+      },
+      "native_log_flags": {
+        "shutdown_cancelled": false,
+        "approved_scene_open": true,
+        "has_start_trial": false,
+        "secret_values_absent": true
+      },
+      "owned_cleanup": true,
+      "human_dialog_actions": 0,
+      "sentinel_alive_final": true
+    }
+  ],
+  "required_negatives": {
+    "missing": {
+      "passed": true,
+      "actual_error": "profile",
+      "seconds_to_error": 0.7040505409240723,
+      "owned_cleanup": true,
+      "sentinel_alive_final": true
+    },
+    "occupied": {
+      "passed": true,
+      "actual_error": "ports",
+      "seconds_to_error": 17.40315818786621,
+      "owned_cleanup": true,
+      "sentinel_alive_final": true
+    },
+    "cancel": {
+      "passed": true,
+      "actual_error": "cancelled",
+      "seconds_to_error": 17.1998348236084,
+      "owned_cleanup": true,
+      "sentinel_alive_final": true
+    }
+  },
+  "second_instance": "PASS existing retained lease refuses new launch without adoption",
+  "excluded_observation": {
+    "status": "NOT_REQUIRED_OWNER_SCOPE",
+    "case": "early owned stop before scene readiness",
+    "observed_result": "drain failure; exact subcondition unknown; native retained",
+    "evidence": "negative_early_exit_result.json",
+    "recovery": "ordinary exact Kit close plus explicit authorized Dont Save, then exact run/lease cleanup; NOT automatic cleanup PASS"
+  },
+  "new_audit_metadata_only_files": [
+    {
+      "filename": "37e7ca5599734ebea947ddd75879fb30.ndjson",
+      "rows": 1,
+      "command_rows": 0,
+      "sha256": "a59b2761d27beee8b052452ad1a5f636b6a9826dbd7053822da5ecd6f4bd394e"
+    },
+    {
+      "filename": "391a7199111f4aee850d8a8c47a47a7d.ndjson",
+      "rows": 1,
+      "command_rows": 0,
+      "sha256": "7579cf039181f93f835a5af16dadd9aeeec7a2f24a58ddbcedba5c9b9877f05f"
+    },
+    {
+      "filename": "b20f7d45302e4e8b927e21a19965998f.ndjson",
+      "rows": 1,
+      "command_rows": 0,
+      "sha256": "d8a67a5c03ccc346751becd33d0fde90ccc8a0d60bc4bbc959fa26b6ac8a996b"
+    },
+    {
+      "filename": "bc91abd316384eae97dc006fb9136f58.ndjson",
+      "rows": 1,
+      "command_rows": 0,
+      "sha256": "b42af382fb5cdf2e1b2112423e78184d1af17adf11fb3605e2bc9e6968916b2f"
+    },
+    {
+      "filename": "eccd2873ade44210afacf16ea542a033.ndjson",
+      "rows": 1,
+      "command_rows": 0,
+      "sha256": "4ecbbdb4a80455115a33f000074997c18b8dc3c8374499cd1adfd30ce2fbe441"
+    }
+  ],
+  "new_or_modified_participant_log_paths_since_1230": [],
+  "owned_listeners_now": [],
+  "launcher_lease_now_absent": true,
+  "preservation": {
+    "protected_files": 14205,
+    "changed": [],
+    "main": "ed505ed37ea917c95188d1f9576020e803150406",
+    "scene_sha256": "22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266",
+    "exe_sha256": "148f840cffd7929962c192c3d71c19253328e5ae25a25b21af9c2c659adb98cb",
+    "passed": true
+  },
+  "limitations": [
+    "same-host trusted LAN URL only; no remote Quest reachability or enrollment claim",
+    "no direct logger object getter; paused EMPTY, logger OFF screenshots, no START log, metadata-only audit and no new participant logs corroborate inactivity",
+    "normal core checks PASS_REUSED by eligible unchanged fingerprints; current affected49 independently rerun, full566 supplied implementation provenance",
+    "unrelated ordinary process sentinel verified; no extra unrelated Kit instance launched"
+  ]
+}

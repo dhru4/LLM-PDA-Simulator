@@ -1,0 +1,44 @@
+[
+  {
+    "check": "project",
+    "command": [
+      "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "tools/validate_project.py"
+    ],
+    "exit_code": 0,
+    "seconds": 0.1480545997619629
+  },
+  {
+    "check": "usd",
+    "command": [
+      "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "tools/validate_usd_paths.py",
+      "scenes/highway_v4_physics.usda"
+    ],
+    "exit_code": 0,
+    "seconds": 0.06552553176879883
+  },
+  {
+    "check": "unit",
+    "command": [
+      "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-v"
+    ],
+    "exit_code": 0,
+    "seconds": 53.85503530502319
+  },
+  {
+    "check": "build",
+    "command": [
+      "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "tools/build_extension.py"
+    ],
+    "exit_code": 0,
+    "seconds": 0.4122276306152344
+  }
+]

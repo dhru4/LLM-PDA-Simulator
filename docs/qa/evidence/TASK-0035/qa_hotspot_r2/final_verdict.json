@@ -1,0 +1,147 @@
+{
+  "verdict": "FAIL",
+  "exe_sha256": "9b8cf26b287e54d1d48432f46c0934f0587fe369f51f5a64236e8be810b7685b",
+  "task_id": "TASK-0035",
+  "design": "XR8-HOTSPOT-R2 sections18-19",
+  "qa_cycle": 1,
+  "primary_classification": "UNKNOWN",
+  "failure_scenario": "first completed-ready hotspot public-route acceptance followed by normal owned GUI close",
+  "first_failure": {
+    "assertion": "bare AssertionError after public connection was established, before authenticated_public_connection receipt; exact failed assertion not captured",
+    "cause": "UNKNOWN; no authentication/product or asynchronous-frame cause inferred",
+    "evidence": "generation1/native_result.json; hotspot_failure_status.json connected=true EMPTY paused"
+  },
+  "separate_shutdown_failure": {
+    "expected": "normal owned stop releases Kit/run/lease before second fresh launch without manual help",
+    "observed": "bootstrap phase drain failed; launcher cleanup timeout; owned Kit/launcher/run/lease retained after listeners closed",
+    "gui_wait_seconds": 59.93323493003845,
+    "stopping_at": 1792001863.9489462,
+    "error_at": 1792001923.8821812,
+    "native_state": {
+      "kit_pid": 19440,
+      "kit_alive": false,
+      "bootstrap_pid": 8500,
+      "bootstrap_alive": true,
+      "run_id": "85709d7d0a95b6f856b248afdabe2fa2",
+      "run_retained": true,
+      "lease_retained": true,
+      "listeners": [],
+      "finite_bootstrap_diagnostic": {
+        "failed": true,
+        "phase": "drain",
+        "pid": 19440,
+        "run_id": "85709d7d0a95b6f856b248afdabe2fa2"
+      },
+      "manual_prompt": "Would you like to save this stage?",
+      "manual_prompt_action": "NONE; stopped as instructed",
+      "ordinary_native_close_actions": 1
+    },
+    "normal_close_after_ready_seconds": 4.135788679122925,
+    "intentional_stop_during_load": false,
+    "renderer_settle_state": "NOT_OBSERVED; raw native log includes async PSO compilation wait60s; no cause/exemption inferred"
+  },
+  "passed_current_checks": {
+    "offline": [
+      {
+        "check": "project",
+        "command": [
+          "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+          "tools/validate_project.py"
+        ],
+        "exit_code": 0,
+        "seconds": 0.15709447860717773,
+        "log_sha256": "9df5f655db1f1ccf84bc2a136689fa18db7a959f1c85970f4b331bb0eb6a96e8"
+      },
+      {
+        "check": "usd",
+        "command": [
+          "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+          "tools/validate_usd_paths.py",
+          "scenes/highway_v4_physics.usda"
+        ],
+        "exit_code": 0,
+        "seconds": 0.07085657119750977,
+        "log_sha256": "e275e487ee5747fc89b4bb51ba9769fd7fd5172e5c0216a71c1bdfaecf2774b1"
+      },
+      {
+        "check": "full",
+        "command": [
+          "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tests",
+          "-v"
+        ],
+        "exit_code": 0,
+        "seconds": 62.25552845001221,
+        "log_sha256": "744082d9b3e44d0dba24db08b75fb26ca857a0d4aa7dccd5c208ebc949b81393"
+      },
+      {
+        "check": "extension",
+        "command": [
+          "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+          "tools/build_extension.py"
+        ],
+        "exit_code": 0,
+        "seconds": 0.563021183013916,
+        "log_sha256": "3cf089eab871d8a3bc9547af9e30fa9c9d1fca7e74ccd5d5b20b3a12c7e1aea0"
+      }
+    ],
+    "gate": "independent71 PRE_QA_READY/focused89 PASS",
+    "normal_token_hotspot": {
+      "ip": "192.168.137.1",
+      "prefix": 24,
+      "guid": "1a2eab90-eb7a-441f-bd52-89c780cec042",
+      "index": 5,
+      "luid": 19985273135824896,
+      "name": "Windows Mobile Hotspot",
+      "standard_token": true
+    },
+    "native_ready_seconds": 42.69159436225891,
+    "specific_IP_TLS_SAN_and_six_GET200": true,
+    "connected_EMPTY_paused_readback": "generation1/hotspot_failure_status.json",
+    "public_route_full_acceptance": "FAIL/incomplete; do not equate connected readback with full protocol/UI PASS"
+  },
+  "second_fresh_launch": "NOT_EXECUTED after failing tier",
+  "owned_state_final": {
+    "kit_pid": 19440,
+    "kit_alive": false,
+    "bootstrap_pid": 8500,
+    "bootstrap_alive": true,
+    "run_id": "85709d7d0a95b6f856b248afdabe2fa2",
+    "run_retained": true,
+    "lease_retained": true,
+    "listeners": [],
+    "finite_bootstrap_diagnostic": {
+      "failed": true,
+      "phase": "drain",
+      "pid": 19440,
+      "run_id": "85709d7d0a95b6f856b248afdabe2fa2"
+    },
+    "manual_prompt": "Would you like to save this stage?",
+    "manual_prompt_action": "NONE; stopped as instructed",
+    "ordinary_native_close_actions": 1
+  },
+  "preservation": {
+    "protected_files": 14639,
+    "changed": [],
+    "main": "ed505ed37ea917c95188d1f9576020e803150406",
+    "head": "d7d791fe50f9b467a613b9a10db7fc0705ad678c",
+    "source_receipts_match": true,
+    "exe_sha256": "9b8cf26b287e54d1d48432f46c0934f0587fe369f51f5a64236e8be810b7685b",
+    "scene_sha256": "22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266",
+    "passed": true
+  },
+  "actual_secret_literal_scan_matches": [],
+  "CA_key_templates_unchanged": true,
+  "repair_counter": "0/3; Orchestrator owns routing",
+  "manual_help_required": "Owner must handle exact retained Kit Save prompt if recovery is desired; QA stopped, no Save/Don\u2019tSave click and no lease cleanup while owned processes alive",
+  "limitations": [
+    "physical Quest page/trust/EnterXR/stereo not required and NOT_EXECUTED",
+    "no trial commands or Task7 Confirm/look-focus testing; preserved UNKNOWN limitation",
+    "initial bare assertion lacks traceback/response scalar checkpoint; QA observation deficiency retained explicitly",
+    "no production repairs, forced kill, network/trust/firewall/CA changes, Git/commit/push/merge/tag"
+  ]
+}
