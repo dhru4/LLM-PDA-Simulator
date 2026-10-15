@@ -1218,4 +1218,435 @@ class BootstrapContracts(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(runtime.read_status(run / "status.json", run_id, os.getpid())["failed"])
 
 
+class RestartSnapshotTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.run = Path(self.temp.name)
+
+    @unittest.skipUnless(os.name == 'nt', 'Windows paired I/O contract')
+    def test_windows_paired_status_reader_and_original_publisher_replace_held_snapshot(self):
+        facts = native.empty_facts('a' * 32); native.publish(self.run, facts)
+        path = self.run / 'status.json'
+        with runtime.open_live_snapshot(path) as held:
+            self.assertFalse(os.get_inheritable(held.fileno()))
+            for index in range(12):
+                current = dict(facts, observed_at=facts['observed_at'] + index / 100)
+                native.publish(self.run, current)
+                self.assertEqual(runtime.read_live_json(path), current)
+            self.assertEqual(json.loads(held.read()), facts)
+        self.assertTrue(held.closed)
+
+    @unittest.skipUnless(os.name == 'nt', 'Windows ordinary-reader negative')
+    def test_windows_ordinary_reader_blocks_replacefile_without_fallback(self):
+        facts = native.empty_facts('a' * 32); native.publish(self.run, facts)
+        path = self.run / 'status.json'
+        for producer in ('native', 'runtime'):
+            with self.subTest(producer=producer), path.open('rb') as held, patch.object(Path, 'replace', side_effect=AssertionError('fallback')):
+                with self.assertRaises(OSError):
+                    if producer == 'native': native.publish(self.run, dict(facts, failed=True))
+                    else:
+                        temporary = self.run / 'gui.tmp'; temporary.write_text('{"new":true}')
+                        runtime.replace_snapshot(temporary, path)
+                self.assertEqual(json.loads(held.read()), facts)
+            self.assertEqual(runtime.read_live_json(path), facts)
+
+    @unittest.skipUnless(os.name == 'nt', 'Windows no-overwrite and terminal contract')
+    def test_snapshot_first_publish_is_no_overwrite_and_replacement_failure_is_terminal(self):
+        for index, helper in enumerate((native.replace_snapshot, runtime.replace_snapshot)):
+            source, target = self.run / f'{index}.tmp', self.run / f'{index}.json'
+            source.write_text('{"first":true}'); helper(source, target)
+            self.assertEqual(json.loads(target.read_text()), {'first': True})
+            source.write_text('{"next":true}')
+            kernel = types.SimpleNamespace(ReplaceFileW=Mock(return_value=0))
+            with patch.object(runtime.ctypes, 'WinDLL', return_value=kernel), patch.object(runtime.ctypes, 'get_last_error', return_value=5), patch.object(Path, 'replace', side_effect=AssertionError('fallback')):
+                with self.assertRaises(OSError): helper(source, target)
+            kernel.ReplaceFileW.assert_called_once_with(str(target), str(source), None, 0, None, None)
+            self.assertTrue(source.exists()); self.assertEqual(json.loads(target.read_text()), {'first': True})
+            target.unlink(); rename = Path.rename
+            def race(path, destination):
+                destination.write_text('{"other":true}')
+                return rename(path, destination)
+            with patch.object(Path, 'rename', race):
+                with self.assertRaises(FileExistsError): helper(source, target)
+            self.assertEqual(json.loads(target.read_text()), {'other': True})
+
+    def test_status_reader_closes_handle_and_preserves_strict_validation(self):
+        facts = native.empty_facts('a' * 32); facts['observed_at'] = 1000
+        native.publish(self.run, facts); path = self.run / 'status.json'
+        opened = []; original = runtime.open_live_snapshot
+        @contextlib.contextmanager
+        def tracked(value, **kwargs):
+            with original(value, **kwargs) as stream:
+                opened.append(stream); yield stream
+        with patch.object(runtime, 'open_live_snapshot', tracked):
+            self.assertEqual(runtime.read_status(path, 'a' * 32, os.getpid(), now=lambda: 1005), facts)
+            for changes in ({'observed_at': 994.99}, {'observed_at': 1000.01}, {'pid': True}, {'run_id': 'b' * 32}, {'failed': 1}):
+                path.write_text(json.dumps(dict(facts, **changes)))
+                self.assertIsNone(runtime.read_status(path, 'a' * 32, os.getpid(), now=lambda: 1000))
+            for raw in ('{"x":1,"x":2}', '{broken', ' ' * (1024 * 1024 + 1)):
+                path.write_text(raw)
+                with self.assertRaises(Exception): runtime.read_live_json(path)
+        self.assertTrue(opened); self.assertTrue(all(stream.closed for stream in opened))
+
+    @unittest.skipUnless(os.name == 'nt', 'Windows actual GUI receipt producer')
+    def test_gui_receipt_writer_supports_live_shared_reader(self):
+        sys.path.insert(0, str(ROOT / 'tools')); import xr_demo_launcher as gui
+        window = gui.DemoWindow.__new__(gui.DemoWindow)
+        window.diagnostic_output = self.run / 'gui.json'; window.history = []; window.generation = 3
+        window.record('checking', {})
+        with runtime.open_live_snapshot(window.diagnostic_output) as held:
+            window.record('stopping', {'reason': 'operator_stop', 'proof': 'SECRET'})
+            self.assertEqual(len(json.loads(held.read())['events']), 1)
+            current = runtime.read_live_json(window.diagnostic_output)
+            self.assertEqual(current['events'][-1]['facts'], {'reason': 'operator_stop'})
+            self.assertEqual(current['events'][-1]['generation'], 3)
+        window.record('stopping', {'reason': {'secret': 'SECRET'}}, generation=True)
+        final = runtime.read_live_json(window.diagnostic_output)
+        self.assertNotIn('generation', final['events'][-1]); self.assertNotIn('SECRET', json.dumps(final))
+
+    def test_failure_diagnostic_is_persisted_before_failed_status_publish(self):
+        def failed_publish(run, facts):
+            diagnostic = json.loads((run / 'bootstrap-diagnostic.json').read_text())
+            self.assertTrue(diagnostic['failed']); self.assertEqual(diagnostic['phase'], 'render_timeout')
+            raise PermissionError('SECRET_IO')
+        with patch.object(native, 'publish', side_effect=failed_publish):
+            for code in ('render_timeout', 'cleanup'):
+                with self.assertRaises(PermissionError): native.report_failure(self.run, 'a' * 32, code)
+        self.assertNotIn('SECRET_IO', (self.run / 'bootstrap-diagnostic.json').read_text())
+        with patch.object(Path, 'write_text', side_effect=PermissionError()), patch.object(native, 'publish') as publish:
+            with self.assertRaises(PermissionError): native.report_failure(self.run, 'a' * 32, 'cleanup')
+            publish.assert_not_called()
+
+
+class GuiRestartTests(unittest.TestCase):
+    class Value:
+        def __init__(self): self.value = ''
+        def set(self, value): self.value = value
+        def config(self, **value): self.value = value['state']
+    class Root:
+        def __init__(self): self.callbacks = {}; self.cancelled = []; self.next = 0; self.destroyed = False
+        def after(self, delay, callback):
+            self.next += 1; self.callbacks[self.next] = (delay, callback); return self.next
+        def after_cancel(self, key): self.cancelled.append(key); self.callbacks.pop(key, None)
+        def destroy(self): self.destroyed = True
+    class Worker:
+        def __init__(self, **kwargs): self.live = False
+        def start(self): self.live = True
+        def is_alive(self): return self.live
+
+    def setUp(self):
+        import queue
+        sys.path.insert(0, str(ROOT / 'tools')); import xr_demo_launcher as gui
+        self.gui = gui
+        self.factory = patch.object(gui, 'DemoController', side_effect=runtime.DemoController).start()
+        self.addCleanup(patch.stopall)
+        patch.object(gui.threading, 'Thread', self.Worker).start()
+        window = gui.DemoWindow.__new__(gui.DemoWindow)
+        window.root = self.Root(); window.profile = Path('unused.json'); window.events = queue.Queue(maxsize=256)
+        window.controller = window.worker = None; window.closing = False; window.expiry = None
+        window.qa_stop_after = None; window.qa_timer = None; window.generation = 0; window.terminal_pending = False
+        for name in ('status', 'url', 'proof', 'note', 'countdown', 'start_button', 'stop_button', 'choose_button', 'reveal_button'):
+            setattr(window, name, self.Value())
+        window.record = lambda *args: None
+        self.w = window
+
+    def finish(self, *, state='stopped', lease=None):
+        self.w.controller.lease = lease
+        self.w.controller.emit(state)
+        self.w.worker.live = False; self.w.poll()
+
+    def test_gui_three_same_window_cycles_create_fresh_controller(self):
+        owners = []
+        for generation in range(1, 4):
+            self.w.start(); owners.append(self.w.controller)
+            self.assertEqual(self.w.generation, generation); self.assertFalse(self.w.controller.cancel.is_set())
+            self.w.controller.emit('waiting', url='https://example.test/participant/enroll', expires_at=1000, desktop_only=False)
+            self.w.poll(); self.w.stop(); self.assertTrue(self.w.controller.cancel.is_set())
+            self.finish(); self.assertEqual(self.w.start_button.value, 'normal')
+        self.assertEqual(len(set(map(id, owners))), 3); self.assertEqual(self.factory.call_count, 3)
+
+    def test_gui_terminal_event_keeps_start_disabled_until_exact_worker_exits(self):
+        self.w.start(); owner, worker = self.w.controller, self.w.worker
+        owner.emit('stopped'); self.w.poll()
+        self.assertEqual(self.w.start_button.value, 'disabled')
+        self.w.start(); self.assertIs(self.w.controller, owner); self.assertEqual(self.factory.call_count, 1)
+        worker.live = False; self.w.poll(); self.assertEqual(self.w.start_button.value, 'normal')
+        self.w.start(); self.assertEqual(self.factory.call_count, 2)
+
+    def test_gui_stale_generation_events_do_not_change_current_controls(self):
+        self.w.start(); old = self.w.controller; self.finish(); self.w.start()
+        self.w.status.set('CURRENT'); current = self.w.controller
+        old.emit('error', message='OLD'); old.emit('waiting', url='OLD', expires_at=1, desktop_only=True)
+        self.w.poll()
+        self.assertEqual(self.w.status.value, 'CURRENT'); self.assertEqual(self.w.stop_button.value, 'normal')
+        self.assertIsNone(self.w.expiry); self.assertFalse(current.cancel.is_set())
+
+    def test_old_qa_timer_cannot_stop_new_generation(self):
+        self.w.qa_stop_after = 5; self.w.start()
+        first_timer = self.w.qa_timer; old_callback = self.w.root.callbacks[first_timer][1]
+        self.w.stop(); self.finish(); self.w.start(); second = self.w.controller
+        old_callback(); self.assertFalse(second.cancel.is_set())
+        self.assertIn(first_timer, self.w.root.cancelled)
+        self.w.root.callbacks[self.w.qa_timer][1]()
+        self.assertEqual(second.cancel_reason, 'qa_timer'); self.assertTrue(second.cancel.is_set())
+
+    def test_stop_close_terminal_events_cancel_owned_qa_timer(self):
+        for action in ('stop', 'terminal', 'close'):
+            self.w.closing = False; self.w.qa_stop_after = 5; self.w.start(); timer = self.w.qa_timer
+            if action == 'stop': self.w.stop()
+            elif action == 'close': self.w.close()
+            else: self.w.controller.emit('error'); self.w.poll()
+            self.assertIsNone(self.w.qa_timer); self.assertIn(timer, self.w.root.cancelled)
+            if action == 'close': self.assertEqual(self.w.controller.cancel_reason, 'operator_close')
+            self.w.worker.live = False; self.w.controller.lease = None; self.w.closing = False
+            self.w.terminal_pending = True; self.w.poll()
+
+    def test_no_qa_timer_schedules_no_stop_callback(self):
+        self.w.start(); self.w.poll()
+        self.assertIsNone(self.w.qa_timer)
+        self.assertTrue(all(callback.__name__ == 'poll' for _, callback in self.w.root.callbacks.values()))
+        self.assertFalse(self.w.controller.cancel.is_set())
+
+    def test_failed_cleanup_retains_current_owner_and_blocks_restart(self):
+        self.w.start(); owner = self.w.controller; self.finish(state='error', lease=Path('owned-lease'))
+        self.assertEqual(self.w.start_button.value, 'disabled'); self.w.start()
+        self.assertIs(self.w.controller, owner); self.assertEqual(self.factory.call_count, 1)
+        self.w.close(); self.assertFalse(self.w.root.destroyed); self.assertFalse(self.w.closing)
+
+
+class StoppingReasonTests(unittest.TestCase):
+    def branch(self, kind, *, late_stop=False):
+        events = []; owner = runtime.DemoController(lambda state, facts: events.append((state, facts)), wall=lambda: 100)
+        owner.run = Path('unused'); owner.run_id = 'a' * 32
+        owner.control = {'grant_expires_at': 99 if kind == 'credential_expired' else 1000}
+        code = 0 if kind == 'child_exit_zero' else 1 if kind == 'child_exit_nonzero' else None
+        owner.child = types.SimpleNamespace(pid=1, poll=lambda: code, returncode=code)
+        owner.prepare = lambda path: None; owner.wait_native = lambda: None; owner.serve = lambda original: None
+        if kind == 'startup_error': owner.prepare = Mock(side_effect=ValueError('SECRET_EXCEPTION'))
+        if kind in ('operator_stop', 'operator_close', 'qa_timer'): owner.stop(kind)
+        status = None if kind == 'status_invalid' else {'failed': kind == 'status_failed', 'connected': True}
+        if kind == 'runtime_error': status = {}
+        def cleanup():
+            stopping = [facts for state, facts in events if state == 'stopping']
+            self.assertEqual(len(stopping), 1)
+            if late_stop: owner.stop('operator_close')
+            owner.emit('stopped')
+        owner.cleanup = cleanup
+        waits = [True] if owner.cancel.is_set() else [False, True]
+        with patch.object(owner.cancel, 'wait', side_effect=waits), patch.object(runtime, 'read_status', return_value=status):
+            owner.run_demo(Path('unused'))
+        return events
+
+    def test_stopping_reason_distinguishes_cancel_child_expiry_and_health(self):
+        for kind in ('operator_stop', 'operator_close', 'qa_timer', 'child_exit_zero', 'child_exit_nonzero',
+                     'credential_expired', 'status_invalid', 'status_failed', 'startup_error', 'runtime_error'):
+            with self.subTest(kind=kind):
+                events = self.branch(kind)
+                self.assertEqual([facts['reason'] for state, facts in events if state == 'stopping'], [kind])
+                self.assertNotIn('SECRET', json.dumps(events))
+
+    def test_stopping_reason_is_decided_before_cleanup_and_redacts_payloads(self):
+        for kind in ('child_exit_zero', 'child_exit_nonzero', 'credential_expired', 'status_invalid', 'status_failed'):
+            events = self.branch(kind, late_stop=True)
+            self.assertEqual([facts['reason'] for state, facts in events if state == 'stopping'], [kind])
+        for value in ('SECRET_REASON', {'SECRET': 1}, ['SECRET'], True):
+            invalid = runtime.DemoController(); invalid.stop(value)
+            self.assertEqual(invalid.cancel_reason, 'operator_stop')
+        owner = runtime.DemoController(); owner.stop('SECRET_REASON')
+        self.assertEqual(owner.cancel_reason, 'operator_stop')
+        owner.stop('operator_close'); self.assertEqual(owner.cancel_reason, 'operator_stop')
+        events = []; owner.notify = lambda state, facts: events.append((state, facts))
+        owner.prepare = Mock(side_effect=runtime.LaunchError('cancelled')); owner.cleanup = lambda: owner.emit('stopped')
+        owner.run_demo(Path('unused')); self.assertNotIn('SECRET', json.dumps(events))
+        self.assertEqual([facts['reason'] for state, facts in events if state == 'stopping'], ['operator_stop'])
+
+
+@unittest.skipUnless(os.name == 'nt', 'Windows exact acquisition contract')
+class StatusAcquisitionTests(unittest.TestCase):
+    class Clock:
+        def __init__(self): self.value = 0.; self.waits = []
+        def __call__(self): return self.value
+        def wait(self, value): self.waits.append(value); self.value += value
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(); self.addCleanup(self.temp.cleanup)
+        self.run = Path(self.temp.name); self.path = self.run / 'status.json'
+
+    def factor(self, codes, *, clock=None, wait=None, delay_success=0):
+        clock = clock or self.Clock(); trace = {}; state = {'calls': 0, 'code': 0}
+        def create(*args):
+            code = codes[min(state['calls'], len(codes) - 1)]
+            state.update(calls=state['calls'] + 1, code=code)
+            if code == 0:
+                clock.value += delay_success
+                return 123
+            return runtime.ctypes.c_void_p(-1).value
+        kernel = types.SimpleNamespace(CreateFileW=Mock(side_effect=create), CloseHandle=Mock())
+        def acquire():
+            with patch.object(runtime.ctypes, 'get_last_error', side_effect=lambda: state['code']):
+                return runtime.acquire_snapshot(self.path, kernel, trace, clock=clock, wait=wait or clock.wait)
+        return acquire, kernel, trace, clock
+
+    def test_status_open_reacquires_only_windows_missing_and_sharing_errors(self):
+        for codes in ([2, 0], [32, 0], [2, 32, 0]):
+            acquire, kernel, trace, clock = self.factor(codes)
+            handle = acquire()
+            self.assertEqual(kernel.CreateFileW.call_count, len(codes)); self.assertEqual(trace['status_attempts'], len(codes))
+            self.assertEqual(trace['status_rejection'], 'accepted'); self.assertTrue(all(0 < value <= .002 for value in clock.waits))
+            kernel.CloseHandle(handle)
+
+    def test_status_open_access_denied_and_other_codes_fail_fast(self):
+        for code in (5, 3, 87, 995):
+            acquire, kernel, trace, clock = self.factor([code])
+            with self.assertRaises(OSError): acquire()
+            self.assertEqual(kernel.CreateFileW.call_count, 1); self.assertEqual(clock.waits, [])
+            self.assertEqual(trace['status_open_code'], code); self.assertFalse(trace['status_exhausted'])
+
+    def test_status_open_attempt_limit_and_monotonic_deadline_fail_closed(self):
+        acquire, kernel, trace, clock = self.factor([32])
+        with self.assertRaises(OSError): acquire()
+        self.assertEqual(kernel.CreateFileW.call_count, 8); self.assertEqual(len(clock.waits), 7)
+        self.assertEqual(trace['status_rejection'], 'attempt_limit'); self.assertTrue(trace['status_exhausted'])
+        clock = self.Clock()
+        def oversleep(value): clock.waits.append(value); clock.value += .026
+        acquire, kernel, trace, _ = self.factor([2, 0], clock=clock, wait=oversleep)
+        with self.assertRaises(OSError): acquire()
+        self.assertEqual(kernel.CreateFileW.call_count, 1); self.assertEqual(trace['status_rejection'], 'deadline')
+        acquire, kernel, trace, clock = self.factor([0])
+        with patch.object(runtime.time, 'perf_counter', clock), patch.object(runtime.time, 'monotonic', side_effect=AssertionError('coarse clock')):
+            handle = runtime.acquire_snapshot(self.path, kernel, trace)
+        kernel.CloseHandle(handle)
+
+    def test_status_open_late_success_closes_handle_and_is_rejected(self):
+        acquire, kernel, trace, clock = self.factor([32, 0], delay_success=.024)
+        with self.assertRaises(OSError): acquire()
+        self.assertEqual(kernel.CreateFileW.call_count, 2); kernel.CloseHandle.assert_called_once_with(123)
+        self.assertTrue(trace['status_exhausted']); self.assertEqual(trace['status_rejection'], 'deadline')
+        # First-attempt success keeps its original semantics, even after OS delay.
+        acquire, kernel, trace, _ = self.factor([0], delay_success=.030)
+        self.assertEqual(acquire(), 123); kernel.CloseHandle(123)
+
+    def test_status_post_open_read_and_parser_errors_are_not_retried(self):
+        facts = native.empty_facts('a' * 32); native.publish(self.run, facts)
+        original = runtime.open_live_snapshot
+        for code in (2, 32):
+            count = []
+            @contextlib.contextmanager
+            def broken(path, **kwargs):
+                with original(path, **kwargs):
+                    count.append(1)
+                    yield types.SimpleNamespace(read=Mock(side_effect=runtime.ctypes.WinError(code)))
+            trace = {}
+            with patch.object(runtime, 'open_live_snapshot', broken):
+                self.assertIsNone(runtime.read_status(self.path, 'a' * 32, os.getpid(), diagnostic=trace))
+            self.assertEqual(count, [1]); self.assertEqual(trace['status_stage'], 'read')
+        for raw, rejection in ((b'\xff', 'utf8'), (b'{', 'json'), (b'{"x":1,"x":2}', 'duplicate'),
+                               (b'x' * (1024 * 1024 + 1), 'oversize')):
+            self.path.write_bytes(raw); trace = {}
+            self.assertIsNone(runtime.read_status(self.path, 'a' * 32, os.getpid(), diagnostic=trace))
+            self.assertEqual(trace['status_attempts'], 1); self.assertEqual(trace['status_rejection'], rejection)
+
+    def test_status_after_acquisition_keeps_five_second_freshness_and_identity(self):
+        facts = dict(native.empty_facts('a' * 32), observed_at=1000)
+        variants = [({'observed_at': 994.999}, 'stale'), ({'observed_at': 1000.001}, 'future'),
+            ({'observed_at': float('inf')}, 'nonfinite'), ({'observed_at': float('nan')}, 'nonfinite'),
+            ({'observed_at': True}, 'timestamp_type'), ({'pid': True}, 'identity'), ({'run_id': 'b' * 32}, 'identity'),
+            ({'failed': 1}, 'types'), ({'service_state': 'INVALID'}, 'state'), ({'extra': 'SECRET'}, 'schema')]
+        for changes, rejection in variants:
+            self.path.write_text(json.dumps(dict(facts, **changes))); trace = {}
+            self.assertIsNone(runtime.read_status(self.path, 'a' * 32, os.getpid(), now=lambda: 1000, diagnostic=trace))
+            self.assertEqual(trace['status_rejection'], rejection); self.assertEqual(trace['status_attempts'], 1)
+        self.path.write_text(json.dumps(dict(facts, failed=True)))
+        self.assertTrue(runtime.read_status(self.path, 'a' * 32, os.getpid(), now=lambda: 1005)['failed'])
+        self.path.write_text(json.dumps(facts)); kernel = runtime.snapshot_kernel(); create = kernel.CreateFileW
+        wall = [1004.999]; attempts = [0]
+        def collision(*args):
+            attempts[0] += 1
+            return runtime.ctypes.c_void_p(-1).value if attempts[0] == 1 else create(*args)
+        kernel.CreateFileW = collision
+        with patch.object(runtime, 'snapshot_kernel', return_value=kernel), patch.object(runtime.ctypes, 'get_last_error', return_value=32), patch.object(runtime.time, 'sleep', side_effect=lambda value: wall.__setitem__(0, wall[0] + .002)):
+            trace = {}; self.assertIsNone(runtime.read_status(self.path, 'a' * 32, os.getpid(), now=lambda: wall[0], diagnostic=trace))
+        self.assertEqual(trace['status_rejection'], 'stale'); self.assertEqual(trace['status_attempts'], 2)
+
+    def test_status_acquisition_closes_handles_on_conversion_and_validation_failure(self):
+        import msvcrt
+        native.publish(self.run, native.empty_facts('a' * 32))
+        kernel = runtime.snapshot_kernel(); close = kernel.CloseHandle; kernel.CloseHandle = Mock(wraps=close)
+        with patch.object(runtime, 'snapshot_kernel', return_value=kernel), patch.object(msvcrt, 'open_osfhandle', side_effect=runtime.ctypes.WinError(32)):
+            trace = {}; self.assertIsNone(runtime.read_status(self.path, 'a' * 32, os.getpid(), diagnostic=trace))
+        kernel.CloseHandle.assert_called_once(); self.assertEqual(trace['status_stage'], 'convert'); self.assertEqual(trace['status_attempts'], 1)
+        for function in ('set_inheritable', 'fdopen'):
+            with patch.object(runtime.os, function, side_effect=runtime.ctypes.WinError(32)), patch.object(runtime.os, 'close', wraps=os.close) as closed:
+                self.assertIsNone(runtime.read_status(self.path, 'a' * 32, os.getpid()))
+                closed.assert_called_once()
+        with runtime.open_live_snapshot(self.path) as stream:
+            self.assertFalse(os.get_inheritable(stream.fileno()))
+        self.assertTrue(stream.closed)
+
+    def test_bounded_status_acquisition_preserves_ordinary_stop_reason(self):
+        events = []; owner = runtime.DemoController(lambda state, facts: events.append((state, facts)))
+        owner.run = self.run; owner.run_id = 'a' * 32; owner.control = {'grant_expires_at': runtime.time.time() + 100}
+        owner.child = types.SimpleNamespace(pid=os.getpid(), poll=lambda: None)
+        owner.prepare = lambda path: None; owner.wait_native = lambda: None; owner.serve = lambda original: None
+        owner.cleanup = lambda: owner.emit('stopped')
+        native.publish(self.run, native.empty_facts(owner.run_id))
+        kernel = runtime.snapshot_kernel(); create = kernel.CreateFileW; count = [0]
+        def collision(*args):
+            count[0] += 1
+            return runtime.ctypes.c_void_p(-1).value if count[0] == 1 else create(*args)
+        kernel.CreateFileW = collision
+        with patch.object(runtime, 'snapshot_kernel', return_value=kernel), patch.object(runtime.ctypes, 'get_last_error', return_value=32), patch.object(runtime.time, 'sleep', side_effect=lambda value: owner.stop()), patch.object(owner.cancel, 'wait', side_effect=[False, True]):
+            self.assertTrue(owner.run_demo(Path('unused')))
+        self.assertEqual(count[0], 2)
+        self.assertEqual([facts['reason'] for state, facts in events if state == 'stopping'], ['operator_stop'])
+        self.assertFalse(any(state == 'error' for state, facts in events))
+
+    def test_original_snapshot_publisher_concurrent_acquisition_has_no_false_invalid(self):
+        native.publish(self.run, native.empty_facts('a' * 32))
+        stop = threading.Event(); failures = []; counts = {'writes': 0, 'reads': 0, 'reacquired': 0, 'max_attempts': 0}
+        def writer():
+            try:
+                while not stop.is_set():
+                    native.publish(self.run, native.empty_facts('a' * 32)); counts['writes'] += 1
+            except Exception as error: failures.append(('writer', type(error).__name__))
+        worker = threading.Thread(target=writer); worker.start()
+        try:
+            end = runtime.time.perf_counter() + 1.5
+            while runtime.time.perf_counter() < end:
+                trace = {}; result = runtime.read_status(self.path, 'a' * 32, os.getpid(), diagnostic=trace)
+                if result is None: failures.append(('reader', runtime.finite_status_diagnostic(trace))); break
+                counts['reads'] += 1; counts['reacquired'] += int(trace['status_attempts'] > 1)
+                counts['max_attempts'] = max(counts['max_attempts'], trace['status_attempts'])
+        finally:
+            stop.set(); worker.join(timeout=3)
+        self.assertFalse(worker.is_alive()); self.assertEqual(failures, [])
+        self.assertGreater(counts['writes'], 10); self.assertGreater(counts['reads'], 10)
+        print('candidate_concurrent_snapshot_qualification=' + json.dumps(counts, sort_keys=True))
+
+    def test_exact_status_rejection_reaches_finite_existing_receipt_before_cleanup(self):
+        sys.path.insert(0, str(ROOT / 'tools')); import xr_demo_launcher as gui
+        events = []; owner = runtime.DemoController(lambda state, facts: events.append((state, facts)))
+        owner.run = self.run; owner.run_id = 'a' * 32; owner.control = {'grant_expires_at': runtime.time.time() + 100}
+        owner.child = types.SimpleNamespace(pid=os.getpid(), poll=lambda: None)
+        owner.prepare = lambda path: None; owner.wait_native = lambda: None; owner.serve = lambda original: None
+        window = gui.DemoWindow.__new__(gui.DemoWindow)
+        window.diagnostic_output = self.run / 'gui.json'; window.history = []; window.generation = 4
+        def cleanup():
+            stopping = [(state, facts) for state, facts in events if state == 'stopping']
+            self.assertEqual(len(stopping), 1); state, facts = stopping[0]
+            self.assertEqual(facts['reason'], 'status_invalid'); self.assertEqual(facts['status_stage'], 'open')
+            self.assertEqual(facts['status_open_code'], 2); self.assertTrue(facts['status_exhausted'])
+            window.record(state, dict(facts, raw_json='SECRET', exception='SECRET'))
+            owner.stop('operator_close'); owner.emit('stopped')
+        owner.cleanup = cleanup
+        with patch.object(owner.cancel, 'wait', side_effect=[False, True]): self.assertFalse(owner.run_demo(Path('unused')))
+        receipt = runtime.read_live_json(window.diagnostic_output)
+        self.assertEqual(receipt['events'][0]['facts']['reason'], 'status_invalid')
+        self.assertEqual(receipt['events'][0]['generation'], 4); self.assertNotIn('SECRET', json.dumps(receipt))
+        rejected = runtime.finite_status_diagnostic({'status_stage': 'SECRET', 'status_open_code': True, 'status_attempts': 9,
+            'status_acquisition_ms': float('inf'), 'status_age_seconds': float('nan'), 'path': 'SECRET'})
+        self.assertEqual(rejected, {})
+
+
 if __name__ == "__main__": unittest.main()

@@ -1,5 +1,6 @@
 """Approved-scene observations and owned resource discard; no trial authority."""
 import asyncio
+import ctypes
 import importlib.util
 import json
 import os
@@ -42,10 +43,26 @@ class NativeBindings:
         self.opened = omni.usd.StageState.OPENED
 
 
+def replace_snapshot(temporary, destination):
+    """Deliberately standalone: Kit must not import launcher/Tk dependencies."""
+    temporary, destination = Path(temporary), Path(destination)
+    if os.name != 'nt':
+        temporary.replace(destination)
+    elif destination.exists():
+        kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+        kernel.ReplaceFileW.argtypes = [ctypes.c_wchar_p, ctypes.c_wchar_p, ctypes.c_wchar_p,
+                                      ctypes.c_ulong, ctypes.c_void_p, ctypes.c_void_p]
+        kernel.ReplaceFileW.restype = ctypes.c_int
+        if not kernel.ReplaceFileW(str(destination), str(temporary), None, 0, None, None):
+            raise ctypes.WinError(ctypes.get_last_error())
+    else:
+        temporary.rename(destination)
+
+
 def publish(run, facts):
     temporary = run / "status.tmp"
     temporary.write_text(json.dumps(facts, sort_keys=True, allow_nan=False), encoding="utf-8")
-    temporary.replace(run / "status.json")
+    replace_snapshot(temporary, run / "status.json")
 
 
 def empty_facts(run_id, *, failed=False):
@@ -56,14 +73,18 @@ def empty_facts(run_id, *, failed=False):
 
 def report_failure(run, run_id, code):
     # Fixed codes only: no native exceptions, grants or owner objects.
-    publish(run, empty_facts(run_id, failed=True))
     path = run / "bootstrap-diagnostic.json"
     samples = []
+    phase = code
     if path.is_file():
-        try: samples = json.loads(path.read_text(encoding="utf-8")).get("samples", [])[-32:]
+        try:
+            previous = json.loads(path.read_text(encoding="utf-8"))
+            samples = previous.get("samples", [])[-32:]
+            if previous.get('failed') is True: phase = previous['phase']
         except Exception: pass
-    path.write_text(json.dumps(dict(run_id=run_id, pid=os.getpid(), failed=True, phase=code, samples=samples),
+    path.write_text(json.dumps(dict(run_id=run_id, pid=os.getpid(), failed=True, phase=phase, samples=samples),
                                sort_keys=True), encoding="utf-8")
+    publish(run, empty_facts(run_id, failed=True))
 
 
 class RenderReadiness:

@@ -1,0 +1,127 @@
+{
+  "reads": 28493,
+  "writes": 1606,
+  "reader_errors": {
+    "FileNotFoundError:2": 1132,
+    "PermissionError:32": 1016
+  },
+  "reader_examples": [
+    {
+      "exception_class": "FileNotFoundError",
+      "winerror": 2,
+      "frames": [
+        {
+          "function": "reader",
+          "line": 19
+        },
+        {
+          "function": "read_live_json",
+          "line": 138
+        },
+        {
+          "function": "__enter__",
+          "line": 137
+        },
+        {
+          "function": "open_live_snapshot",
+          "line": 121
+        }
+      ]
+    },
+    {
+      "exception_class": "PermissionError",
+      "winerror": 32,
+      "frames": [
+        {
+          "function": "reader",
+          "line": 19
+        },
+        {
+          "function": "read_live_json",
+          "line": 138
+        },
+        {
+          "function": "__enter__",
+          "line": 137
+        },
+        {
+          "function": "open_live_snapshot",
+          "line": 121
+        }
+      ]
+    }
+  ],
+  "writer_errors": [],
+  "seconds": 10.030999999999949,
+  "completed_bursts": 1197,
+  "max_gap_ms": 1.7754999998942367,
+  "p99_gap_ms": 0.849999999445572,
+  "first_10_bursts": [
+    {
+      "milliseconds": 0.44859999979962595,
+      "codes": [
+        2
+      ]
+    },
+    {
+      "milliseconds": 0.3550000001268927,
+      "codes": [
+        2
+      ]
+    },
+    {
+      "milliseconds": 0.4233999998177751,
+      "codes": [
+        2
+      ]
+    },
+    {
+      "milliseconds": 1.064099999894097,
+      "codes": [
+        2,
+        32
+      ]
+    },
+    {
+      "milliseconds": 1.5456999999514665,
+      "codes": [
+        2,
+        32
+      ]
+    },
+    {
+      "milliseconds": 0.5141999999977998,
+      "codes": [
+        2
+      ]
+    },
+    {
+      "milliseconds": 0.849999999445572,
+      "codes": [
+        2,
+        32
+      ]
+    },
+    {
+      "milliseconds": 0.6419999999707215,
+      "codes": [
+        32
+      ]
+    },
+    {
+      "milliseconds": 0.67140000010113,
+      "codes": [
+        2,
+        32
+      ]
+    },
+    {
+      "milliseconds": 0.5558000002565677,
+      "codes": [
+        32
+      ]
+    }
+  ],
+  "original_functions_only": true,
+  "research_continuation_after_errors_not_product_retry": true
+}

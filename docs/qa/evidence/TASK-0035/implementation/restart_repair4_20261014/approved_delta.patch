@@ -1,0 +1,492 @@
+--- before/tools/xr_demo_runtime.py
++++ tools/xr_demo_runtime.py
+@@ -7,6 +7,7 @@
+ import importlib.util
+ import io
+ import json
++import math
+ import os
+ from pathlib import Path
+ import secrets
+@@ -102,44 +103,99 @@
+         temporary.rename(destination)
+ 
+ 
+-@contextlib.contextmanager
+-def open_live_snapshot(path):
+-    """Read-only, noninheritable READ|WRITE|DELETE shared snapshot handle."""
+-    if os.name != 'nt':
+-        with Path(path).open('rb') as stream:
+-            yield stream
+-        return
+-    import msvcrt
++def snapshot_kernel():
+     kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+     kernel.CreateFileW.argtypes = [ctypes.c_wchar_p, ctypes.c_ulong, ctypes.c_ulong,
+                                   ctypes.c_void_p, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_void_p]
+     kernel.CreateFileW.restype = ctypes.c_void_p
+     kernel.CloseHandle.argtypes = [ctypes.c_void_p]
+     kernel.CloseHandle.restype = ctypes.c_int
+-    handle = kernel.CreateFileW(str(path), 0x80000000, 7, None, 3, 0x80, None)
+-    if handle == ctypes.c_void_p(-1).value:
+-        raise ctypes.WinError(ctypes.get_last_error())
+-    try:
++    return kernel
++
++
++def acquire_snapshot(path, kernel, diagnostic, *, clock=None, wait=None):
++    """Only measured CreateFileW missing/sharing states may reacquire, inside25ms."""
++    clock, wait = clock or time.perf_counter, wait or time.sleep
++    began = clock(); deadline = began + .025; prior = 2
++    def record(attempt, *, code=0, exhausted=False, reason='accepted'):
++        diagnostic.update(status_stage='open', status_rejection=reason, status_open_code=min(65535, max(0, code)),
++            status_attempts=attempt, status_exhausted=exhausted,
++            status_acquisition_ms=round(min(60000., max(0., (clock() - began) * 1000)), 3))
++    for attempt in range(1, 9):
++        if attempt > 1 and clock() >= deadline:
++            record(attempt - 1, code=prior, exhausted=True, reason='deadline')
++            raise ctypes.WinError(prior)
++        handle = kernel.CreateFileW(str(path), 0x80000000, 7, None, 3, 0x80, None)
++        if handle != ctypes.c_void_p(-1).value:
++            if attempt > 1 and clock() >= deadline:
++                kernel.CloseHandle(handle)
++                record(attempt, code=prior, exhausted=True, reason='deadline')
++                raise ctypes.WinError(prior)
++            record(attempt)
++            return handle
++        code = ctypes.get_last_error(); prior = code
++        if code not in (2, 32):
++            record(attempt, code=code, reason='open_error')
++            raise ctypes.WinError(code)
++        if attempt == 8:
++            record(attempt, code=code, exhausted=True, reason='attempt_limit')
++            raise ctypes.WinError(code)
++        remaining = deadline - clock()
++        if remaining <= 0:
++            record(attempt, code=code, exhausted=True, reason='deadline')
++            raise ctypes.WinError(code)
++        wait(min(.002, remaining))
++
++
++@contextlib.contextmanager
++def open_live_snapshot(path, *, diagnostic=None):
++    """Read-only shared snapshot; reacquisition never extends beyond native open."""
++    diagnostic = diagnostic if diagnostic is not None else {}
++    if os.name != 'nt':
++        diagnostic.update(status_stage='open', status_rejection='open_error', status_attempts=1,
++                          status_exhausted=False, status_acquisition_ms=0.)
++        with Path(path).open('rb') as stream:
++            diagnostic.update(status_stage='read', status_rejection='read_error')
++            yield stream
++        return
++    import msvcrt
++    kernel = snapshot_kernel()
++    handle = acquire_snapshot(path, kernel, diagnostic)
++    try:
++        diagnostic.update(status_stage='convert', status_rejection='conversion_error')
+         fd = msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY)
+     except BaseException:
+         kernel.CloseHandle(handle)
+         raise
+     try:
++        diagnostic.update(status_stage='inherit', status_rejection='inherit_error')
+         os.set_inheritable(fd, False)
++        diagnostic.update(status_stage='fdopen', status_rejection='fdopen_error')
+         stream = os.fdopen(fd, 'rb')
+     except BaseException:
+         os.close(fd)
+         raise
+     with stream:
++        diagnostic.update(status_stage='read', status_rejection='read_error')
+         yield stream
+ 
+ 
+-def read_live_json(path):
+-    with open_live_snapshot(path) as stream:
++def read_live_json(path, *, diagnostic=None):
++    trace = diagnostic if diagnostic is not None else {}
++    manager = open_live_snapshot(path, diagnostic=trace) if diagnostic is not None else open_live_snapshot(path)
++    with manager as stream:
+         raw = stream.read(1024 * 1024 + 1)
+     if len(raw) > 1024 * 1024:
++        trace.update(status_stage='size', status_rejection='oversize')
+         raise LaunchError('profile')
+-    return json.loads(raw.decode('utf-8'), object_pairs_hook=strict_object)
++    trace.update(status_stage='decode', status_rejection='utf8')
++    text = raw.decode('utf-8')
++    trace.update(status_stage='json', status_rejection='json')
++    try:
++        return json.loads(text, object_pairs_hook=strict_object)
++    except LaunchError:
++        trace.update(status_rejection='duplicate')
++        raise
+ 
+ 
+ def physical_path(value, repo=None, *, directory=False):
+@@ -639,20 +695,63 @@
+ 
+ 
+ READINESS_BOOLS = ("stage_ready", "service_ready", "gateway_ready", "media_ready", "connected", "failed", "timeline_playing")
+-
+-
+-def read_status(path, run_id, pid, *, now=time.time):
+-    try:
+-        value = read_live_json(path)
++STATUS_STAGES = frozenset(('open', 'convert', 'inherit', 'fdopen', 'read', 'size', 'decode', 'json', 'schema', 'identity', 'types', 'state', 'time', 'accepted'))
++STATUS_REJECTIONS = frozenset(('accepted', 'deadline', 'attempt_limit', 'open_error', 'conversion_error', 'inherit_error',
++    'fdopen_error', 'read_error', 'oversize', 'utf8', 'json', 'duplicate', 'schema', 'identity', 'types', 'state',
++    'timestamp_type', 'nonfinite', 'future', 'stale', 'clock_error'))
++
++
++def finite_status_diagnostic(value):
++    """One read's fixed scalar facts; no file/config/exception or cached status."""
++    if type(value) is not dict: return {}
++    result = {}
++    for key, choices in (('status_stage', STATUS_STAGES), ('status_rejection', STATUS_REJECTIONS),
++                         ('status_age_category', frozenset(('fresh', 'future', 'stale', 'nonfinite')))):
++        item = value.get(key)
++        if type(item) is str and item in choices: result[key] = item
++    for key, low, high in (('status_open_code', 0, 65535), ('status_attempts', 1, 8)):
++        item = value.get(key)
++        if type(item) is int and low <= item <= high: result[key] = item
++    if type(value.get('status_exhausted')) is bool: result['status_exhausted'] = value['status_exhausted']
++    for key, low, high in (('status_acquisition_ms', 0, 60000), ('status_age_seconds', -86400, 86400)):
++        item = value.get(key)
++        if type(item) in (int, float) and low <= item <= high and math.isfinite(item): result[key] = item
++    return result
++
++
++def read_status(path, run_id, pid, *, now=time.time, diagnostic=None):
++    trace = diagnostic if diagnostic is not None else {}
++    trace.clear()
++    try:
++        value = read_live_json(path, diagnostic=trace)
++        trace.update(status_stage='schema', status_rejection='schema')
+         fields = {"run_id", "pid", "observed_at", "service_state", *READINESS_BOOLS}
+-        if set(value) != fields or value["run_id"] != run_id or type(value["pid"]) is not int or value["pid"] != pid:
++        if type(value) is not dict or set(value) != fields:
+             return None
++        trace.update(status_stage='identity', status_rejection='identity')
++        if value["run_id"] != run_id or type(value["pid"]) is not int or value["pid"] != pid:
++            return None
++        trace.update(status_stage='types', status_rejection='types')
+         if any(type(value[key]) is not bool for key in READINESS_BOOLS):
+             return None
+-        if type(value["observed_at"]) not in (int, float) or not 0 <= now() - value["observed_at"] <= 5:
++        trace.update(status_stage='time', status_rejection='timestamp_type')
++        if type(value["observed_at"]) not in (int, float):
+             return None
++        trace.update(status_rejection='nonfinite', status_age_category='nonfinite')
++        if not math.isfinite(value['observed_at']):
++            return None
++        trace.update(status_rejection='clock_error')
++        age = now() - value['observed_at']
++        if not math.isfinite(age):
++            trace.update(status_rejection='nonfinite'); return None
++        category = 'future' if age < 0 else 'stale' if age > 5 else 'fresh'
++        trace.update(status_age_category=category, status_age_seconds=round(min(86400., max(-86400., age)), 6), status_rejection=category if category != 'fresh' else 'accepted')
++        if not 0 <= age <= 5:
++            return None
++        trace.update(status_stage='state', status_rejection='state')
+         if value["service_state"] not in {"EMPTY", "LOADED", "VALIDATED", "PREFLIGHTED", "RESOLVED", "ARMED", "RUNNING", "FINALIZED", "ABORTED", "FAULTED", "UNKNOWN"}:
+             return None
++        trace.update(status_stage='accepted', status_rejection='accepted')
+         return value
+     except Exception:
+         return None
+@@ -670,6 +769,7 @@
+         self.lease_value = None
+         self.cancel = threading.Event()
+         self.cancel_reason = None
++        self.status_rejection = None
+         self.cancel_lock = threading.Lock()
+         self.child = self.server = self.run = self.lease = None
+         self.profile = self.config = self.control = None
+@@ -831,7 +931,9 @@
+             self.check_cancel()
+             if self.child.poll() is not None:
+                 raise LaunchError("child_exit")
+-            status = read_status(self.run / "status.json", self.run_id, self.child.pid)
++            diagnosis = {}
++            status = read_status(self.run / "status.json", self.run_id, self.child.pid, diagnostic=diagnosis)
++            self.status_rejection = finite_status_diagnostic(diagnosis) if status is None else None
+             if status:
+                 if status["failed"]:
+                     raise LaunchError("native")
+@@ -920,10 +1022,13 @@
+                     reason = 'credential_expired'
+                     self.emit("expired")
+                     break
+-                status = read_status(self.run / "status.json", self.run_id, self.child.pid)
++                diagnosis = {}
++                status = read_status(self.run / "status.json", self.run_id, self.child.pid, diagnostic=diagnosis)
+                 if status is None:
++                    self.status_rejection = finite_status_diagnostic(diagnosis)
+                     reason = 'status_invalid'
+                     raise LaunchError("native")
++                self.status_rejection = None
+                 if status["failed"]:
+                     reason = 'status_failed'
+                     raise LaunchError("native")
+@@ -939,7 +1044,8 @@
+             if reason is None: reason = 'runtime_error' if started else 'startup_error'
+         finally:
+             if reason is None: reason = self.cancel_reason or 'operator_stop'
+-            self.emit("stopping", reason=reason)
++            diagnosis = finite_status_diagnostic(self.status_rejection) if reason in ('status_invalid', 'startup_error') else {}
++            self.emit("stopping", reason=reason, **diagnosis)
+             try:
+                 self.cleanup()
+             except Exception:
+--- before/tools/xr_demo_launcher.py
++++ tools/xr_demo_launcher.py
+@@ -10,7 +10,7 @@
+ import tkinter as tk
+ from tkinter import filedialog, ttk
+ 
+-from xr_demo_runtime import DemoController, ERRORS, physical_path, replace_snapshot
++from xr_demo_runtime import DemoController, ERRORS, physical_path, replace_snapshot, finite_status_diagnostic
+ 
+ STOP_REASONS = frozenset(('operator_stop', 'operator_close', 'qa_timer', 'child_exit_zero',
+     'child_exit_nonzero', 'credential_expired', 'status_invalid', 'status_failed', 'startup_error', 'runtime_error'))
+@@ -81,6 +81,7 @@
+             entry['generation'] = generation
+         reason = facts.get('reason')
+         if type(reason) is str and reason in STOP_REASONS: entry['facts']['reason'] = reason
++        entry['facts'].update(finite_status_diagnostic(facts))
+         self.history.append(entry); self.history = self.history[-256:]
+         temporary = self.diagnostic_output.with_suffix(".tmp")
+         with temporary.open("x", encoding="utf-8") as stream:
+--- before/tests/test_xr_demo_launcher.py
++++ tests/test_xr_demo_launcher.py
+@@ -1276,8 +1276,8 @@
+         native.publish(self.run, facts); path = self.run / 'status.json'
+         opened = []; original = runtime.open_live_snapshot
+         @contextlib.contextmanager
+-        def tracked(value):
+-            with original(value) as stream:
++        def tracked(value, **kwargs):
++            with original(value, **kwargs) as stream:
+                 opened.append(stream); yield stream
+         with patch.object(runtime, 'open_live_snapshot', tracked):
+             self.assertEqual(runtime.read_status(path, 'a' * 32, os.getpid(), now=lambda: 1005), facts)
+@@ -1462,4 +1462,191 @@
+         self.assertEqual([facts['reason'] for state, facts in events if state == 'stopping'], ['operator_stop'])
+ 
+ 
++@unittest.skipUnless(os.name == 'nt', 'Windows exact acquisition contract')
++class StatusAcquisitionTests(unittest.TestCase):
++    class Clock:
++        def __init__(self): self.value = 0.; self.waits = []
++        def __call__(self): return self.value
++        def wait(self, value): self.waits.append(value); self.value += value
++
++    def setUp(self):
++        self.temp = tempfile.TemporaryDirectory(); self.addCleanup(self.temp.cleanup)
++        self.run = Path(self.temp.name); self.path = self.run / 'status.json'
++
++    def factor(self, codes, *, clock=None, wait=None, delay_success=0):
++        clock = clock or self.Clock(); trace = {}; state = {'calls': 0, 'code': 0}
++        def create(*args):
++            code = codes[min(state['calls'], len(codes) - 1)]
++            state.update(calls=state['calls'] + 1, code=code)
++            if code == 0:
++                clock.value += delay_success
++                return 123
++            return runtime.ctypes.c_void_p(-1).value
++        kernel = types.SimpleNamespace(CreateFileW=Mock(side_effect=create), CloseHandle=Mock())
++        def acquire():
++            with patch.object(runtime.ctypes, 'get_last_error', side_effect=lambda: state['code']):
++                return runtime.acquire_snapshot(self.path, kernel, trace, clock=clock, wait=wait or clock.wait)
++        return acquire, kernel, trace, clock
++
++    def test_status_open_reacquires_only_windows_missing_and_sharing_errors(self):
++        for codes in ([2, 0], [32, 0], [2, 32, 0]):
++            acquire, kernel, trace, clock = self.factor(codes)
++            handle = acquire()
++            self.assertEqual(kernel.CreateFileW.call_count, len(codes)); self.assertEqual(trace['status_attempts'], len(codes))
++            self.assertEqual(trace['status_rejection'], 'accepted'); self.assertTrue(all(0 < value <= .002 for value in clock.waits))
++            kernel.CloseHandle(handle)
++
++    def test_status_open_access_denied_and_other_codes_fail_fast(self):
++        for code in (5, 3, 87, 995):
++            acquire, kernel, trace, clock = self.factor([code])
++            with self.assertRaises(OSError): acquire()
++            self.assertEqual(kernel.CreateFileW.call_count, 1); self.assertEqual(clock.waits, [])
++            self.assertEqual(trace['status_open_code'], code); self.assertFalse(trace['status_exhausted'])
++
++    def test_status_open_attempt_limit_and_monotonic_deadline_fail_closed(self):
++        acquire, kernel, trace, clock = self.factor([32])
++        with self.assertRaises(OSError): acquire()
++        self.assertEqual(kernel.CreateFileW.call_count, 8); self.assertEqual(len(clock.waits), 7)
++        self.assertEqual(trace['status_rejection'], 'attempt_limit'); self.assertTrue(trace['status_exhausted'])
++        clock = self.Clock()
++        def oversleep(value): clock.waits.append(value); clock.value += .026
++        acquire, kernel, trace, _ = self.factor([2, 0], clock=clock, wait=oversleep)
++        with self.assertRaises(OSError): acquire()
++        self.assertEqual(kernel.CreateFileW.call_count, 1); self.assertEqual(trace['status_rejection'], 'deadline')
++        acquire, kernel, trace, clock = self.factor([0])
++        with patch.object(runtime.time, 'perf_counter', clock), patch.object(runtime.time, 'monotonic', side_effect=AssertionError('coarse clock')):
++            handle = runtime.acquire_snapshot(self.path, kernel, trace)
++        kernel.CloseHandle(handle)
++
++    def test_status_open_late_success_closes_handle_and_is_rejected(self):
++        acquire, kernel, trace, clock = self.factor([32, 0], delay_success=.024)
++        with self.assertRaises(OSError): acquire()
++        self.assertEqual(kernel.CreateFileW.call_count, 2); kernel.CloseHandle.assert_called_once_with(123)
++        self.assertTrue(trace['status_exhausted']); self.assertEqual(trace['status_rejection'], 'deadline')
++        # First-attempt success keeps its original semantics, even after OS delay.
++        acquire, kernel, trace, _ = self.factor([0], delay_success=.030)
++        self.assertEqual(acquire(), 123); kernel.CloseHandle(123)
++
++    def test_status_post_open_read_and_parser_errors_are_not_retried(self):
++        facts = native.empty_facts('a' * 32); native.publish(self.run, facts)
++        original = runtime.open_live_snapshot
++        for code in (2, 32):
++            count = []
++            @contextlib.contextmanager
++            def broken(path, **kwargs):
++                with original(path, **kwargs):
++                    count.append(1)
++                    yield types.SimpleNamespace(read=Mock(side_effect=runtime.ctypes.WinError(code)))
++            trace = {}
++            with patch.object(runtime, 'open_live_snapshot', broken):
++                self.assertIsNone(runtime.read_status(self.path, 'a' * 32, os.getpid(), diagnostic=trace))
++            self.assertEqual(count, [1]); self.assertEqual(trace['status_stage'], 'read')
++        for raw, rejection in ((b'\xff', 'utf8'), (b'{', 'json'), (b'{"x":1,"x":2}', 'duplicate'),
++                               (b'x' * (1024 * 1024 + 1), 'oversize')):
++            self.path.write_bytes(raw); trace = {}
++            self.assertIsNone(runtime.read_status(self.path, 'a' * 32, os.getpid(), diagnostic=trace))
++            self.assertEqual(trace['status_attempts'], 1); self.assertEqual(trace['status_rejection'], rejection)
++
++    def test_status_after_acquisition_keeps_five_second_freshness_and_identity(self):
++        facts = dict(native.empty_facts('a' * 32), observed_at=1000)
++        variants = [({'observed_at': 994.999}, 'stale'), ({'observed_at': 1000.001}, 'future'),
++            ({'observed_at': float('inf')}, 'nonfinite'), ({'observed_at': float('nan')}, 'nonfinite'),
++            ({'observed_at': True}, 'timestamp_type'), ({'pid': True}, 'identity'), ({'run_id': 'b' * 32}, 'identity'),
++            ({'failed': 1}, 'types'), ({'service_state': 'INVALID'}, 'state'), ({'extra': 'SECRET'}, 'schema')]
++        for changes, rejection in variants:
++            self.path.write_text(json.dumps(dict(facts, **changes))); trace = {}
++            self.assertIsNone(runtime.read_status(self.path, 'a' * 32, os.getpid(), now=lambda: 1000, diagnostic=trace))
++            self.assertEqual(trace['status_rejection'], rejection); self.assertEqual(trace['status_attempts'], 1)
++        self.path.write_text(json.dumps(dict(facts, failed=True)))
++        self.assertTrue(runtime.read_status(self.path, 'a' * 32, os.getpid(), now=lambda: 1005)['failed'])
++        self.path.write_text(json.dumps(facts)); kernel = runtime.snapshot_kernel(); create = kernel.CreateFileW
++        wall = [1004.999]; attempts = [0]
++        def collision(*args):
++            attempts[0] += 1
++            return runtime.ctypes.c_void_p(-1).value if attempts[0] == 1 else create(*args)
++        kernel.CreateFileW = collision
++        with patch.object(runtime, 'snapshot_kernel', return_value=kernel), patch.object(runtime.ctypes, 'get_last_error', return_value=32), patch.object(runtime.time, 'sleep', side_effect=lambda value: wall.__setitem__(0, wall[0] + .002)):
++            trace = {}; self.assertIsNone(runtime.read_status(self.path, 'a' * 32, os.getpid(), now=lambda: wall[0], diagnostic=trace))
++        self.assertEqual(trace['status_rejection'], 'stale'); self.assertEqual(trace['status_attempts'], 2)
++
++    def test_status_acquisition_closes_handles_on_conversion_and_validation_failure(self):
++        import msvcrt
++        native.publish(self.run, native.empty_facts('a' * 32))
++        kernel = runtime.snapshot_kernel(); close = kernel.CloseHandle; kernel.CloseHandle = Mock(wraps=close)
++        with patch.object(runtime, 'snapshot_kernel', return_value=kernel), patch.object(msvcrt, 'open_osfhandle', side_effect=runtime.ctypes.WinError(32)):
++            trace = {}; self.assertIsNone(runtime.read_status(self.path, 'a' * 32, os.getpid(), diagnostic=trace))
++        kernel.CloseHandle.assert_called_once(); self.assertEqual(trace['status_stage'], 'convert'); self.assertEqual(trace['status_attempts'], 1)
++        for function in ('set_inheritable', 'fdopen'):
++            with patch.object(runtime.os, function, side_effect=runtime.ctypes.WinError(32)), patch.object(runtime.os, 'close', wraps=os.close) as closed:
++                self.assertIsNone(runtime.read_status(self.path, 'a' * 32, os.getpid()))
++                closed.assert_called_once()
++        with runtime.open_live_snapshot(self.path) as stream:
++            self.assertFalse(os.get_inheritable(stream.fileno()))
++        self.assertTrue(stream.closed)
++
++    def test_bounded_status_acquisition_preserves_ordinary_stop_reason(self):
++        events = []; owner = runtime.DemoController(lambda state, facts: events.append((state, facts)))
++        owner.run = self.run; owner.run_id = 'a' * 32; owner.control = {'grant_expires_at': runtime.time.time() + 100}
++        owner.child = types.SimpleNamespace(pid=os.getpid(), poll=lambda: None)
++        owner.prepare = lambda path: None; owner.wait_native = lambda: None; owner.serve = lambda original: None
++        owner.cleanup = lambda: owner.emit('stopped')
++        native.publish(self.run, native.empty_facts(owner.run_id))
++        kernel = runtime.snapshot_kernel(); create = kernel.CreateFileW; count = [0]
++        def collision(*args):
++            count[0] += 1
++            return runtime.ctypes.c_void_p(-1).value if count[0] == 1 else create(*args)
++        kernel.CreateFileW = collision
++        with patch.object(runtime, 'snapshot_kernel', return_value=kernel), patch.object(runtime.ctypes, 'get_last_error', return_value=32), patch.object(runtime.time, 'sleep', side_effect=lambda value: owner.stop()), patch.object(owner.cancel, 'wait', side_effect=[False, True]):
++            self.assertTrue(owner.run_demo(Path('unused')))
++        self.assertEqual(count[0], 2)
++        self.assertEqual([facts['reason'] for state, facts in events if state == 'stopping'], ['operator_stop'])
++        self.assertFalse(any(state == 'error' for state, facts in events))
++
++    def test_original_snapshot_publisher_concurrent_acquisition_has_no_false_invalid(self):
++        native.publish(self.run, native.empty_facts('a' * 32))
++        stop = threading.Event(); failures = []; counts = {'writes': 0, 'reads': 0, 'reacquired': 0, 'max_attempts': 0}
++        def writer():
++            try:
++                while not stop.is_set():
++                    native.publish(self.run, native.empty_facts('a' * 32)); counts['writes'] += 1
++            except Exception as error: failures.append(('writer', type(error).__name__))
++        worker = threading.Thread(target=writer); worker.start()
++        try:
++            end = runtime.time.perf_counter() + 1.5
++            while runtime.time.perf_counter() < end:
++                trace = {}; result = runtime.read_status(self.path, 'a' * 32, os.getpid(), diagnostic=trace)
++                if result is None: failures.append(('reader', runtime.finite_status_diagnostic(trace))); break
++                counts['reads'] += 1; counts['reacquired'] += int(trace['status_attempts'] > 1)
++                counts['max_attempts'] = max(counts['max_attempts'], trace['status_attempts'])
++        finally:
++            stop.set(); worker.join(timeout=3)
++        self.assertFalse(worker.is_alive()); self.assertEqual(failures, [])
++        self.assertGreater(counts['writes'], 10); self.assertGreater(counts['reads'], 10)
++        print('candidate_concurrent_snapshot_qualification=' + json.dumps(counts, sort_keys=True))
++
++    def test_exact_status_rejection_reaches_finite_existing_receipt_before_cleanup(self):
++        sys.path.insert(0, str(ROOT / 'tools')); import xr_demo_launcher as gui
++        events = []; owner = runtime.DemoController(lambda state, facts: events.append((state, facts)))
++        owner.run = self.run; owner.run_id = 'a' * 32; owner.control = {'grant_expires_at': runtime.time.time() + 100}
++        owner.child = types.SimpleNamespace(pid=os.getpid(), poll=lambda: None)
++        owner.prepare = lambda path: None; owner.wait_native = lambda: None; owner.serve = lambda original: None
++        window = gui.DemoWindow.__new__(gui.DemoWindow)
++        window.diagnostic_output = self.run / 'gui.json'; window.history = []; window.generation = 4
++        def cleanup():
++            stopping = [(state, facts) for state, facts in events if state == 'stopping']
++            self.assertEqual(len(stopping), 1); state, facts = stopping[0]
++            self.assertEqual(facts['reason'], 'status_invalid'); self.assertEqual(facts['status_stage'], 'open')
++            self.assertEqual(facts['status_open_code'], 2); self.assertTrue(facts['status_exhausted'])
++            window.record(state, dict(facts, raw_json='SECRET', exception='SECRET'))
++            owner.stop('operator_close'); owner.emit('stopped')
++        owner.cleanup = cleanup
++        with patch.object(owner.cancel, 'wait', side_effect=[False, True]): self.assertFalse(owner.run_demo(Path('unused')))
++        receipt = runtime.read_live_json(window.diagnostic_output)
++        self.assertEqual(receipt['events'][0]['facts']['reason'], 'status_invalid')
++        self.assertEqual(receipt['events'][0]['generation'], 4); self.assertNotIn('SECRET', json.dumps(receipt))
++        rejected = runtime.finite_status_diagnostic({'status_stage': 'SECRET', 'status_open_code': True, 'status_attempts': 9,
++            'status_acquisition_ms': float('inf'), 'status_age_seconds': float('nan'), 'path': 'SECRET'})
++        self.assertEqual(rejected, {})
++
++
+ if __name__ == "__main__": unittest.main()
+--- before/docs/XR_DEMO_EXE.md
++++ docs/XR_DEMO_EXE.md
+@@ -19,10 +19,25 @@
+ freshness, TLS/authentication and credential expiry are unchanged. Bootstrap failure
+ diagnostics are persisted before attempting the failed status snapshot.
+ 
++New Windows snapshot opens can briefly encounter missing-name or sharing errors
++during an otherwise successful atomic publication. Only those CreateFileW errors
++(2/32) may reacquire within one25ms QueryPerformanceCounter budget, at most8 attempts
++with waits up to2ms. Every further attempt/wait checks that deadline, and a late
++successful handle is closed and rejected. This runs on the worker. OS scheduling
++can delay return; the budget bounds permitted further acquisition work, not real-time
++Windows scheduling. No access-denied, post-open read/conversion, parser or health
++failure is retried, and no old healthy snapshot is cached. Freshness still requires
++the newly read snapshot's exact identity/types and wall age0..5s.
++
+ The existing optional `--diagnostic-output` receipt correlates events by generation
+ and records a fixed cleanup reason such as operator Stop/close, QA timer, child exit,
+ credential expiry, invalid/failed status or startup/runtime error. It excludes raw
+ exceptions and credentials. No default persistent log or new diagnostic UI is added.
++If that exact read is rejected, the same stopping event can include fixed stage/
++rejection and bounded open code/attempt/deadline/elapsed/age facts before cleanup.
++This distinguishes acquisition failure from parsing, identity or time rejection
++without recording paths, raw JSON or exception messages. Controlled tests prove the
++open-collision path; the prior native incident did not record which2/32 occurred.
+ These repairs address demonstrated file/callback defects; the researcher's reported
+ physical-Quest delayed shutdown cause remains UNKNOWN pending observed acceptance.
+ 

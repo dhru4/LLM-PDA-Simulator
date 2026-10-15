@@ -1,0 +1,4579 @@
+{
+  "scenario": "three Start/authenticate/hold/Stop cycles in SAME untimed GUI",
+  "exe_sha256": "32406038a75a310a73383c3549871e63d38c7e3dfb28c55a63cee9d1d45cf7e4",
+  "cycles": [
+    {
+      "cycle": 1,
+      "hold_required_seconds": 60,
+      "event_start": 0,
+      "ready": {
+        "facts": {
+          "desktop_only": false,
+          "expires_at": 1792035400.5236635,
+          "network_mode": "windows_mobile_hotspot",
+          "url": "https://192.168.137.1:19444/participant/enroll"
+        },
+        "generation": 1,
+        "observed_at": 1792034515.5192924,
+        "state": "waiting"
+      },
+      "ready_at": 1792034515.5696661,
+      "ready_watcher": {
+        "at": 1792034515.8445108,
+        "monotonic": 5671.468,
+        "lease_read": "cached",
+        "lease_present": true,
+        "gui_generation": 1,
+        "run_id": "b8cd137c8538a1c2b7355744a2abd016",
+        "launcher_pid": 16552,
+        "child_pid": 21944,
+        "launcher_identity_matches": true,
+        "child_identity_matches": true,
+        "status_read": "ok",
+        "status": {
+          "valid": true,
+          "reason": "accepted",
+          "age_seconds": 0.12373161315917969,
+          "observed_at": 1792034515.721779,
+          "service_state": "EMPTY",
+          "connected": false,
+          "failed": false,
+          "gateway_ready": true,
+          "media_ready": true,
+          "service_ready": true,
+          "stage_ready": true,
+          "timeline_playing": false
+        },
+        "status_tmp_present": false,
+        "stop_marker_present": false,
+        "stop_marker_read": "missing",
+        "stop_marker_identity_matches": false,
+        "diagnostic_read": "ok",
+        "bootstrap_phase": "render_complete",
+        "bootstrap_failed": false,
+        "listeners": [
+          {
+            "port": 49100,
+            "address": "0.0.0.0",
+            "pid": 21944
+          },
+          {
+            "port": 19443,
+            "address": "192.168.137.1",
+            "pid": 21944
+          }
+        ],
+        "ports_sample_at": 1792034515.3488998
+      },
+      "post_ready_sample_synchronized": true,
+      "run_id": "b8cd137c8538a1c2b7355744a2abd016",
+      "kit_pid": 21944,
+      "identity_before_ready": {
+        "launcher": true,
+        "child": true
+      },
+      "selected": {
+        "ip": "192.168.137.1",
+        "prefix": 24,
+        "guid": "1a2eab90-eb7a-441f-bd52-89c780cec042",
+        "index": 5,
+        "luid": 19985273135824896,
+        "name": "Windows Mobile Hotspot",
+        "standard_token": true
+      },
+      "hotspot_checks": {
+        "standard_token": true,
+        "WinRT_On": true,
+        "Ethernet_Up": true
+      },
+      "TLS": {
+        "version": "TLSv1.3",
+        "IP_SAN_matches": true
+      },
+      "listeners_ready": [
+        {
+          "port": 19444,
+          "address": "192.168.137.1",
+          "pid": 16552
+        },
+        {
+          "port": 49100,
+          "address": "0.0.0.0",
+          "pid": 21944
+        },
+        {
+          "port": 19443,
+          "address": "192.168.137.1",
+          "pid": 21944
+        }
+      ],
+      "assets": [
+        {
+          "path": "/participant/enroll",
+          "status": 200
+        },
+        {
+          "path": "/participant/",
+          "status": 200
+        },
+        {
+          "path": "/participant/xr_participant/enroll.js",
+          "status": 200
+        },
+        {
+          "path": "/participant/xr_participant/app.js",
+          "status": 200
+        },
+        {
+          "path": "/participant/xr_participant/style.css",
+          "status": 200
+        },
+        {
+          "path": "/participant/xr_participant/vendor/cloudxr.js",
+          "status": 200
+        }
+      ],
+      "fresh_enrollment_proof": true,
+      "connections": [
+        {
+          "public_checkpoints": [
+            {
+              "phase": "enrollment_request"
+            },
+            {
+              "phase": "enrollment_response",
+              "http_status": 303
+            },
+            {
+              "phase": "cookie_validation"
+            },
+            {
+              "phase": "cookie_facts",
+              "cookie_present": true,
+              "secure": true,
+              "http_only": true,
+              "shape_valid": true
+            },
+            {
+              "phase": "bootstrap_request"
+            },
+            {
+              "phase": "bootstrap_response",
+              "http_status": 200
+            },
+            {
+              "phase": "bootstrap_validation"
+            },
+            {
+              "phase": "websocket_connect"
+            },
+            {
+              "phase": "websocket_upgrade",
+              "subprotocol_matches": true
+            },
+            {
+              "phase": "hello_send"
+            },
+            {
+              "phase": "hello_receive"
+            },
+            {
+              "phase": "hello_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "hello_validation",
+              "version_matches": true
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_validation",
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "catalog_send"
+            },
+            {
+              "phase": "catalog_receive"
+            },
+            {
+              "phase": "catalog_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "catalog_count": 2
+            },
+            {
+              "phase": "catalog_validation",
+              "catalog_count": 2
+            },
+            {
+              "phase": "public_complete"
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            }
+          ],
+          "outcome": {
+            "enroll_http": 303,
+            "bootstrap_http": 200,
+            "protocol": 4,
+            "accepted_hello": true,
+            "status": {
+              "aborted": false,
+              "completed": false,
+              "connected": true,
+              "prepareAllowed": false,
+              "preparing": false,
+              "ready": false,
+              "resetAllowed": false,
+              "running": false,
+              "scenarioLoaded": false,
+              "startAllowed": false,
+              "reason": "invalid_state"
+            },
+            "catalog_count": 2,
+            "commands_sent": [
+              "hello",
+              "status",
+              "catalog"
+            ],
+            "credential_source": "normal public enrollment cookie/bootstrap only"
+          },
+          "fresh_grant": true,
+          "fresh_session": true,
+          "at": 1792034518.4324458
+        }
+      ],
+      "native_GUI_connected": true,
+      "hold_started_at": 1792034518.6377046,
+      "periodic_status": [
+        {
+          "at": 1792034523.760818,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034528.880772,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034534.0077171,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034539.1299868,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034544.2518833,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034549.3764918,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034554.4974697,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034559.6165082,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034564.7379587,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034569.8578765,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034574.9798048,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        }
+      ],
+      "hold_actual_seconds": 60.10999999999967,
+      "hold_completed_at": 1792034578.7442594,
+      "hold_end_watcher": {
+        "at": 1792034578.5528064,
+        "monotonic": 5734.187,
+        "lease_read": "cached",
+        "lease_present": true,
+        "gui_generation": 1,
+        "run_id": "b8cd137c8538a1c2b7355744a2abd016",
+        "launcher_pid": 16552,
+        "child_pid": 21944,
+        "launcher_identity_matches": true,
+        "child_identity_matches": true,
+        "status_read": "ok",
+        "status": {
+          "valid": true,
+          "reason": "accepted",
+          "age_seconds": 0.07422804832458496,
+          "observed_at": 1792034578.4796367,
+          "service_state": "EMPTY",
+          "connected": true,
+          "failed": false,
+          "gateway_ready": true,
+          "media_ready": true,
+          "service_ready": true,
+          "stage_ready": true,
+          "timeline_playing": false
+        },
+        "status_tmp_present": false,
+        "stop_marker_present": false,
+        "stop_marker_read": "missing",
+        "stop_marker_identity_matches": false,
+        "diagnostic_read": "ok",
+        "bootstrap_phase": "render_complete",
+        "bootstrap_failed": false,
+        "listeners": [
+          {
+            "port": 19444,
+            "address": "192.168.137.1",
+            "pid": 16552
+          },
+          {
+            "port": 49100,
+            "address": "0.0.0.0",
+            "pid": 21944
+          },
+          {
+            "port": 19443,
+            "address": "192.168.137.1",
+            "pid": 21944
+          }
+        ],
+        "ports_sample_at": 1792034577.513445
+      },
+      "intended_Stop": {
+        "action": "Stop",
+        "cycle": 1,
+        "at": 1792034595.5731905,
+        "monotonic": 5751.203,
+        "window_id": 263788
+      },
+      "cleanup_events": [
+        {
+          "facts": {
+            "reason": "operator_stop"
+          },
+          "generation": 1,
+          "observed_at": 1792034595.7892516,
+          "state": "stopping"
+        },
+        {
+          "facts": {},
+          "generation": 1,
+          "observed_at": 1792034597.4820065,
+          "state": "stopped"
+        }
+      ],
+      "cleanup_seconds": 1.6927549839019775,
+      "passed": true
+    },
+    {
+      "cycle": 2,
+      "hold_required_seconds": 240,
+      "event_start": 9,
+      "ready": {
+        "facts": {
+          "desktop_only": false,
+          "expires_at": 1792035542.437187,
+          "network_mode": "windows_mobile_hotspot",
+          "url": "https://192.168.137.1:19444/participant/enroll"
+        },
+        "generation": 2,
+        "observed_at": 1792034657.1036477,
+        "state": "waiting"
+      },
+      "ready_at": 1792034657.1724393,
+      "ready_watcher": {
+        "at": 1792034657.5560267,
+        "monotonic": 5813.187,
+        "lease_read": "cached",
+        "lease_present": true,
+        "gui_generation": 2,
+        "run_id": "24f6cd4c3fb88341dfbc12c04fcbaaef",
+        "launcher_pid": 16552,
+        "child_pid": 22716,
+        "launcher_identity_matches": true,
+        "child_identity_matches": true,
+        "status_read": "ok",
+        "status": {
+          "valid": true,
+          "reason": "accepted",
+          "age_seconds": 0.29009461402893066,
+          "observed_at": 1792034657.2669368,
+          "service_state": "EMPTY",
+          "connected": false,
+          "failed": false,
+          "gateway_ready": true,
+          "media_ready": true,
+          "service_ready": true,
+          "stage_ready": true,
+          "timeline_playing": false
+        },
+        "status_tmp_present": false,
+        "stop_marker_present": false,
+        "stop_marker_read": "missing",
+        "stop_marker_identity_matches": false,
+        "diagnostic_read": "ok",
+        "bootstrap_phase": "render_complete",
+        "bootstrap_failed": false,
+        "listeners": [
+          {
+            "port": 49100,
+            "address": "0.0.0.0",
+            "pid": 22716
+          },
+          {
+            "port": 19443,
+            "address": "192.168.137.1",
+            "pid": 22716
+          }
+        ],
+        "ports_sample_at": 1792034656.5061548
+      },
+      "post_ready_sample_synchronized": true,
+      "run_id": "24f6cd4c3fb88341dfbc12c04fcbaaef",
+      "kit_pid": 22716,
+      "identity_before_ready": {
+        "launcher": true,
+        "child": true
+      },
+      "selected": {
+        "ip": "192.168.137.1",
+        "prefix": 24,
+        "guid": "1a2eab90-eb7a-441f-bd52-89c780cec042",
+        "index": 5,
+        "luid": 19985273135824896,
+        "name": "Windows Mobile Hotspot",
+        "standard_token": true
+      },
+      "hotspot_checks": {
+        "standard_token": true,
+        "WinRT_On": true,
+        "Ethernet_Up": true
+      },
+      "TLS": {
+        "version": "TLSv1.3",
+        "IP_SAN_matches": true
+      },
+      "listeners_ready": [
+        {
+          "port": 19444,
+          "address": "192.168.137.1",
+          "pid": 16552
+        },
+        {
+          "port": 49100,
+          "address": "0.0.0.0",
+          "pid": 22716
+        },
+        {
+          "port": 19443,
+          "address": "192.168.137.1",
+          "pid": 22716
+        }
+      ],
+      "assets": [
+        {
+          "path": "/participant/enroll",
+          "status": 200
+        },
+        {
+          "path": "/participant/",
+          "status": 200
+        },
+        {
+          "path": "/participant/xr_participant/enroll.js",
+          "status": 200
+        },
+        {
+          "path": "/participant/xr_participant/app.js",
+          "status": 200
+        },
+        {
+          "path": "/participant/xr_participant/style.css",
+          "status": 200
+        },
+        {
+          "path": "/participant/xr_participant/vendor/cloudxr.js",
+          "status": 200
+        }
+      ],
+      "fresh_enrollment_proof": true,
+      "connections": [
+        {
+          "public_checkpoints": [
+            {
+              "phase": "enrollment_request"
+            },
+            {
+              "phase": "enrollment_response",
+              "http_status": 303
+            },
+            {
+              "phase": "cookie_validation"
+            },
+            {
+              "phase": "cookie_facts",
+              "cookie_present": true,
+              "secure": true,
+              "http_only": true,
+              "shape_valid": true
+            },
+            {
+              "phase": "bootstrap_request"
+            },
+            {
+              "phase": "bootstrap_response",
+              "http_status": 200
+            },
+            {
+              "phase": "bootstrap_validation"
+            },
+            {
+              "phase": "websocket_connect"
+            },
+            {
+              "phase": "websocket_upgrade",
+              "subprotocol_matches": true
+            },
+            {
+              "phase": "hello_send"
+            },
+            {
+              "phase": "hello_receive"
+            },
+            {
+              "phase": "hello_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "hello_validation",
+              "version_matches": true
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_validation",
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "catalog_send"
+            },
+            {
+              "phase": "catalog_receive"
+            },
+            {
+              "phase": "catalog_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "catalog_count": 2
+            },
+            {
+              "phase": "catalog_validation",
+              "catalog_count": 2
+            },
+            {
+              "phase": "public_complete"
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            }
+          ],
+          "outcome": {
+            "enroll_http": 303,
+            "bootstrap_http": 200,
+            "protocol": 4,
+            "accepted_hello": true,
+            "status": {
+              "aborted": false,
+              "completed": false,
+              "connected": true,
+              "prepareAllowed": false,
+              "preparing": false,
+              "ready": false,
+              "resetAllowed": false,
+              "running": false,
+              "scenarioLoaded": false,
+              "startAllowed": false,
+              "reason": "invalid_state"
+            },
+            "catalog_count": 2,
+            "commands_sent": [
+              "hello",
+              "status",
+              "catalog"
+            ],
+            "credential_source": "normal public enrollment cookie/bootstrap only"
+          },
+          "fresh_grant": true,
+          "fresh_session": true,
+          "at": 1792034659.860798
+        }
+      ],
+      "native_GUI_connected": true,
+      "hold_started_at": 1792034660.2677636,
+      "periodic_status": [
+        {
+          "at": 1792034665.392205,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034670.5178292,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034675.6417558,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034680.7656584,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034685.8886456,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034691.014133,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034696.1386535,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034701.264008,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034706.386613,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034711.5091677,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034716.6317048,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034721.7549314,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034726.877177,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034731.9997563,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034737.12861,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034742.25403,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034747.3799706,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034752.503438,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034757.6296706,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034762.753065,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034767.8781269,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034773.0025468,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034778.1283088,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034783.2509975,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034788.3778713,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034793.501722,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034798.6269727,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034803.7520974,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034808.87876,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034814.0037775,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034819.1302142,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034824.2534664,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034829.3800352,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034834.5052824,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034839.6339457,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034844.7591786,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034849.8843815,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034855.0113037,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034860.1366842,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034865.2621448,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034870.3840432,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034875.5095067,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034880.6331673,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034885.7570074,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034890.8832378,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034896.0091486,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        }
+      ],
+      "hold_actual_seconds": 240.01599999999962,
+      "hold_completed_at": 1792034900.2756534,
+      "hold_end_watcher": {
+        "at": 1792034900.097845,
+        "monotonic": 6055.718,
+        "lease_read": "cached",
+        "lease_present": true,
+        "gui_generation": 2,
+        "run_id": "24f6cd4c3fb88341dfbc12c04fcbaaef",
+        "launcher_pid": 16552,
+        "child_pid": 22716,
+        "launcher_identity_matches": true,
+        "child_identity_matches": true,
+        "status_read": "ok",
+        "status": {
+          "valid": true,
+          "reason": "accepted",
+          "age_seconds": 0.022362947463989258,
+          "observed_at": 1792034900.0765402,
+          "service_state": "EMPTY",
+          "connected": true,
+          "failed": false,
+          "gateway_ready": true,
+          "media_ready": true,
+          "service_ready": true,
+          "stage_ready": true,
+          "timeline_playing": false
+        },
+        "status_tmp_present": false,
+        "stop_marker_present": false,
+        "stop_marker_read": "missing",
+        "stop_marker_identity_matches": false,
+        "diagnostic_read": "ok",
+        "bootstrap_phase": "render_complete",
+        "bootstrap_failed": false,
+        "listeners": [
+          {
+            "port": 19444,
+            "address": "192.168.137.1",
+            "pid": 16552
+          },
+          {
+            "port": 49100,
+            "address": "0.0.0.0",
+            "pid": 22716
+          },
+          {
+            "port": 19443,
+            "address": "192.168.137.1",
+            "pid": 22716
+          }
+        ],
+        "ports_sample_at": 1792034899.0718086
+      },
+      "intended_Stop": {
+        "action": "Stop",
+        "cycle": 2,
+        "at": 1792034921.3031945,
+        "monotonic": 6076.937,
+        "window_id": 263788
+      },
+      "cleanup_events": [
+        {
+          "facts": {
+            "reason": "operator_stop"
+          },
+          "generation": 2,
+          "observed_at": 1792034921.5177424,
+          "state": "stopping"
+        },
+        {
+          "facts": {},
+          "generation": 2,
+          "observed_at": 1792034923.194842,
+          "state": "stopped"
+        }
+      ],
+      "cleanup_seconds": 1.6770997047424316,
+      "passed": true
+    },
+    {
+      "cycle": 3,
+      "hold_required_seconds": 120,
+      "event_start": 18,
+      "ready": {
+        "facts": {
+          "desktop_only": false,
+          "expires_at": 1792035862.8071165,
+          "network_mode": "windows_mobile_hotspot",
+          "url": "https://192.168.137.1:19444/participant/enroll"
+        },
+        "generation": 3,
+        "observed_at": 1792034977.3490102,
+        "state": "waiting"
+      },
+      "ready_at": 1792034977.4262984,
+      "ready_watcher": {
+        "at": 1792034977.539518,
+        "monotonic": 6133.171,
+        "lease_read": "cached",
+        "lease_present": true,
+        "gui_generation": 3,
+        "run_id": "d22b1e04d50f8d2f4718c445b931662a",
+        "launcher_pid": 16552,
+        "child_pid": 11736,
+        "launcher_identity_matches": true,
+        "child_identity_matches": true,
+        "status_read": "ok",
+        "status": {
+          "valid": true,
+          "reason": "accepted",
+          "age_seconds": 0.14164495468139648,
+          "observed_at": 1792034977.3989413,
+          "service_state": "EMPTY",
+          "connected": false,
+          "failed": false,
+          "gateway_ready": true,
+          "media_ready": true,
+          "service_ready": true,
+          "stage_ready": true,
+          "timeline_playing": false
+        },
+        "status_tmp_present": false,
+        "stop_marker_present": false,
+        "stop_marker_read": "missing",
+        "stop_marker_identity_matches": false,
+        "diagnostic_read": "ok",
+        "bootstrap_phase": "render_complete",
+        "bootstrap_failed": false,
+        "listeners": [
+          {
+            "port": 49100,
+            "address": "0.0.0.0",
+            "pid": 11736
+          },
+          {
+            "port": 19443,
+            "address": "192.168.137.1",
+            "pid": 11736
+          }
+        ],
+        "ports_sample_at": 1792034975.9965003
+      },
+      "post_ready_sample_synchronized": true,
+      "run_id": "d22b1e04d50f8d2f4718c445b931662a",
+      "kit_pid": 11736,
+      "identity_before_ready": {
+        "launcher": true,
+        "child": true
+      },
+      "selected": {
+        "ip": "192.168.137.1",
+        "prefix": 24,
+        "guid": "1a2eab90-eb7a-441f-bd52-89c780cec042",
+        "index": 5,
+        "luid": 19985273135824896,
+        "name": "Windows Mobile Hotspot",
+        "standard_token": true
+      },
+      "hotspot_checks": {
+        "standard_token": true,
+        "WinRT_On": true,
+        "Ethernet_Up": true
+      },
+      "TLS": {
+        "version": "TLSv1.3",
+        "IP_SAN_matches": true
+      },
+      "listeners_ready": [
+        {
+          "port": 19444,
+          "address": "192.168.137.1",
+          "pid": 16552
+        },
+        {
+          "port": 49100,
+          "address": "0.0.0.0",
+          "pid": 11736
+        },
+        {
+          "port": 19443,
+          "address": "192.168.137.1",
+          "pid": 11736
+        }
+      ],
+      "assets": [
+        {
+          "path": "/participant/enroll",
+          "status": 200
+        },
+        {
+          "path": "/participant/",
+          "status": 200
+        },
+        {
+          "path": "/participant/xr_participant/enroll.js",
+          "status": 200
+        },
+        {
+          "path": "/participant/xr_participant/app.js",
+          "status": 200
+        },
+        {
+          "path": "/participant/xr_participant/style.css",
+          "status": 200
+        },
+        {
+          "path": "/participant/xr_participant/vendor/cloudxr.js",
+          "status": 200
+        }
+      ],
+      "fresh_enrollment_proof": true,
+      "connections": [
+        {
+          "public_checkpoints": [
+            {
+              "phase": "enrollment_request"
+            },
+            {
+              "phase": "enrollment_response",
+              "http_status": 303
+            },
+            {
+              "phase": "cookie_validation"
+            },
+            {
+              "phase": "cookie_facts",
+              "cookie_present": true,
+              "secure": true,
+              "http_only": true,
+              "shape_valid": true
+            },
+            {
+              "phase": "bootstrap_request"
+            },
+            {
+              "phase": "bootstrap_response",
+              "http_status": 200
+            },
+            {
+              "phase": "bootstrap_validation"
+            },
+            {
+              "phase": "websocket_connect"
+            },
+            {
+              "phase": "websocket_upgrade",
+              "subprotocol_matches": true
+            },
+            {
+              "phase": "hello_send"
+            },
+            {
+              "phase": "hello_receive"
+            },
+            {
+              "phase": "hello_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "hello_validation",
+              "version_matches": true
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_validation",
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "catalog_send"
+            },
+            {
+              "phase": "catalog_receive"
+            },
+            {
+              "phase": "catalog_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "catalog_count": 2
+            },
+            {
+              "phase": "catalog_validation",
+              "catalog_count": 2
+            },
+            {
+              "phase": "public_complete"
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            }
+          ],
+          "outcome": {
+            "enroll_http": 303,
+            "bootstrap_http": 200,
+            "protocol": 4,
+            "accepted_hello": true,
+            "status": {
+              "aborted": false,
+              "completed": false,
+              "connected": true,
+              "prepareAllowed": false,
+              "preparing": false,
+              "ready": false,
+              "resetAllowed": false,
+              "running": false,
+              "scenarioLoaded": false,
+              "startAllowed": false,
+              "reason": "invalid_state"
+            },
+            "catalog_count": 2,
+            "commands_sent": [
+              "hello",
+              "status",
+              "catalog"
+            ],
+            "credential_source": "normal public enrollment cookie/bootstrap only"
+          },
+          "fresh_grant": true,
+          "fresh_session": true,
+          "at": 1792034979.8065157
+        }
+      ],
+      "native_GUI_connected": true,
+      "hold_started_at": 1792034980.0141418,
+      "periodic_status": [
+        {
+          "at": 1792034985.1418135,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034990.2704866,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792034995.39719,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792035000.5268545,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792035005.655914,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792035010.7824736,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792035015.9095035,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792035021.0394816,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792035026.1686015,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792035031.2975,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792035036.4233832,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792035041.5507934,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792035046.6795878,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792035051.8089075,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792035056.9373655,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792035062.0665412,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792035067.1957664,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792035072.3255596,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792035077.4572022,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792035082.5843737,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792035087.714404,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792035092.843196,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        },
+        {
+          "at": 1792035097.9729958,
+          "status": {
+            "aborted": false,
+            "completed": false,
+            "connected": true,
+            "prepareAllowed": false,
+            "preparing": false,
+            "ready": false,
+            "resetAllowed": false,
+            "running": false,
+            "scenarioLoaded": false,
+            "startAllowed": false,
+            "reason": "invalid_state"
+          }
+        }
+      ],
+      "hold_actual_seconds": 120.21900000000005,
+      "hold_completed_at": 1792035100.2332332,
+      "hold_end_watcher": {
+        "at": 1792035100.072276,
+        "monotonic": 6255.703,
+        "lease_read": "cached",
+        "lease_present": true,
+        "gui_generation": 3,
+        "run_id": "d22b1e04d50f8d2f4718c445b931662a",
+        "launcher_pid": 16552,
+        "child_pid": 11736,
+        "launcher_identity_matches": true,
+        "child_identity_matches": true,
+        "status_read": "ok",
+        "status": {
+          "valid": true,
+          "reason": "accepted",
+          "age_seconds": 0.06618404388427734,
+          "observed_at": 1792035100.0070918,
+          "service_state": "EMPTY",
+          "connected": true,
+          "failed": false,
+          "gateway_ready": true,
+          "media_ready": true,
+          "service_ready": true,
+          "stage_ready": true,
+          "timeline_playing": false
+        },
+        "status_tmp_present": false,
+        "stop_marker_present": false,
+        "stop_marker_read": "missing",
+        "stop_marker_identity_matches": false,
+        "diagnostic_read": "ok",
+        "bootstrap_phase": "render_complete",
+        "bootstrap_failed": false,
+        "listeners": [
+          {
+            "port": 19444,
+            "address": "192.168.137.1",
+            "pid": 16552
+          },
+          {
+            "port": 49100,
+            "address": "0.0.0.0",
+            "pid": 11736
+          },
+          {
+            "port": 19443,
+            "address": "192.168.137.1",
+            "pid": 11736
+          }
+        ],
+        "ports_sample_at": 1792035098.5323625
+      },
+      "intended_Stop": {
+        "action": "Stop",
+        "cycle": 3,
+        "at": 1792035115.481058,
+        "monotonic": 6271.109,
+        "window_id": 263788
+      },
+      "cleanup_events": [
+        {
+          "facts": {
+            "reason": "operator_stop"
+          },
+          "generation": 3,
+          "observed_at": 1792035115.737259,
+          "state": "stopping"
+        },
+        {
+          "facts": {},
+          "generation": 3,
+          "observed_at": 1792035117.31445,
+          "state": "stopped"
+        }
+      ],
+      "cleanup_seconds": 1.5771911144256592,
+      "passed": true
+    }
+  ],
+  "ui_actions": [
+    {
+      "action": "Stop",
+      "cycle": 1,
+      "at": 1792034595.5731905,
+      "monotonic": 5751.203,
+      "window_id": 263788
+    },
+    {
+      "action": "Start",
+      "cycle": 2,
+      "at": 1792034624.9492834,
+      "monotonic": 5780.578,
+      "window_id": 263788
+    },
+    {
+      "action": "Stop",
+      "cycle": 2,
+      "at": 1792034921.3031945,
+      "monotonic": 6076.937,
+      "window_id": 263788
+    },
+    {
+      "action": "Start",
+      "cycle": 3,
+      "at": 1792034945.500622,
+      "monotonic": 6101.125,
+      "window_id": 263788
+    },
+    {
+      "action": "Stop",
+      "cycle": 3,
+      "at": 1792035115.481058,
+      "monotonic": 6271.109,
+      "window_id": 263788
+    },
+    {
+      "action": "Close",
+      "cycle": 3,
+      "at": 1792035140.5056279,
+      "monotonic": 6296.14,
+      "window_id": 263788
+    }
+  ],
+  "manual_Quest_streaming": "NOT_EXECUTED",
+  "repair_counter": "4 (one explicitly additional cycle)",
+  "launch": {
+    "at": 1792034481.93091,
+    "monotonic": 5637.562,
+    "no_qa_timer": true,
+    "args_flags": [
+      "--diagnostic-output"
+    ],
+    "cwd_unrelated_private": true,
+    "PATH_Windows_only": true,
+    "start_policy": "first cycle is normal profile auto-Start; cycles2/3 actual same-window Start button"
+  },
+  "launcher_bootstrap_pid": 23416,
+  "sentinel_pid": 26684,
+  "phase": "await_final_GUI_close",
+  "passed": true,
+  "observer_errors": [],
+  "old_private_bytes_preserved": true,
+  "old_private_inventory_unchanged": true,
+  "profile_CA_key_template_bytes_preserved": true,
+  "sentinel_alive_final": true,
+  "final_owned_state": {
+    "launcher_alive": false,
+    "lease_present": false,
+    "listeners": [],
+    "live_known_kit_pids": []
+  },
+  "raw_native_logs": [
+    "native_omni.telemetry.transmitter.log",
+    "native_kit_20261014_202142.log",
+    "native_kit_20261014_202404.log",
+    "native_kit_20261014_202924.log"
+  ],
+  "secret_scan_matches": []
+}

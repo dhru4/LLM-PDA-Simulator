@@ -1,0 +1,248 @@
+{
+  "passed": true,
+  "public_helper_sha256": "bd8a5f859c22bf1f24a4746b21e7305742e24b1f0350808d85dfcb7449349fb4",
+  "cases": [
+    {
+      "case": "happy",
+      "passed": true,
+      "observed": "valid accepted flow",
+      "catalog_count": 1
+    },
+    {
+      "case": "empty_catalog",
+      "passed": true,
+      "observed": "valid accepted flow",
+      "catalog_count": 0
+    },
+    {
+      "case": "enroll403",
+      "passed": true,
+      "observed": "negative failed with finite phase/traceback",
+      "failure": {
+        "phase": "enrollment_response",
+        "exception_type": "AssertionError",
+        "assertion": "enrollment_HTTP303",
+        "traceback": [
+          {
+            "basename": "qualify_public_flow.py",
+            "function": "<module>",
+            "line": 31
+          },
+          {
+            "basename": "public_flow.py",
+            "function": "run",
+            "line": 40
+          },
+          {
+            "basename": "public_flow.py",
+            "function": "expect",
+            "line": 14
+          }
+        ]
+      }
+    },
+    {
+      "case": "cookie_insecure",
+      "passed": true,
+      "observed": "negative failed with finite phase/traceback",
+      "failure": {
+        "phase": "cookie_facts",
+        "exception_type": "AssertionError",
+        "assertion": "secure_httpOnly_cookie",
+        "traceback": [
+          {
+            "basename": "qualify_public_flow.py",
+            "function": "<module>",
+            "line": 31
+          },
+          {
+            "basename": "public_flow.py",
+            "function": "run",
+            "line": 46
+          },
+          {
+            "basename": "public_flow.py",
+            "function": "expect",
+            "line": 14
+          }
+        ]
+      }
+    },
+    {
+      "case": "bootstrap403",
+      "passed": true,
+      "observed": "negative failed with finite phase/traceback",
+      "failure": {
+        "phase": "bootstrap_response",
+        "exception_type": "AssertionError",
+        "assertion": "bootstrap_HTTP200",
+        "traceback": [
+          {
+            "basename": "qualify_public_flow.py",
+            "function": "<module>",
+            "line": 31
+          },
+          {
+            "basename": "public_flow.py",
+            "function": "run",
+            "line": 50
+          },
+          {
+            "basename": "public_flow.py",
+            "function": "expect",
+            "line": 14
+          }
+        ]
+      }
+    },
+    {
+      "case": "bootstrap_shape",
+      "passed": true,
+      "observed": "negative failed with finite phase/traceback",
+      "failure": {
+        "phase": "bootstrap_validation",
+        "exception_type": "AssertionError",
+        "assertion": "bootstrap_exact_schema",
+        "traceback": [
+          {
+            "basename": "qualify_public_flow.py",
+            "function": "<module>",
+            "line": 31
+          },
+          {
+            "basename": "public_flow.py",
+            "function": "run",
+            "line": 53
+          },
+          {
+            "basename": "public_flow.py",
+            "function": "expect",
+            "line": 14
+          }
+        ]
+      }
+    },
+    {
+      "case": "hello_error",
+      "passed": true,
+      "observed": "negative failed with finite phase/traceback",
+      "failure": {
+        "phase": "hello_response",
+        "exception_type": "AssertionError",
+        "assertion": "hello_accepted_result",
+        "traceback": [
+          {
+            "basename": "qualify_public_flow.py",
+            "function": "<module>",
+            "line": 31
+          },
+          {
+            "basename": "public_flow.py",
+            "function": "run",
+            "line": 61
+          },
+          {
+            "basename": "public_flow.py",
+            "function": "command",
+            "line": 34
+          },
+          {
+            "basename": "public_flow.py",
+            "function": "expect",
+            "line": 14
+          }
+        ]
+      }
+    },
+    {
+      "case": "uncorrelated",
+      "passed": true,
+      "observed": "negative failed with finite phase/traceback",
+      "failure": {
+        "phase": "hello_response",
+        "exception_type": "AssertionError",
+        "assertion": "hello_correlation",
+        "traceback": [
+          {
+            "basename": "qualify_public_flow.py",
+            "function": "<module>",
+            "line": 31
+          },
+          {
+            "basename": "public_flow.py",
+            "function": "run",
+            "line": 61
+          },
+          {
+            "basename": "public_flow.py",
+            "function": "command",
+            "line": 33
+          },
+          {
+            "basename": "public_flow.py",
+            "function": "expect",
+            "line": 14
+          }
+        ]
+      }
+    },
+    {
+      "case": "status_disconnected",
+      "passed": true,
+      "observed": "negative failed with finite phase/traceback",
+      "failure": {
+        "phase": "status_validation",
+        "exception_type": "AssertionError",
+        "assertion": "connected_without_trial",
+        "traceback": [
+          {
+            "basename": "qualify_public_flow.py",
+            "function": "<module>",
+            "line": 31
+          },
+          {
+            "basename": "public_flow.py",
+            "function": "run",
+            "line": 65
+          },
+          {
+            "basename": "public_flow.py",
+            "function": "expect",
+            "line": 14
+          }
+        ]
+      }
+    },
+    {
+      "case": "status_running",
+      "passed": true,
+      "observed": "negative failed with finite phase/traceback",
+      "failure": {
+        "phase": "status_validation",
+        "exception_type": "AssertionError",
+        "assertion": "connected_without_trial",
+        "traceback": [
+          {
+            "basename": "qualify_public_flow.py",
+            "function": "<module>",
+            "line": 31
+          },
+          {
+            "basename": "public_flow.py",
+            "function": "run",
+            "line": 65
+          },
+          {
+            "basename": "public_flow.py",
+            "function": "expect",
+            "line": 14
+          }
+        ]
+      }
+    }
+  ],
+  "codec": "original v4 client/server decode/encode",
+  "guarantee": "observe result OR error/correlation before acceptance; no guessed next result or uncorrelated skip",
+  "catalog_semantics": "original codec permits0..2, recorded not assumed nonempty",
+  "native_launches": 0
+}

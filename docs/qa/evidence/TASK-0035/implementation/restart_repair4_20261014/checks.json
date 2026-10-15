@@ -1,0 +1,58 @@
+{
+  "status": "PASS",
+  "repair_counter": "4 (single additional authorized cycle)",
+  "full_tests": 655,
+  "full_seconds": 61.649,
+  "focused_tests": 138,
+  "focused_seconds": 10.541,
+  "launcher_tests": 96,
+  "verified_external_temp": true,
+  "native_application_started": false,
+  "private_runtime_touched": false,
+  "native_incident_exact_open_code": "UNKNOWN; controlled causal OPEN2/32 path proven",
+  "checks": [
+    {
+      "command": "python tools/validate_project.py",
+      "exit_code": 0,
+      "log": "project.log",
+      "sha256": "9df5f655db1f1ccf84bc2a136689fa18db7a959f1c85970f4b331bb0eb6a96e8"
+    },
+    {
+      "command": "python tools/validate_usd_paths.py scenes/highway_v4_physics.usda",
+      "exit_code": 0,
+      "log": "usd.log",
+      "sha256": "e275e487ee5747fc89b4bb51ba9769fd7fd5172e5c0216a71c1bdfaecf2774b1"
+    },
+    {
+      "command": "python -m unittest discover -s tests -v",
+      "exit_code": 0,
+      "log": "unittest.log",
+      "sha256": "11bd407a716d51074650fb27106b4824829dee1d490239e33a26f3531a566f31"
+    },
+    {
+      "command": "python tools/build_extension.py",
+      "exit_code": 0,
+      "log": "extension.log",
+      "sha256": "3cf089eab871d8a3bc9547af9e30fa9c9d1fca7e74ccd5d5b20b3a12c7e1aea0"
+    },
+    {
+      "command": "python -m unittest discover -s tests -p test_xr_demo_*.py -v",
+      "exit_code": 0,
+      "log": "focused.log",
+      "sha256": "e5e5dce6e20350885f8b6eaf08ee68a76b18dc65e476395c0cb42b1da1763d0b"
+    },
+    {
+      "command": "pinned build/xr-demo-build-env/Scripts/python.exe tools/build_xr_demo_exe.py",
+      "exit_code": 0,
+      "log": "exe-build.log",
+      "sha256": "7b15ef4d936568cd0a66290c7837b4632aad31db43c0c04227aff2ae39f04ad2"
+    },
+    {
+      "command": "python qualify_concurrent_candidate.py",
+      "exit_code": 0,
+      "log": "qualify_concurrent_candidate.json",
+      "sha256": "3ebf85baeb5a55fe464f1bbaecbd4959a75d3dfe82855f9f1193a8b82d4d256d"
+    }
+  ],
+  "candidate_sha256": "32406038a75a310a73383c3549871e63d38c7e3dfb28c55a63cee9d1d45cf7e4"
+}

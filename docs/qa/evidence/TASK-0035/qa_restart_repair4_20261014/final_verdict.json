@@ -1,0 +1,165 @@
+{
+  "verdict": "PASS",
+  "exe_sha256": "32406038a75a310a73383c3549871e63d38c7e3dfb28c55a63cee9d1d45cf7e4",
+  "task_id": "TASK-0035",
+  "cumulative_repair_cycle": 4,
+  "authorization": "ONE expressly additional cycle after original3/3",
+  "scope": "manifest35-37; three SAME untimed installed GUI public-control connected holds60/240/120 and normal Stop/final Close",
+  "offline_gate": "116 PRE_QA_READY",
+  "focused_tests": 138,
+  "full_tests": 655,
+  "independent_four_commands": [
+    {
+      "check": "project",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/validate_project.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.15986418724060059,
+      "log_sha256": "9df5f655db1f1ccf84bc2a136689fa18db7a959f1c85970f4b331bb0eb6a96e8"
+    },
+    {
+      "check": "usd",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/validate_usd_paths.py",
+        "scenes/highway_v4_physics.usda"
+      ],
+      "exit_code": 0,
+      "seconds": 0.07187962532043457,
+      "log_sha256": "e275e487ee5747fc89b4bb51ba9769fd7fd5172e5c0216a71c1bdfaecf2774b1"
+    },
+    {
+      "check": "full",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "exit_code": 0,
+      "seconds": 61.82019591331482,
+      "log_sha256": "883e045c7588ef4b50657b52828334f125dbcdc40c942c8eafaf9ef95fe0cfa7"
+    },
+    {
+      "check": "extension",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/build_extension.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.5164659023284912,
+      "log_sha256": "3cf089eab871d8a3bc9547af9e30fa9c9d1fca7e74ccd5d5b20b3a12c7e1aea0"
+    }
+  ],
+  "independent_concurrent_qualification": {
+    "reads": 19807,
+    "writes": 799,
+    "reacquired_reads": 465,
+    "max_attempts": 2,
+    "max_acquisition_ms": 4.322,
+    "invalid": [],
+    "writer_errors": [],
+    "seconds": 5.007172500000706,
+    "actual_original_publisher": true,
+    "actual_candidate_status_reader": true,
+    "held_healthy_cache": false,
+    "read_threads": 2,
+    "native_launches": 0,
+    "passed": true
+  },
+  "cycles": [
+    {
+      "cycle": 1,
+      "ready_seconds": 33.63875603675842,
+      "hold_seconds": 60.10999999999967,
+      "cleanup_seconds": 1.6927549839019775,
+      "reason": "operator_stop",
+      "generation": 1,
+      "same_window_id": 263788,
+      "hotspot_ip": "192.168.137.1",
+      "prefix": 24,
+      "url": "https://192.168.137.1:19444/participant/enroll",
+      "periodic_status_count": 11,
+      "catalog_count": 2,
+      "fresh_proof_grant_session": true,
+      "trusted_TLS_six_assets": true,
+      "EMPTY_paused_connected": true,
+      "owned_cleanup": true
+    },
+    {
+      "cycle": 2,
+      "ready_seconds": 32.2231559753418,
+      "hold_seconds": 240.01599999999962,
+      "cleanup_seconds": 1.6770997047424316,
+      "reason": "operator_stop",
+      "generation": 2,
+      "same_window_id": 263788,
+      "hotspot_ip": "192.168.137.1",
+      "prefix": 24,
+      "url": "https://192.168.137.1:19444/participant/enroll",
+      "periodic_status_count": 46,
+      "catalog_count": 2,
+      "fresh_proof_grant_session": true,
+      "trusted_TLS_six_assets": true,
+      "EMPTY_paused_connected": true,
+      "owned_cleanup": true
+    },
+    {
+      "cycle": 3,
+      "ready_seconds": 31.925676345825195,
+      "hold_seconds": 120.21900000000005,
+      "cleanup_seconds": 1.5771911144256592,
+      "reason": "operator_stop",
+      "generation": 3,
+      "same_window_id": 263788,
+      "hotspot_ip": "192.168.137.1",
+      "prefix": 24,
+      "url": "https://192.168.137.1:19444/participant/enroll",
+      "periodic_status_count": 23,
+      "catalog_count": 2,
+      "fresh_proof_grant_session": true,
+      "trusted_TLS_six_assets": true,
+      "EMPTY_paused_connected": true,
+      "owned_cleanup": true
+    }
+  ],
+  "old_private_run_archive_bytes_and_inventory_preserved": true,
+  "private_profiles_CA_key_templates_bytes_preserved": true,
+  "private_expected_hashes_memory_only": true,
+  "sentinel_alive_after_all_stops": true,
+  "owned_process_listener_run_lease_cleanup": true,
+  "credential_literal_scan": {
+    "scope": "all current cycle4 QA evidence/copied full Kit logs",
+    "matches": [],
+    "proof_grant_cookie_values_memory_only": true
+  },
+  "preservation": {
+    "passed": true,
+    "protected_files": 15118,
+    "changed": [],
+    "before_copies_match": true,
+    "four_current_sources_and_bootstrap_match": true,
+    "installed_dist_match": true,
+    "HEAD": "e3a8cf46954c83e4850311e64327fd55605ca451",
+    "main": "ed505ed37ea917c95188d1f9576020e803150406",
+    "saved_scene_sha256": "22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266"
+  },
+  "initial_offline_QA_errors": "schema Git key expectation and oversize exception expectation; corrected before native, original scripts preserved; uncounted",
+  "limitations": [
+    "Host control/protocol only; physical Quest/browser/EnterXR/stereo streaming NOT_EXECUTED",
+    "Controlled prior open2/32 causal boundary proven; exact error code in repair3 native incident remains UNKNOWN",
+    "Task7 post-ABORT/reconnect Confirm/look-focus UNKNOWN/unfixed; second pinch/START blocked/unexecuted",
+    "No trial/network/trust/profile/production/Git mutation by QA; no manual hardware acceptance claim"
+  ],
+  "raw_logs": [
+    "native_omni.telemetry.transmitter.log",
+    "native_kit_20261014_202142.log",
+    "native_kit_20261014_202404.log",
+    "native_kit_20261014_202924.log"
+  ]
+}

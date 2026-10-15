@@ -1,0 +1,86 @@
+{
+  "actual_new_controller_cancel_events_independent": true,
+  "gui": {
+    "fresh_second_and_third_owner": true,
+    "immediate_start_silently_ignored": true,
+    "old_error_can_overwrite_new_display": true,
+    "old_error_does_not_stop_current_owner": true,
+    "start_enabled_before_worker_exit": true,
+    "stop_targets_current_owner_only": true,
+    "untimed_stop_callback_count": 0
+  },
+  "native_application_started": false,
+  "private_runtime_touched": false,
+  "production_changed": false,
+  "scope": "offline original GUI/controller methods; finite fakes; not native QA",
+  "sources": {
+    "tools/xr_demo_launcher.py": "a5b63bb503de64ddf13b31060ba651517b7dd1b67de443d70bb99080e6f2dad7",
+    "tools/xr_demo_runtime.py": "e85e0e8ede930616c70cb91e977f47325915c07339d69cb421cf10a24cfe4402"
+  },
+  "terminal": {
+    "child_exit_nonzero": {
+      "error_codes": [
+        "child_exit"
+      ],
+      "result": false,
+      "states": [
+        "checking",
+        "stopping",
+        "stopped",
+        "error"
+      ]
+    },
+    "child_exit_zero": {
+      "error_codes": [],
+      "result": true,
+      "states": [
+        "checking",
+        "stopping",
+        "stopped"
+      ]
+    },
+    "expiry": {
+      "error_codes": [],
+      "result": true,
+      "states": [
+        "checking",
+        "expired",
+        "stopping",
+        "stopped"
+      ]
+    },
+    "health_failed": {
+      "error_codes": [
+        "native"
+      ],
+      "result": false,
+      "states": [
+        "checking",
+        "stopping",
+        "stopped",
+        "error"
+      ]
+    },
+    "health_missing": {
+      "error_codes": [
+        "native"
+      ],
+      "result": false,
+      "states": [
+        "checking",
+        "stopping",
+        "stopped",
+        "error"
+      ]
+    },
+    "operator_stop": {
+      "error_codes": [],
+      "result": true,
+      "states": [
+        "checking",
+        "stopping",
+        "stopped"
+      ]
+    }
+  }
+}

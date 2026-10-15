@@ -10,7 +10,10 @@ import time
 import tkinter as tk
 from tkinter import filedialog, ttk
 
-from xr_demo_runtime import DemoController, ERRORS, physical_path
+from xr_demo_runtime import DemoController, ERRORS, physical_path, replace_snapshot, finite_status_diagnostic
+
+STOP_REASONS = frozenset(('operator_stop', 'operator_close', 'qa_timer', 'child_exit_zero',
+    'child_exit_nonzero', 'credential_expired', 'status_invalid', 'status_failed', 'startup_error', 'runtime_error'))
 
 LABELS = {"checking": "Validating prerequisites…", "kit_started": "Omniverse started; waiting for scene and native services…",
           "native_ready": "Scene, existing gateway and native media ready; starting HTTPS…",
@@ -42,6 +45,7 @@ class DemoWindow:
         self.controller = self.worker = None; self.closing = False; self.expiry = None
         self.diagnostic_output = diagnostic_output; self.history = []
         self.qa_stop_after = qa_stop_after; self.qa_timer = None
+        self.generation = 0; self.terminal_pending = False
         root.title("LLM-PDA XR Demo"); root.geometry("670x360"); root.minsize(570, 340)
         box = ttk.Frame(root, padding=18); box.pack(fill="both", expand=True)
         self.status = tk.StringVar(value="Choose the external operator profile to start.")
@@ -66,17 +70,29 @@ class DemoWindow:
             self.status.set(ERRORS["profile"])
             self.record("error", {"code": "profile", "message": ERRORS["profile"]})
 
-    def record(self, state, facts):
+    def record(self, state, facts, generation=None):
         if self.diagnostic_output is None:
             return
         # Only bounded scalar controller states; no profile, proof, grant or exception data.
         allowed = {"pid", "url", "desktop_only", "expires_at", "code", "message", "network_mode", "selected_ip", "selected_prefix"}
         entry = {"state": state, "observed_at": time.time(), "facts": {k: v for k, v in facts.items() if k in allowed}}
+        generation = getattr(self, 'generation', 0) if generation is None else generation
+        if type(generation) is int and 0 <= generation <= 0x7fffffffffffffff:
+            entry['generation'] = generation
+        reason = facts.get('reason')
+        if type(reason) is str and reason in STOP_REASONS: entry['facts']['reason'] = reason
+        entry['facts'].update(finite_status_diagnostic(facts))
         self.history.append(entry); self.history = self.history[-256:]
         temporary = self.diagnostic_output.with_suffix(".tmp")
         with temporary.open("x", encoding="utf-8") as stream:
             stream.write(json.dumps({"gui": True, "events": self.history}, sort_keys=True))
-        temporary.replace(self.diagnostic_output)
+        replace_snapshot(temporary, self.diagnostic_output)
+
+    def cancel_qa_timer(self):
+        timer, self.qa_timer = self.qa_timer, None
+        if timer is not None:
+            try: self.root.after_cancel(timer)
+            except tk.TclError: pass  # It may already be queued; callback also checks identity.
 
     def choose(self):
         selected = filedialog.askopenfilename(title="External launcher profile", filetypes=[("JSON profile", "*.json")])
@@ -84,37 +100,53 @@ class DemoWindow:
             self.profile = Path(selected); self.start()
 
     def start(self):
+        if self.closing:
+            return
         if self.worker is not None and self.worker.is_alive():
             return
         if self.controller is not None and self.controller.lease is not None:
             self.status.set(ERRORS["cleanup"]); return
+        self.cancel_qa_timer()
+        self.generation += 1
+        generation = self.generation
+        self.terminal_pending = False
         self.url.set(""); self.proof.set(""); self.note.set(""); self.expiry = None
-        self.controller = DemoController(lambda state, facts: self.events.put_nowait((state, facts)))
+        self.controller = DemoController(lambda state, facts: self.events.put_nowait((generation, state, facts)))
         self.worker = threading.Thread(target=self.controller.run_demo, args=(self.profile,), name="xr-demo-owner", daemon=True)
         self.start_button.config(state="disabled"); self.choose_button.config(state="disabled"); self.stop_button.config(state="normal")
         self.worker.start()
         if self.qa_stop_after is not None:
-            self.qa_timer = self.root.after(self.qa_stop_after * 1000, self.stop)
+            controller = self.controller
+            def timed_stop():
+                if generation == self.generation and controller is self.controller and not self.terminal_pending:
+                    self.stop('qa_timer')
+            self.qa_timer = self.root.after(self.qa_stop_after * 1000, timed_stop)
 
-    def stop(self):
+    def stop(self, reason='operator_stop'):
+        self.cancel_qa_timer()
         self.proof.set(""); self.reveal_button.config(state="disabled")
         if self.controller is not None:
-            self.controller.stop()
+            self.controller.stop(reason)
 
     def reveal(self):
         if self.controller is not None and self.expiry and time.time() < self.expiry:
             self.proof.set(self.controller.proof)
 
     def close(self):
-        self.closing = True; self.stop()
+        self.closing = True; self.stop('operator_close')
         if self.worker is None or not self.worker.is_alive():
-            self.root.destroy()
+            if self.controller is None or self.controller.lease is None:
+                self.root.destroy()
+            else:
+                self.closing = False
 
     def poll(self):
         try:
             while True:
-                state, facts = self.events.get_nowait()
-                self.record(state, facts)
+                generation, state, facts = self.events.get_nowait()
+                if generation != self.generation:
+                    continue
+                self.record(state, facts, generation)
                 self.status.set(facts.get("message", LABELS.get(state, state)))
                 if state == "waiting":
                     self.url.set(facts["url"]); self.expiry = facts["expires_at"]
@@ -123,12 +155,16 @@ class DemoWindow:
                 if state in {"error", "stopped", "expired", "stopping"}:
                     self.proof.set(""); self.reveal_button.config(state="disabled")
                 if state in {"stopped", "error"}:
+                    self.terminal_pending = True; self.cancel_qa_timer()
                     self.expiry = None; self.countdown.set("")
-                    self.start_button.config(state="normal"); self.choose_button.config(state="normal"); self.stop_button.config(state="disabled")
+                    self.start_button.config(state="disabled"); self.choose_button.config(state="disabled"); self.stop_button.config(state="disabled")
         except queue.Empty:
             pass
         if self.expiry:
             self.countdown.set("Enrollment lease: " + str(max(0, int(self.expiry - time.time()))) + " seconds remaining")
+        if self.terminal_pending and (self.worker is None or not self.worker.is_alive()):
+            if self.controller is None or self.controller.lease is None:
+                self.start_button.config(state='normal'); self.choose_button.config(state='normal')
         if self.closing and (self.worker is None or not self.worker.is_alive()):
             if self.controller is not None and self.controller.lease is not None:
                 self.closing = False  # retain the explicit cleanup error and ownership

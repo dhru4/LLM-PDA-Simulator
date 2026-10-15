@@ -1,0 +1,66 @@
+{
+  "gate": "PRE_QA_READY",
+  "protected_files": 15118,
+  "changed": [],
+  "main": "ed505ed37ea917c95188d1f9576020e803150406",
+  "head": "e3a8cf46954c83e4850311e64327fd55605ca451",
+  "approved_bootstrap_delta_before_preserved": true,
+  "exe_sha256": "32406038a75a310a73383c3549871e63d38c7e3dfb28c55a63cee9d1d45cf7e4",
+  "selected": {
+    "ip": "192.168.137.1",
+    "prefix": 24,
+    "guid": "1a2eab90-eb7a-441f-bd52-89c780cec042",
+    "index": 5,
+    "luid": 19985273135824896,
+    "name": "Windows Mobile Hotspot",
+    "standard_token": true
+  },
+  "commands": [
+    {
+      "check": "project",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/validate_project.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.15986418724060059,
+      "log_sha256": "9df5f655db1f1ccf84bc2a136689fa18db7a959f1c85970f4b331bb0eb6a96e8"
+    },
+    {
+      "check": "usd",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/validate_usd_paths.py",
+        "scenes/highway_v4_physics.usda"
+      ],
+      "exit_code": 0,
+      "seconds": 0.07187962532043457,
+      "log_sha256": "e275e487ee5747fc89b4bb51ba9769fd7fd5172e5c0216a71c1bdfaecf2774b1"
+    },
+    {
+      "check": "full",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "exit_code": 0,
+      "seconds": 61.82019591331482,
+      "log_sha256": "883e045c7588ef4b50657b52828334f125dbcdc40c942c8eafaf9ef95fe0cfa7"
+    },
+    {
+      "check": "extension",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/build_extension.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.5164659023284912,
+      "log_sha256": "3cf089eab871d8a3bc9547af9e30fa9c9d1fca7e74ccd5d5b20b3a12c7e1aea0"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "duration_limit_seconds": 20,
+  "reads": 59,
+  "writes": 4,
+  "invalid": [
+    {
+      "at": 1792033036.464995,
+      "exceptions": [
+        {
+          "function": "open_live_snapshot",
+          "exception_class": "PermissionError",
+          "winerror": 32,
+          "errno": 13,
+          "line": 121
+        },
+        {
+          "function": "read_live_json",
+          "exception_class": "PermissionError",
+          "winerror": 32,
+          "errno": 13,
+          "line": 138
+        },
+        {
+          "function": "read_status",
+          "exception_class": "PermissionError",
+          "winerror": 32,
+          "errno": 13,
+          "line": 646
+        }
+      ],
+      "validation": {
+        "parsed_dict": false
+      }
+    }
+  ],
+  "writer_errors": [],
+  "source_sha256": {
+    "xr_demo_runtime.py": "76e81a7fd7593854cd42bffe97b073dd2865a64a36aec493fca3d1dc8738945c",
+    "xr_demo_kit_bootstrap.py": "f643863558af072e90fd011c18c3a7af3acfddd1b8f64f0c1b90c756d042a98a"
+  },
+  "seconds": 0.03099999999994907,
+  "synthetic_data_only": true,
+  "no_native_or_private_actions": true
+}

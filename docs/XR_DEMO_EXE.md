@@ -6,6 +6,41 @@ the external `LLMPDA-XR-Demo.profile.json`. Double-click the installed EXE.
 The artifact is a development candidate until independent Task8 QA passes;
 manual researcher acceptance remains required before merge. No merge/tag is authorized.
 
+Start/Stop can be used repeatedly in the same launcher window. Start and Choose
+become available after that run's worker has exited and its owned lease is released.
+Cleanup failure retains ownership and blocks another Start. Old run events and
+optional QA timer callbacks cannot control or overwrite a newer run. Ordinary
+double-click launches schedule no QA stop timer.
+
+Live status and optional GUI receipts use paired Windows shared readers and atomic
+ReplaceFileW publication; observers must open live snapshots with READ/WRITE/DELETE
+sharing. The initial publication cannot overwrite another file. Replacement errors
+are terminal, with no delete/recreate fallback or retry. Existing five-second health
+freshness, TLS/authentication and credential expiry are unchanged. Bootstrap failure
+diagnostics are persisted before attempting the failed status snapshot.
+
+New Windows snapshot opens can briefly encounter missing-name or sharing errors
+during an otherwise successful atomic publication. Only those CreateFileW errors
+(2/32) may reacquire within one25ms QueryPerformanceCounter budget, at most8 attempts
+with waits up to2ms. Every further attempt/wait checks that deadline, and a late
+successful handle is closed and rejected. This runs on the worker. OS scheduling
+can delay return; the budget bounds permitted further acquisition work, not real-time
+Windows scheduling. No access-denied, post-open read/conversion, parser or health
+failure is retried, and no old healthy snapshot is cached. Freshness still requires
+the newly read snapshot's exact identity/types and wall age0..5s.
+
+The existing optional `--diagnostic-output` receipt correlates events by generation
+and records a fixed cleanup reason such as operator Stop/close, QA timer, child exit,
+credential expiry, invalid/failed status or startup/runtime error. It excludes raw
+exceptions and credentials. No default persistent log or new diagnostic UI is added.
+If that exact read is rejected, the same stopping event can include fixed stage/
+rejection and bounded open code/attempt/deadline/elapsed/age facts before cleanup.
+This distinguishes acquisition failure from parsing, identity or time rejection
+without recording paths, raw JSON or exception messages. Controlled tests prove the
+open-collision path; the prior native incident did not record which2/32 occurred.
+These repairs address demonstrated file/callback defects; the researcher's reported
+physical-Quest delayed shutdown cause remains UNKNOWN pending observed acceptance.
+
 The operator window validates prerequisites, opens the existing pinned Omniverse
 XR application and `scenes/highway_v4_physics.usda`, waits for the existing service,
 v4 gateway and native media ownership/listener, starts the original Task7 HTTPS

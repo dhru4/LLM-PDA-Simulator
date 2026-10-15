@@ -7,6 +7,7 @@ import hashlib
 import importlib.util
 import io
 import json
+import math
 import os
 from pathlib import Path
 import secrets
@@ -83,6 +84,118 @@ def read_json(path):
     if path.stat().st_size > 1024 * 1024:
         raise LaunchError("profile")
     return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=strict_object)
+
+
+def replace_snapshot(temporary, destination):
+    """Closed same-directory snapshot; failed Windows replacement has no fallback."""
+    temporary, destination = Path(temporary), Path(destination)
+    if os.name != 'nt':
+        temporary.replace(destination)
+    elif destination.exists():
+        kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+        kernel.ReplaceFileW.argtypes = [ctypes.c_wchar_p, ctypes.c_wchar_p, ctypes.c_wchar_p,
+                                      ctypes.c_ulong, ctypes.c_void_p, ctypes.c_void_p]
+        kernel.ReplaceFileW.restype = ctypes.c_int
+        if not kernel.ReplaceFileW(str(destination), str(temporary), None, 0, None, None):
+            raise ctypes.WinError(ctypes.get_last_error())
+    else:
+        # Windows rename fails if another publisher created the destination.
+        temporary.rename(destination)
+
+
+def snapshot_kernel():
+    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    kernel.CreateFileW.argtypes = [ctypes.c_wchar_p, ctypes.c_ulong, ctypes.c_ulong,
+                                  ctypes.c_void_p, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_void_p]
+    kernel.CreateFileW.restype = ctypes.c_void_p
+    kernel.CloseHandle.argtypes = [ctypes.c_void_p]
+    kernel.CloseHandle.restype = ctypes.c_int
+    return kernel
+
+
+def acquire_snapshot(path, kernel, diagnostic, *, clock=None, wait=None):
+    """Only measured CreateFileW missing/sharing states may reacquire, inside25ms."""
+    clock, wait = clock or time.perf_counter, wait or time.sleep
+    began = clock(); deadline = began + .025; prior = 2
+    def record(attempt, *, code=0, exhausted=False, reason='accepted'):
+        diagnostic.update(status_stage='open', status_rejection=reason, status_open_code=min(65535, max(0, code)),
+            status_attempts=attempt, status_exhausted=exhausted,
+            status_acquisition_ms=round(min(60000., max(0., (clock() - began) * 1000)), 3))
+    for attempt in range(1, 9):
+        if attempt > 1 and clock() >= deadline:
+            record(attempt - 1, code=prior, exhausted=True, reason='deadline')
+            raise ctypes.WinError(prior)
+        handle = kernel.CreateFileW(str(path), 0x80000000, 7, None, 3, 0x80, None)
+        if handle != ctypes.c_void_p(-1).value:
+            if attempt > 1 and clock() >= deadline:
+                kernel.CloseHandle(handle)
+                record(attempt, code=prior, exhausted=True, reason='deadline')
+                raise ctypes.WinError(prior)
+            record(attempt)
+            return handle
+        code = ctypes.get_last_error(); prior = code
+        if code not in (2, 32):
+            record(attempt, code=code, reason='open_error')
+            raise ctypes.WinError(code)
+        if attempt == 8:
+            record(attempt, code=code, exhausted=True, reason='attempt_limit')
+            raise ctypes.WinError(code)
+        remaining = deadline - clock()
+        if remaining <= 0:
+            record(attempt, code=code, exhausted=True, reason='deadline')
+            raise ctypes.WinError(code)
+        wait(min(.002, remaining))
+
+
+@contextlib.contextmanager
+def open_live_snapshot(path, *, diagnostic=None):
+    """Read-only shared snapshot; reacquisition never extends beyond native open."""
+    diagnostic = diagnostic if diagnostic is not None else {}
+    if os.name != 'nt':
+        diagnostic.update(status_stage='open', status_rejection='open_error', status_attempts=1,
+                          status_exhausted=False, status_acquisition_ms=0.)
+        with Path(path).open('rb') as stream:
+            diagnostic.update(status_stage='read', status_rejection='read_error')
+            yield stream
+        return
+    import msvcrt
+    kernel = snapshot_kernel()
+    handle = acquire_snapshot(path, kernel, diagnostic)
+    try:
+        diagnostic.update(status_stage='convert', status_rejection='conversion_error')
+        fd = msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY)
+    except BaseException:
+        kernel.CloseHandle(handle)
+        raise
+    try:
+        diagnostic.update(status_stage='inherit', status_rejection='inherit_error')
+        os.set_inheritable(fd, False)
+        diagnostic.update(status_stage='fdopen', status_rejection='fdopen_error')
+        stream = os.fdopen(fd, 'rb')
+    except BaseException:
+        os.close(fd)
+        raise
+    with stream:
+        diagnostic.update(status_stage='read', status_rejection='read_error')
+        yield stream
+
+
+def read_live_json(path, *, diagnostic=None):
+    trace = diagnostic if diagnostic is not None else {}
+    manager = open_live_snapshot(path, diagnostic=trace) if diagnostic is not None else open_live_snapshot(path)
+    with manager as stream:
+        raw = stream.read(1024 * 1024 + 1)
+    if len(raw) > 1024 * 1024:
+        trace.update(status_stage='size', status_rejection='oversize')
+        raise LaunchError('profile')
+    trace.update(status_stage='decode', status_rejection='utf8')
+    text = raw.decode('utf-8')
+    trace.update(status_stage='json', status_rejection='json')
+    try:
+        return json.loads(text, object_pairs_hook=strict_object)
+    except LaunchError:
+        trace.update(status_rejection='duplicate')
+        raise
 
 
 def physical_path(value, repo=None, *, directory=False):
@@ -582,20 +695,63 @@ def child_dll_scope():
 
 
 READINESS_BOOLS = ("stage_ready", "service_ready", "gateway_ready", "media_ready", "connected", "failed", "timeline_playing")
+STATUS_STAGES = frozenset(('open', 'convert', 'inherit', 'fdopen', 'read', 'size', 'decode', 'json', 'schema', 'identity', 'types', 'state', 'time', 'accepted'))
+STATUS_REJECTIONS = frozenset(('accepted', 'deadline', 'attempt_limit', 'open_error', 'conversion_error', 'inherit_error',
+    'fdopen_error', 'read_error', 'oversize', 'utf8', 'json', 'duplicate', 'schema', 'identity', 'types', 'state',
+    'timestamp_type', 'nonfinite', 'future', 'stale', 'clock_error'))
 
 
-def read_status(path, run_id, pid, *, now=time.time):
+def finite_status_diagnostic(value):
+    """One read's fixed scalar facts; no file/config/exception or cached status."""
+    if type(value) is not dict: return {}
+    result = {}
+    for key, choices in (('status_stage', STATUS_STAGES), ('status_rejection', STATUS_REJECTIONS),
+                         ('status_age_category', frozenset(('fresh', 'future', 'stale', 'nonfinite')))):
+        item = value.get(key)
+        if type(item) is str and item in choices: result[key] = item
+    for key, low, high in (('status_open_code', 0, 65535), ('status_attempts', 1, 8)):
+        item = value.get(key)
+        if type(item) is int and low <= item <= high: result[key] = item
+    if type(value.get('status_exhausted')) is bool: result['status_exhausted'] = value['status_exhausted']
+    for key, low, high in (('status_acquisition_ms', 0, 60000), ('status_age_seconds', -86400, 86400)):
+        item = value.get(key)
+        if type(item) in (int, float) and low <= item <= high and math.isfinite(item): result[key] = item
+    return result
+
+
+def read_status(path, run_id, pid, *, now=time.time, diagnostic=None):
+    trace = diagnostic if diagnostic is not None else {}
+    trace.clear()
     try:
-        value = read_json(path)
+        value = read_live_json(path, diagnostic=trace)
+        trace.update(status_stage='schema', status_rejection='schema')
         fields = {"run_id", "pid", "observed_at", "service_state", *READINESS_BOOLS}
-        if set(value) != fields or value["run_id"] != run_id or type(value["pid"]) is not int or value["pid"] != pid:
+        if type(value) is not dict or set(value) != fields:
             return None
+        trace.update(status_stage='identity', status_rejection='identity')
+        if value["run_id"] != run_id or type(value["pid"]) is not int or value["pid"] != pid:
+            return None
+        trace.update(status_stage='types', status_rejection='types')
         if any(type(value[key]) is not bool for key in READINESS_BOOLS):
             return None
-        if type(value["observed_at"]) not in (int, float) or not 0 <= now() - value["observed_at"] <= 5:
+        trace.update(status_stage='time', status_rejection='timestamp_type')
+        if type(value["observed_at"]) not in (int, float):
             return None
+        trace.update(status_rejection='nonfinite', status_age_category='nonfinite')
+        if not math.isfinite(value['observed_at']):
+            return None
+        trace.update(status_rejection='clock_error')
+        age = now() - value['observed_at']
+        if not math.isfinite(age):
+            trace.update(status_rejection='nonfinite'); return None
+        category = 'future' if age < 0 else 'stale' if age > 5 else 'fresh'
+        trace.update(status_age_category=category, status_age_seconds=round(min(86400., max(-86400., age)), 6), status_rejection=category if category != 'fresh' else 'accepted')
+        if not 0 <= age <= 5:
+            return None
+        trace.update(status_stage='state', status_rejection='state')
         if value["service_state"] not in {"EMPTY", "LOADED", "VALIDATED", "PREFLIGHTED", "RESOLVED", "ARMED", "RUNNING", "FINALIZED", "ABORTED", "FAULTED", "UNKNOWN"}:
             return None
+        trace.update(status_stage='accepted', status_rejection='accepted')
         return value
     except Exception:
         return None
@@ -612,6 +768,9 @@ class DemoController:
         self.recovery_ports = ports or recovery_ports_clear
         self.lease_value = None
         self.cancel = threading.Event()
+        self.cancel_reason = None
+        self.status_rejection = None
+        self.cancel_lock = threading.Lock()
         self.child = self.server = self.run = self.lease = None
         self.profile = self.config = self.control = None
         self.proof = ""; self.run_id = None
@@ -620,8 +779,12 @@ class DemoController:
     def emit(self, state, **facts):
         self.notify(state, facts)
 
-    def stop(self):
-        self.cancel.set()
+    def stop(self, reason='operator_stop'):
+        if type(reason) is not str or reason not in {'operator_stop', 'operator_close', 'qa_timer'}:
+            reason = 'operator_stop'
+        with self.cancel_lock:
+            if self.cancel_reason is None: self.cancel_reason = reason
+            self.cancel.set()
 
     def check_cancel(self):
         if self.cancel.is_set():
@@ -768,7 +931,9 @@ class DemoController:
             self.check_cancel()
             if self.child.poll() is not None:
                 raise LaunchError("child_exit")
-            status = read_status(self.run / "status.json", self.run_id, self.child.pid)
+            diagnosis = {}
+            status = read_status(self.run / "status.json", self.run_id, self.child.pid, diagnostic=diagnosis)
+            self.status_rejection = finite_status_diagnostic(diagnosis) if status is None else None
             if status:
                 if status["failed"]:
                     raise LaunchError("native")
@@ -837,32 +1002,50 @@ class DemoController:
 
     def run_demo(self, profile_path):
         error = None
+        reason = None
+        started = False
         self.emit("checking")
         try:
             original = self.prepare(profile_path)
             self.wait_native()
             self.serve(original)
+            started = True
             connected = None
             while not self.cancel.wait(.25):
                 if self.child.poll() is not None:
                     if self.child.returncode != 0:
+                        reason = 'child_exit_nonzero'
                         raise LaunchError("child_exit")
+                    reason = 'child_exit_zero'
                     break
                 if self.wall() >= self.control["grant_expires_at"]:
+                    reason = 'credential_expired'
                     self.emit("expired")
                     break
-                status = read_status(self.run / "status.json", self.run_id, self.child.pid)
-                if status is None or status["failed"]:
+                diagnosis = {}
+                status = read_status(self.run / "status.json", self.run_id, self.child.pid, diagnostic=diagnosis)
+                if status is None:
+                    self.status_rejection = finite_status_diagnostic(diagnosis)
+                    reason = 'status_invalid'
+                    raise LaunchError("native")
+                self.status_rejection = None
+                if status["failed"]:
+                    reason = 'status_failed'
                     raise LaunchError("native")
                 if status["connected"] != connected:
                     connected = status["connected"]
                     self.emit("connected" if connected else "waiting_connection")
         except LaunchError as exc:
             error = exc.code
+            if reason is None:
+                reason = self.cancel_reason if exc.code == 'cancelled' and self.cancel.is_set() else ('runtime_error' if started else 'startup_error')
         except Exception:
             error = "dependencies"
+            if reason is None: reason = 'runtime_error' if started else 'startup_error'
         finally:
-            self.emit("stopping")
+            if reason is None: reason = self.cancel_reason or 'operator_stop'
+            diagnosis = finite_status_diagnostic(self.status_rejection) if reason in ('status_invalid', 'startup_error') else {}
+            self.emit("stopping", reason=reason, **diagnosis)
             try:
                 self.cleanup()
             except Exception:

@@ -1,0 +1,466 @@
+{
+  "scenario": "three Start/authenticate/hold/Stop cycles in SAME untimed GUI",
+  "exe_sha256": "e0d68a6172f951839a8e769700e1b553f04d7d5edccc4256fce96f6d785c9db2",
+  "cycles": [
+    {
+      "cycle": 1,
+      "hold_required_seconds": 60,
+      "event_start": 0,
+      "ready": {
+        "facts": {
+          "desktop_only": false,
+          "expires_at": 1792033641.4173489,
+          "network_mode": "windows_mobile_hotspot",
+          "url": "https://192.168.137.1:19444/participant/enroll"
+        },
+        "generation": 1,
+        "observed_at": 1792032756.2020192,
+        "state": "waiting"
+      },
+      "ready_at": 1792032756.2467182,
+      "ready_watcher": {
+        "at": 1792032756.3870258,
+        "monotonic": 3912.015,
+        "lease_read": "cached",
+        "lease_present": true,
+        "gui_generation": 1,
+        "run_id": "d0fbc7e78b1b171bf588078086e73142",
+        "launcher_pid": 5532,
+        "child_pid": 17908,
+        "launcher_identity_matches": true,
+        "child_identity_matches": true,
+        "status_read": "ok",
+        "status": {
+          "valid": true,
+          "reason": "accepted",
+          "age_seconds": 0.1240854263305664,
+          "observed_at": 1792032756.2645164,
+          "service_state": "EMPTY",
+          "connected": false,
+          "failed": false,
+          "gateway_ready": true,
+          "media_ready": true,
+          "service_ready": true,
+          "stage_ready": true,
+          "timeline_playing": false
+        },
+        "status_tmp_present": false,
+        "stop_marker_present": false,
+        "stop_marker_read": "missing",
+        "stop_marker_identity_matches": false,
+        "diagnostic_read": "ok",
+        "bootstrap_phase": "render_complete",
+        "bootstrap_failed": false,
+        "listeners": [
+          {
+            "port": 19443,
+            "address": "192.168.137.1",
+            "pid": 17908
+          },
+          {
+            "port": 49100,
+            "address": "0.0.0.0",
+            "pid": 17908
+          }
+        ],
+        "ports_sample_at": 1792032754.5835657
+      },
+      "post_ready_sample_synchronized": true,
+      "run_id": "d0fbc7e78b1b171bf588078086e73142",
+      "kit_pid": 17908,
+      "identity_before_ready": {
+        "launcher": true,
+        "child": true
+      },
+      "selected": {
+        "ip": "192.168.137.1",
+        "prefix": 24,
+        "guid": "1a2eab90-eb7a-441f-bd52-89c780cec042",
+        "index": 5,
+        "luid": 19985273135824896,
+        "name": "Windows Mobile Hotspot",
+        "standard_token": true
+      },
+      "hotspot_checks": {
+        "standard_token": true,
+        "WinRT_On": true,
+        "Ethernet_Up": true
+      },
+      "TLS": {
+        "version": "TLSv1.3",
+        "IP_SAN_matches": true
+      },
+      "listeners_ready": [
+        {
+          "port": 19443,
+          "address": "192.168.137.1",
+          "pid": 17908
+        },
+        {
+          "port": 49100,
+          "address": "0.0.0.0",
+          "pid": 17908
+        },
+        {
+          "port": 19444,
+          "address": "192.168.137.1",
+          "pid": 5532
+        }
+      ],
+      "assets": [
+        {
+          "path": "/participant/enroll",
+          "status": 200
+        },
+        {
+          "path": "/participant/",
+          "status": 200
+        },
+        {
+          "path": "/participant/xr_participant/enroll.js",
+          "status": 200
+        },
+        {
+          "path": "/participant/xr_participant/app.js",
+          "status": 200
+        },
+        {
+          "path": "/participant/xr_participant/style.css",
+          "status": 200
+        },
+        {
+          "path": "/participant/xr_participant/vendor/cloudxr.js",
+          "status": 200
+        }
+      ],
+      "fresh_enrollment_proof": true,
+      "connections": [
+        {
+          "public_checkpoints": [
+            {
+              "phase": "enrollment_request"
+            },
+            {
+              "phase": "enrollment_response",
+              "http_status": 303
+            },
+            {
+              "phase": "cookie_validation"
+            },
+            {
+              "phase": "cookie_facts",
+              "cookie_present": true,
+              "secure": true,
+              "http_only": true,
+              "shape_valid": true
+            },
+            {
+              "phase": "bootstrap_request"
+            },
+            {
+              "phase": "bootstrap_response",
+              "http_status": 200
+            },
+            {
+              "phase": "bootstrap_validation"
+            },
+            {
+              "phase": "websocket_connect"
+            },
+            {
+              "phase": "websocket_upgrade",
+              "subprotocol_matches": true
+            },
+            {
+              "phase": "hello_send"
+            },
+            {
+              "phase": "hello_receive"
+            },
+            {
+              "phase": "hello_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "hello_validation",
+              "version_matches": true
+            },
+            {
+              "phase": "status_send"
+            },
+            {
+              "phase": "status_receive"
+            },
+            {
+              "phase": "status_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "status_validation",
+              "status": {
+                "aborted": false,
+                "completed": false,
+                "connected": true,
+                "prepareAllowed": false,
+                "preparing": false,
+                "ready": false,
+                "resetAllowed": false,
+                "running": false,
+                "scenarioLoaded": false,
+                "startAllowed": false,
+                "reason": "invalid_state"
+              }
+            },
+            {
+              "phase": "catalog_send"
+            },
+            {
+              "phase": "catalog_receive"
+            },
+            {
+              "phase": "catalog_response",
+              "envelope_type": "result",
+              "request_correlated": true,
+              "client_correlated": true,
+              "session_correlated": true,
+              "catalog_count": 2
+            },
+            {
+              "phase": "catalog_validation",
+              "catalog_count": 2
+            },
+            {
+              "phase": "public_complete"
+            }
+          ],
+          "outcome": {
+            "enroll_http": 303,
+            "bootstrap_http": 200,
+            "protocol": 4,
+            "accepted_hello": true,
+            "status": {
+              "aborted": false,
+              "completed": false,
+              "connected": true,
+              "prepareAllowed": false,
+              "preparing": false,
+              "ready": false,
+              "resetAllowed": false,
+              "running": false,
+              "scenarioLoaded": false,
+              "startAllowed": false,
+              "reason": "invalid_state"
+            },
+            "catalog_count": 2,
+            "commands_sent": [
+              "hello",
+              "status",
+              "catalog"
+            ],
+            "credential_source": "normal public enrollment cookie/bootstrap only"
+          },
+          "at": 1792032758.8205495
+        }
+      ],
+      "native_GUI_connected": true,
+      "hold_started_at": 1792032759.12685,
+      "periodic_status": [],
+      "unexpected_terminal": {
+        "facts": {
+          "reason": "status_invalid"
+        },
+        "generation": 1,
+        "observed_at": 1792032759.8032484,
+        "state": "stopping"
+      },
+      "watcher_at_unexpected": {
+        "at": 1792032759.7418077,
+        "monotonic": 3915.375,
+        "lease_read": "cached",
+        "lease_present": true,
+        "gui_generation": 1,
+        "run_id": "d0fbc7e78b1b171bf588078086e73142",
+        "launcher_pid": 5532,
+        "child_pid": 17908,
+        "launcher_identity_matches": true,
+        "child_identity_matches": true,
+        "status_read": "ok",
+        "status": {
+          "valid": true,
+          "reason": "accepted",
+          "age_seconds": 0.03355717658996582,
+          "observed_at": 1792032759.710686,
+          "service_state": "EMPTY",
+          "connected": true,
+          "failed": false,
+          "gateway_ready": true,
+          "media_ready": true,
+          "service_ready": true,
+          "stage_ready": true,
+          "timeline_playing": false
+        },
+        "status_tmp_present": false,
+        "stop_marker_present": true,
+        "stop_marker_read": "ok",
+        "stop_marker_identity_matches": true,
+        "diagnostic_read": "ok",
+        "bootstrap_phase": "render_complete",
+        "bootstrap_failed": false,
+        "listeners": [
+          {
+            "port": 49100,
+            "address": "0.0.0.0",
+            "pid": 17908
+          },
+          {
+            "port": 19444,
+            "address": "192.168.137.1",
+            "pid": 5532
+          },
+          {
+            "port": 19443,
+            "address": "192.168.137.1",
+            "pid": 17908
+          }
+        ],
+        "ports_sample_at": 1792032758.7107842
+      }
+    }
+  ],
+  "ui_actions": [],
+  "manual_Quest_streaming": "NOT_EXECUTED",
+  "repair_counter": "3/3",
+  "launch": {
+    "at": 1792032723.251101,
+    "monotonic": 3878.875,
+    "no_qa_timer": true,
+    "args_flags": [
+      "--diagnostic-output"
+    ],
+    "cwd_unrelated_private": true,
+    "PATH_Windows_only": true,
+    "start_policy": "first cycle is normal profile auto-Start; cycles2/3 actual same-window Start button"
+  },
+  "launcher_bootstrap_pid": 548,
+  "sentinel_pid": 25440,
+  "phase": "FAILED_no_further_cycles",
+  "passed": false,
+  "classification": "TEST_ERROR_OR_PRODUCT_PENDING_CLASSIFICATION",
+  "failure": {
+    "exception_type": "AssertionError",
+    "assertion": null,
+    "phase": "cycle_1_connected_hold",
+    "traceback": [
+      {
+        "basename": "same_window.py",
+        "function": "main",
+        "line": 189
+      },
+      {
+        "basename": "same_window.py",
+        "function": "unexpected",
+        "line": 93
+      }
+    ],
+    "watcher": {
+      "at": 1792032759.7418077,
+      "monotonic": 3915.375,
+      "lease_read": "cached",
+      "lease_present": true,
+      "gui_generation": 1,
+      "run_id": "d0fbc7e78b1b171bf588078086e73142",
+      "launcher_pid": 5532,
+      "child_pid": 17908,
+      "launcher_identity_matches": true,
+      "child_identity_matches": true,
+      "status_read": "ok",
+      "status": {
+        "valid": true,
+        "reason": "accepted",
+        "age_seconds": 0.03355717658996582,
+        "observed_at": 1792032759.710686,
+        "service_state": "EMPTY",
+        "connected": true,
+        "failed": false,
+        "gateway_ready": true,
+        "media_ready": true,
+        "service_ready": true,
+        "stage_ready": true,
+        "timeline_playing": false
+      },
+      "status_tmp_present": false,
+      "stop_marker_present": true,
+      "stop_marker_read": "ok",
+      "stop_marker_identity_matches": true,
+      "diagnostic_read": "ok",
+      "bootstrap_phase": "render_complete",
+      "bootstrap_failed": false,
+      "listeners": [
+        {
+          "port": 49100,
+          "address": "0.0.0.0",
+          "pid": 17908
+        },
+        {
+          "port": 19444,
+          "address": "192.168.137.1",
+          "pid": 5532
+        },
+        {
+          "port": 19443,
+          "address": "192.168.137.1",
+          "pid": 17908
+        }
+      ],
+      "ports_sample_at": 1792032758.7107842
+    }
+  },
+  "observer_errors": [],
+  "old_private_bytes_preserved": false,
+  "profile_CA_key_template_bytes_preserved": true,
+  "sentinel_alive_final": true,
+  "final_owned_state": {
+    "launcher_alive": true,
+    "lease_present": false,
+    "listeners": [],
+    "live_known_kit_pids": []
+  },
+  "raw_native_logs": [
+    "native_omni.telemetry.transmitter.log",
+    "native_kit_20261014_195223.log"
+  ],
+  "secret_scan_matches": [],
+  "preservation_or_secret_failure": true
+}
