@@ -4,11 +4,20 @@ This opt-in client uses the existing authenticated v4 WSS gateway for commands a
 CloudXR.js 6.1.0 for view-only media. Open it through the verified HTTPS host described
 in [deployment instructions](../../docs/XR_PARTICIPANT_INTERFACE.md).
 
-The participant sequence is **Connect → Enter XR → choose a demo → Prepare → START**.
-START, RESET and EXIT require confirmation. Prepare does not start a trial. A failed
-or unknown mutation is never automatically resent. Unknown outcomes stay latched
-for operator review across reconnects. Natural completion comes from the host's
-`completed` flag, including a completed trial whose platform remains RUNNING.
+The participant sequence is **Connect → Enter XR**. The PC/researcher panel selects,
+prepares and starts the trial. Immersive presentation shows the streamed simulation
+and one small media badge: **Connected**, **Reconnecting** or **Disconnected**.
+There are no immersive menu, scenario, START, RESET, EXIT or confirmation targets,
+and entering XR never selects, prepares or starts a trial. The pre-XR webpage and
+v4 server command contract remain unchanged.
+
+Connected requires a current stream-start callback, active XR session and SDK
+Connected state. Reconnecting means an actual media setup attempt; terminal loss
+revokes Connected immediately and uses existing cleanup. Recovery uses explicit
+Enter XR. Control/WSS loss or renewal does not hide live media. The webpage retains
+control feedback; a valid connected control status clears only an obsolete
+connection-loss message, without restarting polling or clearing uncertain/audit
+outcomes. The badge is media status, not trial readiness or measured frame freshness.
 
 Only the explicit authenticated `?dev=iwer` route with private development enablement
 loads IWER 2.2.1. Its collapsed developer controls modify a closure-private synthetic

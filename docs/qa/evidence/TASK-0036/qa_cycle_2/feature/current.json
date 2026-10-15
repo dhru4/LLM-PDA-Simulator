@@ -1,0 +1,138 @@
+{
+  "at": 1792041046.4001365,
+  "state": "empty",
+  "event_sequence": 0,
+  "trial": {
+    "state": "IDLE",
+    "time_s": 0.0,
+    "scenario_name": null,
+    "automation_active": false,
+    "runtime_mode": "PARTICIPANT",
+    "ego_authority_source": null,
+    "ego_authority_epoch": 0,
+    "ego_speed_mps": null,
+    "ego_lane": null,
+    "front_gap_m": null,
+    "front_ttc_s": null,
+    "last_event": "reset",
+    "events_fired": [],
+    "participant_id": "P001",
+    "session_id": "S01",
+    "condition_id": "no_warning_control",
+    "condition_label": "No warning control",
+    "decision_provider": "fixed",
+    "trial_number": 1,
+    "logger": {
+      "active": false,
+      "sample_count": 0,
+      "csv_path": null,
+      "last_saved_csv": null,
+      "last_saved_events": null,
+      "tor_time_s": null,
+      "first_driver_input_time_s": null
+    },
+    "hmi": {
+      "last_warning": null,
+      "history_count": 0,
+      "tactile_backend_connected": false,
+      "audio_last_error": null
+    },
+    "condition": {
+      "active_condition": {
+        "schema": "llm_pda_condition_v1",
+        "software_version": "0.8.0",
+        "condition_id": "no_warning_control",
+        "label": "No warning control",
+        "description": "Control condition with warning presentation disabled.",
+        "factors": {},
+        "extensions": {},
+        "decision": {
+          "provider_id": "fixed",
+          "personalize_delivery": false,
+          "personalize_message": false
+        },
+        "warning": {
+          "enabled": false,
+          "message": {
+            "enabled": true,
+            "text": "TAKE OVER NOW"
+          },
+          "modalities": {
+            "visual_text": {
+              "enabled": false,
+              "duration_s": 4.0
+            },
+            "auditory_tone": {
+              "enabled": false,
+              "frequency_hz": 1000.0,
+              "duration_ms": 500,
+              "intensity": 1.0
+            },
+            "tactile": {
+              "enabled": false,
+              "intensity": 1.0,
+              "duration_ms": 500,
+              "pattern": "single"
+            }
+          }
+        }
+      },
+      "available_provider_ids": [
+        "fixed"
+      ],
+      "last_warning_plan": null
+    }
+  },
+  "preparation": {
+    "status": "NOT_PREPARED",
+    "generation": 0,
+    "reason": null
+  },
+  "timeline": false,
+  "positions": {
+    "/World/WizardVehicle1/Vehicle": [
+      0.0,
+      60.0,
+      0.0
+    ],
+    "/World/DrivingDemo/CenterFrontVehicle": [
+      0.0,
+      0.0,
+      2400.0
+    ]
+  },
+  "xr_enabled": true,
+  "xr_display": false,
+  "head_validity": null,
+  "media": {
+    "profile_owned": true,
+    "anchor_owned": false,
+    "stopping": false,
+    "failed": false,
+    "setting_count": 17,
+    "calibrations": 0
+  },
+  "media_diagnostics": {
+    "phase": "head_read",
+    "failure_phase": null,
+    "failure_reason": null,
+    "scene_admitted": true,
+    "cleanup_failed": false
+  },
+  "warning_view": {
+    "owned": true,
+    "visible": false,
+    "failed": false
+  },
+  "visual": {
+    "visible": false,
+    "text": ""
+  },
+  "control_connected": false,
+  "control_generation": 1,
+  "control_counts": {
+    "accepted": 1,
+    "rejected": 1,
+    "closed": 1
+  }
+}

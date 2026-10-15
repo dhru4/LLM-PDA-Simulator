@@ -7,9 +7,14 @@ export class ParticipantApp {
   constructor({client,interaction,view,render=()=>{},setTimer=globalThis.setInterval.bind(globalThis),clearTimer=globalThis.clearInterval.bind(globalThis)}){
     Object.assign(this,{client,interaction,view,render,setTimer,clearTimer});
     this.entries=[];this.cursor=0;this.next=null;this.modal=null;this.busy=false;this.feedback='';this.timer=null;this.polling=null;this.generation=0;this.closed=false;this.revision=null;
-    client.onStatus=()=>{if(this.revision!==client.hostRevision){this.interaction.cancel();this.revision=client.hostRevision;if(this.modal){this.modal=null;this.feedback=COPY.stale_selection;}}if(!this.busy&&!this.closed&&!this.polling&&client.status&&!client.status.connected){this.feedback=COPY.disconnected;this.stopPolling();}this.paint();};
+    client.onStatus=()=>{if(this.revision!==client.hostRevision){this.interaction.cancel();this.revision=client.hostRevision;if(this.modal){this.modal=null;this.feedback=COPY.stale_selection;}}if(!this.closed&&client.status?.connected&&this.feedback===COPY.disconnected)this.feedback='';if(!this.busy&&!this.closed&&!this.polling&&client.status&&!client.status.connected){this.feedback=COPY.disconnected;this.stopPolling();}this.paint();};
   }
   paint(){this.render(this.content());}
+  xrContent(){
+    this.modal=null;this.interaction.cancel();
+    const state=this.view.connectionState();
+    return {title:state==='Connected'?COPY.connected:state==='Reconnecting'?COPY.reconnecting:COPY.media_disconnected,buttons:[],footer:[],statusOnly:true};
+  }
   content(){
     const s=this.client.status,disabled=this.busy||this.client.uncertain||!s?.connected||!this.view.session||!this.view.streaming;
     if(this.modal)return {title:COPY[this.modal+'_confirmation'],buttons:[{id:'confirm',label:COPY.confirm,disabled:this.busy},{id:'cancel',label:COPY.cancel}],footer:[]};
@@ -43,18 +48,21 @@ export class ParticipantApp {
   }
   async load(cursor){const generation=this.generation,result=await this.client.catalog(cursor);if(this.closed||generation!==this.generation)throw new Error('unavailable');this.interaction.cancel();this.entries=result.entries.slice(0,2);this.cursor=cursor;this.next=result.next_cursor;}
   async activate(id){
+    if(this.view.session||this.view.starting){this.modal=null;this.interaction.cancel();return;}
     if(this.closed||this.busy)return;
     if(id==='cancel'){this.modal=null;this.interaction.cancel();this.paint();return;}
     if(id!=='confirm'&&id!=='exit'&&(!this.view.session||!this.view.streaming))return;
     if(['start','reset','exit'].includes(id)){this.modal=id;this.modalRevision=this.client.hostRevision;this.interaction.cancel();this.paint();return;}
-    if(id==='confirm'){const action=this.modal,revision=this.modalRevision;this.interaction.cancel();
+    if(id==='confirm'){const action=this.modal,revision=this.modalRevision,viewGeneration=this.view.generation;this.interaction.cancel();
       try{await this.client.refresh();}catch{this.modal=null;this.feedback=COPY.disconnected;this.paint();return;}
-      this.modal=null;if(revision!==this.client.hostRevision){this.feedback=COPY.stale_selection;this.paint();return;}
+      this.modal=null;if(viewGeneration!==this.view.generation){this.paint();return;}
+      if(revision!==this.client.hostRevision){this.feedback=COPY.stale_selection;this.paint();return;}
       if(action)await this.perform(action,revision);return;}
     if(id==='prepare'||id.startsWith('select:')){await this.perform(id);return;}
     if(id==='next'&&this.next!==null||id==='previous'&&this.cursor>0){this.busy=true;try{await this.load(id==='next'?this.next:Math.max(0,this.cursor-2));}catch{this.feedback=COPY.simulator_unavailable;}finally{this.busy=false;this.paint();}}
   }
   async perform(action,expectedRevision=null){
+    if(this.view.session||this.view.starting){this.modal=null;this.interaction.cancel();return;}
     if(this.busy||this.closed)return;this.busy=true;this.interaction.cancel();this.paint();
     try{
       if(action==='exit'){
@@ -186,13 +194,14 @@ async function mount(){
         const interaction=new Interaction({activate:id=>void app.activate(id),simulated});
         if(simulated&&!device){await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/participant/xr_participant/vendor/iwer.min.js';script.onload=resolve;script.onerror=reject;document.head.append(script);});
           device=new globalThis.IWER.XRDevice(globalThis.IWER.metaQuest3);device.primaryInputMode='hand';device.stereoEnabled=true;device.position.set(0,1.6,0);device.installRuntime();}
-        const view=new XRView({canvas,interaction,content:()=>app.content(),onDiagnostic,onEnd:stopDeveloper,onLost:()=>{app.feedback=COPY.stream_lost;app.paint();},onFrame:()=>developer?.frame()});
+        const view=new XRView({canvas,interaction,content:()=>app.xrContent(),onDiagnostic,onEnd:stopDeveloper,onLost:()=>{app.feedback=COPY.stream_lost;app.paint();},onFrame:()=>developer?.frame()});
         const next=new ParticipantApp({client,interaction,view,render:content=>{if(app===next)display(content);}});app=next;
       }
       await app.connect();enter.disabled=!app.client.sessionId;
     }catch{status.textContent=COPY.simulator_unavailable;}finally{connect.disabled=false;}
   });
   enter.addEventListener('click',async()=>{enter.disabled=true;try{
+    app.modal=null;app.interaction.cancel();
     if(device&&!developer){const region=document.querySelector('#developer');region.hidden=false;developer=developerControls({device,region:region.querySelector('div'),interaction:app.interaction});}
     await app.view.enter(configuration.media);
   }catch(error){stopDeveloper();app.feedback=error.name==='NotAllowedError'?COPY.permission_denied:COPY.xr_unavailable;app.paint();}finally{enter.disabled=false;}});

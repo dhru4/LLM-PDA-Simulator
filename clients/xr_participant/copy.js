@@ -12,6 +12,8 @@ export const COPY = Object.freeze({
   "instruction": "Look at a button and pinch to select.",
   "connecting": "Connecting…",
   "connected": "Connected",
+  "reconnecting": "Reconnecting",
+  "media_disconnected": "Disconnected",
   "loading": "Loading demo…",
   "preparing": "Preparing demo…",
   "ready": "Ready",

@@ -1,0 +1,82 @@
+{
+  "browser": "Chrome3",
+  "tab": "882454399",
+  "route": "https://192.168.137.1:19444/participant/?dev=iwer",
+  "normal_human_enrollment": true,
+  "secret_import": false,
+  "initial_hello": "2026-10-15T18:25:27.119Z",
+  "media_events": [
+    {
+      "event": "stream_started",
+      "at": "2026-10-15T18:25:39.006Z",
+      "sdk_state": "Connected"
+    },
+    {
+      "event": "view_loss",
+      "at": "2026-10-15T18:26:42.865Z",
+      "trigger": "sdk_stream_stopped",
+      "code": 15868704,
+      "reason_code": 1
+    },
+    {
+      "event": "loss_cleanup",
+      "at": "2026-10-15T18:26:42.866Z",
+      "cleanup": "complete"
+    },
+    {
+      "event": "stream_started",
+      "at": "2026-10-15T18:27:13.791Z",
+      "sdk_state": "Connected"
+    },
+    {
+      "event": "view_loss",
+      "at": "2026-10-15T18:27:24.071Z",
+      "trigger": "sdk_stream_stopped",
+      "code": 15868704,
+      "reason_code": 1
+    },
+    {
+      "event": "loss_cleanup",
+      "at": "2026-10-15T18:27:24.074Z",
+      "cleanup": "complete"
+    },
+    {
+      "event": "stream_started",
+      "at": "2026-10-15T18:27:51.583Z",
+      "sdk_state": "Connected"
+    }
+  ],
+  "control_recovery_1_hello": "2026-10-15T18:26:18.290Z",
+  "control_recovery_2_hello": "2026-10-15T18:26:34.823Z",
+  "pending_connect_disabled_observed": true,
+  "repeated_connect_detail": "Second normal Space activation serialized after first completion; native current enrollment remained singular. Do not infer second activation was ignored while disabled. Deterministic busy/poller tests supplement observed pending guard.",
+  "visual_observations": [
+    "three actual stereo native streams with small Connected badge",
+    "immersive Connected during WSS loss despite outer Connection lost",
+    "Choose a demo or Running restored after normal Connect with no stale error",
+    "actual streamed ego/traffic motion during lost control and recovered control",
+    "after two media recoveries one synthetic pinch produced selectstart1/selectend1/focusnull with no trial event change"
+  ],
+  "final_media_observed_at": 1792088985.5750554,
+  "unexpected_media_loss_after_second_reentry": false,
+  "input_counts": {
+    "selectstart": 1,
+    "selectend": 1,
+    "focus": null
+  },
+  "tool_limitations": [
+    "One enrollment DOM status read timed out3s; navigation then succeeded normally",
+    "pressSequentially spaces unsupported/timed out before action; standard Space worked, no new recovery assertion was replayed",
+    "XRControl diagnostics stop at24 entries by production bound; later native session records and DOM supply evidence"
+  ],
+  "screenshots": "Captured in host browser tool outputs; no filesystem screenshot export capability used.",
+  "deterministic_pending_guard": "PASS: pending-connect-qualified.test.mjs, first actual assertion execution after root-classified preparation syntax error; overlapping success/rejection/recovery, one attempt/poller/read, no mutations, uncertainty retained.",
+  "normal_cleanup": {
+    "child_exit_code": 0,
+    "run_absent": true,
+    "lease_absent": true,
+    "listeners": [],
+    "gui_normal_closed": true,
+    "browser_tab_closed": true
+  }
+}

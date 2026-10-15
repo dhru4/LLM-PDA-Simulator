@@ -1,0 +1,161 @@
+{
+  "at": 1792084489.1383672,
+  "state": "running",
+  "event_sequence": 2,
+  "trial": {
+    "state": "AUTOMATED_DRIVING",
+    "time_s": 0.286586,
+    "scenario_name": "TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S",
+    "automation_active": true,
+    "runtime_mode": "VALIDATION",
+    "ego_authority_source": "automation",
+    "ego_authority_epoch": 1,
+    "ego_speed_mps": 0.0,
+    "ego_lane": "center",
+    "front_gap_m": null,
+    "front_ttc_s": null,
+    "last_event": "trial_started",
+    "events_fired": [],
+    "participant_id": "QA36_FEATURE_227f7fba4fb47dd54d093f28818d7487",
+    "session_id": "cycle4_native_media",
+    "condition_id": "fixed_visual_audio",
+    "condition_label": "Fixed visual + auditory warning",
+    "decision_provider": "fixed",
+    "trial_number": 1,
+    "logger": {
+      "active": true,
+      "sample_count": 4,
+      "csv_path": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA36_FEATURE_227f7fba4fb47dd54d093f28818d7487\\cycle4_native_media\\trial_001_fixed_visual_audio_TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S.csv",
+      "last_saved_csv": null,
+      "last_saved_events": null,
+      "tor_time_s": null,
+      "first_driver_input_time_s": null
+    },
+    "hmi": {
+      "last_warning": null,
+      "history_count": 0,
+      "tactile_backend_connected": false,
+      "audio_last_error": null
+    },
+    "condition": {
+      "active_condition": {
+        "schema": "llm_pda_condition_v1",
+        "software_version": "0.8.0",
+        "condition_id": "fixed_visual_audio",
+        "label": "Fixed visual + auditory warning",
+        "description": "Example fixed multimodal condition for validating M8 scenario/condition separation.",
+        "factors": {
+          "delivery": "visual_audio",
+          "message": "fixed",
+          "personalization": "none"
+        },
+        "extensions": {},
+        "decision": {
+          "provider_id": "fixed",
+          "personalize_delivery": false,
+          "personalize_message": false
+        },
+        "warning": {
+          "enabled": true,
+          "message": {
+            "enabled": true,
+            "text": "TAKE OVER NOW"
+          },
+          "modalities": {
+            "visual_text": {
+              "enabled": true,
+              "duration_s": 4.0
+            },
+            "auditory_tone": {
+              "enabled": true,
+              "frequency_hz": 1000.0,
+              "duration_ms": 500,
+              "intensity": 1.0
+            },
+            "tactile": {
+              "enabled": false,
+              "intensity": 1.0,
+              "duration_ms": 500,
+              "pattern": "single"
+            }
+          }
+        }
+      },
+      "available_provider_ids": [
+        "fixed"
+      ],
+      "last_warning_plan": null
+    }
+  },
+  "preparation": {
+    "status": "PREPARED",
+    "generation": 1,
+    "reason": null,
+    "preparation_status": "PREPARED",
+    "correlation_id": null,
+    "prepared_utc": "2026-10-15T17:14:48.680+00:00",
+    "plan_digest": "dce2967b2562f4d732ea7552a30937f99795287c7a8f95a1303e7890763a73d7",
+    "inputs_digest": "fbdcee82a5fdd846f0d488fc18b9cea26815593096fff7295c424179de9c9a73",
+    "condition_digest": "408ea23d41c0835bc781502ce99e124acde98de267a83efda09f88d47e3b7923",
+    "scenario_digest": "7bbf5c52b931fd7b1319619391dc084a9d5c411e28cb67946346e26301c0fe8b",
+    "preparation_context_digest": "10afeec850f2185d5815f960a459cf240fdc396a939d71c54584a9e175bab12b",
+    "profile_digest": null,
+    "library_digest": null,
+    "provider_policy_digest": null,
+    "requested_scopes": {
+      "delivery": false,
+      "message": false
+    },
+    "message_stimulus_id": null,
+    "delivery_stimulus_id": null
+  },
+  "timeline": true,
+  "positions": {
+    "/World/WizardVehicle1/Vehicle": [
+      -0.00026209294446744025,
+      63.40617370605469,
+      0.11260402947664261
+    ],
+    "/World/DrivingDemo/CenterFrontVehicle": [
+      0.0,
+      0.0,
+      2400.0
+    ]
+  },
+  "xr_enabled": true,
+  "xr_display": false,
+  "head_validity": null,
+  "media": {
+    "profile_owned": true,
+    "anchor_owned": false,
+    "stopping": false,
+    "failed": false,
+    "setting_count": 17,
+    "calibrations": 0
+  },
+  "media_diagnostics": {
+    "phase": "head_read",
+    "failure_phase": null,
+    "failure_reason": null,
+    "scene_admitted": true,
+    "cleanup_failed": false
+  },
+  "warning_view": {
+    "owned": true,
+    "visible": false,
+    "failed": false
+  },
+  "visual": {
+    "visible": false,
+    "text": ""
+  },
+  "control_connected": false,
+  "control_generation": 3,
+  "control_sequence": null,
+  "control_request_count": 0,
+  "control_counts": {
+    "accepted": 1,
+    "rejected": 1,
+    "closed": 1
+  }
+}

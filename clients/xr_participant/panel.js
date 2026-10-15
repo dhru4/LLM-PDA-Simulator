@@ -39,8 +39,13 @@ export class Panel {
     const m=pose.transform.matrix;const yaw=Math.atan2(m[8],m[10]);const c=Math.cos(yaw),s=Math.sin(yaw);
     this.model=new Float32Array([c,0,-s,0,0,1,0,0,s,0,c,0,m[12]-s*1.2,m[13]-.32,m[14]-c*1.2,1]);
   }
-  setContent({title,buttons,footer=[],compact=false},focus=null){
+  setContent({title,buttons,footer=[],compact=false,statusOnly=false},focus=null){
     const ctx=this.context;this.focus=focus;ctx.clearRect(0,0,1024,768);
+    if(statusOnly){
+      this.buttons=[];this.focus=null;
+      ctx.fillStyle='rgba(12,24,38,.55)';ctx.fillRect(364,700,296,48);
+      ctx.fillStyle='#cbd2d7';ctx.font='24px sans-serif';ctx.fillText(title,382,732);
+    }else{
     // Running controls occupy the lower strip; preserve the central HMI view.
     const top=compact?550:0;ctx.fillStyle='rgba(12,24,38,.92)';ctx.fillRect(0,top,1024,768-top);
     ctx.fillStyle='#ffffff';ctx.font='bold 36px sans-serif';ctx.fillText(title,36,top+48);
@@ -50,6 +55,7 @@ export class Panel {
     });
     for(const b of this.buttons){ctx.fillStyle=b.id===focus?'#3976a7':b.selected?'#296048':b.disabled?'#354452':'#1c536b';ctx.fillRect(b.x,b.y,b.w,b.h);ctx.fillStyle=b.disabled?'#afb8bf':'#ffffff';this.text(b.label,b.x+18,b.y+30,b.w-36,23,3);}
     ctx.fillStyle='#dce8ed';ctx.font='20px sans-serif';footer.slice(0,3).forEach((text,index)=>ctx.fillText(text,30,706+index*24));
+    }
     const gl=this.gl;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.texture);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,this.canvas);
   }
   text(text,x,y,width,size,rows){

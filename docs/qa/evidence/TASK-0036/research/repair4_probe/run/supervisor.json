@@ -1,0 +1,126 @@
+{
+  "kind": "diagnostic_not_qa",
+  "started_at": 1792085759.1170034,
+  "events": [
+    {
+      "state": "checking",
+      "at": 1792085759.1170034
+    },
+    {
+      "state": "checking",
+      "at": 1792085760.8238304
+    },
+    {
+      "state": "kit_started",
+      "at": 1792085778.4967377
+    },
+    {
+      "state": "native_ready",
+      "at": 1792085790.6918318
+    },
+    {
+      "state": "waiting",
+      "at": 1792085790.760216
+    },
+    {
+      "state": "waiting_connection",
+      "at": 1792085791.0200832
+    },
+    {
+      "state": "stopping",
+      "at": 1792085802.2120576
+    },
+    {
+      "state": "error",
+      "at": 1792085862.217883
+    }
+  ],
+  "source_hashes": {
+    "native_probe.py": "297eaac7fecc4d6b873efb9afac24d99731670dfe247afe4dbe64b7f4b0ada33",
+    "evidence_writer.py": "281f918f6906b9962e02a1e233c4f161077d5b0aa481d64c172536b53bad6fa5",
+    "observation.py": "72064fe2b477a9c92d7709aeef0d74117620d1e66b26205e866685d4ab4f7d80",
+    "test_probe_contract.py": "d5b7e54687dcfc0fd877eb7a9aaf90c322113a540b8edbffd01904434fc9e5e7",
+    "supervisor.py": "da83665f534755a4c83c3492acb7ec80b7bb10bf13ee96afe1a19b120c2ce086",
+    "plan.md": "74046ce0b00e675cc262791d1f5e4d91f93b159479acba0487061af730467ce0"
+  },
+  "protected_before": {
+    "tools/xr_demo_runtime.py": "667312717b76b2dc353c74ef7b6feeab40d62edea0ba2ba40cf383d79c8bedb0",
+    "tools/xr_demo_kit_bootstrap.py": "f643863558af072e90fd011c18c3a7af3acfddd1b8f64f0c1b90c756d042a98a",
+    "app_exts/llmpda.xr.participant/llmpda_xr_participant/extension.py": "2db20b131eb7d1817f9e3ec87f2d8da9c871bf5c898eb4c9392ea0af58de1b66",
+    "app_exts/llmpda.xr.participant/llmpda_xr_participant/warning_view.py": "cb279edc46807da82f7acf84469ccda1730d53115668f95ed8fd592940635782",
+    "app_exts/llmpda.xr.participant/llmpda_xr_participant/media.py": "aeddf38f94326291125e0f13d81b4684543212829999196dc36f9c98bee65ac6",
+    "scenes/highway_v4_physics.usda": "22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266",
+    "conditions/fixed_visual_audio.json": "963a8da7eeca03552bc43e226a00e6a50dec8bc58143f269531266168174c428"
+  },
+  "kit_pid": 32168,
+  "normal_stop_at": 1792085802.2120576,
+  "worker_stopped": true,
+  "child_exit_code": null,
+  "lease_absent": false,
+  "run_absent": false,
+  "protected_unchanged": true,
+  "profile_unchanged": true,
+  "finished_at": 1792085862.2194529,
+  "listeners": [],
+  "native_events": [
+    {
+      "event": "ready",
+      "snapshot": {
+        "at": 1792085790.8429935,
+        "trial_state": "IDLE",
+        "sim_time": 0.0,
+        "timeline": false,
+        "logger_active": false,
+        "warning_visible": false,
+        "warning_failed": false,
+        "audio_success": false
+      }
+    },
+    {
+      "event": "explicit_run"
+    },
+    {
+      "event": "first_complete",
+      "snapshot": {
+        "at": 1792085802.161014,
+        "trial_state": "COMPLETE",
+        "sim_time": 11.022667000000007,
+        "timeline": true,
+        "logger_active": false,
+        "warning_visible": false,
+        "warning_failed": false,
+        "audio_success": true
+      }
+    },
+    {
+      "event": "settled_complete",
+      "snapshot": {
+        "at": 1792085802.1929364,
+        "trial_state": "COMPLETE",
+        "sim_time": 11.022667000000007,
+        "timeline": false,
+        "logger_active": false,
+        "warning_visible": false,
+        "warning_failed": false,
+        "audio_success": true
+      },
+      "updates": 1,
+      "warning_seen": true,
+      "audio_seen": true
+    },
+    {
+      "event": "ready_for_normal_stop",
+      "fixture_failed": false
+    },
+    {
+      "event": "participant_retained_at_original_stop_bound",
+      "rows": 5
+    },
+    {
+      "event": "diagnostic_finished",
+      "fixture_failed": false,
+      "shutdown_rows": 5
+    }
+  ],
+  "outcome": "DIAGNOSTIC_COMPLETE"
+}

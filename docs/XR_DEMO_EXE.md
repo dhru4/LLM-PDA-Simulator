@@ -327,3 +327,16 @@ with cause **UNKNOWN**, and the second pinch/START blocked or unexecuted. Packag
 does not fix, reinterpret, accept or erase that issue. All Task7 source, evidence,
 QA history and checkpoints remain protected. Task8 launcher QA does not imply a
 blanket Task7 PASS or physical Quest hardware validation.
+
+
+## Task 9 simulation-only immersive presentation
+
+The launcher, private deployment and enrollment workflow are unchanged. Use Connect
+then Enter XR on the participant page; select, prepare and START from the PC/researcher
+panel. XR displays the native simulation plus one small media status badge and no
+trial/menu controls. Enter XR does not start a trial. Connected refers to current
+CloudXR media readiness; WSS/control loss remains distinct. Genuine media loss uses
+existing cleanup and explicit Enter XR recovery. No new retry, auth lifetime, native
+profile or scientific behavior is introduced. Task 9 build identities and automated
+results are recorded under `docs/qa/evidence/TASK-0036/implementation/`; independent
+native/browser QA and subsequent researcher acceptance remain separate gates.

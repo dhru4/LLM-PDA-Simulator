@@ -1,0 +1,322 @@
+{
+  "sequence": 7,
+  "action": "reset",
+  "label": "PC_RESET_while_media_live",
+  "before": {
+    "at": 1792083426.9835577,
+    "state": "running",
+    "event_sequence": 2,
+    "trial": {
+      "state": "HAZARD",
+      "time_s": 40.82106499999998,
+      "scenario_name": "m8_condition_demo",
+      "automation_active": true,
+      "runtime_mode": "VALIDATION",
+      "ego_authority_source": "automation",
+      "ego_authority_epoch": 1,
+      "ego_speed_mps": 1.12,
+      "ego_lane": "center",
+      "front_gap_m": 141.68,
+      "front_ttc_s": null,
+      "last_event": "event:lead_brake:traffic_speed_change",
+      "events_fired": [
+        "lead_brake"
+      ],
+      "participant_id": "QA36_FEATURE_77ce9f96800983eba2437dc6f0da8fa1",
+      "session_id": "cycle3_native_media",
+      "condition_id": "no_warning_control",
+      "condition_label": "No warning control",
+      "decision_provider": "fixed",
+      "trial_number": 1,
+      "logger": {
+        "active": true,
+        "sample_count": 815,
+        "csv_path": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA36_FEATURE_77ce9f96800983eba2437dc6f0da8fa1\\cycle3_native_media\\trial_001_no_warning_control_m8_condition_demo.csv",
+        "last_saved_csv": null,
+        "last_saved_events": null,
+        "tor_time_s": null,
+        "first_driver_input_time_s": null
+      },
+      "hmi": {
+        "last_warning": null,
+        "history_count": 0,
+        "tactile_backend_connected": false,
+        "audio_last_error": null
+      },
+      "condition": {
+        "active_condition": {
+          "schema": "llm_pda_condition_v1",
+          "software_version": "0.8.0",
+          "condition_id": "no_warning_control",
+          "label": "No warning control",
+          "description": "TOR still changes the vehicle state, but no HMI warning is presented.",
+          "factors": {
+            "warning": "none"
+          },
+          "extensions": {},
+          "decision": {
+            "provider_id": "fixed",
+            "personalize_delivery": false,
+            "personalize_message": false
+          },
+          "warning": {
+            "enabled": false,
+            "message": {
+              "enabled": true,
+              "text": "TAKE OVER NOW"
+            },
+            "modalities": {
+              "visual_text": {
+                "enabled": false,
+                "duration_s": 4.0
+              },
+              "auditory_tone": {
+                "enabled": false,
+                "frequency_hz": 1000.0,
+                "duration_ms": 500,
+                "intensity": 1.0
+              },
+              "tactile": {
+                "enabled": false,
+                "intensity": 1.0,
+                "duration_ms": 500,
+                "pattern": "single"
+              }
+            }
+          }
+        },
+        "available_provider_ids": [
+          "fixed"
+        ],
+        "last_warning_plan": null
+      }
+    },
+    "preparation": {
+      "status": "PREPARED",
+      "generation": 1,
+      "reason": null,
+      "preparation_status": "PREPARED",
+      "correlation_id": null,
+      "prepared_utc": "2026-10-15T16:56:25.921+00:00",
+      "plan_digest": "936eb2993d372d89ee6a21aec0dd32e1f1889e82fdd60414e82edfbf2d274a9f",
+      "inputs_digest": "1c33b550788392fe1254fddc4562f40dbb38b6d085bad91100250b1bc54320b3",
+      "condition_digest": "775e024104666f35b16f2cec6e2a896408769d0c2a35b9c7daec894bbe47aeef",
+      "scenario_digest": "1baa717ed091612f7a3ff3a743924851695f82eba8d9233ea438296a4a1ce460",
+      "preparation_context_digest": "3ba180ff361da97e008280bf987c4b7b810d55ec726b53a74f9e5401109ef039",
+      "profile_digest": null,
+      "library_digest": null,
+      "provider_policy_digest": null,
+      "requested_scopes": {
+        "delivery": false,
+        "message": false
+      },
+      "message_stimulus_id": null,
+      "delivery_stimulus_id": null
+    },
+    "timeline": true,
+    "positions": {
+      "/World/WizardVehicle1/Vehicle": [
+        1.3803539276123047,
+        96.75,
+        6977.8642578125
+      ],
+      "/World/DrivingDemo/CenterFrontVehicle": [
+        0.0,
+        0.0,
+        21566.319499999998
+      ]
+    },
+    "xr_enabled": true,
+    "xr_display": true,
+    "head_validity": 15,
+    "media": {
+      "profile_owned": true,
+      "anchor_owned": true,
+      "stopping": false,
+      "failed": false,
+      "setting_count": 17,
+      "calibrations": 1
+    },
+    "media_diagnostics": {
+      "phase": "pose_validation",
+      "failure_phase": null,
+      "failure_reason": null,
+      "scene_admitted": true,
+      "cleanup_failed": false
+    },
+    "warning_view": {
+      "owned": true,
+      "visible": false,
+      "failed": false
+    },
+    "visual": {
+      "visible": false,
+      "text": ""
+    },
+    "control_connected": false,
+    "control_generation": 4,
+    "control_counts": {
+      "accepted": 2,
+      "rejected": 0,
+      "closed": 2
+    }
+  },
+  "after": {
+    "at": 1792083429.0251496,
+    "state": "armed",
+    "event_sequence": 3,
+    "trial": {
+      "state": "READY",
+      "time_s": 0.0,
+      "scenario_name": "m8_condition_demo",
+      "automation_active": false,
+      "runtime_mode": "VALIDATION",
+      "ego_authority_source": null,
+      "ego_authority_epoch": 2,
+      "ego_speed_mps": null,
+      "ego_lane": null,
+      "front_gap_m": null,
+      "front_ttc_s": null,
+      "last_event": "trial_reset",
+      "events_fired": [],
+      "participant_id": "QA36_FEATURE_77ce9f96800983eba2437dc6f0da8fa1",
+      "session_id": "cycle3_native_media",
+      "condition_id": "no_warning_control",
+      "condition_label": "No warning control",
+      "decision_provider": "fixed",
+      "trial_number": 1,
+      "logger": {
+        "active": false,
+        "sample_count": 816,
+        "csv_path": null,
+        "last_saved_csv": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA36_FEATURE_77ce9f96800983eba2437dc6f0da8fa1\\cycle3_native_media\\trial_001_no_warning_control_m8_condition_demo.csv",
+        "last_saved_events": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA36_FEATURE_77ce9f96800983eba2437dc6f0da8fa1\\cycle3_native_media\\trial_001_no_warning_control_m8_condition_demo_events.json",
+        "tor_time_s": null,
+        "first_driver_input_time_s": null
+      },
+      "hmi": {
+        "last_warning": null,
+        "history_count": 0,
+        "tactile_backend_connected": false,
+        "audio_last_error": null
+      },
+      "condition": {
+        "active_condition": {
+          "schema": "llm_pda_condition_v1",
+          "software_version": "0.8.0",
+          "condition_id": "no_warning_control",
+          "label": "No warning control",
+          "description": "TOR still changes the vehicle state, but no HMI warning is presented.",
+          "factors": {
+            "warning": "none"
+          },
+          "extensions": {},
+          "decision": {
+            "provider_id": "fixed",
+            "personalize_delivery": false,
+            "personalize_message": false
+          },
+          "warning": {
+            "enabled": false,
+            "message": {
+              "enabled": true,
+              "text": "TAKE OVER NOW"
+            },
+            "modalities": {
+              "visual_text": {
+                "enabled": false,
+                "duration_s": 4.0
+              },
+              "auditory_tone": {
+                "enabled": false,
+                "frequency_hz": 1000.0,
+                "duration_ms": 500,
+                "intensity": 1.0
+              },
+              "tactile": {
+                "enabled": false,
+                "intensity": 1.0,
+                "duration_ms": 500,
+                "pattern": "single"
+              }
+            }
+          }
+        },
+        "available_provider_ids": [
+          "fixed"
+        ],
+        "last_warning_plan": null
+      }
+    },
+    "preparation": {
+      "status": "PREPARED",
+      "generation": 1,
+      "reason": null,
+      "preparation_status": "PREPARED",
+      "correlation_id": null,
+      "prepared_utc": "2026-10-15T16:56:25.921+00:00",
+      "plan_digest": "936eb2993d372d89ee6a21aec0dd32e1f1889e82fdd60414e82edfbf2d274a9f",
+      "inputs_digest": "1c33b550788392fe1254fddc4562f40dbb38b6d085bad91100250b1bc54320b3",
+      "condition_digest": "775e024104666f35b16f2cec6e2a896408769d0c2a35b9c7daec894bbe47aeef",
+      "scenario_digest": "1baa717ed091612f7a3ff3a743924851695f82eba8d9233ea438296a4a1ce460",
+      "preparation_context_digest": "3ba180ff361da97e008280bf987c4b7b810d55ec726b53a74f9e5401109ef039",
+      "profile_digest": null,
+      "library_digest": null,
+      "provider_policy_digest": null,
+      "requested_scopes": {
+        "delivery": false,
+        "message": false
+      },
+      "message_stimulus_id": null,
+      "delivery_stimulus_id": null
+    },
+    "timeline": false,
+    "positions": {
+      "/World/WizardVehicle1/Vehicle": [
+        0.0,
+        60.0,
+        0.0
+      ],
+      "/World/DrivingDemo/CenterFrontVehicle": [
+        0.0,
+        0.0,
+        4420.0
+      ]
+    },
+    "xr_enabled": true,
+    "xr_display": true,
+    "head_validity": 15,
+    "media": {
+      "profile_owned": true,
+      "anchor_owned": true,
+      "stopping": false,
+      "failed": false,
+      "setting_count": 17,
+      "calibrations": 1
+    },
+    "media_diagnostics": {
+      "phase": "pose_validation",
+      "failure_phase": null,
+      "failure_reason": null,
+      "scene_admitted": true,
+      "cleanup_failed": false
+    },
+    "warning_view": {
+      "owned": true,
+      "visible": false,
+      "failed": false
+    },
+    "visual": {
+      "visible": false,
+      "text": ""
+    },
+    "control_connected": false,
+    "control_generation": 5,
+    "control_counts": {
+      "accepted": 2,
+      "rejected": 0,
+      "closed": 2
+    }
+  },
+  "passed": true
+}

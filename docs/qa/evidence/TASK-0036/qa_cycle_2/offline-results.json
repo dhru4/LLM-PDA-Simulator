@@ -1,0 +1,56 @@
+[
+  {
+    "command": [
+      "python",
+      "tools/validate_project.py"
+    ],
+    "exit_code": 0,
+    "seconds": 0.16118860244750977,
+    "log": "offline-1.log"
+  },
+  {
+    "command": [
+      "python",
+      "tools/validate_usd_paths.py",
+      "scenes/highway_v4_physics.usda"
+    ],
+    "exit_code": 0,
+    "seconds": 0.07181763648986816,
+    "log": "offline-2.log"
+  },
+  {
+    "command": [
+      "python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-v"
+    ],
+    "exit_code": 0,
+    "seconds": 77.25222253799438,
+    "log": "offline-3.log"
+  },
+  {
+    "command": [
+      "python",
+      "tools/build_extension.py"
+    ],
+    "exit_code": 0,
+    "seconds": 0.513526201248169,
+    "log": "offline-4.log"
+  },
+  {
+    "command": [
+      "node",
+      "--test",
+      "clients/xr_gateway/tests/gateway.test.mjs",
+      "clients/xr_gateway/tests/lifecycle.test.mjs",
+      "clients/xr_gateway/tests/participant.test.mjs"
+    ],
+    "exit_code": 0,
+    "seconds": 0.11463332176208496,
+    "log": "offline-5.log"
+  }
+]

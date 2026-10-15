@@ -26,6 +26,15 @@ export class XRView {
     this.session=null;this.media=null;this.panel=null;this.frameId=null;this.generation=0;this.listeners=[];this.starting=false;this.streaming=false;
     this.lastFailure=null;this.attempt=null;
   }
+  connectionState(){
+    const attempt=this.attempt;
+    if(!attempt||attempt.generation!==this.generation||attempt.lossReported||attempt.cleaned||(!this.session&&!this.starting))return 'Disconnected';
+    if(!this.media)return this.starting?'Reconnecting':'Disconnected';
+    const state=sdkState(this.media);
+    if(state==='Connected')return this.session&&this.streaming&&attempt.streamReported?'Connected':'Disconnected';
+    if(state==='Connecting'||(state==='Initialized'&&!attempt.streamReported))return 'Reconnecting';
+    return 'Disconnected';
+  }
   recordFailure(stage,error,attempt,cleanupError=null){
     if(!attempt||this.attempt!==attempt||!FAILURE_STAGES.has(stage))return;
     const kind=stage==='frame'?'frameReported':'entryReported';
@@ -60,7 +69,7 @@ export class XRView {
       if(generation!==this.generation){try{await session.end();}catch{}throw new Error('unavailable');}
       this.session=session;this.canvas.hidden=false;
       const listen=(object,type,fn)=>{object.addEventListener(type,fn);this.listeners.push(()=>object.removeEventListener(type,fn));};
-      listen(session,'end',()=>{this.cleanup();});
+      listen(session,'end',()=>{if(generation===this.generation&&this.session===session&&this.attempt===attempt)this.cleanup();});
       listen(this.canvas,'webglcontextlost',event=>{event.preventDefault();
         if(generation===this.generation&&this.session===session)this.lost('webgl_context_lost');});
       stage='webgl_context';this.gl=this.canvas.getContext('webgl2',{xrCompatible:true,alpha:false,antialias:false});
@@ -123,7 +132,7 @@ export class XRView {
     if(!this.session&&!this.starting)return;
     const attempt=this.attempt;
     if(!attempt||attempt.generation!==this.generation||attempt.lossReported)return;
-    attempt.lossReported=true;
+    attempt.lossReported=true;this.streaming=false;
     const present=error!==undefined&&error!==null;
     // Retain no callback payload or DOM event; latch before any optional callback.
     attempt.loss=Object.freeze({event:'view_loss',trigger,error_present:present,error_name:present?errorName(error):null,
@@ -142,6 +151,9 @@ export class XRView {
       failure=>{settled('failed',failure);if(frameError)this.recordFailure('frame',frameError,attempt,failure);});
   }
   cleanup(){
+    if(this.attempt?.cleaned||(!this.attempt&&!this.session&&!this.starting))return;
+    if(this.attempt)this.attempt.cleaned=true;
+    this.starting=false;
     ++this.generation;const session=this.session;this.session=null;this.canvas.hidden=true;
     const frameId=this.frameId,media=this.media,panel=this.panel,removers=this.listeners.splice(0);
     this.frameId=this.media=this.panel=this.space=this.layer=this.gl=null;this.streaming=false;

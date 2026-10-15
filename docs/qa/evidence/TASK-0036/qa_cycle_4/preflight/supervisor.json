@@ -1,0 +1,109 @@
+{
+  "started_at": 1792084441.655109,
+  "scope": "native-only reversible public media recovery and immutable earlyTOR fixture",
+  "events": [
+    {
+      "state": "checking",
+      "facts": {},
+      "at": 1792084441.655109
+    },
+    {
+      "state": "checking",
+      "facts": {
+        "message": "Selected Windows hotspot: 192.168.137.1/24. Validating private setup.",
+        "network_mode": "windows_mobile_hotspot",
+        "selected_ip": "192.168.137.1",
+        "selected_prefix": 24
+      },
+      "at": 1792084445.1936486
+    },
+    {
+      "state": "kit_started",
+      "facts": {
+        "pid": 32200
+      },
+      "at": 1792084463.6188133
+    },
+    {
+      "state": "native_ready",
+      "facts": {},
+      "at": 1792084486.8462107
+    },
+    {
+      "state": "waiting",
+      "facts": {
+        "url": "https://192.168.137.1:19444/participant/enroll",
+        "desktop_only": false,
+        "expires_at": 1792085361.8003948,
+        "network_mode": "windows_mobile_hotspot"
+      },
+      "at": 1792084486.9237566
+    },
+    {
+      "state": "waiting_connection",
+      "facts": {},
+      "at": 1792084487.1831248
+    },
+    {
+      "state": "stopping",
+      "facts": {
+        "reason": "status_invalid",
+        "status_stage": "time",
+        "status_rejection": "stale",
+        "status_age_category": "stale",
+        "status_open_code": 0,
+        "status_attempts": 1,
+        "status_exhausted": false,
+        "status_acquisition_ms": 0.116,
+        "status_age_seconds": 5.058176
+      },
+      "at": 1792084504.7031434
+    },
+    {
+      "state": "error",
+      "facts": {
+        "code": "cleanup",
+        "message": "Owned application did not shut down cleanly. Close that application normally; private run retained."
+      },
+      "at": 1792084564.7181041
+    }
+  ],
+  "checks": [
+    {
+      "action": "media_loss",
+      "passed": true,
+      "receipt": "action-001-result.json"
+    },
+    {
+      "action": "media_restore",
+      "passed": true,
+      "receipt": "action-002-result.json"
+    },
+    {
+      "action": "select_early_tor",
+      "passed": true,
+      "receipt": "action-003-result.json"
+    },
+    {
+      "action": "prepare",
+      "passed": true,
+      "receipt": "action-004-result.json"
+    },
+    {
+      "action": "start",
+      "passed": true,
+      "receipt": "action-005-result.json"
+    }
+  ],
+  "kit_pid": 32200,
+  "run_id": "227f7fba4fb47dd54d093f28818d7487",
+  "failure": "{\n  \"traceback\": \"Traceback (most recent call last):\\n  File \\\"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0036/qa_cycle_4/native_feature.py\\\", line 110, in main\\n    assert not samples[-1]['timeline'] and not samples[-1]['trial']['logger']['active'],'completion_stops_and_finalizes'\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\nAssertionError: completion_stops_and_finalizes\\n\",\n  \"at\": 1792084509.6169612\n}\n",
+  "native_passed": false,
+  "worker_stopped": true,
+  "child_exit_code": null,
+  "lease_absent": false,
+  "run_absent": false,
+  "listeners": [],
+  "passed": false,
+  "finished_at": 1792084564.7204387
+}

@@ -1,0 +1,534 @@
+{
+  "verdict": "FAIL",
+  "classification_recommendation": "TEST_ERROR: media-loss fixture lacked native restore before positive reentry",
+  "failure": "explicit_media_reentry_after_native_profile_disable",
+  "cycle": 3,
+  "retry": 2,
+  "at": 1792083784.3161259,
+  "source_changed": false,
+  "candidate_identities": [
+    {
+      "path": "clients/xr_participant/app.js",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/media.js",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/panel.js",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/copy.js",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/client.js",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/interaction.js",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/index.html",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/enroll.html",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/enroll.js",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/dependencies.json",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/README.md",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/tests/app.test.mjs",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/tests/security.test.mjs",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/tests/simulation_only.test.mjs",
+      "match": true
+    },
+    {
+      "path": "tests/test_xr_simulation_only.py",
+      "match": true
+    },
+    {
+      "path": "tests/test_xr_interface_composition.py",
+      "match": true
+    },
+    {
+      "path": "docs/XR_PARTICIPANT_INTERFACE.md",
+      "match": true
+    },
+    {
+      "path": "docs/XR_DEMO_EXE.md",
+      "match": true
+    },
+    {
+      "path": "dist/llm_pda.simulator-0.8.0.zip",
+      "match": true
+    },
+    {
+      "path": "dist/xr-demo/LLM-PDA-XR-Demo.exe",
+      "match": true
+    },
+    {
+      "path": "dist/xr-demo/build-receipt.json",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/index.html",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/enroll.html",
+      "match": true
+    },
+    {
+      "path": "clients/xr_gateway/protocol.js",
+      "match": true
+    },
+    {
+      "path": "clients/xr_gateway/wss_transport.js",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/app.js",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/client.js",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/copy.js",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/enroll.js",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/interaction.js",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/media.js",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/panel.js",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/style.css",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/vendor/cloudxr.js",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/vendor/iwer.min.js",
+      "match": true
+    }
+  ],
+  "actions": [
+    {
+      "sequence": 1,
+      "action": "snapshot",
+      "label": "before_normal_enrollment_empty_no_autostart",
+      "before_state": "empty",
+      "after_state": "empty",
+      "event_sequence": 0,
+      "simulation_time": 0.0,
+      "ego_position": [
+        0.0,
+        60.0,
+        0.0
+      ],
+      "control_connected": false,
+      "xr_display": false,
+      "passed_execution": true
+    },
+    {
+      "sequence": 2,
+      "action": "snapshot",
+      "label": "XR_stream_connected_no_trial_mutation",
+      "before_state": "empty",
+      "after_state": "empty",
+      "event_sequence": 0,
+      "simulation_time": 0.0,
+      "ego_position": [
+        0.0,
+        60.0,
+        0.0
+      ],
+      "control_connected": true,
+      "xr_display": true,
+      "passed_execution": true
+    },
+    {
+      "sequence": 3,
+      "action": "select_no_warning",
+      "label": "PC_select_while_XR_streaming",
+      "before_state": "empty",
+      "after_state": "armed",
+      "event_sequence": 1,
+      "simulation_time": 0.0,
+      "ego_position": [
+        0.0,
+        60.0,
+        0.0
+      ],
+      "control_connected": false,
+      "xr_display": true,
+      "passed_execution": true
+    },
+    {
+      "sequence": 4,
+      "action": "prepare",
+      "label": "PC_prepare_while_XR_streaming",
+      "before_state": "armed",
+      "after_state": "armed",
+      "event_sequence": 1,
+      "simulation_time": 0.0,
+      "ego_position": [
+        0.0,
+        60.0,
+        0.0
+      ],
+      "control_connected": false,
+      "xr_display": true,
+      "passed_execution": true
+    },
+    {
+      "sequence": 5,
+      "action": "start",
+      "label": "PC_START_while_XR_streaming",
+      "before_state": "armed",
+      "after_state": "running",
+      "event_sequence": 2,
+      "simulation_time": 0.18470099999999998,
+      "ego_position": [
+        -0.00026140324189327657,
+        62.3161735534668,
+        0.09602668881416321
+      ],
+      "control_connected": false,
+      "xr_display": true,
+      "passed_execution": true
+    },
+    {
+      "sequence": 6,
+      "action": "snapshot",
+      "label": "ego_motion_media_live_control_socket_lost",
+      "before_state": "running",
+      "after_state": "running",
+      "event_sequence": 2,
+      "simulation_time": 40.736806999999985,
+      "ego_position": [
+        1.3785115480422974,
+        96.75,
+        6968.4306640625
+      ],
+      "control_connected": false,
+      "xr_display": true,
+      "passed_execution": true
+    },
+    {
+      "sequence": 7,
+      "action": "reset",
+      "label": "PC_RESET_while_media_live",
+      "before_state": "running",
+      "after_state": "armed",
+      "event_sequence": 3,
+      "simulation_time": 0.0,
+      "ego_position": [
+        0.0,
+        60.0,
+        0.0
+      ],
+      "control_connected": false,
+      "xr_display": true,
+      "passed_execution": true
+    },
+    {
+      "sequence": 8,
+      "action": "select_visual_audio",
+      "label": "PC_select_visual_audio_control_lost",
+      "before_state": "armed",
+      "after_state": "armed",
+      "event_sequence": 4,
+      "simulation_time": 0.0,
+      "ego_position": [
+        0.0,
+        60.0,
+        0.0
+      ],
+      "control_connected": false,
+      "xr_display": true,
+      "passed_execution": true
+    },
+    {
+      "sequence": 9,
+      "action": "prepare",
+      "label": "PC_prepare_control_lost",
+      "before_state": "armed",
+      "after_state": "armed",
+      "event_sequence": 4,
+      "simulation_time": 0.0,
+      "ego_position": [
+        0.0,
+        60.0,
+        0.0
+      ],
+      "control_connected": false,
+      "xr_display": true,
+      "passed_execution": true
+    },
+    {
+      "sequence": 10,
+      "action": "start",
+      "label": "PC_START_control_lost_media_live",
+      "before_state": "armed",
+      "after_state": "running",
+      "event_sequence": 5,
+      "simulation_time": 0.14718499999999998,
+      "ego_position": [
+        -0.00026140324189327657,
+        62.3161735534668,
+        0.09602668881416321
+      ],
+      "control_connected": false,
+      "xr_display": true,
+      "passed_execution": true
+    },
+    {
+      "sequence": 11,
+      "action": "snapshot",
+      "label": "motion_control_lost_badge_connected",
+      "before_state": "running",
+      "after_state": "running",
+      "event_sequence": 5,
+      "simulation_time": 46.487110000000094,
+      "ego_position": [
+        1.5932822227478027,
+        96.74999237060547,
+        8072.1611328125
+      ],
+      "control_connected": false,
+      "xr_display": true,
+      "passed_execution": true
+    },
+    {
+      "sequence": 12,
+      "action": "abort",
+      "label": "explicit_PC_ABORT_after_control_loss_motion",
+      "before_state": "running",
+      "after_state": "aborted",
+      "event_sequence": 6,
+      "simulation_time": 46.5871880000001,
+      "ego_position": [
+        0.0,
+        60.0,
+        0.0
+      ],
+      "control_connected": false,
+      "xr_display": true,
+      "passed_execution": true
+    },
+    {
+      "sequence": 13,
+      "action": "control_loss",
+      "label": "explicit_scoped_WSS_loss_only",
+      "before_state": "aborted",
+      "after_state": "aborted",
+      "event_sequence": 6,
+      "simulation_time": 46.5871880000001,
+      "ego_position": [
+        0.0,
+        60.0,
+        0.0
+      ],
+      "control_connected": false,
+      "xr_display": true,
+      "passed_execution": true
+    },
+    {
+      "sequence": 14,
+      "action": "select_no_warning",
+      "label": "PC_select_after_scoped_WSS_loss",
+      "before_state": "aborted",
+      "after_state": "armed",
+      "event_sequence": 7,
+      "simulation_time": 0.0,
+      "ego_position": [
+        0.0,
+        60.0,
+        0.0
+      ],
+      "control_connected": false,
+      "xr_display": true,
+      "passed_execution": true
+    },
+    {
+      "sequence": 15,
+      "action": "prepare",
+      "label": "PC_prepare_after_scoped_WSS_loss",
+      "before_state": "armed",
+      "after_state": "armed",
+      "event_sequence": 7,
+      "simulation_time": 0.0,
+      "ego_position": [
+        0.0,
+        60.0,
+        0.0
+      ],
+      "control_connected": false,
+      "xr_display": true,
+      "passed_execution": true
+    },
+    {
+      "sequence": 16,
+      "action": "start",
+      "label": "PC_START_after_scoped_WSS_loss",
+      "before_state": "armed",
+      "after_state": "running",
+      "event_sequence": 8,
+      "simulation_time": 0.15454099999999998,
+      "ego_position": [
+        -0.00026140324189327657,
+        62.3161735534668,
+        0.09602668881416321
+      ],
+      "control_connected": false,
+      "xr_display": true,
+      "passed_execution": true
+    },
+    {
+      "sequence": 17,
+      "action": "snapshot",
+      "label": "motion_and_media_after_explicit_WSS_loss",
+      "before_state": "running",
+      "after_state": "running",
+      "event_sequence": 8,
+      "simulation_time": 19.662695,
+      "ego_position": [
+        0.6112013459205627,
+        96.75,
+        3025.098388671875
+      ],
+      "control_connected": false,
+      "xr_display": true,
+      "passed_execution": true
+    },
+    {
+      "sequence": 18,
+      "action": "abort",
+      "label": "PC_abort_before_media_loss",
+      "before_state": "running",
+      "after_state": "aborted",
+      "event_sequence": 9,
+      "simulation_time": 19.758442,
+      "ego_position": [
+        0.0,
+        60.0,
+        0.0
+      ],
+      "control_connected": false,
+      "xr_display": true,
+      "passed_execution": true
+    },
+    {
+      "sequence": 19,
+      "action": "media_loss",
+      "label": "genuine_native_profile_media_loss",
+      "before_state": "aborted",
+      "after_state": "aborted",
+      "event_sequence": 9,
+      "simulation_time": 19.758442,
+      "ego_position": [
+        0.0,
+        60.0,
+        0.0
+      ],
+      "control_connected": false,
+      "xr_display": false,
+      "passed_execution": true
+    },
+    {
+      "sequence": 20,
+      "action": "snapshot",
+      "label": "explicit_reentry_native_state",
+      "before_state": "aborted",
+      "after_state": "aborted",
+      "event_sequence": 9,
+      "simulation_time": 19.758442,
+      "ego_position": [
+        0.0,
+        60.0,
+        0.0
+      ],
+      "control_connected": true,
+      "xr_display": false,
+      "passed_execution": true
+    },
+    {
+      "sequence": 21,
+      "action": "finish",
+      "label": "stop_at_first_required_reentry_failure",
+      "before_state": "aborted",
+      "after_state": "aborted",
+      "event_sequence": 9,
+      "simulation_time": 19.758442,
+      "ego_position": [
+        0.0,
+        60.0,
+        0.0
+      ],
+      "control_connected": true,
+      "xr_display": false,
+      "passed_execution": true
+    }
+  ],
+  "cleanup": {
+    "native_exit": 0,
+    "gui_normal_closed": true,
+    "kit_absent": true,
+    "lease_absent": true,
+    "run_absent": true,
+    "listeners": []
+  },
+  "archived_scientific_files": 6,
+  "scientific_original_hashes_preserved": true,
+  "prior_offline_and_smoke": "PASS_REUSED",
+  "native_observer_finished_without_internal_assertion_failure": {
+    "failed": false,
+    "finished": true,
+    "at": 1792083632.2916665,
+    "actions_executed": 21
+  },
+  "remaining": [
+    "successful repeated media reentry",
+    "planned control renewal",
+    "native warning visual/audio execution",
+    "natural trial completion",
+    "remaining affected runtime regression"
+  ]
+}

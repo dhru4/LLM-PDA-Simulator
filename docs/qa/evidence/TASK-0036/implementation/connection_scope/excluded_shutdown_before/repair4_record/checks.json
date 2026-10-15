@@ -1,0 +1,81 @@
+{
+  "scratch": "C:/Users/Dhru/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/LocalCache/Local/LLMPDA/XR-Task8/test-temp",
+  "checks": [
+    {
+      "name": "validate-project",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/validate_project.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.156,
+      "log": {
+        "path": "docs/qa/evidence/TASK-0036/implementation/repair4/validate-project.log",
+        "bytes": 68,
+        "sha256": "9df5f655db1f1ccf84bc2a136689fa18db7a959f1c85970f4b331bb0eb6a96e8"
+      }
+    },
+    {
+      "name": "validate-usd",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/validate_usd_paths.py",
+        "scenes/highway_v4_physics.usda"
+      ],
+      "exit_code": 0,
+      "seconds": 0.078,
+      "log": {
+        "path": "docs/qa/evidence/TASK-0036/implementation/repair4/validate-usd.log",
+        "bytes": 91,
+        "sha256": "e275e487ee5747fc89b4bb51ba9769fd7fd5172e5c0216a71c1bdfaecf2774b1"
+      }
+    },
+    {
+      "name": "unittest-full",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "exit_code": 0,
+      "seconds": 70.344,
+      "log": {
+        "path": "docs/qa/evidence/TASK-0036/implementation/repair4/unittest-full.log",
+        "bytes": 121988,
+        "sha256": "89bfeac8439b03f26da6809a3defe30741493f21530db9ac719d2254d7cb2fee"
+      }
+    },
+    {
+      "name": "build-extension",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/build_extension.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.61,
+      "log": {
+        "path": "docs/qa/evidence/TASK-0036/implementation/repair4/build-extension.log",
+        "bytes": 58,
+        "sha256": "3cf089eab871d8a3bc9547af9e30fa9c9d1fca7e74ccd5d5b20b3a12c7e1aea0"
+      }
+    },
+    {
+      "name": "build-exe",
+      "command": [
+        "D:\\ov\\LLM-PDA-Simulator\\build\\xr-demo-build-env\\Scripts\\python.exe",
+        "tools/build_xr_demo_exe.py"
+      ],
+      "exit_code": 0,
+      "seconds": 15.328,
+      "log": {
+        "path": "docs/qa/evidence/TASK-0036/implementation/repair4/build-exe.log",
+        "bytes": 6308,
+        "sha256": "f248ac729560e86aa647e5e6906a03918f2b9d0046deb308a06995ecc952e5a5"
+      }
+    }
+  ]
+}

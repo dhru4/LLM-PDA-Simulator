@@ -88,31 +88,36 @@ in a URL, storage or logs. Expiry is absolute and reloading never renews it.
 
 ## Participant behavior and provenance
 
-The flow is Connect → Enter XR → choose → Prepare → START. Media readiness gates
-local presentation of mutations; the server still decides every command using its
-existing status, revision, permissions and audit admission. Hand-tracking is required;
-there is no controller or insecure fallback. A seated local panel follows no world
-physics and is anchored once about 1.2 m ahead. Current head-look plus a current
-finite hand pose and stable focus for 250 ms are required. Pinch press arms; matching
-release activates once. Loss, cancellation, catalog/revision changes and space reset
-revoke activation; a held pinch must release before rearming. Eyes are unavailable.
-Real, simulated and lost input remain distinct locally and never enter commands or
-scientific logs. CloudXR's ordinary view tracking remains separate.
+Task 9 changes the participant flow to **Connect → Enter XR**. Selection, preparation
+and START use the PC/researcher panel. The immersive view contains only the streamed
+Omniverse simulation and one small lower-edge media badge; no menu or trial actions
+are rendered or accepted while entering/inside XR. Enter XR performs no selection,
+PREPARE, START, RESET or ABORT. The existing pre-XR webpage/enrollment/Connect flow,
+authentication and server command capability/admission rules remain unchanged.
 
-Only the 41 exact owner-approved strings plus **Prepare** are participant copy.
-Catalog text is operator-approved; raw exceptions, paths, identity, provider details,
-audit filenames and diagnostics are never participant text. Developer controls and
-diagnostics are collapsed and separate. Running controls occupy the lower strip so
-they do not replace HMI study messages. START/RESET confirmations are cancelled if
-their selection/revision changes. A rejected response shows actual projected state;
-it does not imply successful execution. Audit failure or unknown outcome disables
-mutations across reconnects and requests operator review.
+The badge uses **Connected**, **Reconnecting**, **Disconnected**. Connected requires
+an owned active XR session, that attempt's stream-start callback, streaming true and
+the SDK's current Connected state. Connecting/initial setup is Reconnecting. Missing
+current stream evidence, terminal SDK states, media/context/frame loss and cleanup
+are Disconnected. Retired delegates, session-end events and frames cannot change a
+replacement view. Genuine media loss retains existing cleanup; recovery is explicit
+Enter XR, with no automatic retry or trial restart. These labels describe SDK media
+readiness, not scientific readiness or independently measured frame freshness.
 
-Confirmed running EXIT sends ABORT once, requires an accepted durable receipt,
-then performs only read-only reenrollment/status to confirm nonrunning before
-disposing XR/media/control and reporting stopped. Completed/nonrunning EXIT only
-disposes local resources. Unknown or rejected stop cannot claim termination.
-Browser/OS forced exit releases local resources and cannot guarantee ABORT.
+Control/WSS loss and renewal remain separate from media: live media stays Connected
+when control fails. Existing control feedback stays on the webpage; valid connected
+control status clears only the obsolete connection-loss message. It neither restarts
+stopped polling nor clears unknown/audit-failed outcomes. Diagnostics remain bounded
+and developer-only. The existing approved copy is retained, with the two specifically
+approved new words Reconnecting and Disconnected; Connected was already approved.
+
+Headset input changes the view only. Hand-tracking remains required at session entry;
+no controller or insecure fallback is introduced. Real, simulated and lost input
+remain locally distinct and never enter commands or scientific logs. Eyes remain
+unavailable. The legacy interaction helpers and server protocol are retained for
+regression compatibility, but immersive status composition creates zero hit targets.
+Browser/OS forced exit releases local resources and cannot guarantee ABORT; the
+researcher controls the trial through the authoritative PC interface.
 
 V4 PREPARE calls the existing `prepare_warning(exact_selected_context)` once per
 successful selection. START still requires the original current completed artifact
