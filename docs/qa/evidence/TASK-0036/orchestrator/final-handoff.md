@@ -1,3 +1,5 @@
+> Accepted by the researcher on 2026-10-15. Commit a175e3c and its QA evidence were pushed to the expressly authorized origin/branch. The completed manifest records the decision; the original pre-acceptance handoff below is retained as history.
+
 # Task9 connection-only candidate: awaiting manual acceptance
 
 Independent [QA6](../qa_cycle_6/report.md) issued CONNECTION-FOCUSED PASS under the

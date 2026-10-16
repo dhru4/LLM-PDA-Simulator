@@ -1,6 +1,6 @@
 # TASK-0036 - XR Task 9 simulation-only participant view
 
-**Status:** READY_FOR_USER
+**Status:** USER_ACCEPTED
 **Created:** 2026-10-14
 **Owner:** Orchestrator
 **Baseline version:** v0.8.0 scientific baseline; researcher-accepted XR Task 8 at cdad92a
@@ -1007,4 +1007,6 @@ accept or reject Task9 explicitly. No merge or validated release tag before that
 
 ## 13. Researcher decision
 
-PENDING for Task 9. Task 8 accepted in the originating request on 2026-10-14.
+USER_ACCEPTED on 2026-10-15. Researcher explicitly stated: "Yes, push commit a175e3c including the QA evidence to dhru4/LLM-PDA-Simulator on codex/xr-task-09-simulation-only-xr. i also manually accept this task".
+
+Acceptance applies to the approved connection-only Task9 scope and candidate a175e3c5e2917c5431fb39b5d32746c6e54b6801. The exact commit was pushed to the authorized origin/branch before this acceptance record. Earlier pending statements are preserved as chronological handoff history. This decision does not add physical Quest test evidence or broaden QA6 coverage; recorded limitations and the excluded Omniverse shutdown issue remain documented. No additional repair or QA cycle was started. Task8 acceptance remains unchanged. No merge or release tag was requested.
