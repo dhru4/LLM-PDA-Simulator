@@ -1,6 +1,6 @@
 # TASK-0037 - XR Task 10 projection and reconnect reliability
 
-**Status:** READY_FOR_USER
+**Status:** USER_ACCEPTED
 **Created:** 2026-10-15
 **Owner:** Orchestrator
 **Baseline version:** v0.8.0 scientific baseline; accepted Task9 at 71136991f7b30c70162c1819bf1faf988a3ecc78
@@ -708,3 +708,33 @@ was used. No physical headset performance/latency/eye-gaze claim is made.
 Notes:
 
 ...
+
+## Researcher acceptance and integration continuation - 2026-10-16
+
+Researcher explicitly stated: "i manually accept xr  task 10. Continue in this same chat and current integration task. Merge the accepted XR branches into `xr-integration`, validate and QA the combined result, then merge it into `main`. Exclude XR Task which are not completed/accepted, preserve history, and stop on any failure or answers needs from me".
+
+Task10 is USER_ACCEPTED at source commit
+658df025d99ef2b571d5312e7c1d0c98f6f601bc. This acceptance supersedes earlier
+pending-acceptance statements only. Prior failures, scoped QA PASS and hardware
+coverage limitations remain unchanged; no additional headset testing is inferred.
+This manifest moves to completed for the accepted Task10 delivery. The requested
+integration continues under this same record and chat, with its separate status
+BLOCKED pending researcher direction; Task10 acceptance itself is not blocked.
+
+Read-only local integration preflight found that xr-integration is at a5d4767
+(accepted Task6), main at ed505ed, accepted Task8 at cdad92a, Task9 at 7113699,
+and Task10 at 658df02. git merge-base --is-ancestor confirms unaccepted Task7
+checkpoint d7d791f is an ancestor of Task10; Task2 checkpoint 1410ce8 is not.
+Task8's manifest explicitly says it was built from preserved unaccepted Task7
+working state. Task7's active manifest retains HUMAN_REVIEW_REQUIRED and its
+unresolved post-ABORT/reconnect Confirm/look-focus failure, with no full PASS or
+researcher acceptance. Accepting Tasks8-10 does not silently accept Task7.
+
+A normal history-preserving merge of Tasks8-10 therefore includes the unaccepted
+Task7 checkpoint and its production changes. Excluding those changes requires a
+separately defined extraction/reconstruction and dependency review, while including
+them requires an explicit researcher scope decision. No merge, history rewrite,
+revert, cherry-pick, production change, combined QA or release tag was attempted.
+Stop here as requested. main and xr-integration remain unchanged; existing local
+unrelated changes and all historical evidence remain preserved. Researcher must
+choose how to treat inherited Task7 code before integration implementation.
