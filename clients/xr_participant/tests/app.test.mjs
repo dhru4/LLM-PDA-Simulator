@@ -254,7 +254,7 @@ test('normal_meta_entry_failure_keeps_approved_feedback_and_development_only_con
   for(const [index,enabled,throwing,name] of [[0,false,false,'NotSupportedError'],[1,true,false,'SecurityError'],[2,true,true,'NotAllowedError']]){
    const events=new Map(),nodes=new Map(),output=[],timers=new Set(),requests=[];
    const node=()=>({textContent:'',disabled:false,hidden:true,children:[],addEventListener(type,fn){this[type]=fn;},replaceChildren(...children){this.children=children;},append(child){this.children.push(child);},setAttribute(){}});
-   for(const selector of ['#participant','#controls','#status','canvas','#connect','#enter','#sources','#catalog'])nodes.set(selector,node());
+   for(const selector of ['#participant','#controls','#status','canvas','#connect','#enter','#exit-xr','#reconnect','#sources','#catalog'])nodes.set(selector,node());
    const set=(key,value)=>Object.defineProperty(globalThis,key,{configurable:true,writable:true,value});
    set('document',{querySelector:selector=>nodes.get(selector),createElement:type=>{assert.notEqual(type,'script','normal Meta route must not load IWER');return node();}});
    set('window',{addEventListener:(type,fn)=>events.set(type,fn)});

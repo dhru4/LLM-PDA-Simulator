@@ -1,0 +1,30 @@
+✖ exit_xr_preserves_current_control_loss_and_uncertainty_feedback (3.4248ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 74.9426
+
+✖ failing tests:
+
+test at clients\xr_participant\tests\projection_reliability.test.mjs:111:1
+✖ exit_xr_preserves_current_control_loss_and_uncertainty_feedback (3.4248ms)
+  AssertionError [ERR_ASSERTION]: false/before/Connection lost. Demo may still be running.
+  + actual - expected
+  
+  + ''
+  - 'Connection lost. Demo may still be running.'
+  
+      at TestContext.<anonymous> (file:///D:/ov/LLM-PDA-Simulator/clients/xr_participant/tests/projection_reliability.test.mjs:122:11)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: 'Connection lost. Demo may still be running.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

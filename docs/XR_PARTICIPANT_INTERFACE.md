@@ -155,7 +155,44 @@ view release; a disable request alone is insufficient proof.
 
 ## Validation limits
 
-Run all four repository checks and the six focused Python suites plus all old/new
+### Task 10 projection recovery
+
+The webpage adds **Exit XR** and **Reconnect**. Exit XR releases the browser's
+owned XR/media resources and returns to the page; it never sends a trial command.
+After session/media loss, Reconnect repeats the existing authenticated control
+connection, and Enter XR remains a separate explicit action. Control-only reconnect
+also remains available while media is active. One control poller survives media
+exit/loss; uncertainty and audit outcomes retain their existing client semantics.
+
+Entry is blocked while an earlier request or session end is retiring. A context
+loss during `makeXRCompatible` is allowed to restore through that API; a failed or
+still-lost context cannot allocate the SDK session. Live context loss, natural XR
+end, frame errors, SDK stop and terminal SDK state observed on a frame retire the
+view. Visibility changes alone do not end it. Connected remains SDK readiness,
+not a decoded-frame freshness measurement; no frame-age watchdog is introduced.
+
+The exact session end event can establish the ordinary already-ended
+`InvalidStateError` race. Other end errors or local resource-disposal failures
+retain a failed retirement barrier and do not permit a replacement in that page
+lifetime. An unresolved entry/end promise continues to block reentry. Pagehide
+invalidates pending setup and disposes its owner; BFCache restore requires an
+explicit authenticated Connect and never resumes XR or a trial automatically.
+
+Task 10 focused offline checks are `tests/test_xr_projection_reliability.py`, the
+close-recovery, launcher, packaging and web-host suites, project validation and
+pinned dependency verification. Unrelated simulator/physics checks are preserved
+without rerunning under the task-specific researcher instruction. These checks do
+not establish physical Quest behavior or independent runtime QA approval.
+
+Task10 independent browser/native QA passed on 2026-10-16 after one status-display
+repair. Exit XR preserves control-loss and uncertain-outcome feedback, including
+when media retirement fails. Real native media loss/reconnect passed twice, with
+an additional recovery after repair. Exit/reentry preserved a running PC trial;
+recovery sent no trial commands. Evidence and the exact reuse/coverage limits are
+in `docs/qa/evidence/TASK-0037/qa_cycle_1_resume/report.md`. Chrome/IWER substituted
+for unavailable Quest2 hardware; physical headset acceptance remains pending.
+
+For broader interface releases, run all four repository checks and the six focused Python suites plus all old/new
 JavaScript tests. Implementation checks do not grant runtime approval. Fresh QA must
 prove actual browser certificate trust, SDK fresh load under CSP, actual decoded
 native stereo media, real production UI hand/head events, exact audit/lifecycle

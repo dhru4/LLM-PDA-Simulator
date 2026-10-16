@@ -340,3 +340,31 @@ existing cleanup and explicit Enter XR recovery. No new retry, auth lifetime, na
 profile or scientific behavior is introduced. Task 9 build identities and automated
 results are recorded under `docs/qa/evidence/TASK-0036/implementation/`; independent
 native/browser QA and subsequent researcher acceptance remain separate gates.
+
+## Task 10 close recovery
+
+Normal child-first Omniverse exit uses the existing launcher cleanup. If an owned
+child outlives the shutdown wait or HTTPS shutdown fails before any file deletion,
+the launcher retains its owner, run and lease. Once that exact child has exited,
+explicit Stop or window-close can retry cleanup on the same controller in one
+background worker. The UI remains responsive and closes only after that worker
+finishes and the lease is absent. Repeated clicks cannot start concurrent cleanup.
+
+The retry verifies the exact retained lease under the acquisition mutex before
+deleting allowed ephemeral files. Live/unknown child state, foreign/changed lease,
+partial file deletion and ambiguous cleanup failures do not authorize recovery.
+Unknown files, previous runs and participant data remain preserved. There is no
+force-kill, child adoption, timeout change, automatic relaunch or native warning
+namespace repair. A retained error may require normal Omniverse closure followed
+by another explicit Stop. Initial failure evidence remains in diagnostic history.
+
+Task 10 rebuilds only the candidate launcher EXE. The installed accepted EXE and
+simulator ZIP remain unchanged. Independent Task10 QA passed on 2026-10-16:
+the exact candidate EXE passed the idle Omniverse-first close test, and the
+source-composed candidate passed native closure with projection active. The
+researcher closed Omniverse, found Stop disabled after automatic cleanup, then
+closed the launcher; process/listener/lease clearance was independently verified.
+No actual Stop-button overlap or native timeout is claimed; those cases have
+focused controller-test coverage. See
+`docs/qa/evidence/TASK-0037/qa_cycle_1_resume/report.md` for evidence and limitations.
+Researcher manual acceptance and physical Quest2 testing remain pending.

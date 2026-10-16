@@ -127,6 +127,16 @@ class DemoWindow:
         self.proof.set(""); self.reveal_button.config(state="disabled")
         if self.controller is not None:
             self.controller.stop(reason)
+            if (self.worker is None or not self.worker.is_alive()) and getattr(self.controller, 'cleanup_retry_available', False) is True:
+                controller, generation = self.controller, self.generation
+                self.terminal_pending = False
+                self.status.set(LABELS['stopping'])
+                self.start_button.config(state='disabled'); self.choose_button.config(state='disabled'); self.stop_button.config(state='disabled')
+                def reconcile():
+                    if controller is self.controller and generation == self.generation:
+                        controller.reconcile_cleanup()
+                self.worker = threading.Thread(target=reconcile, name='xr-demo-cleanup', daemon=True)
+                self.worker.start()
 
     def reveal(self):
         if self.controller is not None and self.expiry and time.time() < self.expiry:
@@ -165,6 +175,8 @@ class DemoWindow:
         if self.terminal_pending and (self.worker is None or not self.worker.is_alive()):
             if self.controller is None or self.controller.lease is None:
                 self.start_button.config(state='normal'); self.choose_button.config(state='normal')
+            elif getattr(self.controller, 'cleanup_retry_available', False) is True:
+                self.stop_button.config(state='normal')
         if self.closing and (self.worker is None or not self.worker.is_alive()):
             if self.controller is not None and self.controller.lease is not None:
                 self.closing = False  # retain the explicit cleanup error and ownership

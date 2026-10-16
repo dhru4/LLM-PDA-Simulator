@@ -1,0 +1,26 @@
+test_actual_bundle_contains_hotspot_helper_without_external_script_or_private_material (test_xr_demo_packaging.PackagingTests.test_actual_bundle_contains_hotspot_helper_without_external_script_or_private_material) ... ok
+test_actual_bundle_contains_lan_helper_without_mkcert_or_ca_material (test_xr_demo_packaging.PackagingTests.test_actual_bundle_contains_lan_helper_without_mkcert_or_ca_material) ... ok
+test_actual_pyz_contains_external_dynamic_stdlib_dependencies (test_xr_demo_packaging.PackagingTests.test_actual_pyz_contains_external_dynamic_stdlib_dependencies) ... ok
+test_artifact_receipt_hash_and_launcher_sources_when_built (test_xr_demo_packaging.PackagingTests.test_artifact_receipt_hash_and_launcher_sources_when_built) ... FAIL
+test_frozen_profile_discovery_uses_executable_parent_not_extraction (test_xr_demo_packaging.PackagingTests.test_frozen_profile_discovery_uses_executable_parent_not_extraction) ... ok
+test_inspection_detects_prior_actual_failed_artifact (test_xr_demo_packaging.PackagingTests.test_inspection_detects_prior_actual_failed_artifact) ... ok
+test_launcher_never_has_trial_control_calls_or_parallel_owners (test_xr_demo_packaging.PackagingTests.test_launcher_never_has_trial_control_calls_or_parallel_owners) ... ok
+test_no_secret_assets_in_collection_manifest_when_built (test_xr_demo_packaging.PackagingTests.test_no_secret_assets_in_collection_manifest_when_built) ... ok
+test_onefile_windowed_explicit_entrypoint_without_data_globs (test_xr_demo_packaging.PackagingTests.test_onefile_windowed_explicit_entrypoint_without_data_globs) ... ok
+test_repair_receipt_contains_current_bootstrap_and_no_lease_archive_material (test_xr_demo_packaging.PackagingTests.test_repair_receipt_contains_current_bootstrap_and_no_lease_archive_material) ... ok
+
+======================================================================
+FAIL: test_artifact_receipt_hash_and_launcher_sources_when_built (test_xr_demo_packaging.PackagingTests.test_artifact_receipt_hash_and_launcher_sources_when_built)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\ov\LLM-PDA-Simulator\tests\test_xr_demo_packaging.py", line 99, in test_artifact_receipt_hash_and_launcher_sources_when_built
+    self.assertEqual(build.sha256(ROOT / entry["path"]), entry["sha256"])
+AssertionError: '067780022a471b610285460248eb0a081f387c4d51790922110fd5eab369b920' != '8c84e49c8fd825f1a9a3d250a441ac98a0090c4a6ad27b04ab26bd2434fae1b2'
+- 067780022a471b610285460248eb0a081f387c4d51790922110fd5eab369b920
++ 8c84e49c8fd825f1a9a3d250a441ac98a0090c4a6ad27b04ab26bd2434fae1b2
+
+
+----------------------------------------------------------------------
+Ran 10 tests in 1.370s
+
+FAILED (failures=1)

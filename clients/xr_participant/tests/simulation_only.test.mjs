@@ -50,15 +50,18 @@ test('control_recovery_clears_only_stale_disconnected_feedback',async()=>{
  assert.equal(f.calls.filter(x=>x==='control-connect').length,1);await f.app.dispose();
 });
 test('xr_status_requires_current_stream_and_sdk_state',async()=>{
- const f=fixture();assert.equal(f.view.connectionState(),'Disconnected');const pending=f.view.enter({});assert.equal(f.view.connectionState(),'Reconnecting');await pending;
- for(const started of [false,true]){if(started)f.start();for(const state of ['Initialized','Connecting','Connected','Disconnecting','Disconnected','Error','other',null]){
+ for(const started of [false,true]){for(const state of ['Initialized','Connecting','Connected','Disconnecting','Disconnected','Error','other',null]){
+  const f=fixture();assert.equal(f.view.connectionState(),'Disconnected');const pending=f.view.enter({});assert.equal(f.view.connectionState(),'Reconnecting');await pending;if(started)f.start();
   f.medias[0].state=state;const expected=state==='Connecting'||state==='Initialized'&&!started?'Reconnecting':state==='Connected'&&started?'Connected':'Disconnected';
-  assert.equal(f.view.connectionState(),expected,`${started}/${state}`);f.tick();assert.equal(f.panels[0].content.title,expected);
- }}await f.view.leave();assert.equal(f.view.connectionState(),'Disconnected');
+  assert.equal(f.view.connectionState(),expected,`${started}/${state}`);f.tick();
+  if(['Disconnecting','Disconnected','Error'].includes(state)){assert.equal(f.app.xrContent().title,expected);assert.equal(f.view.session,null);assert.equal(f.calls.filter(x=>x==='media-disconnect').length,1);}
+  else assert.equal(f.panels[0].content.title,expected);
+  await f.view.leave();assert.equal(f.view.connectionState(),'Disconnected');
+ }}
 });
 test('xr_status_disconnect_reentry_ignores_stale_callbacks',async()=>{
  const f=fixture();await f.view.enter({});f.start();const old=f.delegates[0],frame=f.sessions[0].callback,end=f.listeners.find(x=>x.s===f.sessions[0]&&x.type==='end').fn;
- let duringLoss;f.view.onLost=()=>{duringLoss=f.view.connectionState();};old.onStreamStopped();await Promise.resolve();assert.equal(duringLoss,'Disconnected');
+ let duringLoss;f.view.onLost=()=>{duringLoss=f.view.connectionState();};old.onStreamStopped();await f.view.leave();assert.equal(duringLoss,'Disconnected');
  await f.view.enter({});assert.equal(f.view.connectionState(),'Reconnecting');f.start();const before=f.calls.slice();old.onStreamStarted();old.onStreamStopped();end();frame(9,{});
  assert.equal(f.view.connectionState(),'Connected');assert.deepEqual(f.calls,before);await f.view.leave();
 });
@@ -107,9 +110,11 @@ test('xr_loss_cleanup_and_reentry_are_owned',async()=>{
 test('xr_cancel_pending_entry_cannot_dispose_replacement',async()=>{
  const f=fixture(),request=f.view.navigatorObject.xr.requestSession;let resolve;
  f.view.navigatorObject.xr.requestSession=()=>new Promise(done=>resolve=done);
- const old=f.view.enter({}),rejected=assert.rejects(old,/unavailable/);await f.view.leave();assert.equal(f.view.connectionState(),'Disconnected');
+ const old=f.view.enter({}),rejected=assert.rejects(old,/unavailable/),retirement=f.view.leave();assert.equal(f.view.connectionState(),'Disconnected');
+ await assert.rejects(f.view.enter({}),/unavailable/);
+ const retired=await request();resolve(retired);await rejected;await retirement;
  f.view.navigatorObject.xr.requestSession=request;await f.view.enter({});f.start();const current=f.view.session;
- const retired=await request();resolve(retired);await rejected;assert.equal(f.view.session,current);assert.equal(f.view.connectionState(),'Connected');
+ retired.dispatchEvent(new Event('end'));assert.equal(f.view.session,current);assert.equal(f.view.connectionState(),'Connected');
  assert.equal(f.calls.filter(x=>x==='end').length,1);assert.equal(f.calls.filter(x=>x==='media-disconnect').length,0);
  await f.app.dispose();assert.equal(f.calls.filter(x=>x==='media-disconnect').length,1);
 });
@@ -120,7 +125,7 @@ test('mounted_connect_enter_xr_uses_status_only_production_composition',async()=
  const methods=Object.fromEntries(['connect','catalog','refresh','mutate','dispose'].map(key=>[key,InterfaceClient.prototype[key]]));
  const f=fixture(),nodes=new Map(),events=new Map(),labels=[],mutations=[],timers=new Set(),gl=f.canvas.getContext();
  const node=()=>({textContent:'',disabled:false,hidden:true,children:[],addEventListener(type,fn){this[type]=fn;},replaceChildren(...items){this.children=items;},append(item){this.children.push(item);},setAttribute(){}});
- for(const selector of ['#participant','#controls','#status','#connect','#enter','#sources','#catalog'])nodes.set(selector,node());nodes.set('canvas',f.canvas);
+ for(const selector of ['#participant','#controls','#status','#connect','#enter','#exit-xr','#reconnect','#sources','#catalog'])nodes.set(selector,node());nodes.set('canvas',f.canvas);
  for(const method of ['createShader','createProgram','createBuffer','createTexture','createVertexArray'])gl[method]=()=>({});
  for(const method of ['shaderSource','compileShader','attachShader','linkProgram','bufferData','enableVertexAttribArray','vertexAttribPointer','texParameteri','texImage2D','blendFunc','uniform1i','uniformMatrix4fv','drawArrays','deleteTexture','deleteBuffer','deleteVertexArray','deleteProgram','deleteShader'])gl[method]=()=>{};
  gl.getShaderParameter=gl.getProgramParameter=()=>true;gl.getAttribLocation=()=>0;gl.getUniformLocation=()=>0;

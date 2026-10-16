@@ -775,6 +775,44 @@ class DemoController:
         self.profile = self.config = self.control = None
         self.proof = ""; self.run_id = None
         self.owned_files = set()
+        self.cleanup_retry = None
+
+    @property
+    def cleanup_retry_available(self):
+        return self.cleanup_retry is not None
+
+    def reconcile_cleanup(self):
+        """Explicit same-controller retry, called only after its first worker exits."""
+        retained = self.cleanup_retry
+        try:
+            if retained is None or self.child is None:
+                raise LaunchError("cleanup")
+            child, run, lease, value, _reasons = retained
+            if self.child is not child or self.run != run or self.lease != lease or self.lease_value != value:
+                self.cleanup_retry = None
+                raise LaunchError("cleanup")
+            # No polling/adoption by PID, and no unknown/live child cleanup.
+            try:
+                exited = child.poll()
+            except Exception:
+                raise LaunchError("cleanup") from None
+            if type(exited) is not int:
+                raise LaunchError("cleanup")
+            with self.mutex_factory(lease.parent):
+                try:
+                    physical_path(run, Path(self.profile["repo_root"]), directory=True)
+                    physical_path(lease, Path(self.profile["repo_root"]))
+                    if read_json(lease) != value:
+                        raise LaunchError("cleanup")
+                except Exception:
+                    self.cleanup_retry = None
+                    raise LaunchError("cleanup") from None
+                self.emit("stopping")
+                self.cleanup(_lease_locked=True)
+            return True
+        except Exception:
+            self.emit("error", code="cleanup", message=ERRORS["cleanup"])
+            return False
 
     def emit(self, state, **facts):
         self.notify(state, facts)
@@ -964,9 +1002,10 @@ class DemoController:
             facts["network_mode"] = "windows_mobile_hotspot"
         self.emit("waiting", **facts)
 
-    def cleanup(self):
+    def cleanup(self, *, _lease_locked=False):
         """No global kill, adoption or deletion of old runs; timeout retains ownership."""
-        failure = False
+        self.cleanup_retry = None
+        failures = []
         if self.child is not None and self.child.poll() is None:
             marker = self.run / "stop.json"
             if not marker.exists():
@@ -974,14 +1013,17 @@ class DemoController:
             try:
                 self.child.wait(timeout=self.profile["shutdown_timeout_seconds"])
             except subprocess.TimeoutExpired:
-                failure = True
+                failures.append("child_timeout")
         if self.server is not None:
             try:
                 self.server.shutdown(); self.server = None
             except Exception:
-                failure = True
+                failures.append("https_shutdown")
         self.proof = ""
-        if failure:
+        if failures:
+            if self.child is not None and self.run is not None and self.lease is not None and self.lease_value is not None:
+                # Only this pre-deletion resource failure is eligible. Preserve exact identity.
+                self.cleanup_retry = (self.child, self.run, self.lease, json.loads(json.dumps(self.lease_value)), tuple(failures))
             raise LaunchError("cleanup")
         if self.run is not None:
             physical_path(self.run, Path(self.profile["repo_root"]), directory=True)
@@ -993,7 +1035,7 @@ class DemoController:
             if not any(self.run.iterdir()):
                 self.run.rmdir()
         if self.lease is not None:
-            with self.mutex_factory(self.lease.parent):
+            with contextlib.nullcontext() if _lease_locked else self.mutex_factory(self.lease.parent):
                 if read_json(self.lease) != self.lease_value:
                     raise LaunchError("cleanup")
                 self.lease.unlink(); self.lease = None

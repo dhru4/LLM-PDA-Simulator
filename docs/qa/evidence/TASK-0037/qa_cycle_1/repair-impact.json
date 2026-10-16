@@ -1,0 +1,60 @@
+{
+  "production_identity": [
+    {
+      "path": "tools/xr_demo_launcher.py",
+      "qa0_sha256": "067780022a471b610285460248eb0a081f387c4d51790922110fd5eab369b920",
+      "qa1_sha256": "067780022a471b610285460248eb0a081f387c4d51790922110fd5eab369b920",
+      "unchanged": true
+    },
+    {
+      "path": "tools/xr_demo_runtime.py",
+      "qa0_sha256": "4acbf0b0898ec57d8906edfe1c0cd02a39024486ba4fed4d911daaa07ee4f9ce",
+      "qa1_sha256": "4acbf0b0898ec57d8906edfe1c0cd02a39024486ba4fed4d911daaa07ee4f9ce",
+      "unchanged": true
+    },
+    {
+      "path": "tools/xr_demo_kit_bootstrap.py",
+      "qa0_sha256": "f643863558af072e90fd011c18c3a7af3acfddd1b8f64f0c1b90c756d042a98a",
+      "qa1_sha256": "f643863558af072e90fd011c18c3a7af3acfddd1b8f64f0c1b90c756d042a98a",
+      "unchanged": true
+    },
+    {
+      "path": "clients/xr_participant/app.js",
+      "qa0_sha256": "59eaf4edf2f3b1a86389a425472ac10997734b1a61bce663a6d7777fe16e17e1",
+      "qa1_sha256": "cb15fa3a43df2b23061f4882a06d3f3abb52a562e31ee6ae931a2476c7722be0",
+      "unchanged": false
+    },
+    {
+      "path": "clients/xr_participant/media.js",
+      "qa0_sha256": "dfbccaa2c312453bd9a116b6ba9090fdd34e0d4dd83a91f8a97017b418ecc36f",
+      "qa1_sha256": "dfbccaa2c312453bd9a116b6ba9090fdd34e0d4dd83a91f8a97017b418ecc36f",
+      "unchanged": true
+    },
+    {
+      "path": "clients/xr_participant/index.html",
+      "qa0_sha256": "607daffa06f3642a2362081c3be1aaacf1ea58323a36386a455b8bbb5a597a58",
+      "qa1_sha256": "607daffa06f3642a2362081c3be1aaacf1ea58323a36386a455b8bbb5a597a58",
+      "unchanged": true
+    },
+    {
+      "path": "clients/xr_participant/copy.js",
+      "qa0_sha256": "b6a51ef51765e7dc1948643c6d0ab9ef414b9c2615f5907d7b42f6609a6cc1eb",
+      "qa1_sha256": "b6a51ef51765e7dc1948643c6d0ab9ef414b9c2615f5907d7b42f6609a6cc1eb",
+      "unchanged": true
+    }
+  ],
+  "prior_report_sha256": "889aabb21ab2da54aa02c932ff1f65bf2395dbc8d594c2526cf841d6bd075bc2",
+  "reused_passes": [
+    "exact rebuilt EXE idle child-first normal-close then X (no Stop)",
+    "two native media loss/restore/public Reconnect+Enter cycles",
+    "control-only loss then Connect preserves live stereo",
+    "no automatic trial mutations",
+    "unchanged media owner lifecycle and launcher teardown suites"
+  ],
+  "invalidated": [
+    "Exit feedback presentation after leave completion",
+    "running-trial reentry not previously completed",
+    "active-projection child-first native close not previously completed"
+  ],
+  "rationale": "Only app.js Exit completion and its focused test changed. The app Exit behavior is re-executed; unrelated media transport/native/controller paths remain byte-identical. Frozen gate still reruns its mandatory union. No prior runtime PASS is inferred for previously unexecuted cases."
+}

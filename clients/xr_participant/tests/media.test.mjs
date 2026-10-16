@@ -130,7 +130,7 @@ test('public_cloudxr_render_precedes_per_eye_panel_without_color_clear',async()=
 test('xr_permission_hand_and_gl_loss_cleanup_owned_resources',async()=>{const f=fixture();f.view.navigatorObject.xr.requestSession=async()=>{throw Object.assign(Error('private'),{name:'NotAllowedError'});};await assert.rejects(f.view.enter({}),{name:'NotAllowedError'});assert.equal(f.view.session,null);const g=fixture();await g.view.enter({});g.canvas.dispatchEvent(new Event('webglcontextlost',{cancelable:true}));await new Promise(resolve=>setImmediate(resolve));assert.ok(g.calls.includes('lost'));assert.ok(g.calls.includes('disconnect'));assert.equal(g.view.session,null);
  const deleted=[];let created=0;const gl={VERTEX_SHADER:1,FRAGMENT_SHADER:2,COMPILE_STATUS:3,createShader(){return ++created;},shaderSource(){},compileShader(){},getShaderParameter(value){return value===1;},deleteShader(value){deleted.push(value);}};
  assert.throws(()=>new Panel(gl,{canvasFactory:()=>({getContext:()=>({})})}));assert.deepEqual(deleted,[2,1]);});
-test('repeated_enter_exit_releases_all_listeners_frames_and_gl_objects',async()=>{const f=fixture();for(let i=0;i<3;i++){await f.view.enter({});assert.equal(f.view.listeners.length,2);assert.equal(f.canvas.hidden,false);await f.view.leave();assert.equal(f.canvas.hidden,true);assert.equal(f.view.listeners.length,0);assert.equal(f.view.frameId,null);}assert.equal(f.calls.filter(x=>x==='disconnect').length,3);assert.equal(f.calls.filter(x=>x==='delete').length,3);f.canvas.dispatchEvent(new Event('webglcontextlost'));assert.equal(f.calls.filter(x=>x==='lost').length,0);});
+test('repeated_enter_exit_releases_all_listeners_frames_and_gl_objects',async()=>{const f=fixture();for(let i=0;i<3;i++){await f.view.enter({});assert.equal(f.view.listeners.length,1);assert.equal(typeof f.view.attempt.removeEnd,'function');assert.equal(f.canvas.hidden,false);await f.view.leave();assert.equal(f.canvas.hidden,true);assert.equal(f.view.listeners.length,0);assert.equal(f.view.attempt.removeEnd,null);assert.equal(f.view.frameId,null);}assert.equal(f.calls.filter(x=>x==='disconnect').length,3);assert.equal(f.calls.filter(x=>x==='delete').length,3);f.canvas.dispatchEvent(new Event('webglcontextlost'));assert.equal(f.calls.filter(x=>x==='lost').length,0);});
 test('media_callbacks_cannot_mutate_or_log_gaze',async()=>{const f=fixture();await f.view.enter({});assert.deepEqual(Object.keys(f.delegates).sort(),['onStreamStarted','onStreamStopped']);assert.ok(!Object.hasOwn(f.options,'availableMessageChannels'));f.delegates.onStreamStopped();await new Promise(resolve=>setImmediate(resolve));assert.equal(f.view.session,null);assert.equal(f.calls.filter(x=>x==='disconnect').length,1);});
 
 test('xr_entry_guard_diagnostics_distinguish_navigator_and_sdk_without_request',async()=>{
@@ -192,8 +192,8 @@ test('xr_entry_later_failures_preserve_primary_stage_and_release_owned_resources
   if(boundary==='compatible')f.gl.makeXRCompatible=()=>pendingValue;
   if(boundary==='reference')f.session.requestReferenceSpace=()=>pendingValue;
   const pending=f.view.enter({});await Promise.resolve();await Promise.resolve();
-  await f.view.leave();resolve(boundary==='request'?f.session:{});
-  await assert.rejects(pending);assert.equal(f.view.lastFailure,null);assert.equal(f.view.media,null);
+  const retired=f.view.leave(),rejected=assert.rejects(pending);resolve(boundary==='request'?f.session:{});
+  await rejected;await retired;assert.equal(f.view.lastFailure,null);assert.equal(f.view.media,null);
   assert.equal(f.calls.filter(x=>x==='end').length,1);assert.equal(f.calls.includes('connect'),false);
  }
 });
@@ -243,7 +243,7 @@ test('media_loss_diagnostics_distinguish_sdk_webgl_and_frame_before_cleanup',asy
   const f=fixture(),records=[];let finish;
   f.view.onDiagnostic=record=>{records.push(record);if(record.event==='view_loss')assert.equal(f.calls.includes('disconnect'),false);};
   f.session.end=()=>{f.calls.push('end');return new Promise(resolve=>{finish=resolve;});};
-  await f.view.enter({});f.delegates.onStreamStarted();f.media.state='Disconnected';
+  await f.view.enter({});f.delegates.onStreamStarted();f.media.state=trigger==='frame'?'Connected':'Disconnected';
   const error=Object.assign(new TypeError('SECRET'),{code:0,reasonCode:4294967295});
   if(trigger==='sdk_stream_stopped')f.delegates.onStreamStopped(error);
   if(trigger==='webgl_context_lost')f.canvas.dispatchEvent(new Event('webglcontextlost',{cancelable:true}));
@@ -251,7 +251,7 @@ test('media_loss_diagnostics_distinguish_sdk_webgl_and_frame_before_cleanup',asy
   assert.equal(records.length,2,'pending end must not delay first loss');
   assert.deepEqual(records[1],{event:'view_loss',trigger,error_present:trigger!=='webgl_context_lost',
    error_name:trigger==='webgl_context_lost'?null:'TypeError',code:trigger==='webgl_context_lost'?null:0,
-   reason_code:trigger==='webgl_context_lost'?null:4294967295,sdk_state:'Disconnected',stream_started:true,
+   reason_code:trigger==='webgl_context_lost'?null:4294967295,sdk_state:trigger==='frame'?'Connected':'Disconnected',stream_started:true,
    session_created:true,cleanup:'pending',cleanup_error_name:null});
   assert.equal(f.view.session,null);assert.equal(f.view.listeners.length,0);assert.equal(f.calls.filter(x=>x==='end').length,1);
   finish();await new Promise(resolve=>setImmediate(resolve));
@@ -299,14 +299,16 @@ test('media_loss_diagnostics_deduplicate_reentrant_stale_and_manual_cleanup',asy
  old.onStreamStopped(error);old.onStreamStopped();late(1,f.frame);
  assert.equal(records.length,1);assert.equal(records[0].trigger,'sdk_stream_stopped');assert.equal(records[0].code,0);
  assert.equal(f.calls.filter(x=>x==='lost').length,1);assert.equal(f.calls.filter(x=>x==='disconnect').length,1);assert.equal(f.calls.filter(x=>x==='end').length,1);
- f.session.end=async()=>{f.calls.push('end');};await f.view.enter({});
- old.onStreamStarted();old.onStreamStopped();late(2,f.frame);finish();await new Promise(resolve=>setImmediate(resolve));
- assert.equal(records.length,1,'superseded cleanup cannot publish into a newer attempt');assert.equal(f.view.streaming,false);
- f.delegates.onStreamStarted();assert.equal(records.length,2);assert.equal(records[1].event,'stream_started');
- await f.view.leave();await f.view.leave();assert.equal(records.length,2,'manual cleanup is not a loss');
+ await assert.rejects(f.view.enter({}));finish();await f.view.leave();
+ assert.equal(records.filter(r=>r.event==='loss_cleanup').length,1,'retirement must complete before replacement');
+ f.session.end=async()=>{f.calls.push('end');};await f.view.enter({});const before=records.length;
+ old.onStreamStarted();old.onStreamStopped();late(2,f.frame);await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(records.length,before,'superseded callbacks cannot publish into a newer attempt');assert.equal(f.view.streaming,false);
+ f.delegates.onStreamStarted();assert.equal(records.length,before+1);assert.equal(records.at(-1).event,'stream_started');
+ await f.view.leave();await f.view.leave();assert.equal(records.length,before+1,'manual cleanup is not a loss');
  assert.equal(f.calls.filter(x=>x==='end').length,2);assert.equal(f.calls.filter(x=>x==='disconnect').length,2);assert.equal(f.view.listeners.length,0);
  const g=fixture(),ordinary=[];g.view.onDiagnostic=r=>ordinary.push(r);await g.view.enter({});
- g.session.dispatchEvent(new Event('end'));assert.deepEqual(ordinary,[]);assert.equal(g.view.session,null);
+ g.session.dispatchEvent(new Event('end'));await g.view.leave();assert.deepEqual(ordinary.map(r=>[r.event,r.trigger]),[['view_loss','session_ended'],['loss_cleanup','session_ended']]);assert.equal(g.view.session,null);
 });
 
 test('media_stream_start_receipt_is_once_per_generation_and_not_media_success',async()=>{

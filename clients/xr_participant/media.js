@@ -20,11 +20,15 @@ function sdkFactoryCode(error){
 
 // Media only: this owner has no command transport, study logger, or message channel.
 export class XRView {
-  constructor({canvas,interaction,content,onLost=()=>{},onEnd=()=>{},onFrame=()=>{},onDiagnostic=()=>{},sdk=globalThis.CloudXR,
+  constructor({canvas,interaction,content,onLost=()=>{},onEnd=()=>{},onState=()=>{},onFrame=()=>{},onDiagnostic=()=>{},sdk=globalThis.CloudXR,
     navigatorObject=globalThis.navigator,Layer=globalThis.XRWebGLLayer,panelFactory=gl=>new Panel(gl),origin=globalThis.location?.origin}) {
-    Object.assign(this,{canvas,interaction,content,onLost,onEnd,onFrame,onDiagnostic,sdk,navigatorObject,Layer,panelFactory,origin});
+    Object.assign(this,{canvas,interaction,content,onLost,onEnd,onState,onFrame,onDiagnostic,sdk,navigatorObject,Layer,panelFactory,origin});
     this.session=null;this.media=null;this.panel=null;this.frameId=null;this.generation=0;this.listeners=[];this.starting=false;this.streaming=false;
-    this.lastFailure=null;this.attempt=null;
+    this.lastFailure=null;this.attempt=null;this.retiring=false;this.state='ended';
+  }
+  notifyState(state,attempt=this.attempt){
+    if(this.attempt!==attempt)return;
+    this.state=state;try{this.onState(state);}catch{}
   }
   connectionState(){
     const attempt=this.attempt;
@@ -52,11 +56,12 @@ export class XRView {
     }catch{} // Only fixed scalar records reach this optional sink.
   }
   async enter(options){
-    if(this.session||this.starting){const error=new Error('unavailable');this.recordFailure('ownership_guard',error,this.attempt);throw error;}
+    if(this.session||this.starting||this.retiring){const error=new Error('unavailable');this.recordFailure('ownership_guard',error,this.attempt);throw error;}
     this.starting=true;const generation=++this.generation;
     const attempt={generation,sessionCreated:false,factoryPresent:false,entryReported:false,frameReported:false,
       streamReported:false,lossReported:false,loss:null};
-    this.attempt=attempt;this.lastFailure=null;let stage='navigator_guard';
+    attempt.entryDone=new Promise(resolve=>{attempt.finishEntry=resolve;});
+    this.attempt=attempt;this.lastFailure=null;this.notifyState('entering',attempt);let stage='navigator_guard';
     try{
       // Factory presence is a boolean only; no SDK object/options enter diagnostics.
       const hasNavigator=!!this.navigatorObject?.xr;stage='sdk_factory_guard';
@@ -65,17 +70,25 @@ export class XRView {
       stage='sdk_factory_guard';if(!attempt.factoryPresent)throw new Error('unavailable');
       stage='request_session';
       const session=await this.navigatorObject.xr.requestSession('immersive-vr',{requiredFeatures:['local','hand-tracking']});
-      attempt.sessionCreated=true;
-      if(generation!==this.generation){try{await session.end();}catch{}throw new Error('unavailable');}
+      attempt.sessionCreated=true;attempt.session=session;
+      attempt.endProof=new Promise(resolve=>{attempt.confirmEnd=resolve;});
+      const ended=()=>{
+        if(this.attempt!==attempt)return;
+        attempt.ended=true;attempt.confirmEnd();
+        if(generation===this.generation&&this.session===session)this.lost('session_ended');
+      };
+      session.addEventListener('end',ended);attempt.removeEnd=()=>session.removeEventListener('end',ended);
+      if(generation!==this.generation)throw new Error('unavailable');
       this.session=session;this.canvas.hidden=false;
       const listen=(object,type,fn)=>{object.addEventListener(type,fn);this.listeners.push(()=>object.removeEventListener(type,fn));};
-      listen(session,'end',()=>{if(generation===this.generation&&this.session===session&&this.attempt===attempt)this.cleanup();});
       listen(this.canvas,'webglcontextlost',event=>{event.preventDefault();
-        if(generation===this.generation&&this.session===session)this.lost('webgl_context_lost');});
+        if(generation===this.generation&&this.session===session&&!attempt.compatibility)this.lost('webgl_context_lost');});
       stage='webgl_context';this.gl=this.canvas.getContext('webgl2',{xrCompatible:true,alpha:false,antialias:false});
       if(!this.gl)throw new Error('unavailable');
-      stage='make_xr_compatible';await this.gl.makeXRCompatible();
+      stage='make_xr_compatible';attempt.compatibility=true;
+      try{await this.gl.makeXRCompatible();}finally{attempt.compatibility=false;}
       if(generation!==this.generation)throw new Error('unavailable');
+      if(this.gl.isContextLost?.())throw new Error('unavailable');
       stage='reference_space';const space=await session.requestReferenceSpace('local');
       if(generation!==this.generation)throw new Error('unavailable');
       stage='xr_layer';const layer=new this.Layer(session,this.gl);session.updateRenderState({baseLayer:layer});
@@ -91,6 +104,7 @@ export class XRView {
         {onStreamStarted:()=>{
           if(generation!==this.generation||this.session!==session||this.attempt!==attempt||attempt.lossReported)return;
           this.streaming=true;
+          this.notifyState('streaming',attempt);
           if(!attempt.streamReported){attempt.streamReported=true;
             this.recordEvent({event:'stream_started',trigger:null,error_present:false,error_name:null,code:null,reason_code:null,
               sdk_state:sdkState(this.media),stream_started:true,session_created:attempt.sessionCreated,
@@ -101,7 +115,9 @@ export class XRView {
       stage='sdk_connect';this.media.connect();
       if(generation!==this.generation)throw new Error('unavailable');
       stage='frame_schedule';this.frameId=session.requestAnimationFrame((time,frame)=>this.frame(time,frame,generation));
+      this.notifyState(this.streaming?'streaming':'active',attempt);
     }catch(error){
+      attempt.finishEntry();
       if(generation===this.generation){
         const primary={name:errorName(error)}; // Snapshot only the allowlisted name before cleanup.
         const factoryCode=stage==='sdk_create_session'?sdkFactoryCode(error):null;
@@ -110,11 +126,12 @@ export class XRView {
         if(factoryCode!==null)this.recordEvent({kind:'sdk_factory',error_code:factoryCode},attempt);
       }
       throw error;
-    }finally{if(this.attempt===attempt)this.starting=false;}
+    }finally{attempt.finishEntry();if(this.attempt===attempt){this.starting=false;this.notifyState(this.state,attempt);}}
   }
   frame(time,frame,generation){
     if(generation!==this.generation||!this.session)return;
     try{
+      if(['Disconnected','Disconnecting','Error'].includes(sdkState(this.media))){this.lost('sdk_state');return;}
       this.onFrame();const pose=frame.getViewerPose(this.space);
       this.interaction.frame(frame,pose,time);
       if(this.streaming&&this.media.state==='Connected'){
@@ -164,10 +181,40 @@ export class XRView {
     release(()=>media?.disconnect());release(()=>panel?.dispose());
     if(failure)throw failure;
   }
-  async leave(){
-    const session=this.session;let failure;
+  leave(){
+    const attempt=this.attempt;
+    if(!attempt)return Promise.resolve();
+    if(attempt.retirement)return attempt.retirement;
+    this.retiring=true;
+    let resolve,reject;
+    attempt.retirement=new Promise((yes,no)=>{resolve=yes;reject=no;});
+    // Publish the barrier before callbacks from resource disposal can reenter leave.
+    this.notifyState('retiring',attempt);
+    let failure;
     try{this.cleanup();}catch(error){failure=error;}
-    if(session)try{await session.end();}catch(error){failure??=error;}
-    if(failure)throw failure;
+    const end=()=>attempt.session&&!attempt.ended?attempt.session.end():undefined;
+    // Active sessions begin end synchronously; a pending request is retired when it resolves.
+    let ending,endStarted=false,endFailure;
+    if(attempt.session){endStarted=true;try{ending=Promise.resolve(end());}catch(error){endFailure=error;}}
+    if(ending)ending=ending.catch(error=>{endFailure=error;});
+    void (async()=>{
+      await attempt.entryDone;
+      if(ending)await ending;
+      else if(!endStarted&&attempt.session)try{await end();}catch(error){endFailure=error;}
+      // The UA can already have ended the session while its end event is queued.
+      // Only that exact event proves the InvalidStateError race; other errors fail closed.
+      if(endFailure&&!failure&&errorName(endFailure)==='InvalidStateError'&&attempt.endProof){
+        await attempt.endProof;endFailure=null;
+      }
+      failure??=endFailure;
+      try{attempt.removeEnd?.();}catch(error){failure??=error;}
+      attempt.removeEnd=null;
+      if(this.attempt===attempt){
+        if(!failure)this.retiring=false;
+        this.notifyState(failure?'retirement_failed':attempt.lossReported?'lost':'ended',attempt);
+      }
+      if(failure)reject(failure);else resolve();
+    })();
+    return attempt.retirement;
   }
 }

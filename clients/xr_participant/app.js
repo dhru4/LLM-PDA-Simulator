@@ -44,11 +44,11 @@ export class ParticipantApp {
     if(this.busy||this.closed)return;this.stopPolling();const generation=this.generation;this.busy=true;this.feedback=COPY.connecting;this.paint();
     try{await this.client.connect();if(this.closed||generation!==this.generation)return;await this.load(0);if(this.closed||generation!==this.generation)return;this.feedback='';this.stopPolling();
       const timer=this.setTimer(()=>{if(this.timer===timer)void this.poll();},1000);this.timer=timer;
-    }catch{this.feedback=COPY.simulator_unavailable;}finally{this.busy=false;this.paint();}
+    }catch{if(!this.closed&&generation===this.generation)this.feedback=COPY.simulator_unavailable;}finally{if(!this.closed&&generation===this.generation){this.busy=false;this.paint();}}
   }
   async load(cursor){const generation=this.generation,result=await this.client.catalog(cursor);if(this.closed||generation!==this.generation)throw new Error('unavailable');this.interaction.cancel();this.entries=result.entries.slice(0,2);this.cursor=cursor;this.next=result.next_cursor;}
   async activate(id){
-    if(this.view.session||this.view.starting){this.modal=null;this.interaction.cancel();return;}
+    if(this.view.session||this.view.starting||this.view.retiring){this.modal=null;this.interaction.cancel();return;}
     if(this.closed||this.busy)return;
     if(id==='cancel'){this.modal=null;this.interaction.cancel();this.paint();return;}
     if(id!=='confirm'&&id!=='exit'&&(!this.view.session||!this.view.streaming))return;
@@ -62,7 +62,7 @@ export class ParticipantApp {
     if(id==='next'&&this.next!==null||id==='previous'&&this.cursor>0){this.busy=true;try{await this.load(id==='next'?this.next:Math.max(0,this.cursor-2));}catch{this.feedback=COPY.simulator_unavailable;}finally{this.busy=false;this.paint();}}
   }
   async perform(action,expectedRevision=null){
-    if(this.view.session||this.view.starting){this.modal=null;this.interaction.cancel();return;}
+    if(this.view.session||this.view.starting||this.view.retiring){this.modal=null;this.interaction.cancel();return;}
     if(this.busy||this.closed)return;this.busy=true;this.interaction.cancel();this.paint();
     try{
       if(action==='exit'){
@@ -90,7 +90,7 @@ export class ParticipantApp {
       this.feedback=action==='exit'?COPY.stop_unconfirmed:this.client.uncertain?COPY.unknown_result:error.message==='stale'?COPY.stale_selection:action==='start'?COPY.start_rejected:action==='reset'?COPY.reset_rejected:COPY.selection_rejected;
     }finally{this.busy=false;this.paint();}
   }
-  async dispose(){this.closed=true;this.generation++;this.modal=null;this.stopPolling();this.interaction.cancel();this.client.dispose();await this.view.leave();this.entries=[];}
+  async dispose(){if(this.closed)return;this.closed=true;this.generation++;this.modal=null;this.stopPolling();this.interaction.cancel();this.client.dispose();await this.view.leave();this.entries=[];}
 }
 
 export async function bootstrap(fetchObject=fetch){
@@ -154,7 +154,7 @@ export function developmentDiagnostics(enabled){
           if(safe.trigger!==null||safe.error_present||safe.code!==null||safe.reason_code!==null||
             !safe.stream_started||safe.cleanup!=='not_applicable'||safe.cleanup_error_name!==null)return;
         }else{
-          if(!['sdk_stream_stopped','webgl_context_lost','frame'].includes(safe.trigger))return;
+          if(!['sdk_stream_stopped','webgl_context_lost','frame','session_ended','sdk_state'].includes(safe.trigger))return;
           if(safe.event==='view_loss'){
             if(safe.cleanup!=='pending'||safe.cleanup_error_name!==null)return;
           }else if(safe.event==='loss_cleanup'){
@@ -171,40 +171,88 @@ export function developmentDiagnostics(enabled){
   };
 }
 
-async function mount(){
+export function mount({document=globalThis.document,window=globalThis.window,location=globalThis.location,
+  bootstrapObject=bootstrap,Client=InterfaceClient,Input=Interaction,View=XRView,App=ParticipantApp,
+  developerFactory=developerControls}={}){
   const controls=document.querySelector('#controls'),status=document.querySelector('#status'),canvas=document.querySelector('canvas');
-  const connect=document.querySelector('#connect'),enter=document.querySelector('#enter');connect.textContent=COPY.connect;enter.textContent=COPY.enter_xr;enter.disabled=true;
-  let app=null,developer=null,configuration=null,uncertain=false,device=null;
+  const connect=document.querySelector('#connect'),enter=document.querySelector('#enter'),exit=document.querySelector('#exit-xr'),reconnect=document.querySelector('#reconnect');
+  connect.textContent=COPY.connect;enter.textContent=COPY.enter_xr;exit.textContent=COPY.exit_xr;reconnect.textContent=COPY.reconnect;
+  let app=null,developer=null,configuration=null,uncertain=false,device=null,lifetime=0,closed=false,connecting=false,recovery=false;
+  const current=(owner,epoch)=>!closed&&lifetime===epoch&&app===owner;
+  const nav=()=>{
+    const view=app?.view,owned=!!(view?.session||view?.starting||view?.retiring),blocked=closed||connecting||!!app?.busy;
+    connect.hidden=recovery;reconnect.hidden=!recovery;connect.disabled=reconnect.disabled=blocked||!!(view?.starting||view?.retiring);
+    enter.disabled=blocked||owned||!app||app.closed||!app.client.sessionId||!app.client.status?.connected;
+    exit.hidden=!owned;exit.disabled=closed||!owned||!!view?.retiring;
+  };
   const stopDeveloper=()=>{developer?.dispose();developer=null;};
   const display=content=>{
+    if(closed)return;
+    nav();
     status.textContent=content.title;controls.replaceChildren();
     for(const item of content.buttons){const button=document.createElement('button');button.textContent=item.label;button.disabled=!!item.disabled;if(Object.hasOwn(item,'selected'))button.setAttribute('aria-pressed',String(item.selected));button.addEventListener('click',()=>void app.activate(item.id));controls.append(button);}
     const footer=document.querySelector('#sources');footer.replaceChildren(...content.footer.map(text=>{const p=document.createElement('p');p.textContent=text;return p;}));
     const catalog=document.querySelector('#catalog');catalog.replaceChildren(...app.entries.map(entry=>{const p=document.createElement('p');p.textContent=entry.description;return p;}));
   };
-  connect.addEventListener('click',async()=>{
-    connect.disabled=true;
+  const connectAction=async()=>{
+    if(closed||connecting||app?.busy||app?.view.starting||app?.view.retiring)return;
+    const epoch=lifetime;connecting=true;nav();
     try{
       if(!app||app.closed){
         uncertain=uncertain||!!app?.client.uncertain;stopDeveloper();
-        configuration=await bootstrap();const onDiagnostic=developmentDiagnostics(configuration.development_enabled);
-        const client=new InterfaceClient({...configuration,onControlDiagnostic:onDiagnostic});
-        client.uncertain=uncertain;
+        const loaded=await bootstrapObject();if(closed||epoch!==lifetime)return;
+        configuration=loaded;const onDiagnostic=developmentDiagnostics(configuration.development_enabled);
         const simulated=location.search==='?dev=iwer'&&configuration.development_enabled;
-        const interaction=new Interaction({activate:id=>void app.activate(id),simulated});
         if(simulated&&!device){await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/participant/xr_participant/vendor/iwer.min.js';script.onload=resolve;script.onerror=reject;document.head.append(script);});
+          if(closed||epoch!==lifetime)return;
           device=new globalThis.IWER.XRDevice(globalThis.IWER.metaQuest3);device.primaryInputMode='hand';device.stereoEnabled=true;device.position.set(0,1.6,0);device.installRuntime();}
-        const view=new XRView({canvas,interaction,content:()=>app.xrContent(),onDiagnostic,onEnd:stopDeveloper,onLost:()=>{app.feedback=COPY.stream_lost;app.paint();},onFrame:()=>developer?.frame()});
-        const next=new ParticipantApp({client,interaction,view,render:content=>{if(app===next)display(content);}});app=next;
+        const client=new Client({...configuration,onControlDiagnostic:onDiagnostic});client.uncertain=uncertain;
+        const interaction=new Input({activate:id=>void app.activate(id),simulated});
+        const view=new View({canvas,interaction,content:()=>next.xrContent(),onDiagnostic,
+          onEnd:()=>{if(current(next,epoch))stopDeveloper();},
+          onLost:()=>{if(current(next,epoch)){recovery=true;next.feedback=COPY.stream_lost;next.paint();}},
+          onState:state=>{if(current(next,epoch)){
+            if(state==='lost'||state==='ended')recovery=true;
+            if(state==='streaming'){recovery=false;if(next.feedback===COPY.stream_lost||next.feedback===COPY.xr_unavailable){next.feedback='';next.paint();}}
+            nav();}},onFrame:()=>developer?.frame()});
+        const next=new App({client,interaction,view,render:content=>{if(current(next,epoch))display(content);}});app=next;
       }
-      await app.connect();enter.disabled=!app.client.sessionId;
-    }catch{status.textContent=COPY.simulator_unavailable;}finally{connect.disabled=false;}
+      const owner=app;await owner.connect();if(!current(owner,epoch))return;
+    }catch{if(!closed&&epoch===lifetime)status.textContent=COPY.simulator_unavailable;}finally{if(!closed&&epoch===lifetime){connecting=false;nav();}}
+  };
+  connect.addEventListener('click',connectAction);reconnect.addEventListener('click',connectAction);
+  enter.addEventListener('click',async()=>{
+    nav();if(enter.disabled)return;
+    const owner=app,epoch=lifetime;let attempt;
+    try{
+      owner.modal=null;owner.interaction.cancel();
+      if(device&&!developer){const region=document.querySelector('#developer');region.hidden=false;developer=developerFactory({device,region:region.querySelector('div'),interaction:owner.interaction});}
+      const pending=owner.view.enter(configuration.media);attempt=owner.view.attempt;nav();await pending;
+    }catch(error){if(current(owner,epoch)&&owner.view.attempt===attempt&&!attempt?.lossReported){stopDeveloper();owner.feedback=error.name==='NotAllowedError'?COPY.permission_denied:COPY.xr_unavailable;owner.paint();}}
+    finally{if(current(owner,epoch)&&owner.view.attempt===attempt)nav();}
   });
-  enter.addEventListener('click',async()=>{enter.disabled=true;try{
-    app.modal=null;app.interaction.cancel();
-    if(device&&!developer){const region=document.querySelector('#developer');region.hidden=false;developer=developerControls({device,region:region.querySelector('div'),interaction:app.interaction});}
-    await app.view.enter(configuration.media);
-  }catch(error){stopDeveloper();app.feedback=error.name==='NotAllowedError'?COPY.permission_denied:COPY.xr_unavailable;app.paint();}finally{enter.disabled=false;}});
-  window.addEventListener('pagehide',()=>{stopDeveloper();void app?.dispose();},{once:true});
+  exit.addEventListener('click',async()=>{
+    nav();if(exit.disabled)return;
+    const owner=app,epoch=lifetime,attempt=owner.view.attempt;
+    owner.modal=null;owner.interaction.cancel();stopDeveloper();
+    const complete=failed=>{
+      if(!current(owner,epoch)||owner.view.attempt!==attempt)return;
+      // Media retirement cannot confirm control or trial state. Preserve its warnings,
+      // and consult current control state when replacing only media-owned feedback.
+      if(!owner.feedback||[COPY.stream_lost,COPY.xr_unavailable].includes(owner.feedback)){
+        owner.feedback=owner.client.uncertain?COPY.unknown_result:
+          !owner.client.sessionId||!owner.client.status?.connected?COPY.disconnected:failed?COPY.xr_unavailable:'';
+      }
+      owner.paint();
+    };
+    try{await owner.view.leave();complete(false);}
+    catch{complete(true);}
+    finally{if(current(owner,epoch)&&owner.view.attempt===attempt)nav();}
+  });
+  window.addEventListener('pagehide',()=>{if(closed)return;closed=true;++lifetime;connecting=false;uncertain=uncertain||!!app?.client.uncertain;stopDeveloper();
+    const owner=app;void owner?.dispose().catch(()=>{}).finally(()=>{if(app===owner)nav();});nav();});
+  // BFCache restoration requires a fresh explicit authenticated Connect. Never resume XR.
+  window.addEventListener('pageshow',()=>{if(!closed)return;closed=false;recovery=true;nav();});
+  nav();return {get app(){return app;}};
 }
 if(typeof document!=='undefined'&&document.querySelector('#participant'))void mount();

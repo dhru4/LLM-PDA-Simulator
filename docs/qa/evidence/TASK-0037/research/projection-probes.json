@@ -1,0 +1,34 @@
+{
+  "kind": "research_production_import_probes",
+  "baseline": "71136991f7b30c70162c1819bf1faf988a3ecc78",
+  "originalQuestIncident": "UNKNOWN",
+  "physicalHardware": false,
+  "nativeRuntime": false,
+  "findings": [
+    {
+      "id": "P1",
+      "observation": "A cancelled webglcontextlost followed by restoration during successful makeXRCompatible ends XR and rejects entry before SDK connect.",
+      "calls": [
+        "lost",
+        "input-dispose",
+        "end"
+      ]
+    },
+    {
+      "id": "P2",
+      "observation": "While old session.end is unresolved, enter invokes requestSession again instead of locally withholding new immersive ownership.",
+      "requestsBeforeOldEnd": 1
+    },
+    {
+      "id": "P3",
+      "observation": "Unsolicited XR end cleans resources but only invokes onEnd; mount onEnd disposes developer controls without repainting page recovery.",
+      "ends": 1,
+      "losses": 0
+    },
+    {
+      "id": "P4",
+      "observation": "Existing webpage EXIT is suppressed while XR owns a session; it does not exit XR. A dedicated media-only Exit XR action is required.",
+      "mutations": 0
+    }
+  ]
+}

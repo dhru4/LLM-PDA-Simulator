@@ -1,6 +1,8 @@
 export const COPY = Object.freeze({
   "connect": "Connect",
   "enter_xr": "Enter XR",
+  "exit_xr": "Exit XR",
+  "reconnect": "Reconnect",
   "start": "START",
   "reset": "RESET",
   "exit": "EXIT",
