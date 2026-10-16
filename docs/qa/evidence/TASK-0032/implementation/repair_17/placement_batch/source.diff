@@ -1,0 +1,40 @@
+--- before/app_exts/llmpda.xr.participant/llmpda_xr_participant/warning_view.py
++++ after/app_exts/llmpda.xr.participant/llmpda_xr_participant/warning_view.py
+@@ -52,7 +52,7 @@
+                     raise ValueError('unavailable')
+                 with self.view.scene:
+                     with sc.Transform(basis=self.api.Basis(camera)):
+-                        with sc.Transform(transform=sc.Matrix44.get_translation_matrix(0, .15 / meters_per_unit, -1 / meters_per_unit)):
++                        with sc.Transform(transform=sc.Matrix44.get_translation_matrix(0, -.10 / meters_per_unit, -1 / meters_per_unit)):
+                             scale = .70 / (800 * meters_per_unit)
+                             with sc.Transform(transform=sc.Matrix44.get_scale_matrix(scale, scale, scale)):
+                                 self.widget = sc.Widget(800, 160, visible=False, update_policy=sc.Widget.UpdatePolicy.ALWAYS)
+--- before/tests/test_xr_warning_view.py
++++ after/tests/test_xr_warning_view.py
+@@ -110,15 +110,17 @@
+         finally:self.assertTrue(view.close())
+ 
+     def test_warning_view_uses_camera_basis_units_and_bright_text_only(self):
+-        f=view_fixture();view=make_view(f,.01)
+-        try:
+-            self.assertFalse(view.failed);self.assertEqual(f.transforms[0],{'basis':('basis','/camera')})
+-            self.assertEqual(f.transforms[1],{'transform':('translation',(0,15.,-100.))})
+-            self.assertEqual(f.transforms[2],{'transform':('scale',(.0875,)*3)})
+-            self.assertEqual(f.widgets[0].size,(800,160));self.assertEqual(len(f.labels),1)
+-            self.assertEqual(f.labels[0].kwargs,{'alignment':'center','word_wrap':True,'style':{'color':0xff00ffff,'font_size':64}})
+-            self.assertEqual(f.edits,['session']);self.assertEqual(f.stage.GetRootLayer().ExportToString(),'unchanged root')
+-        finally:view.close()
++        for units,position,scale in ((1,(0,-.10,-1.),.70/800),(.01,(0,-10.,-100.),.0875)):
++            with self.subTest(meters_per_unit=units):
++                f=view_fixture();view=make_view(f,units)
++                try:
++                    self.assertFalse(view.failed);self.assertEqual(f.transforms[0],{'basis':('basis','/camera')})
++                    self.assertEqual(f.transforms[1],{'transform':('translation',position)})
++                    self.assertEqual(f.transforms[2],{'transform':('scale',(scale,)*3)})
++                    self.assertEqual(f.widgets[0].size,(800,160));self.assertEqual(len(f.labels),1)
++                    self.assertEqual(f.labels[0].kwargs,{'alignment':'center','word_wrap':True,'style':{'color':0xff00ffff,'font_size':64}})
++                    self.assertEqual(f.edits,['session']);self.assertEqual(f.stage.GetRootLayer().ExportToString(),'unchanged root')
++                finally:view.close()
+ 
+     def test_warning_view_rejects_oversize_source_and_foreign_namespace(self):
+         for text in ('x'*513,'\ud800'):

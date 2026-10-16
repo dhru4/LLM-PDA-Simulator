@@ -1,0 +1,11 @@
+--- preserved_receipt1_admission
++++ Root_pending_receipt2_admission
+@@ -93,7 +93,7 @@
+     assert root_gate['approved_anchor_digest']==expected_digest
+     assert root_gate['candidate_obligation_digest']=='d60a3c6641fb51aaf3b2556815bbff34840ee1c11cb82fd4d457baa6048b7c47'
+     assert root_gate['execution']['actual_harness_execution'] is True
+-    expected_root_gate=HERE.parent.parent/'orchestrator/pre_qa_desktop_routing_1.json'
++    expected_root_gate=HERE.parent.parent/'orchestrator/pre_qa_desktop_routing_2.json'
+     assert root_gate_path.resolve()==expected_root_gate.resolve()
+     anchor=Path('C:/Users/Dhru/.codex/visualizations/2026/10/02/01a0fe81-3c1c-7192-8a7f-863a0f2324f3/xr-task-03-desktop-routing-override4-preqa-anchor.json')
+     anchor_digest=hashlib.sha256(json.dumps(json.loads(anchor.read_text(encoding='utf-8-sig')),sort_keys=True,separators=(',',':'),ensure_ascii=False).encode('utf-8')).hexdigest()

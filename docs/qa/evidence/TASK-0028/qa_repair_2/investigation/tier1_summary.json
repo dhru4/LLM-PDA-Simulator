@@ -1,0 +1,121 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "name": "applications",
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/validate_applications.py"
+      ],
+      "exit": 0,
+      "seconds": 0.09399999999732245
+    },
+    {
+      "name": "project",
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/validate_project.py"
+      ],
+      "exit": 0,
+      "seconds": 0.13999999999941792
+    },
+    {
+      "name": "usd",
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/validate_usd_paths.py",
+        "scenes/highway_v4_physics.usda"
+      ],
+      "exit": 0,
+      "seconds": 0.07800000000133878
+    },
+    {
+      "name": "unit_discovery",
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "exit": 0,
+      "seconds": 11.235000000000582
+    },
+    {
+      "name": "build_1",
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/build_extension.py"
+      ],
+      "exit": 0,
+      "seconds": 0.3899999999994179,
+      "zip_sha256": "584fc605a3ff8e77fe98e9bedef57fc2f8d98426f88c3eaa184377a6a4f281c4"
+    },
+    {
+      "name": "build_2",
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/build_extension.py"
+      ],
+      "exit": 0,
+      "seconds": 0.375,
+      "zip_sha256": "584fc605a3ff8e77fe98e9bedef57fc2f8d98426f88c3eaa184377a6a4f281c4"
+    },
+    {
+      "name": "desktop_dry_run",
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/launch_simulator.py",
+        "--kit-root",
+        "D:/ov/kit-app-template/_build/windows-x86_64/release",
+        "--mode",
+        "desktop",
+        "--dry-run"
+      ],
+      "exit": 0,
+      "seconds": 0.062000000005355105
+    },
+    {
+      "name": "xr_dry_run",
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/launch_simulator.py",
+        "--kit-root",
+        "D:/ov/kit-app-template/_build/windows-x86_64/release",
+        "--mode",
+        "xr",
+        "--dry-run"
+      ],
+      "exit": 0,
+      "seconds": 0.0629999999946449
+    },
+    {
+      "name": "meta_dry_run",
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/launch_meta_xr_simulator.py",
+        "--kit-root",
+        "D:/ov/kit-app-template/_build/windows-x86_64/release",
+        "--dry-run"
+      ],
+      "exit": 0,
+      "seconds": 0.062000000005355105
+    },
+    {
+      "name": "meta_opt_in_dry_run",
+      "argv": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/launch_meta_xr_simulator.py",
+        "--kit-root",
+        "D:/ov/kit-app-template/_build/windows-x86_64/release",
+        "--start-viewing",
+        "--dry-run"
+      ],
+      "exit": 0,
+      "seconds": 0.07899999999790452
+    }
+  ],
+  "native_runtime": "NOT_EXECUTED"
+}

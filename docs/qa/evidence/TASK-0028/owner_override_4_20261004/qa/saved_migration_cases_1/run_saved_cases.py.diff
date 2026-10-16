@@ -1,0 +1,19 @@
+--- immutable_extra3/run_saved_cases.py
++++ prepared_extra4/run_saved_cases.py
+@@ -78,6 +78,7 @@
+     return sample
+ 
+ def main():
++    raise RuntimeError('PREPARATION_ONLY: successor Root readiness, trusted digest and exact candidate pins not yet supplied; no native dispatch')
+     # Root independently supplied trusted literals; no candidate digest/default.
+     expected_digest='b07d7f492cc878f0e3be2561487d6cd3c6bbae3bee5ee32e3e96f6c669fc2de8'
+     tier1_path=HERE.parent/'tier1_moving_anchor_summary.json'
+@@ -98,7 +99,7 @@
+     assert hashlib.sha256(authority_path.read_bytes()).hexdigest()=='e8dc205a4596437bbe714cf4e3e8a41ee98eaa22bb717ce43ee6f9aaaad432f0'
+     expected_sources={'app_exts/llmpda.xr.meta_simulator/llmpda_xr_meta_simulator/extension.py': '9f5f274dbf3a871bf681a6c48e2bdf6015ae0341d990aa1da74471b3fe68594c', 'tests/test_meta_xr_simulator.py': '42ffe414eb601f2f455271f5a5cc50af33482a37474e09207fc2178f50185316', 'tests/test_kit1103_migration.py': '434aecbd0ff4419fb8314e9bc2d00991be18f6ebe3186fe11b8f4784f1003621', 'docs/XR_META_SIMULATOR.md': 'd9af212dc62c9f3de3d25f489b70593d9b7e5fd3579165e82e4207313eeabb7c', 'apps/kit1103/application_provenance.json': '2ff26dbe769d44e7c04fcac47ad6dcd42b4cf3a5a3de8847b9f7dbf969e46151', 'apps/kit1103/llmpda.sim.kit': '2e1542554eb135f57d1302fda026b66251efc9d9bcade43c4f9edb0954e0137d', 'apps/kit1103/llmpda.sim.xr.kit': '55e8b93a223617bb5834f998c49ee8ebf403257763a3599ad5d188e19bf3fa55', 'tools/launch_kit1103.py': 'c9961b8f1018756c6700ab8eed0102c2ac585ab66b1eb2e776fbb70a5f053ebb', 'tools/launch_meta_xr_simulator.py': '009f2634ddf4c3b2f0c6c0c4283dbf4bb7b4b96cc2b5da700f1c49bf679634ad'}
+     assert len(expected_sources)==9 and all(hashlib.sha256((ROOT/path).read_bytes()).hexdigest()==expected for path,expected in expected_sources.items())
+-    expected_local={'saved_cases_probe.py': '512387b2a9555326d6bb7be49c382209ebba8a4d28e4076a3ff609fae2c8ce4b', 'saved_case_semantics.py': 'fe923aa8b720bb0dc8eb055ea929b573117532c8e0eb929833cdb7b06500f39e', 'saved_fixture_receipt.json': '613a1b903dfe91a252a02dc6247e792f95bd40640c9ccd794c7a4d17075887e6', 'carry_controls_readonly.py': '531c0206862dd91c03a67212991b8df5c7ffd6acf7b502cd2d25ce27a1fe9b0c', 'callback_snapshot.py': '2010c076cbd103ac6b72b78c078707f61fbbd8ea6c5dd6067468b3a185ddd9b7', 'graph_readonly.py': 'fdfbb2c94e9e57b9369fa6586b7f78c35341146ecd9fddf6a45cd00635e0b70f', 'public_exclusive_binding_r2.py': 'e151c6d3a9fa99faeccd351a3389b2ccf90b923cd2a26bf11095acaf099a74e4', 'public_binding_receipt.json': 'e010bfd69282662f029663690abe5d1d61eba8cbb09c6f6b5c73354927a52b9b', 'owner_process_path.py': 'f12167160230ea32daa5120cd34f81073192ede3dfbb63146a8af27c346b0aae'}
++    expected_local={'saved_cases_probe.py': 'f21af486b2a887f5fd74887e032492a73b2f535cd459957e86506fe0c132b74b', 'saved_case_semantics.py': '1323074fba4d274b5cfe5daceb8cc362b578d383556d1aee64b38ee8b0c047ba', 'saved_fixture_receipt.json': '613a1b903dfe91a252a02dc6247e792f95bd40640c9ccd794c7a4d17075887e6', 'carry_controls_readonly.py': '531c0206862dd91c03a67212991b8df5c7ffd6acf7b502cd2d25ce27a1fe9b0c', 'callback_snapshot.py': '2010c076cbd103ac6b72b78c078707f61fbbd8ea6c5dd6067468b3a185ddd9b7', 'graph_readonly.py': 'fdfbb2c94e9e57b9369fa6586b7f78c35341146ecd9fddf6a45cd00635e0b70f', 'public_exclusive_binding_r2.py': 'e151c6d3a9fa99faeccd351a3389b2ccf90b923cd2a26bf11095acaf099a74e4', 'public_binding_receipt.json': 'e010bfd69282662f029663690abe5d1d61eba8cbb09c6f6b5c73354927a52b9b', 'owner_process_path.py': 'f12167160230ea32daa5120cd34f81073192ede3dfbb63146a8af27c346b0aae'}
+     assert all((HERE/name).is_file() and hashlib.sha256((HERE/name).read_bytes()).hexdigest()==expected for name,expected in expected_local.items())
+     root_gate_sha256=hashlib.sha256(root_gate_path.read_bytes()).hexdigest()
+     assert tier1['root_gate_sha256']==root_gate_sha256

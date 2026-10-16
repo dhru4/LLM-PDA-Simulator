@@ -1,0 +1,13 @@
+{
+  "source": "Independent host-managed Chrome4 tab882454389 tool observations; screenshots remain in QA conversation tool output",
+  "normal_enrollment": {"initial_url":"https://192.168.137.1:19444/participant/enroll","user_reported_denial":"Permission denied; cause unknown; not reproduced or resubmitted by QA","success":"User completed normal flow; navigated /participant/; authenticated v4 hello and catalog count2 after QA Connect","secret_import":false},
+  "route":"https://192.168.137.1:19444/participant/?dev=iwer",
+  "stream_started":{"timestamp":"2026-10-15T16:56:09.854Z","sdk_state":"Connected","stream_started":true,"session_created":true},
+  "visual_observations":["Actual stereo native highway/vehicle view, one small Connected badge per eye, no immersive menu/buttons/footer","Native driving view visibly advanced during public PC trials while outer page reported Connection lost; immersive badge remained Connected","Synthetic yaw10 changed native view; selectstart1/selectend1/focusnull; no participant trial mutation","Explicit control reconnect changed outer page to Choose a demo without ending media"],
+  "control":{"initial_hello":"2026-10-15T16:55:54.706Z","initial_socket_close":{"timestamp":"2026-10-15T16:56:25.816Z","close_code":1006},"explicit_reconnect_hello":"2026-10-15T16:58:01.571Z","explicit_reconnect_catalog_count":2},
+  "media_loss":{"timestamp":"2026-10-15T16:59:08.384Z","trigger":"sdk_stream_stopped","code":15868704,"reason_code":1,"sdk_state":"Initialized","stream_started":true,"cleanup_complete":"2026-10-15T16:59:08.390Z"},
+  "failed_reentry":{"timestamp":"2026-10-15T17:00:10.292Z","trigger":"sdk_stream_stopped","code":3237093890,"sdk_state":"Initialized","stream_started":false,"session_created":true,"cleanup_complete":"2026-10-15T17:00:10.306Z","visible_text":"XR view lost. Demo may still be running.","native_profile_restored":false},
+  "tool_limits":["First enrollment DOM read timed out3s; subsequent URL/AX/log inspection succeeded","Pointer click on developer summary did not expand while immersive canvas active; standard keyboard Space succeeded","One screenshot immediately after media loss timed out5s; later screenshot succeeded"],
+  "verdict":"FAIL",
+  "classification_recommendation":"TEST_ERROR: loss fixture disabled native media without a public restore step before positive reentry assertion"
+}

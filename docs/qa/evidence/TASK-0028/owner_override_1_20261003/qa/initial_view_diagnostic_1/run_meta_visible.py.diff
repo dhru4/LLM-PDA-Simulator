@@ -1,0 +1,11 @@
+--- reviewed/run_meta_visible.py
++++ initial_view/run_meta_visible.py
+@@ -171,7 +171,7 @@
+         wrapper['owner_meta_preserved']=wrapper['owner_meta_after']==owner
+         write(out/'wrapper.json',wrapper)
+         if identity_thread is not None:
+-            identity_thread.join(timeout=50);wrapper['identity_collector_joined']=not identity_thread.is_alive()
++            identity_thread.join(timeout=10);wrapper['identity_collector_joined']=not identity_thread.is_alive()
+         if meta_thread is not None:
+             join_begin=time.monotonic();meta_thread.join(timeout=32)
+             wrapper['meta_collector_completion']={'joined':not meta_thread.is_alive(),'join_seconds':time.monotonic()-join_begin,'completion_artifact':(out/'meta_collection_thread_completed.json').exists()}

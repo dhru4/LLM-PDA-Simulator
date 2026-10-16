@@ -1,0 +1,114 @@
+--- immutable_qa0/meta_smoke_probe.py
++++ investigation/settings_probe.py
+@@ -76,17 +76,44 @@
+         (OUT/'source_failure.diff').write_text(''.join(diffs),encoding='utf-8')
+     check('source_immutable_'+current['label'],same,current)
+ 
+-def native(owner,core,xrs,openxr):
+-    head=core.get_input_device('/user/head')
+-    pose=None
+-    if head is not None:
+-        desc=head.get_pose_desc()
+-        matrix=plain(desc.pose_matrix)
+-        pose={'validity_flags':int(desc.validity_flags),'matrix':matrix,'kind':'public ordinary potentially filtered device pose, no world/gaze attribution'}
+-        if not all(math.isfinite(float(x)) for row in matrix for x in row): raise ValueError('Nonfinite public head matrix')
+-    keys=['system/display','matteObject/overrideStage','alphaBlend/overrideStage','alphaBlend/translucencyAsOpacityOverride','disableDisplayOutput']
+-    status=['status/message','status/error','status/renderResolution','status/outputResolution','status/fps']
+-    return {'utc':utc(),'xr_enabled':core.is_xr_enabled(),'display_enabled':core.is_xr_display_enabled(),'viewport_enabled':core.is_xr_viewport_enabled(),'profile':core.get_current_profile_name(),'view_config':str(core.get_current_view_config()),'blend_mode':str(core.get_current_blend_mode()),'session_handle':int(openxr.get_session_handle()),'head':pose,'adapter':owner.get_status(),'resolved_vr':{k:{'value':plain(xrs.get_setting(('profile/persistent/'+k,'vr'))),'type':type(xrs.get_setting(('profile/persistent/'+k,'vr'))).__name__} for k in keys},'resolved_runtime':xrs.get_setting('persistent/system/openxr/runtime'),'status':{k:plain(xrs.get_setting(k)) for k in status},'runtime_env':os.environ.get('XR_RUNTIME_JSON'),'hub_env':os.environ.get('OMNICLIENT_HUB_MODE')}
++def typed(value):
++    if value is None or isinstance(value,(str,bool,int,float,list,tuple,dict)):
++        return {'value':plain(value),'type':type(value).__name__,'status':'EXECUTED'}
++    return {'status':'NOT_EXECUTED','type':type(value).__name__,'error':'Unsupported public value type','repr':str(value)[:256]}
++
++def bounded_read(method,arg):
++    try: return typed(method(arg))
++    except Exception as exc: return {'status':'NOT_EXECUTED','error_type':type(exc).__name__,'error':str(exc)[:512]}
++
++def resolution_snapshot(phase,core,xrs):
++    entries=[
++      (('profile/persistent/matteObject/overrideStage','vr'),'/xr/profile/vr/matteObject/overrideStage'),
++      (('profile/persistent/alphaBlend/overrideStage','vr'),'/xr/profile/vr/alphaBlend/overrideStage'),
++      (('profile/persistent/alphaBlend/translucencyAsOpacityOverride','vr'),'/xr/profile/vr/alphaBlend/translucencyAsOpacityOverride'),
++      ('persistent/system/openxr/runtime','/xr/system/openxr/runtime'),
++      (('profile/persistent/system/display','vr'),'/xr/profile/vr/system/display')]
++    result={'phase':phase,'utc':utc(),'native_enabled':core.is_xr_enabled(),'persistence':typed(SETTINGS.get('/xr/persistence/enabled')),'tokens':[]}
++    if phase=='before':
++        result['python_profile_prefix']={'status':'NOT_EXECUTED','reason':'Approved observer-order amendment: get_profile constructor can cache persistence prefix; do not instantiate before production.'}
++    else:
++        try: result['python_profile_prefix']=typed(core.get_profile('vr').get_persistent_path())
++        except Exception as exc: result['python_profile_prefix']={'status':'NOT_EXECUTED','error_type':type(exc).__name__,'error':str(exc)}
++    for token,fixed in entries:
++        item={'token':plain(token),'fixed_candidate_write_path':fixed}
++        for key,method in [('actual',xrs.get_setting),('default',xrs.get_default_setting),('location',xrs.get_setting_location),('default_location',xrs.get_default_setting_location)]:
++            item[key]=bounded_read(method,token)
++        paths={fixed}
++        for key in ('location','default_location'):
++            location=item[key].get('value')
++            if isinstance(location,str) and location.startswith('/') and len(location)<=256:
++                paths.add(location)
++            else:
++                item[key+'_raw_read']={'status':'NOT_EXECUTED','reason':'No bounded absolute Carb location was returned'}
++        assert len(paths)<=3
++        item['raw_carb']={path:bounded_read(SETTINGS.get,path) for path in sorted(paths)}
++        result['tokens'].append(item)
++    assert len(result['tokens'])==5
++    return result
+ 
+ async def updates(n):
+     for _ in range(n): await APP.next_update_async()
+@@ -127,40 +154,24 @@
+         paths=['/xr/persistence/enabled','/xr/system/openxr/runtime']+['/xr/profile/vr/'+key for key in candidate.VR_VALUES]
+         original={path:copy.deepcopy(SETTINGS.get(path)) for path in paths}
+         STATE['settings_before']=plain(original)
+-        STATE['native_before']=native(owner,core,xrs,openxr)
++        STATE['resolution_snapshots']=[resolution_snapshot('before',core,xrs)]
+         activation=time.monotonic()
+         STATE['activation_request']={'monotonic':activation,'utc':utc(),'bound_seconds':50}
+         save()
+-        accepted=owner.start_viewing()
+-        check('explicit_activation_accepted',accepted is True,accepted)
+-        STATE['settings_owned_actual']=owner.get_status()['owned_settings'];save()
+-        next_sample=activation
+-        # Reserve one second for the final check/write and disable request.
+-        while time.monotonic()-activation<49:
+-            await APP.next_update_async()
+-            now=time.monotonic()
+-            if now>=next_sample:
+-                snap,texts=source(stage,'active_'+str(len(STATE['samples'])))
+-                same_source(before,snap,before_texts,texts)
+-                values=native(owner,core,xrs,openxr)
+-                values.update(elapsed_since_activation=now-activation,source=snap)
+-                STATE['samples'].append(values);save()
+-                check('native_exact_source_prevention_'+str(len(STATE['samples'])),all(values['resolved_vr'][key]['value'] is False for key in candidate.OVERRIDE_KEYS),values['resolved_vr'])
+-                if owner.get_status()['cleanup_error']: raise RuntimeError(owner.get_status()['cleanup_error'])
+-                if values['display_enabled'] is True and not STATE['capture_requests']:
+-                    check('genuine_meta_calibration',values['xr_enabled'] is True and values['session_handle']!=0 and owner.get_status()['calibration_count']==1,values)
+-                    for eye in ('hmdLeft','hmdRight'):
+-                        path=OUT/eye
+-                        core.schedule_capture_display_frame(str(path),eye,capture_output='color')
+-                        STATE['capture_requests'].append({'eye':eye,'stem':str(path),'utc':utc()})
+-                    write('native_display_ready.json',{'run_id':RUN,'activation_request':STATE['activation_request'],'actual':values})
+-                    save()
+-                next_sample=now+0.5
+-                if (OUT/'external_stop.json').exists(): break
+-        STATE['active_end_elapsed']=time.monotonic()-activation;save()
+-        check('active_observation_within_bound',STATE['active_end_elapsed']<=50,STATE['active_end_elapsed'])
+-        check('native_display_output_observed',bool(STATE['capture_requests']),STATE['samples'][-1] if STATE['samples'] else None)
+-        check('both_eye_image_files_created',all((OUT/(eye+'.png')).is_file() for eye in ('hmdLeft','hmdRight')),[p.name for p in OUT.glob('*.png')])
++        try:
++            accepted=owner.start_viewing()
++        except Exception as exc:
++            STATE['candidate_start_exception']={'type':type(exc).__name__,'message':str(exc),'utc':utc()}
++            STATE['resolution_snapshots'].append(resolution_snapshot('after_or_catch',core,xrs))
++            STATE['immediate_owned_settings']=owner.get_status()
++            save()
++            raise
++        STATE['resolution_snapshots'].append(resolution_snapshot('after_or_catch',core,xrs))
++        STATE['immediate_owned_settings']=owner.get_status()
++        STATE['unexpected_start_return']=plain(accepted)
++        save()
++        # No await between production return/catch and the after snapshot.
++        # Stop immediately in finally; no render capture or later acceptance.
+     except Exception as exc:
+         exit_code=1
+         STATE['status']='FAIL'

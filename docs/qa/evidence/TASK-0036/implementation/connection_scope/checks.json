@@ -1,0 +1,144 @@
+{
+  "scratch": "C:/Users/Dhru/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/LocalCache/Local/LLMPDA/XR-Task8/test-temp",
+  "checks": [
+    {
+      "name": "focused-task9",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_xr_simulation_only.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.406,
+      "log": {
+        "path": "docs/qa/evidence/TASK-0036/implementation/connection_scope/focused-task9.log",
+        "bytes": 533,
+        "sha256": "4397a643b7a8a4636aa11977d9c9a688fbab08f66fc5739e654c0ab7b78d02cd"
+      }
+    },
+    {
+      "name": "focused-composition",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_xr_interface_composition.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.875,
+      "log": {
+        "path": "docs/qa/evidence/TASK-0036/implementation/connection_scope/focused-composition.log",
+        "bytes": 4434,
+        "sha256": "1f111e3d0358f84f3d4e9c36677670a8240acce4cf69c26aee69690597129f67"
+      }
+    },
+    {
+      "name": "focused-warning-baseline",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_xr_warning_view.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "seconds": 0.188,
+      "log": {
+        "path": "docs/qa/evidence/TASK-0036/implementation/connection_scope/focused-warning-baseline.log",
+        "bytes": 1581,
+        "sha256": "d605c5b42d8e0baac5e67b618a97976d3d38c1bdf440a87616513744f32d7e93"
+      }
+    },
+    {
+      "name": "validate-project",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/validate_project.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.156,
+      "log": {
+        "path": "docs/qa/evidence/TASK-0036/implementation/connection_scope/validate-project.log",
+        "bytes": 68,
+        "sha256": "9df5f655db1f1ccf84bc2a136689fa18db7a959f1c85970f4b331bb0eb6a96e8"
+      }
+    },
+    {
+      "name": "validate-usd",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/validate_usd_paths.py",
+        "scenes/highway_v4_physics.usda"
+      ],
+      "exit_code": 0,
+      "seconds": 0.078,
+      "log": {
+        "path": "docs/qa/evidence/TASK-0036/implementation/connection_scope/validate-usd.log",
+        "bytes": 91,
+        "sha256": "e275e487ee5747fc89b4bb51ba9769fd7fd5172e5c0216a71c1bdfaecf2774b1"
+      }
+    },
+    {
+      "name": "unittest-full",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "exit_code": 0,
+      "seconds": 61.797,
+      "log": {
+        "path": "docs/qa/evidence/TASK-0036/implementation/connection_scope/unittest-full.log",
+        "bytes": 120286,
+        "sha256": "b853f003fe098619002b617adfddf4c8ba82286f446274e27ac764e14b56cac3"
+      }
+    },
+    {
+      "name": "build-extension",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/build_extension.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.437,
+      "log": {
+        "path": "docs/qa/evidence/TASK-0036/implementation/connection_scope/build-extension.log",
+        "bytes": 58,
+        "sha256": "3cf089eab871d8a3bc9547af9e30fa9c9d1fca7e74ccd5d5b20b3a12c7e1aea0"
+      }
+    },
+    {
+      "name": "build-exe",
+      "command": [
+        "D:\\ov\\LLM-PDA-Simulator\\build\\xr-demo-build-env\\Scripts\\python.exe",
+        "tools/build_xr_demo_exe.py"
+      ],
+      "exit_code": 0,
+      "seconds": 8.188,
+      "log": {
+        "path": "docs/qa/evidence/TASK-0036/implementation/connection_scope/build-exe.log",
+        "bytes": 6276,
+        "sha256": "5174565606e19e48dc10b559fa8b75467d16988035e16cf0ad31ba029bf7061b"
+      }
+    }
+  ]
+}

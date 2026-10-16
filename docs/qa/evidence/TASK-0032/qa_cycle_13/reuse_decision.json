@@ -1,0 +1,139 @@
+{
+  "comparisons": [
+    {
+      "check_id": "T32-javascript",
+      "comparison": {
+        "result": "REUSE",
+        "reference": "99dcc413fb44563b979a58349bc20fd7032ff0ee586192b634d7e567104e3b13",
+        "current": "99dcc413fb44563b979a58349bc20fd7032ff0ee586192b634d7e567104e3b13"
+      }
+    },
+    {
+      "check_id": "T32-project",
+      "comparison": {
+        "result": "REUSE",
+        "reference": "4bd71f9a59bf3bd5ba35ef9dc762c5611ed8f3a89b9f965a807011e7a429fed0",
+        "current": "4bd71f9a59bf3bd5ba35ef9dc762c5611ed8f3a89b9f965a807011e7a429fed0"
+      }
+    },
+    {
+      "check_id": "T32-usd",
+      "comparison": {
+        "result": "REUSE",
+        "reference": "4bd71f9a59bf3bd5ba35ef9dc762c5611ed8f3a89b9f965a807011e7a429fed0",
+        "current": "4bd71f9a59bf3bd5ba35ef9dc762c5611ed8f3a89b9f965a807011e7a429fed0"
+      }
+    },
+    {
+      "check_id": "T32-unittest",
+      "comparison": {
+        "result": "REUSE",
+        "reference": "4bd71f9a59bf3bd5ba35ef9dc762c5611ed8f3a89b9f965a807011e7a429fed0",
+        "current": "4bd71f9a59bf3bd5ba35ef9dc762c5611ed8f3a89b9f965a807011e7a429fed0"
+      }
+    },
+    {
+      "check_id": "T32-build",
+      "comparison": {
+        "result": "REUSE",
+        "reference": "4bd71f9a59bf3bd5ba35ef9dc762c5611ed8f3a89b9f965a807011e7a429fed0",
+        "current": "4bd71f9a59bf3bd5ba35ef9dc762c5611ed8f3a89b9f965a807011e7a429fed0"
+      }
+    }
+  ],
+  "impact": {
+    "result": "DETERMINATE",
+    "changed_domains": [],
+    "changed_dependencies": [
+      "helpers",
+      "profile_quality",
+      "recipe"
+    ],
+    "checks": [
+      {
+        "check_id": "T32-javascript",
+        "action": "REUSE",
+        "reason": "repair is unrelated and fingerprint facts remain valid"
+      },
+      {
+        "check_id": "T32-project",
+        "action": "REUSE",
+        "reason": "repair is unrelated and fingerprint facts remain valid"
+      },
+      {
+        "check_id": "T32-usd",
+        "action": "REUSE",
+        "reason": "repair is unrelated and fingerprint facts remain valid"
+      },
+      {
+        "check_id": "T32-unittest",
+        "action": "REUSE",
+        "reason": "repair is unrelated and fingerprint facts remain valid"
+      },
+      {
+        "check_id": "T32-build",
+        "action": "REUSE",
+        "reason": "repair is unrelated and fingerprint facts remain valid"
+      },
+      {
+        "check_id": "T32-native_smoke",
+        "action": "CONTINUE",
+        "reason": "failed check must run first"
+      },
+      {
+        "check_id": "T32-native_feature_regression",
+        "action": "CONTINUE",
+        "reason": "required or previously incomplete"
+      },
+      {
+        "check_id": "T32-browser_xr_media",
+        "action": "CONTINUE",
+        "reason": "required or previously incomplete"
+      },
+      {
+        "check_id": "T32-edge_security",
+        "action": "CONTINUE",
+        "reason": "required or previously incomplete"
+      },
+      {
+        "check_id": "T32-final_confidence_gate",
+        "action": "CONTINUE",
+        "reason": "required or previously incomplete"
+      },
+      {
+        "check_id": "T32-browser_connect",
+        "action": "INVALIDATE",
+        "reason": "repair changes a check dependency"
+      },
+      {
+        "check_id": "T32-loss_diagnostic_capture",
+        "action": "CONTINUE",
+        "reason": "required or previously incomplete"
+      },
+      {
+        "check_id": "T32-native_media_admission",
+        "action": "INVALIDATE",
+        "reason": "repair changes a check dependency"
+      },
+      {
+        "check_id": "T32-browser_decoded_stereo_subset",
+        "action": "INVALIDATE",
+        "reason": "repair changes a check dependency"
+      },
+      {
+        "check_id": "T32-control_timing_quality",
+        "action": "CONTINUE",
+        "reason": "failed check must run first"
+      },
+      {
+        "check_id": "T32-native_teardown_subset",
+        "action": "INVALIDATE",
+        "reason": "repair changes a check dependency"
+      }
+    ]
+  },
+  "changed_production_paths": [],
+  "actual_change": "Versioned QA helper only; obligation/source authority unchanged, existing offline helper/runtime/file fingerprints exact",
+  "reused": 5,
+  "native_related_fresh": true
+}

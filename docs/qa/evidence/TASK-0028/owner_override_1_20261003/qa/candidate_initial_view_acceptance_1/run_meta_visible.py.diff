@@ -1,0 +1,66 @@
+--- preserved_submission/run_meta_visible.py
++++ new_candidate_QA/run_meta_visible.py
+@@ -8,7 +8,6 @@
+ import time
+ import uuid
+ import threading
+-from collect_meta import collect
+ from collect_identity import collect_identity
+ 
+ ROOT=Path('D:/ov/LLM-PDA-Simulator')
+@@ -53,19 +52,20 @@
+     return rows
+ 
+ def main():
+-    tier1_path=ROOT/'docs/qa/evidence/TASK-0028/qa_repair_3/acceptance/tier1_profile1_summary.json'
++    tier1_path=HERE/'tier1_initial_view_summary.json'
+     tier1=json.loads(tier1_path.read_text(encoding='utf-8'))
+     assert tier1['status']=='PASS' and tier1['gate_result']=='PRE_QA_READY'
+-    assert tier1['gate_required_count']==141
+-    assert tier1['expected_anchor_digest']=='2b68f69478feae079d3f774b4f4e9fb1317bfdf03cf0f7cf44bde87b57b510d0'
++    assert tier1['gate_required_count']==150
++    assert tier1['expected_anchor_digest']=='e67249dec1d4165bdd1decd58a48540d07321b71de1ef91b2a154fe0017fbb01'
+     assert tier1['source_checkpoint_matches'] is True
+-    root_gate_path=ROOT/'docs/qa/evidence/TASK-0028/owner_override_1_20261003/pre_qa_diagnostic_elevated.json'
++    if len(sys.argv)!=2:raise RuntimeError('Fresh Root readiness path must be supplied by dispatch')
++    root_gate_path=Path(sys.argv[1])
+     root_gate=json.loads(root_gate_path.read_text(encoding='utf-8-sig'))
+-    assert root_gate['result']=='PRE_QA_READY' and len(root_gate['evidence'])==141 and not root_gate['failed_required_ids']
+-    assert root_gate['approved_anchor_digest']=='2b68f69478feae079d3f774b4f4e9fb1317bfdf03cf0f7cf44bde87b57b510d0'
+-    anchor=Path('C:/Users/Dhru/.codex/visualizations/2026/10/02/01a0fe81-3c1c-7192-8a7f-863a0f2324f3/xr-task-03-kit1103-profile1-preqa-anchor.json')
++    assert root_gate['result']=='PRE_QA_READY' and len(root_gate['evidence'])==150 and not root_gate['failed_required_ids']
++    assert root_gate['approved_anchor_digest']=='e67249dec1d4165bdd1decd58a48540d07321b71de1ef91b2a154fe0017fbb01'
++    anchor=Path('C:/Users/Dhru/.codex/visualizations/2026/10/02/01a0fe81-3c1c-7192-8a7f-863a0f2324f3/xr-task-03-initial-view-override1-preqa-anchor.json')
+     anchor_digest=hashlib.sha256(json.dumps(json.loads(anchor.read_text(encoding='utf-8-sig')),sort_keys=True,separators=(',',':'),ensure_ascii=False).encode('utf-8')).hexdigest()
+-    assert anchor_digest=='2b68f69478feae079d3f774b4f4e9fb1317bfdf03cf0f7cf44bde87b57b510d0'
++    assert anchor_digest=='e67249dec1d4165bdd1decd58a48540d07321b71de1ef91b2a154fe0017fbb01'
+     root_gate_sha256=hashlib.sha256(root_gate_path.read_bytes()).hexdigest()
+     tier1_sha256=hashlib.sha256(tier1_path.read_bytes()).hexdigest()
+     run=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')+'-'+uuid.uuid4().hex
+@@ -111,12 +111,6 @@
+                 write(out/'wrapper.json',wrapper);last_inventory=time.monotonic()
+             if identity_thread is None and (out/'native_identity_ready.json').exists():
+                 identity_thread=threading.Thread(target=collect_identity,args=(out,),daemon=True);identity_thread.start()
+-            if meta_thread is None and (out/'native_display_ready.json').exists():
+-                def collect_guarded():
+-                    try:collect(out)
+-                    except Exception as exc:write(out/'meta_collection_thread_error.json',{'type':type(exc).__name__,'message':str(exc)})
+-                    finally:write(out/'meta_collection_thread_completed.json',{'utc':datetime.now(timezone.utc).isoformat()})
+-                meta_thread=threading.Thread(target=collect_guarded,daemon=True);meta_thread.start()
+             evidence_path=out/'native_evidence.json'
+             if evidence_path.exists():
+                 evidence=json.loads(evidence_path.read_text())
+@@ -171,11 +165,11 @@
+         wrapper['owner_meta_preserved']=wrapper['owner_meta_after']==owner
+         write(out/'wrapper.json',wrapper)
+         if identity_thread is not None:
+-            identity_thread.join(timeout=50);wrapper['identity_collector_joined']=not identity_thread.is_alive()
++            identity_thread.join(timeout=10);wrapper['identity_collector_joined']=not identity_thread.is_alive()
+         if meta_thread is not None:
+             join_begin=time.monotonic();meta_thread.join(timeout=32)
+             wrapper['meta_collector_completion']={'joined':not meta_thread.is_alive(),'join_seconds':time.monotonic()-join_begin,'completion_artifact':(out/'meta_collection_thread_completed.json').exists()}
+-        else: wrapper['meta_collector_completion']={'status':'NOT_STARTED: native display-ready marker unavailable'}
++        else: wrapper['meta_collector_completion']={'status':'NOT_EXECUTED: selected runtime native MP4 known unsupported; Root-supported contemporaneous frontend/compositor visual proof required'}
+         write(out/'wrapper.json',wrapper)
+         print(json.dumps({k:wrapper[k] for k in ('run_id','kit_pid','has_exited','process_exit_code','termination_kind','owner_meta_preserved')}),flush=True)
+         return 0 if wrapper['has_exited'] and wrapper['process_exit_code']==0 and not wrapper['remaining_owned'] and wrapper['owner_meta_preserved'] and wrapper['shared_profile_rows_match'] and wrapper['all_owned_absent_within_30s'] else 1

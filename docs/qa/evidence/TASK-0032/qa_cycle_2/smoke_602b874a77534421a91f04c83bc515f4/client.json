@@ -1,0 +1,118 @@
+{
+  "runtime": "v24.19.0",
+  "tlsVerification": true,
+  "adapter": "playwright-core1.62.1 ws; exact Origin; no compression",
+  "browserOrHeadset": false,
+  "checks": [
+    "v4_hello",
+    "initial_empty_unselected",
+    "approved_catalog",
+    "selected",
+    "explicit_prepare_required",
+    "prepare_durable",
+    "prepared_ready",
+    "start_durable",
+    "running",
+    "reset_durable"
+  ],
+  "initial": {
+    "scenarioLoaded": false,
+    "connected": true,
+    "aborted": false,
+    "startAllowed": false,
+    "completed": false,
+    "running": false,
+    "resetAllowed": false,
+    "ready": false,
+    "prepareAllowed": false,
+    "preparing": false,
+    "selected_id": null,
+    "reason": "invalid_state"
+  },
+  "prepare": {
+    "command": "PREPARE",
+    "accepted": true,
+    "resulting_state": "READY",
+    "reason": "none",
+    "audit": "durable",
+    "host_revision": 5,
+    "status": {
+      "scenarioLoaded": true,
+      "connected": true,
+      "aborted": false,
+      "startAllowed": true,
+      "completed": false,
+      "running": false,
+      "resetAllowed": true,
+      "ready": true,
+      "prepareAllowed": false,
+      "preparing": false,
+      "selected_id": "control",
+      "reason": "none"
+    }
+  },
+  "preparationStatuses": [
+    {
+      "elapsedMs": 103,
+      "status": {
+        "scenarioLoaded": true,
+        "connected": true,
+        "aborted": false,
+        "startAllowed": true,
+        "completed": false,
+        "running": false,
+        "resetAllowed": true,
+        "ready": true,
+        "prepareAllowed": false,
+        "preparing": false,
+        "selected_id": "control",
+        "reason": "none"
+      }
+    }
+  ],
+  "start": {
+    "command": "START",
+    "accepted": true,
+    "resulting_state": "RUNNING",
+    "reason": "none",
+    "audit": "durable",
+    "host_revision": 7,
+    "status": {
+      "scenarioLoaded": true,
+      "connected": true,
+      "aborted": false,
+      "startAllowed": false,
+      "completed": false,
+      "running": true,
+      "resetAllowed": true,
+      "ready": false,
+      "prepareAllowed": false,
+      "preparing": false,
+      "selected_id": "control",
+      "reason": "invalid_state"
+    }
+  },
+  "reset": {
+    "command": "RESET",
+    "accepted": true,
+    "resulting_state": "READY",
+    "reason": "none",
+    "audit": "durable",
+    "host_revision": 9,
+    "status": {
+      "scenarioLoaded": true,
+      "connected": true,
+      "aborted": false,
+      "startAllowed": false,
+      "completed": false,
+      "running": false,
+      "resetAllowed": true,
+      "ready": false,
+      "prepareAllowed": false,
+      "preparing": false,
+      "selected_id": null,
+      "reason": "no_selection"
+    }
+  },
+  "pass": true
+}

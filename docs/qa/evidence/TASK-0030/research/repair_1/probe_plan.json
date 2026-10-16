@@ -1,0 +1,45 @@
+{
+  "task": "TASK-0030",
+  "repair_cycle": 1,
+  "kind": "Research diagnostic, not QA verdict",
+  "approved_by": "Root explicit message; one probe only",
+  "executed": false,
+  "source_candidate_checkpoint_sha256": "01907d44a1de5a854fb066536caa5ea2b1f97d7e22cb341bec018319864c3268",
+  "delta": "Only two public real-NEW_FRAME barriers, same existing14 smoke assertions and exact launch/inputs/client",
+  "barrier_api": "asyncio.wait_for(omni.usd.get_context().next_frame_async(viewport=omni.kit.viewport.utility.get_active_viewport(\"\"),n_frames=2),timeout=30)",
+  "barriers": [
+    "after scene open",
+    "after timeline stopped/reset while source stage open before close"
+  ],
+  "process_deadline_seconds": 240,
+  "post_quit_diagnostic_watch_seconds": 60,
+  "owned_cleanup": "Exact executable+PID+CreationDate and descendants only; ephemeral creds removed; no retry",
+  "required_observations": [
+    "two actual NEW_FRAME barrier returns, matching stage",
+    "inactive XR status before/after",
+    "gateway workers0/subscriptionNone",
+    "stage closed without saving",
+    "natural exit0",
+    "no native assertion",
+    "19 source/USD unchanged",
+    "owned resources cleaned"
+  ],
+  "settings_changes": false,
+  "source_inputs": {
+    "scenes/highway_v4_physics.usda": "22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266",
+    "apps/kit1103/application_provenance.json": "2ff26dbe769d44e7c04fcac47ad6dcd42b4cf3a5a3de8847b9f7dbf969e46151",
+    "apps/kit1103/llmpda.sim.xr.kit": "55e8b93a223617bb5834f998c49ee8ebf403257763a3599ad5d188e19bf3fa55"
+  },
+  "helpers": {
+    "native_smoke.py": "a5be955432f49748de0b9d8c1dd918497698b12a6aed2c4b5677d9fcf55ea603",
+    "run_native.py": "e6693d58f82f2a97d490c2e03c7e7077a9651554484ec3adcfdb689e1ddef189",
+    "smoke_client.mjs": "f4763d8aca3e152d6e13bd9465a9a50fbc25ddeb654972ad55905bd5d7e12b8b"
+  },
+  "primary_sources": [
+    "https://docs.omniverse.nvidia.com/kit/docs/omni.usd/1.13.18/omni.usd/omni.usd.UsdContext.html",
+    "https://docs.omniverse.nvidia.com/kit/docs/omni.kit.viewport.docs/109.0.0/viewport_api.html",
+    "https://docs.omniverse.nvidia.com/xr/omniverse-spatial-docs/latest/development/core-concepts.html",
+    "https://docs.omniverse.nvidia.com/kit/docs/kit-manual/latest/guide/configuring.html"
+  ],
+  "version_note": "Installed omni.usd1.18 confirms exact signature and NEW_FRAME implementation; attempted version-matching doc URL unavailable. Older public reference is corroboration, not installed support proof."
+}

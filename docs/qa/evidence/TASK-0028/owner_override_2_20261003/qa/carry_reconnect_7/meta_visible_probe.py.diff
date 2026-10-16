@@ -1,0 +1,32 @@
+--- used_r6
++++ r7_public_world_and_capture_first
+@@ -220,6 +220,12 @@
+                  'driver_usd_world':plain(cache.GetLocalToWorldTransform(driver)),
+                  'source_edit_target':stage.GetEditTarget().GetLayer().identifier}
+             if core.is_xr_enabled():
++                # Shipped public XRCore python_api.md172 / wrapper846: USD prim
++                # world transform read only; preserve alongside ordinary USD cache.
++                matrix=plain(core.get_world_transform_matrix(carry.DRIVER))
++                if len(matrix)!=4 or any(len(r)!=4 for r in matrix) or not all(math.isfinite(float(v)) for r in matrix for v in r):
++                    raise ValueError('Invalid public XR driver world matrix')
++                row['driver_xr_public_world']=matrix
+                 row['native']=native(owner,core,xrs,openxr)
+                 row['scale']=scale_observe(core,xrs,stage,plain,utc)
+                 check('running_public_scale_readable',not row['scale']['errors'],row['scale']['errors'])
+@@ -288,7 +294,6 @@
+         check('driver_local_camera_unchanged',all(r['driver_local']==xr_first['driver_local'] for r in xr_samples),None)
+         check('head_state_stationary_carry',all(r['scale']['head']['physical']['matrix']==xr_first['scale']['head']['physical']['matrix'] for r in xr_samples),None)
+         before_eye=xr_first['scale']['left_eye']['virtual_world']['translation'];after_eye=xr_last['scale']['left_eye']['virtual_world']['translation']
+-        check('actual_virtual_eye_travel',before_eye!=after_eye,{'before':before_eye,'after':after_eye,'actual_PhysX_before':xr_first['actual_physx'],'actual_PhysX_after':xr_last['actual_physx'],'interpretation':'Correspondence/image review required; changed values alone are not PASS'})
+         for eye in ('hmdLeft','hmdRight'):
+             stem=OUT/('carry_after_'+eye);core.schedule_capture_display_frame(str(stem),eye,capture_output='color')
+             STATE['capture_requests'].append({'phase':'carry_after','eye':eye,'stem':str(stem),'utc':utc()})
+@@ -296,6 +301,8 @@
+         while not all((OUT/('carry_after_'+eye+'.png')).is_file() for eye in ('hmdLeft','hmdRight')):
+             await APP.next_update_async();hard_guard()
+             if time.monotonic()-capture_begin>=10:raise AssertionError('Bounded carried eye capture unavailable')
++        # Capture genuine rendered evidence before retaining the unchanged failure criterion.
++        check('actual_virtual_eye_travel',before_eye!=after_eye,{'before':before_eye,'after':after_eye,'actual_PhysX_before':xr_first['actual_physx'],'actual_PhysX_after':xr_last['actual_physx'],'interpretation':'Correspondence/image review required; changed values alone are not PASS'})
+         emit('xr_abort',await carry.ordinary_abort(binding,APP,emit))
+         pending=owner.stop_viewing('QA ordinary public carry ABORT boundary')
+         if pending is not None:await asyncio.wait_for(asyncio.shield(pending),timeout=30)

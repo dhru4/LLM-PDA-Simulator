@@ -1,0 +1,213 @@
+[
+  {
+    "name": "normal",
+    "responses": [
+      {
+        "request": "hello",
+        "type": "result",
+        "payload": {
+          "version": 4,
+          "commands": [
+            "ABORT",
+            "PREPARE",
+            "RESET",
+            "START",
+            "catalog",
+            "select",
+            "status"
+          ],
+          "host_revision": 1,
+          "status": {
+            "startAllowed": false,
+            "connected": true,
+            "aborted": false,
+            "ready": false,
+            "running": false,
+            "completed": false,
+            "resetAllowed": false,
+            "scenarioLoaded": false,
+            "prepareAllowed": false,
+            "preparing": false,
+            "selected_id": null,
+            "reason": "invalid_state"
+          }
+        }
+      },
+      {
+        "request": "status",
+        "type": "result",
+        "payload": {
+          "outcome": "status",
+          "host_revision": 1,
+          "status": {
+            "startAllowed": false,
+            "connected": true,
+            "aborted": false,
+            "ready": false,
+            "running": false,
+            "completed": false,
+            "resetAllowed": false,
+            "scenarioLoaded": false,
+            "prepareAllowed": false,
+            "preparing": false,
+            "selected_id": null,
+            "reason": "invalid_state"
+          }
+        }
+      },
+      {
+        "request": "catalog",
+        "type": "result",
+        "payload": {
+          "entries": [
+            {
+              "id": "demo",
+              "label": "Approved demo",
+              "description": "Approved description"
+            }
+          ],
+          "next_cursor": null,
+          "host_revision": 1
+        }
+      }
+    ]
+  },
+  {
+    "name": "status_expired",
+    "responses": [
+      {
+        "request": "hello",
+        "type": "result",
+        "payload": {
+          "version": 4,
+          "commands": [
+            "ABORT",
+            "PREPARE",
+            "RESET",
+            "START",
+            "catalog",
+            "select",
+            "status"
+          ],
+          "host_revision": 1,
+          "status": {
+            "startAllowed": false,
+            "connected": true,
+            "aborted": false,
+            "ready": false,
+            "running": false,
+            "completed": false,
+            "resetAllowed": false,
+            "scenarioLoaded": false,
+            "prepareAllowed": false,
+            "preparing": false,
+            "selected_id": null,
+            "reason": "invalid_state"
+          }
+        }
+      },
+      {
+        "request": "status",
+        "type": "error",
+        "payload": {
+          "code": "expired",
+          "host_revision": 1,
+          "status": {
+            "startAllowed": false,
+            "connected": true,
+            "aborted": false,
+            "ready": false,
+            "running": false,
+            "completed": false,
+            "resetAllowed": false,
+            "scenarioLoaded": false,
+            "prepareAllowed": false,
+            "preparing": false,
+            "selected_id": null,
+            "reason": "invalid_state"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "catalog_expired",
+    "responses": [
+      {
+        "request": "hello",
+        "type": "result",
+        "payload": {
+          "version": 4,
+          "commands": [
+            "ABORT",
+            "PREPARE",
+            "RESET",
+            "START",
+            "catalog",
+            "select",
+            "status"
+          ],
+          "host_revision": 1,
+          "status": {
+            "startAllowed": false,
+            "connected": true,
+            "aborted": false,
+            "ready": false,
+            "running": false,
+            "completed": false,
+            "resetAllowed": false,
+            "scenarioLoaded": false,
+            "prepareAllowed": false,
+            "preparing": false,
+            "selected_id": null,
+            "reason": "invalid_state"
+          }
+        }
+      },
+      {
+        "request": "status",
+        "type": "result",
+        "payload": {
+          "outcome": "status",
+          "host_revision": 1,
+          "status": {
+            "startAllowed": false,
+            "connected": true,
+            "aborted": false,
+            "ready": false,
+            "running": false,
+            "completed": false,
+            "resetAllowed": false,
+            "scenarioLoaded": false,
+            "prepareAllowed": false,
+            "preparing": false,
+            "selected_id": null,
+            "reason": "invalid_state"
+          }
+        }
+      },
+      {
+        "request": "catalog",
+        "type": "error",
+        "payload": {
+          "code": "expired",
+          "host_revision": 1,
+          "status": {
+            "startAllowed": false,
+            "connected": true,
+            "aborted": false,
+            "ready": false,
+            "running": false,
+            "completed": false,
+            "resetAllowed": false,
+            "scenarioLoaded": false,
+            "prepareAllowed": false,
+            "preparing": false,
+            "selected_id": null,
+            "reason": "invalid_state"
+          }
+        }
+      }
+    ]
+  }
+]

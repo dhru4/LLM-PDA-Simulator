@@ -1,0 +1,20 @@
+--- preserved_candidate_smoke_wrapper
++++ head_wrapper
+@@ -53,7 +53,7 @@
+     return rows
+ 
+ def main():
+-    tier1_path=HERE/'tier1_initial_view_pin1_summary.json'
++    tier1_path=HERE.parent/'candidate_initial_view_acceptance_1/tier1_initial_view_pin1_summary.json'
+     tier1=json.loads(tier1_path.read_text(encoding='utf-8'))
+     assert tier1['status']=='PASS' and tier1['gate_result']=='PRE_QA_READY'
+     assert tier1['gate_required_count']==151
+@@ -115,8 +115,6 @@
+                 notice={'event':'ACTUAL_NATIVE_SESSION_READY','run_id':run,'kit_pid':proc.pid,'out':str(out),'utc':datetime.now(timezone.utc).isoformat(),'session_handle':ready['actual']['session_handle'],'xr_enabled':ready['actual']['xr_enabled'],'display_enabled':ready['actual']['display_enabled']}
+                 write(out/'session_notification.json',notice);print(json.dumps(notice),flush=True)
+                 identity_thread=threading.Thread(target=collect_identity,args=(out,),daemon=True);identity_thread.start()
+-            if layer_thread is None and (out/'native_display_ready.json').exists() and (out/'meta_device_identity.json').exists():
+-                layer_thread=threading.Thread(target=collect_layer,args=(out,),daemon=True);layer_thread.start()
+             evidence_path=out/'native_evidence.json'
+             if evidence_path.exists():
+                 evidence=json.loads(evidence_path.read_text())

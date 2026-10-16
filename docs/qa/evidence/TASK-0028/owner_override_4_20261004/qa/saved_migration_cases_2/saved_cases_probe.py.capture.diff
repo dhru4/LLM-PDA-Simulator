@@ -1,0 +1,31 @@
+--- 
++++ 
+@@ -256,11 +256,27 @@
+             # Primitive in-memory receipts only; no full save or serialization.
+             check('first_transition_protected_ISO_'+label,protected_iso(stage,iso)==expected_iso and SETTINGS.get('/app/hydra/renderSettings/saveUsdAttributes') is False,STATE['first_transition_iso'][-1])
+ 
++        async def desktop_capture():
++            receipt={'request_utc':utc(),'method':'public viewport.utility.capture_viewport_to_file + wait_for_result(completion_frames=30)','status':'NOT_CAPTURED'}
++            try:
++                from omni.kit.viewport.utility import get_active_viewport,capture_viewport_to_file
++                viewport=get_active_viewport()
++                if viewport is None or viewport.stage is not stage:raise RuntimeError('No active viewport for exact current stage')
++                receipt.update(render_product_path=str(viewport.render_product_path),resolution=plain(viewport.resolution),usd_context_name=viewport.usd_context_name)
++                path=OUT/'ordinary_desktop_color.png'
++                if path.exists():raise AssertionError('Capture output already exists')
++                capture=capture_viewport_to_file(viewport,file_path=str(path))
++                receipt['public_result']=plain(await asyncio.wait_for(capture.wait_for_result(completion_frames=30),timeout=8))
++                receipt.update(completed_utc=utc(),file_exists=path.is_file(),path=str(path))
++                if path.is_file():receipt.update(status='COLLECTED_PENDING_VISUAL_REVIEW',sha256=hashlib.sha256(path.read_bytes()).hexdigest())
++            except Exception as exc:receipt['observation_error']={'type':type(exc).__name__,'message':str(exc)}
++            emit('ordinary_desktop_color_capture',receipt)
++
+         STATE['completed_cases']=[]
+         for index in case_indices:
+             # Each finished case owns an immutable checkpoint; raw records still
+             # require independent log/source value review before case PASS.
+-            row=await run_case(binding,index,ROOT,OUT,RUN,fixture['input_hashes'],APP,timeline,emit,check,source_capture,world,normalize_condition,normalize_scenario,first_boundary if index==0 else None)
++            row=await run_case(binding,index,ROOT,OUT,RUN,fixture['input_hashes'],APP,timeline,emit,check,source_capture,world,normalize_condition,normalize_scenario,first_boundary if index==0 else None,desktop_capture if index==case_indices[0] else None)
+             name='case_'+str(index+1).zfill(2)+'_collected.json'
+             if (OUT/name).exists():raise AssertionError('Case checkpoint already exists')
+             write(name,row);STATE['completed_cases'].append(row);save()

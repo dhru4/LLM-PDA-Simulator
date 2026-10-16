@@ -1,0 +1,78 @@
+{
+  "signed_by": "Independent Omniverse QA Agent /root/qa",
+  "signed_utc": "2026-10-03T20:06:51.437053+00:00",
+  "task_id": "TASK-0028",
+  "repair_cycle": 2,
+  "maximum": 3,
+  "result": "FAIL",
+  "first_failing_tier": "Tier2 desktop smoke",
+  "first_failing_assertion": "clean_native_dependency_resolution",
+  "classification": "ENVIRONMENT_ERROR",
+  "native_failure": {
+    "line": 487,
+    "error": "2026-10-03T19:57:26Z [1,068ms] [Error] [omni.ext.plugin] Failed to resolve extension dependencies. Failure hints:",
+    "context": [
+      "2026-10-03T19:57:26Z [1,068ms] [Error] [omni.ext.plugin] Failed to resolve extension dependencies. Failure hints:",
+      "  * Conflict on omni.physx:",
+      "    - omni.physx.vehicle-110.1.1 depends on omni.physx version =110.1.1",
+      "    - [enable list] depends on omni.physx version =110.3.2",
+      "    - Available packages for omni.physx version =110.1.1:",
+      "      + omni.physx-110.1.1+110.1.0.wx64.r.cp312.u7f4 (registry)",
+      "      - omni.physx-110.3.2+110.3.0.wx64.r.cp312.u7f4 (d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.physx-110.3.2+110.3.0.wx64.r.cp312.u7f4)",
+      "      Platform incompatible packages:",
+      "      - omni.physx-110.1.1+110.1.0.lx64.r.cp312.u7f4 (registry)",
+      "      - omni.physx-110.1.1+110.1.0.la64.r.cp312.u7f4 (registry)",
+      "      - omni.physx-110.1.1+110.1.0.lx64.d.cp312.u7f4 (registry)",
+      "      - omni.physx-110.1.1+110.1.0.wx64.d.cp312.u7f4 (registry)",
+      "      - omni.physx-110.1.1+110.1.0.la64.d.cp312.u7f4 (registry)",
+      "  Synced registries:",
+      "     - kit/prod/default    : found 596 packages ",
+      "     - kit/prod/sdk        : found 499 packages ",
+      "",
+      "2026-10-03T19:57:26Z [1,068ms] [Warning] [omni.kit.app.plugin] Failed to resolve extension dependencies. Trying again without extensions set to autoload: omni.physx.vehicle-110.1.1,llm_pda.simulator-0.8.0",
+      "2026-10-03T19:57:26Z [1,068ms] [Info] [omni.ext.plugin] [ext manager] preferLocalVersions: 1"
+    ],
+    "classification": "ENVIRONMENT_ERROR",
+    "scope": "Shared inherited desktop profile/autoload dependency conflict, not proven scientific regression",
+    "raw_log_sha256": "dc4d67826669fb401e528e217dcc51934f0556730f733911f3cbba543141089e",
+    "no_error_exception_applied": true
+  },
+  "run_id": "20261003T195646323197Z-ddfd7a7449334c3c96e6efbc1b5a504f",
+  "kit_pid": 27392,
+  "additional_failures": [
+    "Owned Hub persisted beyond30s; forced post-FAIL housekeeping is not naturalPASS"
+  ],
+  "qa_test_error": {
+    "classification": "TEST_ERROR",
+    "error": "AttributeError tools.usd_source_fingerprint.verify does not exist",
+    "actual_public_method": "compare(snapshot)",
+    "native_rerun": false,
+    "project_cycle_cost": 0,
+    "missing_loaded_source_fields": "NOT_CAPTURED",
+    "native_dependency_resolution_error_separate": true
+  },
+  "tier1": "PASS independently executed127 gate,374 units,validators,deterministic builds,eight dryruns",
+  "source_loaded_serialization_iso": "NOT_CAPTURED due QA collector gap; no inferred sourcePASS",
+  "source_disk_closure": "PASS independently compared same frozen files",
+  "scientific_regression": "NOT_EXECUTED; no inference of110.3 scientific behavior change",
+  "remaining_acceptance": "NOT_EXECUTED full desktop cases/edges,Meta stereo/head/driver/desktopafter",
+  "cleanup": {
+    "natural_kit_exit_code": 1,
+    "qa_observers": "2->0",
+    "stage_closed": true,
+    "timeline_inactive": true,
+    "forced_hub_housekeeping": true,
+    "owned_identities_examined": 31,
+    "remaining_owned": 0,
+    "owned_endpoints": 0,
+    "owner_meta_preserved": true
+  },
+  "preservation": {
+    "protected": 1273,
+    "prior_evidence": 230,
+    "candidate": 9,
+    "all_match": true
+  },
+  "routing_suggestion": "Research/Root review inherited shared0.1 user-profile isolation and Hub lifetime under currentrepair2; do not infer scientific regression or reset user settings",
+  "no_native_rerun_after_actual_failure": true
+}

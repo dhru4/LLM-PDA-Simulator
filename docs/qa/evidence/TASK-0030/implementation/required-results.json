@@ -1,0 +1,44 @@
+[
+  {
+    "command": [
+      "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+      "tools/validate_project.py"
+    ],
+    "exit_code": 0,
+    "seconds": 0.14,
+    "log": "validate_project-01.log"
+  },
+  {
+    "command": [
+      "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+      "tools/validate_usd_paths.py",
+      "scenes/highway_v4_physics.usda"
+    ],
+    "exit_code": 0,
+    "seconds": 0.063,
+    "log": "validate_usd_paths-01.log"
+  },
+  {
+    "command": [
+      "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-v"
+    ],
+    "exit_code": 0,
+    "seconds": 44.297,
+    "log": "unittest_full-01.log"
+  },
+  {
+    "command": [
+      "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+      "tools/build_extension.py"
+    ],
+    "exit_code": 0,
+    "seconds": 0.344,
+    "log": "build_extension-01.log"
+  }
+]

@@ -1,0 +1,129 @@
+{
+  "cleanup_actions": 33,
+  "client": {
+    "close_code": 1005,
+    "passed": true,
+    "rows": [
+      {
+        "catalog_present": false,
+        "code": null,
+        "connected": true,
+        "elapsed_ms": 35,
+        "entry_count": null,
+        "outcome": "result",
+        "phase": "hello",
+        "status": {
+          "connected": true,
+          "ready": false,
+          "reason": "invalid_state",
+          "scenarioLoaded": false
+        },
+        "version": 4
+      },
+      {
+        "catalog_present": false,
+        "code": null,
+        "connected": true,
+        "elapsed_ms": 102,
+        "entry_count": null,
+        "outcome": "result",
+        "phase": "status",
+        "status": {
+          "connected": true,
+          "ready": false,
+          "reason": "invalid_state",
+          "scenarioLoaded": false
+        },
+        "version": 4
+      },
+      {
+        "catalog_present": true,
+        "code": null,
+        "connected": true,
+        "elapsed_ms": 102,
+        "entry_count": 1,
+        "outcome": "result",
+        "phase": "catalog",
+        "status": null,
+        "version": 4
+      }
+    ]
+  },
+  "instrumentation_ms": 94.0,
+  "inventory_complete": true,
+  "journal": {
+    "header_only": true,
+    "lines": 1,
+    "sha256": "954360ca0256370066f4c1926c02dd533f8a407f627e7702fd97d47c37a26e3b"
+  },
+  "kit_exit": 0,
+  "kit_natural_exit": true,
+  "limitations": [
+    "Native plus Node observation only; no browser or Meta/headset acceptance.",
+    "Timing retains at most128 records; this is an initial sampled window, not complete control-phase coverage.",
+    "Recorded zero durations are limited by the native monotonic clock resolution; instrumentation has measured overhead.",
+    "Close code1005 followed client disposal; no historical close-cause claim.",
+    "Earlier browser control failure cause remains UNKNOWN."
+  ],
+  "native_cleanup": [
+    {
+      "passed": true,
+      "phase": "disable"
+    },
+    {
+      "passed": true,
+      "phase": "resources"
+    },
+    {
+      "passed": true,
+      "phase": "stage_close"
+    }
+  ],
+  "native_passed": true,
+  "node": {
+    "exit": 0,
+    "natural_exit": true,
+    "timed_out": false
+  },
+  "preservation": {
+    "persistent_unchanged": true,
+    "private_removed": true,
+    "runtime_unchanged": true,
+    "source51_unchanged": true
+  },
+  "profiler_restored": true,
+  "remaining_owned": [],
+  "runtime_acceptance": false,
+  "second_launch": false,
+  "service_unchanged": true,
+  "source_changed": false,
+  "source_checkpoint_sha256": "d134d42947c2782d881ef50b371fc5b1d195b831c4f4517ae9e1e620ed8f4318",
+  "supervisor_exit": 0,
+  "timing": {
+    "dispatcher": {
+      "last_start_ms": 828.0,
+      "maximum_duration_ms": 16.0,
+      "maximum_gap_ms": 32.0,
+      "records": 32
+    },
+    "gateway": {
+      "last_start_ms": 828.0,
+      "maximum_duration_ms": 16.0,
+      "maximum_gap_ms": 32.0,
+      "records": 32
+    },
+    "lifecycle": {
+      "last_start_ms": 844.0,
+      "maximum_duration_ms": 0.0,
+      "maximum_gap_ms": 32.0,
+      "records": 32
+    },
+    "observe": {
+      "last_start_ms": 828.0,
+      "maximum_duration_ms": 16.0,
+      "maximum_gap_ms": 32.0,
+      "records": 32
+    }
+  },
+  "timing_records": 128
+}

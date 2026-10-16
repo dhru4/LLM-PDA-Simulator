@@ -1,0 +1,80 @@
+--- used_saved_cases_2_wrapper
++++ prepared_early_tor_wrapper
+@@ -80,20 +80,24 @@
+ def main():
+     # Root independently supplied trusted literals; no candidate digest/default.
+     expected_digest='b19fe0e63edaca6003efb54014500da2532fca93b5db24358558c02fee920533'
+-    tier1_path=HERE.parent/'tier1_desktop_routing_summary.json'
++    tier1_path=ROOT/'docs/qa/evidence/TASK-0028/owner_override_4_20261004/qa/tier1_desktop_routing_summary.json'
+     tier1=json.loads(tier1_path.read_text(encoding='utf-8'))
+     assert tier1['status']=='PASS' and tier1['gate_result']=='PRE_QA_READY'
+     assert tier1['gate_required_count']==168 and tier1['expected_anchor_digest']==expected_digest
+     assert tier1['source_checkpoint_matches'] is True
+-    if len(sys.argv)!=3:raise RuntimeError('Root168 receipt +explicit admitted case-index JSON required')
+-    indices=json.loads(sys.argv[2]);assert type(indices) is list and indices and len(set(indices))==len(indices) and all(type(v) is int and 0<=v<12 for v in indices)
++    if len(sys.argv)!=5:raise RuntimeError('Root168 receipt, Root diagnostic authority path, independently supplied authority SHA and explicit four indices required')
++    indices=json.loads(sys.argv[4]);assert indices==[0,1,2,3]
++    diagnostic_authority_path=Path(sys.argv[2]);expected_diagnostic_authority_sha=sys.argv[3]
++    assert len(expected_diagnostic_authority_sha)==64 and hashlib.sha256(diagnostic_authority_path.read_bytes()).hexdigest()==expected_diagnostic_authority_sha
++    diagnostic_authority=json.loads(diagnostic_authority_path.read_text(encoding='utf-8'))
++    assert diagnostic_authority['result']=='READY_FOR_FOCUSED_QA' and diagnostic_authority['production_readiness']=='PASS_REUSED' and diagnostic_authority['case_indices']==indices
+     root_gate_path=Path(sys.argv[1])
+     root_gate=json.loads(root_gate_path.read_text(encoding='utf-8-sig'))
+     assert root_gate['result']=='PRE_QA_READY' and len(root_gate['evidence'])==168 and not root_gate['failed_required_ids']
+     assert root_gate['approved_anchor_digest']==expected_digest
+     assert root_gate['candidate_obligation_digest']=='d60a3c6641fb51aaf3b2556815bbff34840ee1c11cb82fd4d457baa6048b7c47'
+     assert root_gate['execution']['actual_harness_execution'] is True
+-    expected_root_gate=HERE.parent.parent/'orchestrator/pre_qa_desktop_routing_2.json'
++    expected_root_gate=ROOT/'docs/qa/evidence/TASK-0028/owner_override_4_20261004/orchestrator/pre_qa_desktop_routing_2.json'
+     assert root_gate_path.resolve()==expected_root_gate.resolve()
+     anchor=Path('C:/Users/Dhru/.codex/visualizations/2026/10/02/01a0fe81-3c1c-7192-8a7f-863a0f2324f3/xr-task-03-desktop-routing-override4-preqa-anchor.json')
+     anchor_digest=hashlib.sha256(json.dumps(json.loads(anchor.read_text(encoding='utf-8-sig')),sort_keys=True,separators=(',',':'),ensure_ascii=False).encode('utf-8')).hexdigest()
+@@ -106,12 +110,19 @@
+     frozen=parse_pre_qa_manifest(ROOT/'docs/tasks/active/TASK-0028-xr-task-03-meta-xr-simulator.md')
+     assert frozen['obligations']==approved['obligations']
+     assert pre_qa_obligation_digest(frozen)=='d60a3c6641fb51aaf3b2556815bbff34840ee1c11cb82fd4d457baa6048b7c47'
+-    authority_path=HERE.parent.parent/'orchestrator/desktop_routing_authority.json'
++    authority_path=ROOT/'docs/qa/evidence/TASK-0028/owner_override_4_20261004/orchestrator/desktop_routing_authority.json'
+     assert hashlib.sha256(authority_path.read_bytes()).hexdigest()=='9c4c0eaed230dbf81cc07d3b5bb9561d1a0468d495d836a79bbb49018f81adf2'
+     expected_sources={'app_exts/llmpda.xr.meta_simulator/llmpda_xr_meta_simulator/extension.py': '9f5f274dbf3a871bf681a6c48e2bdf6015ae0341d990aa1da74471b3fe68594c', 'tests/test_meta_xr_simulator.py': '42ffe414eb601f2f455271f5a5cc50af33482a37474e09207fc2178f50185316', 'tests/test_kit1103_migration.py': 'abda9a736e341238918e26fa4bf994658205f4fb70329cccd4da85c43694a902', 'docs/XR_META_SIMULATOR.md': 'cebe0c3de5f91dfb68c8f92aa17ccdf56c7282da6689b9995c0003ae0e39b0fc', 'apps/kit1103/application_provenance.json': '2ff26dbe769d44e7c04fcac47ad6dcd42b4cf3a5a3de8847b9f7dbf969e46151', 'apps/kit1103/llmpda.sim.kit': '2e1542554eb135f57d1302fda026b66251efc9d9bcade43c4f9edb0954e0137d', 'apps/kit1103/llmpda.sim.xr.kit': '55e8b93a223617bb5834f998c49ee8ebf403257763a3599ad5d188e19bf3fa55', 'tools/launch_kit1103.py': 'edbf77ac80c6ad1f5dde727718d6bc511d2ab64cd43523d224407d02c6e1f9de', 'tools/launch_meta_xr_simulator.py': '009f2634ddf4c3b2f0c6c0c4283dbf4bb7b4b96cc2b5da700f1c49bf679634ad'}
+     assert len(expected_sources)==9 and all(hashlib.sha256((ROOT/path).read_bytes()).hexdigest()==expected for path,expected in expected_sources.items())
+-    expected_local={'saved_cases_probe.py': '2ecbda60cfdd1da1d647bcab259912596ac1e2c44e292783027bd52162b2df0f', 'saved_case_semantics.py': '9956e0e5ff8021cadd71334c3772d09af0476738bd48a755c08c82e3eeb9bc3a', 'saved_fixture_receipt.json': '613a1b903dfe91a252a02dc6247e792f95bd40640c9ccd794c7a4d17075887e6', 'carry_controls_readonly.py': '531c0206862dd91c03a67212991b8df5c7ffd6acf7b502cd2d25ce27a1fe9b0c', 'callback_snapshot.py': '2010c076cbd103ac6b72b78c078707f61fbbd8ea6c5dd6067468b3a185ddd9b7', 'graph_readonly.py': 'fdfbb2c94e9e57b9369fa6586b7f78c35341146ecd9fddf6a45cd00635e0b70f', 'public_exclusive_binding_r2.py': 'e151c6d3a9fa99faeccd351a3389b2ccf90b923cd2a26bf11095acaf099a74e4', 'public_binding_receipt.json': 'e010bfd69282662f029663690abe5d1d61eba8cbb09c6f6b5c73354927a52b9b', 'owner_process_path.py': 'f12167160230ea32daa5120cd34f81073192ede3dfbb63146a8af27c346b0aae'}
++    expected_local={'carry_controls_readonly.py': '531c0206862dd91c03a67212991b8df5c7ffd6acf7b502cd2d25ce27a1fe9b0c', 'callback_snapshot.py': '2010c076cbd103ac6b72b78c078707f61fbbd8ea6c5dd6067468b3a185ddd9b7', 'graph_readonly.py': 'fdfbb2c94e9e57b9369fa6586b7f78c35341146ecd9fddf6a45cd00635e0b70f', 'public_exclusive_binding_r2.py': 'e151c6d3a9fa99faeccd351a3389b2ccf90b923cd2a26bf11095acaf099a74e4', 'public_binding_receipt.json': 'e010bfd69282662f029663690abe5d1d61eba8cbb09c6f6b5c73354927a52b9b', 'owner_process_path.py': 'f12167160230ea32daa5120cd34f81073192ede3dfbb63146a8af27c346b0aae', 'early_tor_probe.py': 'c748e3315ad5db695428d5a1a524f3f971c02a2872c3e9f315d73bb1efcf901b', 'early_tor_semantics.py': '0eb58cf3c3fb58c1b7b1fb8fa03c97ae4d4c94fd51e42ab32e9f10ca134a2cb0', 'early_tor_fixture.json': '4995f0847781c07cb4df471c636c973df63aba05ba09ada45dc8aa5ae3fd93a2', 'early_tor_fixture_receipt.json': '3706bb1ae655bbead46c29a58be21e4195f296a5577ff9d5df2543283d15267e'}
+     assert all((HERE/name).is_file() and hashlib.sha256((HERE/name).read_bytes()).hexdigest()==expected for name,expected in expected_local.items())
++    authority_files=diagnostic_authority['prepared_files']
++    assert set(authority_files)==set(expected_local)|{Path(__file__).name}
++    assert all(authority_files[n]==h for n,h in expected_local.items())
++    assert authority_files[Path(__file__).name]==hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
++    assert diagnostic_authority['production_anchor_canonical']==expected_digest
++    assert diagnostic_authority['production_gate_sha256']==hashlib.sha256(root_gate_path.read_bytes()).hexdigest()
++    assert diagnostic_authority['source_pins']==expected_sources
+     root_gate_sha256=hashlib.sha256(root_gate_path.read_bytes()).hexdigest()
+     assert tier1['root_gate_sha256']==root_gate_sha256
+     tier1_sha256=hashlib.sha256(tier1_path.read_bytes()).hexdigest()
+@@ -122,7 +133,7 @@
+     assert len(owner)==1 and Path(owner[0]['ExecutablePath']).resolve()==Path('D:/MetaXR/MetaXRSimulator.exe').resolve() and owner[0]['CreationDate']== '2026-10-03T18:34:44.0260680-07:00',owner
+     assert not any(r['Name'].lower() in ('kit.exe','omniclienthub.exe') for r in before),'Preexisting Kit/Hub: stop before launch'
+     command=launcher.build_command(KIT)
+-    command.extend(['--/log/file='+str(out/'kit_run.log'),'--/llmpdaTask3Qa/out='+str(out),'--/llmpdaTask3Qa/caseIndices='+json.dumps(indices),'--exec',str(HERE/'saved_cases_probe.py')])
++    command.extend(['--/log/file='+str(out/'kit_run.log'),'--/llmpdaTask3Qa/out='+str(out),'--/llmpdaTask3Qa/caseIndices='+json.dumps(indices),'--exec',str(HERE/'early_tor_probe.py')])
+     shared_before=shared_profiles();write(out/'shared_profiles_before.json',shared_before)
+     assert all(row['matches'] for row in shared_before),shared_before
+     parent_env=os.environ.copy()
+@@ -130,7 +141,7 @@
+     assert os.environ.copy()==parent_env and env['OMNICLIENT_HUB_MODE']=='disabled'
+     profile=migration.prepare_profile()  # actual launch boundary, never dry-run
+     write(out/'profile_admission.json',{'path':str(profile),'marker_sha256':hashlib.sha256((profile/migration.PROFILE_MARKER).read_bytes()).hexdigest(),'marker':json.loads((profile/migration.PROFILE_MARKER).read_text()),'parent_unchanged':os.environ.copy()==parent_env})
+-    write(out/'launch.json',{'run_id':run,'argv':command,'owner_frontend_identity':owner[0],'root_readiness':str(root_gate_path),'root_gate_sha256':root_gate_sha256,'anchor_digest_independent':anchor_digest,'fresh_tier1_receipt':str(tier1_path),'fresh_tier1_sha256':tier1_sha256,'readiness_context':'CURRENT_DESKTOP_SAVED_MIGRATION_CASES; actual Root168 desktop-routing readiness and independent affected QA; prior completed cases not replayed','environment_overrides':{k:env[k] for k in ('OMNICLIENT_HUB_MODE',)},
++    write(out/'launch.json',{'run_id':run,'argv':command,'owner_frontend_identity':owner[0],'root_readiness':str(root_gate_path),'root_gate_sha256':root_gate_sha256,'anchor_digest_independent':anchor_digest,'reused_tier1_receipt':str(tier1_path),'reused_tier1_sha256':tier1_sha256,'diagnostic_authority':str(diagnostic_authority_path),'diagnostic_authority_sha256_independent':expected_diagnostic_authority_sha,'readiness_context':'FOCUSED_EARLY_TOR_HMI; production168 readiness/offline reused exactly; separate Root diagnostic fixture authority; no prior campaign replay','environment_overrides':{k:env[k] for k in ('OMNICLIENT_HUB_MODE',)},
+                            'parent_relevant_env':{k:parent_env.get(k) for k in ('XR_RUNTIME_JSON','OMNICLIENT_HUB_MODE')},
+                            'utc':datetime.now(timezone.utc).isoformat()})
+     write(HERE/'current_native_run.json',{'run_id':run,'out':str(out)})
+@@ -142,7 +153,7 @@
+         start=time.monotonic();last_inventory=0;observed=set()
+         wrapper['owned_shutdown_samples']=[];quit_request=None;last_shutdown_sample=0;rows=before
+         before_identities={(r['ProcessId'],r['CreationDate'],r['ExecutablePath']) for r in before}
+-        while proc.poll() is None and time.monotonic()-start<3060:
++        while proc.poll() is None and time.monotonic()-start<330:
+             if time.monotonic()-last_inventory>2:
+                 rows=inventory();owned_rows=[r for r in rows if r['ProcessId']==proc.pid and r['Name'].lower()=='kit.exe' and (r['ProcessId'],r['CreationDate'],r['ExecutablePath']) not in before_identities]
+                 from datetime import datetime as birth_parser

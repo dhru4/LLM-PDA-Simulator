@@ -1,0 +1,20 @@
+{
+  "case": "early_exit",
+  "expected_error": "child_exit",
+  "started_at": 1791920542.634017,
+  "exe_sha256": "148f840cffd7929962c192c3d71c19253328e5ae25a25b21af9c2c659adb98cb",
+  "sentinel_pid": 36164,
+  "scene_sha256_before": "22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266",
+  "trigger": "fixed exact owned stop marker immediately after kit_started, before readiness",
+  "failure": "('child_exit', 'cleanup', [{'facts': {}, 'observed_at': 1791920543.5993454, 'state': 'checking'}, {'facts': {'pid': 30764}, 'observed_at': 1791920559.8312922, 'state': 'kit_started'}, {'facts': {}, 'observed_at': 1791920570.4001014, 'state': 'stopping'}, {'facts': {'code': 'cleanup', 'message': 'Owned application did not shut down cleanly. Close that application normally; private run retained.'}, 'observed_at': 1791920630.4442167, 'state': 'error'}])",
+  "launcher_alive_at_end": false,
+  "kit_alive_at_end": true,
+  "raw_logs": [
+    "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0033\\qa_cycle_4\\negative_early_exit_omni.telemetry.transmitter.log",
+    "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0033\\qa_cycle_4\\negative_early_exit_kit_20261013_124240.log"
+  ],
+  "shutdown_cancelled": false,
+  "scene_sha256_after": "22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266",
+  "sentinel_alive_final": true,
+  "passed": false
+}

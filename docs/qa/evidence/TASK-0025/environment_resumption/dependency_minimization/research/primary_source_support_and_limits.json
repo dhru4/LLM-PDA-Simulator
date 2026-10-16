@@ -1,0 +1,63 @@
+{
+  "installed_source_proof": [
+    {
+      "path": "D:\\ov\\kit-app-template\\_build\\windows-x86_64\\release\\extscache\\omni.kit.xr.cloudxr-6.0.7+109.0.2.wx64.r.cp312\\config\\extension.toml",
+      "sha256": "f9ea4c3179d6d8fba1d6c1dda952ffb1cc6a1a650b7e7cccaaa6092ee5f7d0d6",
+      "primary_vendor_source_meaning": "Mandatory dependency only OpenXR; integration test settings do not add UI dependencies"
+    },
+    {
+      "path": "D:\\ov\\kit-app-template\\_build\\windows-x86_64\\release\\extscache\\omni.kit.xr.cloudxr-6.0.7+109.0.2.wx64.r.cp312\\omni\\kit\\xr\\cloudxr\\tests\\cloudxr_test.py",
+      "sha256": "082e1b16453cec422b42599cc177a35eaacd89901229364e20bd7c055aa0e8f6",
+      "primary_vendor_source_meaning": "CloudXR service test34-66 imports core test utils, enables profile programmatically, checks runtime/signaling log strings; NOT EXECUTED"
+    },
+    {
+      "path": "D:\\ov\\kit-app-template\\_build\\windows-x86_64\\release\\extscache\\omni.kit.xr.cloudxr-6.0.7+109.0.2.wx64.r.cp312\\omni\\kit\\xr\\cloudxr\\tests\\registration_test.py",
+      "sha256": "08a9479e00138a80d06be21d0c70052915f30d55405c617d045c90cd9a7f2f44",
+      "primary_vendor_source_meaning": "Registration test21-35 queries OpenXR available runtime services and checks type cloudxr; NOT EXECUTED"
+    },
+    {
+      "path": "D:\\ov\\kit-app-template\\_build\\windows-x86_64\\release\\extscache\\omni.kit.xr.core-109.0.0+698af100.wx64.r.cp312\\omni\\kit\\xr\\core\\scripts\\xr_core_extension.py",
+      "sha256": "8f655c614affc791a098cc4c999e21e501a1a0f3e1c68e41e1f485ab3635d601",
+      "primary_vendor_source_meaning": "Core startup36-50 owns singleton and components; shutdown114-123 releases owned components/singletons"
+    },
+    {
+      "path": "D:\\ov\\kit-app-template\\_build\\windows-x86_64\\release\\extscache\\omni.kit.xr.core-109.0.0+698af100.wx64.r.cp312\\config\\extension.toml",
+      "sha256": "153b1a7ea4299393aab3f3623dbb0074b5ab08e34a265168a31fa6005ca2eca7",
+      "primary_vendor_source_meaning": "Profile presets, native XRCore plugin and metadata are core-owned"
+    }
+  ],
+  "core_test_utils_no_ui_module_references": true,
+  "official_primary_sources": [
+    {
+      "url": "https://docs.omniverse.nvidia.com/xr/omniverse-spatial-docs/latest/server/01-create-kit-xr-app.html",
+      "quote": "the following extensions must be present in your application\u2019s dependency tree",
+      "limitation": "Full Spatial application guide lists all5; reduced Task1foundation is not claimed fully guide-conformant streaming deployment"
+    },
+    {
+      "url": "https://docs.omniverse.nvidia.com/xr/omniverse-spatial-docs/latest/server/03-xr-settings.html",
+      "quote": "Disable the default XR UI (for headless or custom UI)",
+      "meaning": "XR UI has a disable option, but alone this setting does not unload xr_utils or fix its shutdown"
+    },
+    {
+      "url": "https://docs.omniverse.nvidia.com/xr/omniverse-spatial-docs/latest/server/02-build-and-launch.html",
+      "quote": "you will need to start XR programmatically or configure it to auto-start through settings",
+      "meaning": "Headless operation uses programmatic profiles; profile UI is not the only activation interface"
+    },
+    {
+      "url": "https://docs.omniverse.nvidia.com/xr/omniverse-spatial-docs/latest/development/core-concepts.html",
+      "meaning": "Core controls profiles/frame scheduling/system plugins; SimulatedXR serves hardware-free development"
+    },
+    {
+      "url": "https://docs.omniverse.nvidia.com/kit/docs/kit-manual/110.0.0/guide/kit_exts.html",
+      "meaning": "Core infrastructure, runtime-system plugins and stage/profile/viewport UI roles distinguished"
+    }
+  ],
+  "classification": "A for explicitly bounded Task1profile-off serverfoundation, based primary vendor metadata/API/test architecture; not B/C diagnosis or complete end-to-end NVIDIA deployment validation",
+  "reference_sdk_test": "NOT_PERFORMED: failing UI utility not required for chosen Task1foundation; no need to install109.0.3 under owner investigation order",
+  "runtime_package_changes": "NONE",
+  "proposed_metadata_echo": {
+    "app.environment.name": "LLM PDA Simualator"
+  },
+  "echo_source": "Exact unchanged apps/llmpda.sim.kit [settings.app.environment].name; base canonical hash remains independently fixed",
+  "profile_scope": "No profile/session enabled; QA guards stay false. No headless flag, auto-start config, runtime selection, ecoMode/science override or remote control added."
+}

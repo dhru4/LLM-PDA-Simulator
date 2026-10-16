@@ -1,0 +1,339 @@
+--- clients/xr_participant/app.js (before)
++++ clients/xr_participant/app.js (after)
+@@ -89,7 +89,51 @@
+ }
+ 
+ export function developmentDiagnostics(enabled){
+-  return enabled===true?record=>console.info('XRView failure',record):undefined;
++  if(enabled!==true)return undefined;
++  const names=new Set(['NotSupportedError','SecurityError','NotAllowedError','InvalidStateError','OperationError','TypeError','Error','OTHER']);
++  const stages=new Set(['ownership_guard','navigator_guard','sdk_factory_guard','request_session','webgl_context',
++    'make_xr_compatible','reference_space','xr_layer','panel','secure_origin','sdk_create_session','sdk_connect','frame_schedule','frame']);
++  const states=new Set(['Initialized','Connecting','Connected','Disconnecting','Disconnected','Error','UNKNOWN']);
++  const legacy=['stage','error_name','session_created','sdk_factory_present','cleanup_error_name'];
++  const events=['event','trigger','error_present','error_name','code','reason_code','sdk_state','stream_started','session_created','cleanup','cleanup_error_name'];
++  const nullableName=value=>value===null||names.has(value);
++  const code=value=>value===null||Number.isSafeInteger(value)&&value>=-2147483648&&value<=4294967295;
++  return record=>{
++    try{
++      if(!record||typeof record!=='object')return;
++      const keys=Reflect.ownKeys(record),shape=keys.length===legacy.length?legacy:events;
++      if(keys.length!==shape.length||keys.some(key=>!shape.includes(key)))return;
++      const safe=Object.create(null);
++      for(const key of shape){
++        const descriptor=Object.getOwnPropertyDescriptor(record,key);
++        if(!descriptor||!Object.hasOwn(descriptor,'value'))return; // Never invoke source getters or toJSON.
++        safe[key]=descriptor.value;
++      }
++      if(typeof safe.session_created!=='boolean'||!nullableName(safe.cleanup_error_name))return;
++      if(shape===legacy){
++        if(!stages.has(safe.stage)||!names.has(safe.error_name)||typeof safe.sdk_factory_present!=='boolean')return;
++      }else{
++        if(typeof safe.error_present!=='boolean'||typeof safe.stream_started!=='boolean'||!states.has(safe.sdk_state)||
++          !code(safe.code)||!code(safe.reason_code)||!nullableName(safe.error_name)||
++          (safe.error_present?safe.error_name===null:safe.error_name!==null))return;
++        if(safe.event==='stream_started'){
++          if(safe.trigger!==null||safe.error_present||safe.code!==null||safe.reason_code!==null||
++            !safe.stream_started||safe.cleanup!=='not_applicable'||safe.cleanup_error_name!==null)return;
++        }else{
++          if(!['sdk_stream_stopped','webgl_context_lost','frame'].includes(safe.trigger))return;
++          if(safe.event==='view_loss'){
++            if(safe.cleanup!=='pending'||safe.cleanup_error_name!==null)return;
++          }else if(safe.event==='loss_cleanup'){
++            if(!['complete','failed'].includes(safe.cleanup)||
++              (safe.cleanup==='complete'?safe.cleanup_error_name!==null:safe.cleanup_error_name===null))return;
++          }else return;
++        }
++      }
++      const line='XRView failure '+JSON.stringify(safe);
++      if(new TextEncoder().encode(line).byteLength>512)return;
++      console.info(line);
++    }catch{} // Optional evidence, including a failing console, has no application authority.
++  };
+ }
+ 
+ async function mount(){
+--- clients/xr_participant/media.js (before)
++++ clients/xr_participant/media.js (after)
+@@ -5,6 +5,11 @@
+ const FAILURE_STAGES=new Set(['ownership_guard','navigator_guard','sdk_factory_guard','request_session','webgl_context',
+   'make_xr_compatible','reference_space','xr_layer','panel','secure_origin','sdk_create_session','sdk_connect','frame_schedule','frame']);
+ function errorName(error){try{const name=error?.name;return ERROR_NAMES.has(name)?name:'OTHER';}catch{return 'OTHER';}}
++const SDK_STATES=new Set(['Initialized','Connecting','Connected','Disconnecting','Disconnected','Error']);
++function publicCode(error,key){
++  try{const value=error?.[key];return Number.isSafeInteger(value)&&value>=-2147483648&&value<=4294967295?value:null;}catch{return null;}
++}
++function sdkState(media){try{const state=media?.state;return SDK_STATES.has(state)?state:'UNKNOWN';}catch{return 'UNKNOWN';}}
+ 
+ // Media only: this owner has no command transport, study logger, or message channel.
+ export class XRView {
+@@ -23,10 +28,18 @@
+     this.lastFailure=record;
+     try{this.onDiagnostic(record);}catch{} // Optional local evidence must not change ownership or the primary error.
+   }
++  recordEvent(record,attempt){
++    if(this.attempt!==attempt)return;
++    try{
++      const safe=Object.freeze(record);
++      if(new TextEncoder().encode('XRView failure '+JSON.stringify(safe)).byteLength<=512)this.onDiagnostic(safe);
++    }catch{} // Only fixed scalar records reach this optional sink.
++  }
+   async enter(options){
+     if(this.session||this.starting){const error=new Error('unavailable');this.recordFailure('ownership_guard',error,this.attempt);throw error;}
+     this.starting=true;const generation=++this.generation;
+-    const attempt={generation,sessionCreated:false,factoryPresent:false,entryReported:false,frameReported:false};
++    const attempt={generation,sessionCreated:false,factoryPresent:false,entryReported:false,frameReported:false,
++      streamReported:false,lossReported:false,loss:null};
+     this.attempt=attempt;this.lastFailure=null;let stage='navigator_guard';
+     try{
+       // Factory presence is a boolean only; no SDK object/options enter diagnostics.
+@@ -41,7 +54,8 @@
+       this.session=session;this.canvas.hidden=false;
+       const listen=(object,type,fn)=>{object.addEventListener(type,fn);this.listeners.push(()=>object.removeEventListener(type,fn));};
+       listen(session,'end',()=>{this.cleanup();});
+-      listen(this.canvas,'webglcontextlost',event=>{event.preventDefault();this.lost();});
++      listen(this.canvas,'webglcontextlost',event=>{event.preventDefault();
++        if(generation===this.generation&&this.session===session)this.lost('webgl_context_lost');});
+       stage='webgl_context';this.gl=this.canvas.getContext('webgl2',{xrCompatible:true,alpha:false,antialias:false});
+       if(!this.gl)throw new Error('unavailable');
+       stage='make_xr_compatible';await this.gl.makeXRCompatible();
+@@ -58,8 +72,16 @@
+       this.media=this.sdk.createSession({...options,gl:this.gl,referenceSpace:space,
+         serverAddress:endpoint.hostname,serverPort:Number(endpoint.port||443),useSecureConnection:true,
+         signalingResourcePath:'participant/media',telemetry:{enabled:false}},
+-        {onStreamStarted:()=>{if(generation===this.generation)this.streaming=true;},
+-          onStreamStopped:()=>{if(generation===this.generation)this.lost();}});
++        {onStreamStarted:()=>{
++          if(generation!==this.generation||this.session!==session||this.attempt!==attempt||attempt.lossReported)return;
++          this.streaming=true;
++          if(!attempt.streamReported){attempt.streamReported=true;
++            this.recordEvent({event:'stream_started',trigger:null,error_present:false,error_name:null,code:null,reason_code:null,
++              sdk_state:sdkState(this.media),stream_started:true,session_created:attempt.sessionCreated,
++              cleanup:'not_applicable',cleanup_error_name:null},attempt);}
++        },onStreamStopped:error=>{
++          if(generation===this.generation&&this.session===session&&this.attempt===attempt)this.lost('sdk_stream_stopped',error);
++        }});
+       stage='sdk_connect';this.media.connect();
+       if(generation!==this.generation)throw new Error('unavailable');
+       stage='frame_schedule';this.frameId=session.requestAnimationFrame((time,frame)=>this.frame(time,frame,generation));
+@@ -86,15 +108,29 @@
+         for(const view of pose.views){const viewport=this.layer.getViewport(view);if(viewport)this.panel.draw(view,viewport,this.layer);}
+       });
+       this.frameId=this.session.requestAnimationFrame((nextTime,nextFrame)=>this.frame(nextTime,nextFrame,generation));
+-    }catch(error){this.lost({name:errorName(error)});}
++    }catch(error){this.lost('frame',error);}
+   }
+-  lost(frameError=null){
++  lost(trigger,error){
+     if(!this.session&&!this.starting)return;
+-    const attempt=this.attempt;let callbackError=null;
+-    try{this.onLost();}catch(error){callbackError=error;}
++    const attempt=this.attempt;
++    if(!attempt||attempt.generation!==this.generation||attempt.lossReported)return;
++    attempt.lossReported=true;
++    const present=error!==undefined&&error!==null;
++    // Retain no callback payload or DOM event; latch before any optional callback.
++    attempt.loss=Object.freeze({event:'view_loss',trigger,error_present:present,error_name:present?errorName(error):null,
++      code:publicCode(error,'code'),reason_code:publicCode(error,'reasonCode'),sdk_state:sdkState(this.media),
++      stream_started:attempt.streamReported,session_created:attempt.sessionCreated,cleanup:'pending',cleanup_error_name:null});
++    const first=attempt.loss,frameError=trigger==='frame'?{name:first.error_name}:null;
++    this.recordEvent(first,attempt);
++    if(this.attempt!==attempt||this.generation!==attempt.generation)return;
++    let callbackError=null;
++    try{this.onLost();}catch(failure){callbackError=failure;}
++    if(this.attempt!==attempt||this.generation!==attempt.generation)return;
++    const settled=(cleanup,cleanupError)=>this.recordEvent({...first,event:'loss_cleanup',cleanup,
++      cleanup_error_name:cleanupError===null?null:errorName(cleanupError)},attempt);
+     void this.leave().then(
+-      ()=>{if(frameError)this.recordFailure('frame',frameError,attempt,callbackError);},
+-      error=>{if(frameError)this.recordFailure('frame',frameError,attempt,error);});
++      ()=>{settled('complete',null);if(frameError)this.recordFailure('frame',frameError,attempt,callbackError);},
++      failure=>{settled('failed',failure);if(frameError)this.recordFailure('frame',frameError,attempt,failure);});
+   }
+   cleanup(){
+     ++this.generation;const session=this.session;this.session=null;this.canvas.hidden=true;
+--- clients/xr_participant/tests/app.test.mjs (before)
++++ clients/xr_participant/tests/app.test.mjs (after)
+@@ -1,5 +1,5 @@
+ import test from 'node:test';import assert from 'node:assert/strict';
+-import {ParticipantApp} from '../app.js';import {COPY} from '../copy.js';
++import {ParticipantApp,developmentDiagnostics} from '../app.js';import {COPY} from '../copy.js';
+ import {InterfaceClient} from '../client.js';
+ function fixture(){
+  const calls=[],client={status:{reason:'none',connected:true,running:false,completed:false,prepareAllowed:true,startAllowed:true,resetAllowed:true},sessionId:'s',hostRevision:1,uncertain:false,
+@@ -95,7 +95,8 @@
+    assert.equal(nodes.get('#status').textContent,name==='NotAllowedError'?COPY.permission_denied:COPY.xr_unavailable);
+    assert.equal(nodes.get('#enter').disabled,false);assert.equal(requests.length,1);
+    assert.equal(output.length,enabled?1:0);
+-   if(enabled)assert.deepEqual(output[0],['XRView failure',{stage:'request_session',error_name:name,session_created:false,sdk_factory_present:true,cleanup_error_name:null}]);
++   if(enabled){assert.equal(output[0].length,1);assert.ok(output[0][0].startsWith('XRView failure '));
++    assert.deepEqual(JSON.parse(output[0][0].slice('XRView failure '.length)),{stage:'request_session',error_name:name,session_created:false,sdk_factory_present:true,cleanup_error_name:null});}
+    assert.ok(!JSON.stringify(output).includes('SECRET'));
+    events.get('pagehide')();await Promise.resolve();assert.equal(timers.size,0);
+   }
+@@ -104,3 +105,28 @@
+   for(const [key,descriptor] of originals){if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];}
+  }
+ });
++
++test('development_diagnostic_string_is_inspectable_bounded_silent_and_not_generic',()=>{
++ const original=console.info,output=[],secret='SECRET-grant-url-options-stack';
++ const event=Object.freeze({event:'view_loss',trigger:'sdk_stream_stopped',error_present:true,error_name:'Error',
++  code:0,reason_code:4294967295,sdk_state:'Disconnected',stream_started:true,session_created:true,cleanup:'pending',cleanup_error_name:null});
++ try{
++  console.info=(...args)=>output.push(args);
++  for(const enabled of [undefined,false,0,1,'true',{},null])assert.equal(developmentDiagnostics(enabled),undefined);
++  const sink=developmentDiagnostics(true);sink(event);
++  assert.equal(output.length,1);assert.equal(output[0].length,1);assert.equal(typeof output[0][0],'string');
++  assert.ok(output[0][0].startsWith('XRView failure '));assert.deepEqual(JSON.parse(output[0][0].slice(15)),event);
++  assert.ok(Buffer.byteLength(output[0][0],'utf8')<=512);
++  let getterReads=0;const getter={...event};Object.defineProperty(getter,'code',{get(){getterReads++;throw Error(secret);}});
++  const malformed=[null,secret,[],{...event,extra:secret},{...event,code:{secret}},
++   {...event,code:'0'},{...event,reason_code:NaN},{...event,code:4294967296},{...event,error_name:secret.repeat(1000)},
++   {...event,sdk_state:{secret}},{...event,stream_started:1},{...event,trigger:secret},
++   {...event,event:'stream_started'},{...event,cleanup:'complete'},getter,
++   new Proxy(event,{ownKeys(){throw Error(secret);}}),{...event,[Symbol(secret)]:true}];
++  for(const record of malformed)assert.doesNotThrow(()=>sink(record));
++  assert.equal(getterReads,0);assert.equal(output.length,1);assert.ok(!JSON.stringify(output).includes(secret));
++  sink({...event,event:'loss_cleanup',cleanup:'failed',cleanup_error_name:'TypeError'});
++  assert.equal(output.length,2);assert.equal(JSON.parse(output[1][0].slice(15)).cleanup_error_name,'TypeError');
++  console.info=()=>{throw Error(secret);};assert.doesNotThrow(()=>sink(event));
++ }finally{console.info=original;}
++});
+--- clients/xr_participant/tests/media.test.mjs (before)
++++ clients/xr_participant/tests/media.test.mjs (after)
+@@ -99,8 +99,11 @@
+  const late=g.session.callback;g.frame.getViewerPose=()=>{throw error;};
+  g.media.disconnect=()=>{g.calls.push('disconnect');throw new TypeError(secret);};
+  late(1,g.frame);late(2,g.frame);await new Promise(resolve=>setImmediate(resolve));
+- assert.equal(frameRecords.length,1);assert.equal(frameRecords[0].stage,'frame');
+- assert.equal(frameRecords[0].cleanup_error_name,'TypeError');assert.equal(frameRecords[0].error_name,'OTHER');
++ assert.equal(frameRecords.length,3);const legacy=frameRecords.filter(record=>Object.hasOwn(record,'stage'));
++ assert.equal(legacy.length,1);assert.equal(legacy[0].stage,'frame');
++ assert.equal(legacy[0].cleanup_error_name,'TypeError');assert.equal(legacy[0].error_name,'OTHER');
++ assert.deepEqual(frameRecords.filter(record=>record.event).map(record=>[record.event,record.cleanup]),[['view_loss','pending'],['loss_cleanup','failed']]);
++ assert.ok(!JSON.stringify(frameRecords).includes(secret));
+  assert.equal(g.calls.filter(x=>x==='end').length,1);assert.equal(g.calls.filter(x=>x==='delete').length,1);
+  assert.equal(g.view.session,null);assert.equal(g.view.media,null);assert.equal(g.view.listeners.length,0);
+ });
+@@ -119,3 +122,88 @@
+  await f.view.enter({});old.onStreamStarted();assert.equal(f.view.streaming,false);
+  await f.view.leave();assert.equal(f.calls.filter(x=>x==='end').length,2);
+ });
++
++test('media_loss_diagnostics_distinguish_sdk_webgl_and_frame_before_cleanup',async()=>{
++ for(const trigger of ['sdk_stream_stopped','webgl_context_lost','frame']){
++  const f=fixture(),records=[];let finish;
++  f.view.onDiagnostic=record=>{records.push(record);if(record.event==='view_loss')assert.equal(f.calls.includes('disconnect'),false);};
++  f.session.end=()=>{f.calls.push('end');return new Promise(resolve=>{finish=resolve;});};
++  await f.view.enter({});f.delegates.onStreamStarted();f.media.state='Disconnected';
++  const error=Object.assign(new TypeError('SECRET'),{code:0,reasonCode:4294967295});
++  if(trigger==='sdk_stream_stopped')f.delegates.onStreamStopped(error);
++  if(trigger==='webgl_context_lost')f.canvas.dispatchEvent(new Event('webglcontextlost',{cancelable:true}));
++  if(trigger==='frame'){f.frame.getViewerPose=()=>{throw error;};f.session.callback(1,f.frame);}
++  assert.equal(records.length,2,'pending end must not delay first loss');
++  assert.deepEqual(records[1],{event:'view_loss',trigger,error_present:trigger!=='webgl_context_lost',
++   error_name:trigger==='webgl_context_lost'?null:'TypeError',code:trigger==='webgl_context_lost'?null:0,
++   reason_code:trigger==='webgl_context_lost'?null:4294967295,sdk_state:'Disconnected',stream_started:true,
++   session_created:true,cleanup:'pending',cleanup_error_name:null});
++  assert.equal(f.view.session,null);assert.equal(f.view.listeners.length,0);assert.equal(f.calls.filter(x=>x==='end').length,1);
++  finish();await new Promise(resolve=>setImmediate(resolve));
++  assert.equal(records[2].event,'loss_cleanup');assert.equal(records[2].cleanup,'complete');assert.equal(records[2].cleanup_error_name,null);
++  assert.deepEqual(records[2],{...records[1],event:'loss_cleanup',cleanup:'complete'});
++  assert.equal(records.length,trigger==='frame'?4:3);
++ }
++ const f=fixture(),records=[];f.view.onDiagnostic=r=>records.push(r);await f.view.enter({});
++ f.session.end=async()=>{throw new TypeError('SECRET-cleanup');};f.delegates.onStreamStopped();
++ await new Promise(resolve=>setImmediate(resolve));
++ assert.equal(records[1].cleanup,'failed');assert.equal(records[1].cleanup_error_name,'TypeError');
++ assert.equal(records[0].error_present,false);assert.equal(records[0].error_name,null);
++});
++
++test('media_loss_numeric_codes_redact_payloads_and_throwing_getters',async()=>{
++ const keys=['event','trigger','error_present','error_name','code','reason_code','sdk_state','stream_started','session_created','cleanup','cleanup_error_name'].sort();
++ for(const value of [0,-2147483648,4294967295,-2147483649,4294967296,NaN,Infinity,1.5,'0',{},Symbol('SECRET')]){
++  const f=fixture(),records=[],error=Object.assign(new Error('SECRET'),{code:value,reasonCode:value,stack:'SECRET',cause:{secret:'SECRET'}});
++  f.view.onDiagnostic=record=>{records.push(record);throw new Error('SECRET-sink');};await f.view.enter({secret:'SECRET'});
++  f.delegates.onStreamStopped(error);await new Promise(resolve=>setImmediate(resolve));
++  const expected=Number.isSafeInteger(value)&&value>=-2147483648&&value<=4294967295?value:null;
++  assert.equal(records.length,2);assert.equal(records[0].code,expected);assert.equal(records[0].reason_code,expected);
++  for(const record of records){assert.deepEqual(Object.keys(record).sort(),keys);assert.ok(Object.isFrozen(record));
++   assert.ok(Buffer.byteLength('XRView failure '+JSON.stringify(record))<=512);assert.ok(!JSON.stringify(record).includes('SECRET'));}
++  assert.equal(records[1].cleanup,'complete');assert.equal(f.calls.filter(x=>x==='disconnect').length,1);
++ }
++ for(const error of [undefined,null,42,'SECRET',Symbol('SECRET'),Object.defineProperties({},
++  Object.fromEntries(['name','code','reasonCode'].map(key=>[key,{get(){throw Error('SECRET');}}])))]){
++  const f=fixture(),records=[];f.view.onDiagnostic=record=>records.push(record);await f.view.enter({});
++  Object.defineProperty(f.media,'state',{get(){throw Error('SECRET');}});f.delegates.onStreamStopped(error);
++  await new Promise(resolve=>setImmediate(resolve));
++  assert.equal(records[0].sdk_state,'UNKNOWN');assert.equal(records[0].code,null);assert.equal(records[0].reason_code,null);
++  assert.equal(records[0].error_present,error!==undefined&&error!==null);
++  assert.equal(records[0].error_name,error===undefined||error===null?null:'OTHER');assert.ok(!JSON.stringify(records).includes('SECRET'));
++ }
++});
++
++test('media_loss_diagnostics_deduplicate_reentrant_stale_and_manual_cleanup',async()=>{
++ const f=fixture(),records=[];let finish;f.view.onDiagnostic=r=>records.push(r);
++ await f.view.enter({});const old=f.delegates,late=f.session.callback;
++ f.session.end=()=>{f.calls.push('end');return new Promise(resolve=>{finish=resolve;});};
++ f.view.onLost=()=>{f.calls.push('lost');old.onStreamStopped(new Error('later'));f.canvas.dispatchEvent(new Event('webglcontextlost',{cancelable:true}));};
++ f.media.disconnect=()=>{f.calls.push('disconnect');old.onStreamStopped();};
++ const error=Object.defineProperty(new Error('SECRET'),'code',{get(){old.onStreamStopped();return 0;}});
++ old.onStreamStopped(error);old.onStreamStopped();late(1,f.frame);
++ assert.equal(records.length,1);assert.equal(records[0].trigger,'sdk_stream_stopped');assert.equal(records[0].code,0);
++ assert.equal(f.calls.filter(x=>x==='lost').length,1);assert.equal(f.calls.filter(x=>x==='disconnect').length,1);assert.equal(f.calls.filter(x=>x==='end').length,1);
++ f.session.end=async()=>{f.calls.push('end');};await f.view.enter({});
++ old.onStreamStarted();old.onStreamStopped();late(2,f.frame);finish();await new Promise(resolve=>setImmediate(resolve));
++ assert.equal(records.length,1,'superseded cleanup cannot publish into a newer attempt');assert.equal(f.view.streaming,false);
++ f.delegates.onStreamStarted();assert.equal(records.length,2);assert.equal(records[1].event,'stream_started');
++ await f.view.leave();await f.view.leave();assert.equal(records.length,2,'manual cleanup is not a loss');
++ assert.equal(f.calls.filter(x=>x==='end').length,2);assert.equal(f.calls.filter(x=>x==='disconnect').length,2);assert.equal(f.view.listeners.length,0);
++ const g=fixture(),ordinary=[];g.view.onDiagnostic=r=>ordinary.push(r);await g.view.enter({});
++ g.session.dispatchEvent(new Event('end'));assert.deepEqual(ordinary,[]);assert.equal(g.view.session,null);
++});
++
++test('media_stream_start_receipt_is_once_per_generation_and_not_media_success',async()=>{
++ const f=fixture(),records=[];f.view.onDiagnostic=r=>records.push(r);f.media.state='Connecting';await f.view.enter({});
++ f.delegates.onStreamStarted();f.delegates.onStreamStarted();f.session.callback(1,f.frame);
++ assert.equal(records.length,1);assert.deepEqual(records[0],{event:'stream_started',trigger:null,error_present:false,error_name:null,
++  code:null,reason_code:null,sdk_state:'Connecting',stream_started:true,session_created:true,cleanup:'not_applicable',cleanup_error_name:null});
++ assert.equal(f.calls.includes('tracking'),false);assert.equal(f.calls.includes('media'),false);assert.ok(f.calls.includes('left'));
++ f.media.state='Connected';f.session.callback(2,f.frame);assert.ok(f.calls.includes('tracking'));
++ const old=f.delegates;old.onStreamStopped();await new Promise(resolve=>setImmediate(resolve));
++ assert.equal(records.length,3);assert.equal(records[1].stream_started,true);
++ await f.view.enter({});old.onStreamStarted();assert.equal(records.length,3);assert.equal(f.view.streaming,false);
++ f.delegates.onStreamStopped();await new Promise(resolve=>setImmediate(resolve));
++ assert.equal(records.length,5);assert.equal(records[3].stream_started,false);
++});
+--- clients/xr_participant/tests/security.test.mjs (before)
++++ clients/xr_participant/tests/security.test.mjs (after)
+@@ -7,8 +7,10 @@
+   assert.doesNotMatch(source,/localStorage|sessionStorage|document\.cookie|sendServerMessage|onServerMessage/);
+   if(file!=='app.js')assert.doesNotMatch(source,/console\./);
+   else{
+-   assert.deepEqual(source.match(/console\.[^;\n]+/g),["console.info('XRView failure',record):undefined"]);
+-   assert.match(source,/return enabled===true\?record=>console\.info\('XRView failure',record\):undefined/);
++   assert.deepEqual(source.match(/console\.[^;\n]+/g),['console.info(line)']);
++   assert.match(source,/if\(enabled!==true\)return undefined/);
++   assert.match(source,/const line='XRView failure '\+JSON\.stringify\(safe\)/);
++   assert.match(source,/new TextEncoder\(\)\.encode\(line\)\.byteLength>512/);
+   }
+  }
+  // Independently inspect actual diagnostic output, including silent defaults.
+@@ -25,7 +27,15 @@
+    assert.equal(output.length-before,enabled===true?1:0);
+    assert.ok(JSON.stringify(record).length<256);assert.ok(!JSON.stringify(record).includes(secret));
+   }
+-  assert.deepEqual(output,[['XRView failure',{stage:'request_session',error_name:'OTHER',session_created:false,sdk_factory_present:true,cleanup_error_name:null}]]);
++  assert.equal(output.length,1);assert.equal(output[0].length,1);assert.ok(output[0][0].startsWith('XRView failure '));
++  assert.deepEqual(JSON.parse(output[0][0].slice(15)),{stage:'request_session',error_name:'OTHER',session_created:false,sdk_factory_present:true,cleanup_error_name:null});
++  const loss={event:'view_loss',trigger:'sdk_stream_stopped',error_present:true,error_name:'OTHER',code:0,reason_code:null,
++   sdk_state:'Error',stream_started:false,session_created:true,cleanup:'pending',cleanup_error_name:null};
++  for(const enabled of [undefined,false,0,1,'true',true]){
++   const before=output.length;developmentDiagnostics(enabled)?.(loss);assert.equal(output.length-before,enabled===true?1:0);
++  }
++  assert.equal(output.length,2);assert.equal(output[1].length,1);assert.deepEqual(JSON.parse(output[1][0].slice(15)),loss);
++  for(const args of output)assert.ok(Buffer.byteLength(args[0],'utf8')<=512);
+   assert.ok(!JSON.stringify(output).includes(secret));
+  }finally{console.info=original;}
+ });

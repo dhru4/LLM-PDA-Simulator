@@ -1,0 +1,109 @@
+{
+  "task": "TASK-0030",
+  "repair_cycle": 1,
+  "role": "Research diagnostic, not QA",
+  "one_probe_executed": true,
+  "second_launch": false,
+  "classification": "Original UNKNOWN; probe completeness QA_TEST_ERROR caused by Research relative import relocation",
+  "run": "smoke_b4630a8109f4478e9a5cc93a53181cba",
+  "exit": {
+    "exit_code": 1,
+    "source_sha256_after": "22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266"
+  },
+  "forced_termination": false,
+  "barriers": [
+    {
+      "label": "after_open",
+      "api": "UsdContext.next_frame_async",
+      "n_frames": 2,
+      "seconds": 8.51600000000326,
+      "viewport_handle": 0,
+      "xr_before": {
+        "enabled": false,
+        "display": false
+      },
+      "xr_after": {
+        "enabled": false,
+        "display": false
+      },
+      "time": 1791351178.5486531
+    },
+    {
+      "label": "before_close",
+      "api": "UsdContext.next_frame_async",
+      "n_frames": 2,
+      "seconds": 0.0470000000204891,
+      "viewport_handle": 0,
+      "xr_before": {
+        "enabled": false,
+        "display": false
+      },
+      "xr_after": {
+        "enabled": false,
+        "display": false
+      },
+      "time": 1791351178.8607523
+    }
+  ],
+  "assertion_occurrences": 0,
+  "xr_shutdown_frame_warning_occurrences": 1,
+  "checks": [
+    {
+      "name": "native_version",
+      "passed": true
+    },
+    {
+      "name": "scene_open",
+      "passed": true
+    },
+    {
+      "name": "rendered_barrier_after_open",
+      "passed": true
+    },
+    {
+      "name": "ego_prim",
+      "passed": true
+    },
+    {
+      "name": "gateway_started",
+      "passed": true
+    },
+    {
+      "name": "same_service",
+      "passed": true
+    },
+    {
+      "name": "gateway_available",
+      "passed": true
+    },
+    {
+      "name": "production_js_verified_tls",
+      "passed": false
+    },
+    {
+      "name": "gateway_shutdown",
+      "passed": true
+    },
+    {
+      "name": "borrowed_service_alive",
+      "passed": true
+    },
+    {
+      "name": "rendered_barrier_before_close",
+      "passed": true
+    },
+    {
+      "name": "qa_stage_closed_without_save",
+      "passed": true
+    }
+  ],
+  "source19_unchanged": true,
+  "usd_unchanged": true,
+  "credentials_removed": true,
+  "remaining_owned_parent_children": [],
+  "endpoint_receipt": "final_endpoints.json empty; Get-NetTCPConnection19443 no rows",
+  "required_smoke_complete": false,
+  "nativeexit0": false,
+  "recommended_scope": "New independent QA helper only: public NEW_FRAME barrier plus verified correct production JS module resolution; no production repair",
+  "source_candidate_checkpoint_sha256": "01907d44a1de5a854fb066536caa5ea2b1f97d7e22cb341bec018319864c3268"
+}

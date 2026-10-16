@@ -1,0 +1,42 @@
+{
+  "helpers": {
+    "cleanup_credentials.py": {
+      "sha256": "83a725f768b70be989ee3d143d925a40163851b1c72edf66b2a372833be60987",
+      "prior_sha256": "83a725f768b70be989ee3d143d925a40163851b1c72edf66b2a372833be60987"
+    },
+    "cleanup_owned.ps1": {
+      "sha256": "fc5d3abd21d1cb5c49f3523397a650fd4db60ea10356bc7a934cc9cd2e6adc97",
+      "prior_sha256": "fc5d3abd21d1cb5c49f3523397a650fd4db60ea10356bc7a934cc9cd2e6adc97"
+    },
+    "freeze.py": {
+      "sha256": "ae84a47d7629eb8b3190ac6ac702a002879fcb94db2f0610390203c93f363fa7",
+      "prior_sha256": "17a3e04fed2fdd468d4fcf80e8d4322338020ff6d5bf6de73f48b189dd58ff91"
+    },
+    "launch.py": {
+      "sha256": "7d3621033c351a0b0f155e7110f64c415e6381dc1c7c333cf49a35a5e6208736",
+      "prior_sha256": "83338d62f64ca00e86c2d4f7c67f77e636ae1716ffc695ae9625a070d09e1d0b"
+    },
+    "native_observer.py": {
+      "sha256": "ccd24358896f854fd3270af52b15a8dd70c2fcf53f402a7f3661e19b9d697818",
+      "prior_sha256": "f30a6da403f26ce06a4165290664e0f2df76fac4bcfe090214f373f96cda46e2"
+    },
+    "prepare.py": {
+      "sha256": "d3530775efa3b96518bb802e0d0bf19e0b849fe3d55a552481071f58cc7ee6a1",
+      "prior_sha256": "91c80509e2b07f4d7098d226a8b024c190c9374c7f7fa68c178aff650586bce8"
+    }
+  },
+  "inputs": {
+    "docs/qa/evidence/TASK-0028/owner_override_5_20261004/qa/early_tor_1/early_tor_fixture.json": "4995f0847781c07cb4df471c636c973df63aba05ba09ada45dc8aa5ae3fd93a2",
+    "conditions/fixed_visual_only.json": "6bc38a3f67e337cd6a0f1cf726d154170497a4d1b01e42f969e8227833a7cb94",
+    "conditions/no_warning_control.json": "69077a68268736516ee488bef570c0d6d09c2993aa528c605d33215be1272089"
+  },
+  "helper_delta": [
+    "prepare.py imports QA10 final timing-repair candidate utility",
+    "native observer requires zero-owned waiting and records public get_media_diagnostics alongside status at all boundaries; exact OPENED stage and validated admission checks",
+    "parent launch samples public owned ParticipantServer.get_media_outcomes only, at startup/native readiness/changed bounded outcomes/final shutdown; max32 snapshots, no raw request data"
+  ],
+  "native_observer_unchanged": false,
+  "route": "/participant/?dev=iwer before Connect",
+  "scope": "One IWER media-first attempt after native readiness; stop first failure. No timed credential or live launch from this freeze.",
+  "no_secret_capture": true
+}

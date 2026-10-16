@@ -3,6 +3,82 @@
 *.json text eol=lf
 *.md text eol=lf
 *.toml text eol=lf
+*.kit text eol=lf
 *.yml text eol=lf
 *.yaml text eol=lf
 *.zip binary
+
+# Preserve the exact byte hashes of the validated XR Task 3 artifacts.
+app_exts/llmpda.xr.meta_simulator/** -text
+apps/kit1103/** -text
+tools/launch_kit1103.py -text
+tools/launch_meta_xr_simulator.py -text
+tests/test_kit1103_migration.py -text
+tests/test_meta_xr_simulator.py -text
+docs/XR_META_SIMULATOR.md -text
+docs/tasks/active/TASK-0028-xr-task-03-meta-xr-simulator.md -text
+docs/qa/evidence/TASK-0028/** -text
+
+# Preserve accepted XR Task 3 manifest bytes after workflow completion.
+docs/tasks/completed/TASK-0028-xr-task-03-meta-xr-simulator.md -text
+
+# Preserve the exact bytes of the QA-approved XR Integration Task 5 candidate.
+app_exts/llmpda.xr.gateway/llmpda_xr_gateway/host.py -text
+app_exts/llmpda.xr.gateway/llmpda_xr_gateway/protocol.py -text
+app_exts/llmpda.xr.gateway/llmpda_xr_gateway/session.py -text
+app_exts/llmpda.xr.gateway/llmpda_xr_gateway/dispatcher.py -text
+app_exts/llmpda.xr.gateway/llmpda_xr_gateway/wss.py -text
+app_exts/llmpda.xr.gateway/llmpda_xr_gateway/extension.py -text
+app_exts/llmpda.xr.gateway/llmpda_xr_gateway/participant.py -text
+clients/xr_gateway/protocol.js -text
+clients/xr_gateway/wss_transport.js -text
+clients/xr_gateway/participant_client.js -text
+clients/xr_gateway/tests/participant.test.mjs -text
+tools/create_xr_gateway_credentials.ps1 -text
+tools/launch_xr_participant.py -text
+docs/XR_PARTICIPANT_STATUS.md -text
+tests/test_xr_participant_projection.py -text
+tests/test_xr_participant_selection.py -text
+tests/test_xr_participant_protocol.py -text
+tests/test_xr_participant_transport.py -text
+tests/test_xr_participant_lifecycle.py -text
+docs/tasks/active/TASK-0030-xr-task-05-status-scenario-selection.md -text
+docs/qa/evidence/TASK-0030/** -text
+
+# Preserve explicitly accepted XR Task 5 manifest bytes after completion.
+docs/tasks/completed/TASK-0030-xr-task-05-status-scenario-selection.md -text
+
+# Preserve exact QA candidate bytes for XR Integration Task 6.
+app_exts/llmpda.xr.gateway/llmpda_xr_gateway/lifecycle.py -text
+extension/llm_pda.simulator/llm_pda_simulator/study_service.py -text
+extension/llm_pda.simulator/llm_pda_simulator/experiment_logger.py -text
+extension/llm_pda.simulator/llm_pda_simulator/xr_command_audit.py -text
+clients/xr_gateway/lifecycle_client.js -text
+clients/xr_gateway/tests/lifecycle.test.mjs -text
+tools/launch_xr_lifecycle.py -text
+docs/XR_LIFECYCLE_CONTROLS.md -text
+tests/test_xr_lifecycle_receipts.py -text
+tests/test_xr_command_audit.py -text
+tests/test_xr_lifecycle_dispatcher.py -text
+tests/test_xr_lifecycle_session_cleanup.py -text
+docs/tasks/active/TASK-0031-xr-task-06-lifecycle-controls.md -text
+docs/qa/evidence/TASK-0031/** -text
+
+# Preserve explicitly accepted XR Task 6 completed manifest bytes.
+docs/tasks/completed/TASK-0031-xr-task-06-lifecycle-controls.md -text
+
+# Preserve exact reviewed Task 9 frontend/test bytes and cumulative Task 8 records.
+clients/xr_participant/app.js -text
+clients/xr_participant/media.js -text
+clients/xr_participant/panel.js -text
+clients/xr_participant/copy.js -text
+clients/xr_participant/tests/app.test.mjs -text
+clients/xr_participant/tests/security.test.mjs -text
+clients/xr_participant/tests/simulation_only.test.mjs -text
+tests/test_xr_simulation_only.py -text
+docs/tasks/active/TASK-0036-xr-task-09-simulation-only-xr.md -text
+docs/tasks/completed/TASK-0033-xr-task-08-demo-exe.md -text
+docs/tasks/completed/TASK-0034-xr-task-08-dynamic-lan.md -text
+docs/tasks/completed/TASK-0035-xr-task-08-quest-reachability.md -text
+docs/qa/evidence/TASK-0036/** -text
+docs/tasks/completed/TASK-0036-xr-task-09-simulation-only-xr.md -text

@@ -1,0 +1,62 @@
+{
+  "utc": "2026-10-08T21:29:46.721140+00:00",
+  "disposition": "RECOMMEND_DESIGN_REVIEW",
+  "source51_unchanged": true,
+  "source_checkpoint_sha256": "2e11b4133570e9c1d9fdfe665ef60e44bb5c0b43d626f3a993544ebe70df5ab1",
+  "sdk_probe": {
+    "literal_count": 1,
+    "scheme": "data",
+    "MIME": "image/avif",
+    "characters": 1343,
+    "sha256": "138c89cb6435e50728ccbd677bdb726557ec883c69060120239fe7de5c0ceef1",
+    "operation": "fetch GET default init, followed by response.blob and createImageBitmap",
+    "authority": "none; embedded bytes"
+  },
+  "proposed_connect_src": [
+    "'self'",
+    "wss://validated-configured-authority",
+    "data:"
+  ],
+  "scheme_wide_limitation": "CSP data scheme source cannot restrict body/MIME/size/hash; no external network destination or script-execution permission added",
+  "other_directives_changed": false,
+  "qa_explicit_csp_violation_captured": false,
+  "causality": "pinned source/standards mismatch consistent with callsite TypeError; actual CSP violation event not captured",
+  "public_sources": [
+    {
+      "url": "https://www.w3.org/TR/2026/WD-CSP3-20260916/#directive-connect-src",
+      "sections": [
+        "6.1.2 connect-src",
+        "2.3.1 source lists",
+        "6.7.2.7 source-expression matching URL"
+      ],
+      "proof": "connect-src governs Fetch; explicit scheme-source matches localdata"
+    },
+    {
+      "url": "https://fetch.spec.whatwg.org/#main-fetch",
+      "sections": [
+        "4.1 Main fetch CSP check",
+        "4.3 scheme fetch data path",
+        "6 data URLs"
+      ],
+      "proof": "CSP-blocked fetch becomes network error; data processor decodes embedded responsebytes"
+    }
+  ],
+  "source_document_sha256": {
+    "tools/serve_xr_participant.py": "1c29af90944a22b90c7e132a3b328167077f8c518f136dba5f2a2f971331400a",
+    "tests/test_xr_interface_web_host.py": "7b787d84fd166032ae04bb6d05c7b783fb83e3fe20d23fd03f5b44d36c273707",
+    "clients/xr_participant/vendor/cloudxr.js": "c8849de91ffa06abddc282f64d2b406f6e27b135ac567d473b6397d3634b1a7a",
+    "docs/qa/evidence/TASK-0032/research/design-r1.md": "28bf4426f024792369257c78f37d6c34b1f528922db2af32e8cdef874fdb07c2",
+    "docs/XR_WEBXR_GOVERNANCE.md": "b945a62ed5ab1b5799e74a06d251daf47e9b0b7875dfe727931fd60a56bb8909",
+    "docs/agents/research_agent.md": "f72df224559abc9c32c2a7afec760573ff66f5968a62cf9dd9c03ef763d18b69",
+    "docs/qa/evidence/TASK-0032/qa_iwer_resume_20261008_02/meta/csp_source_boundary.json": "aaf252b11d3bed040c80fc9873daebb09e609213f9aa0c53382950d78d3c0171",
+    "docs/qa/evidence/TASK-0032/qa_iwer_resume_20261008_02/meta/sdk_failure_source.json": "fc391ba3ece12481ee341edd2c47be99e5062b52234358998f7291ba3fee0d9e"
+  },
+  "proposed_files": [
+    "tools/serve_xr_participant.py",
+    "tests/test_xr_interface_web_host.py"
+  ],
+  "existing_frozen_case_to_strengthen": "test_enrollment_cookie_bootstrap_is_exact_origin_one_use_and_secret_safe",
+  "additional_focused_case": "test_csp_pinned_sdk_data_probe_is_local_and_other_directives_stay_closed",
+  "tests_native_browser_executed_by_research": false,
+  "counter": "cumulative7,conditional1/1; no extra cycle"
+}

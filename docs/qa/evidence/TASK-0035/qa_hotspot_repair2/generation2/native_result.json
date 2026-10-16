@@ -1,0 +1,517 @@
+{
+  "scenario": "fresh installed normal-token GUI on Windows Mobile Hotspot with Ethernet attached",
+  "exe_sha256": "992b2df5006919ea20db446e37595a1487ba2bfcf1286ffa0e343a60125fb447",
+  "selected": {
+    "ip": "192.168.137.1",
+    "prefix": 24,
+    "guid": "1a2eab90-eb7a-441f-bd52-89c780cec042",
+    "index": 5,
+    "luid": 19985273135824896,
+    "name": "Windows Mobile Hotspot",
+    "standard_token": true
+  },
+  "bootstrap_pid": 12904,
+  "started_at": 1792009242.4137697,
+  "path": "C:/Windows/System32",
+  "scene_sha256_before": "22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266",
+  "sentinel_pid": 17892,
+  "public_connection_method": "normal enrollment POST/cookie/bootstrap then original authenticated v4 hello/status/catalog; no browser Connect UI claim",
+  "phase": "normal_owned_close",
+  "live_v2_identity_before_ready": {
+    "launcher_pid": 3828,
+    "child_pid": 7620,
+    "launcher_creation_matches": true,
+    "child_creation_matches": true
+  },
+  "packaged_hotspot_selection": {
+    "message": "Selected Windows hotspot: 192.168.137.1/24. Validating private setup.",
+    "network_mode": "windows_mobile_hotspot",
+    "selected_ip": "192.168.137.1",
+    "selected_prefix": 24
+  },
+  "kit_pid": 7620,
+  "run_id": "c0b547eed32c1c48ef15b8b56dca4e17",
+  "ready_seconds": 33.63347601890564,
+  "native_status_ready": {
+    "connected": false,
+    "failed": false,
+    "gateway_ready": true,
+    "media_ready": true,
+    "observed_at": 1792009275.7762787,
+    "pid": 7620,
+    "run_id": "c0b547eed32c1c48ef15b8b56dca4e17",
+    "service_ready": true,
+    "service_state": "EMPTY",
+    "stage_ready": true,
+    "timeline_playing": false
+  },
+  "participant_url": "https://192.168.137.1:19444/participant/enroll",
+  "expires_at": 1792010161.2395215,
+  "listeners_ready": [
+    {
+      "port": 19443,
+      "address": "192.168.137.1",
+      "pid": 7620
+    },
+    {
+      "port": 49100,
+      "address": "0.0.0.0",
+      "pid": 7620
+    },
+    {
+      "port": 19444,
+      "address": "192.168.137.1",
+      "pid": 3828
+    }
+  ],
+  "new_lease_identity_verified": true,
+  "render_completion_gated_readiness": true,
+  "render_startup_diagnostics": [
+    {
+      "facts": {
+        "after": {
+          "context_present": true,
+          "default_context": true,
+          "handle_present": false,
+          "id_present": true,
+          "owned_stage": true,
+          "retained_equal": false,
+          "stage_path": true,
+          "viewport_present": true
+        },
+        "attempt": 0,
+        "before": {
+          "context_present": false,
+          "default_context": false,
+          "handle_present": false,
+          "id_present": false,
+          "owned_stage": false,
+          "retained_equal": false,
+          "stage_path": false,
+          "viewport_present": false
+        }
+      },
+      "phase": "render_waiting_initial_target"
+    },
+    {
+      "facts": {
+        "after": {
+          "context_present": true,
+          "default_context": true,
+          "handle_present": true,
+          "id_present": true,
+          "owned_stage": true,
+          "retained_equal": false,
+          "stage_path": true,
+          "viewport_present": true
+        },
+        "attempt": 1,
+        "before": {
+          "context_present": true,
+          "default_context": true,
+          "handle_present": true,
+          "id_present": true,
+          "owned_stage": true,
+          "retained_equal": false,
+          "stage_path": true,
+          "viewport_present": true
+        }
+      },
+      "phase": "render_task_started"
+    },
+    {
+      "facts": {
+        "after": {
+          "context_present": true,
+          "default_context": true,
+          "handle_present": true,
+          "id_present": true,
+          "owned_stage": true,
+          "retained_equal": true,
+          "stage_path": true,
+          "viewport_present": true
+        },
+        "attempt": 1,
+        "before": {
+          "context_present": true,
+          "default_context": true,
+          "handle_present": true,
+          "id_present": true,
+          "owned_stage": true,
+          "retained_equal": false,
+          "stage_path": true,
+          "viewport_present": true
+        }
+      },
+      "phase": "render_complete"
+    }
+  ],
+  "endpoint_and_unrelated_fields_verified": true,
+  "leaf_and_key_owned_present": true,
+  "verified_wss_tls": "TLSv1.3",
+  "leaf_ip_san": [
+    [
+      "IP Address",
+      "192.168.137.1"
+    ]
+  ],
+  "http": [
+    {
+      "path": "/participant/enroll",
+      "status": 200,
+      "bytes": 458,
+      "sha256": "7bb7e9aaddcd1f6ebbdeb66a1b793d576e8a5ed26ea2c2fc947defff429fd7a1"
+    },
+    {
+      "path": "/participant/",
+      "status": 200,
+      "bytes": 720,
+      "sha256": "b387cecfa9e3d49eefd10cbe041a684886bbd9912ac001d5b8488a6f9b65d6bf"
+    },
+    {
+      "path": "/participant/xr_participant/enroll.js",
+      "status": 200,
+      "bytes": 848,
+      "sha256": "64736572fee0bfe7925f41b87d74ed425c01b3af5367ea4b14a4d6a053a78a4d"
+    },
+    {
+      "path": "/participant/xr_participant/app.js",
+      "status": 200,
+      "bytes": 16590,
+      "sha256": "926b01f50c6634c75c7b9ce6585999252d7d61a12d0701eee65eb68fa1730cfe"
+    },
+    {
+      "path": "/participant/xr_participant/style.css",
+      "status": 200,
+      "bytes": 776,
+      "sha256": "6e739f310fa9b4ca190061f540463ff446ee909256f1dbba37ae202dc7c4403c"
+    },
+    {
+      "path": "/participant/xr_participant/vendor/cloudxr.js",
+      "status": 200,
+      "bytes": 1583348,
+      "sha256": "c8849de91ffa06abddc282f64d2b406f6e27b135ac567d473b6397d3634b1a7a"
+    }
+  ],
+  "screenshots_ready": [
+    {
+      "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0035\\qa_hotspot_repair2\\generation2\\hotspot_ready_0.png",
+      "pid": 7620,
+      "title": "LLM-PDA Simulator XR 0.1.1"
+    },
+    {
+      "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0035\\qa_hotspot_repair2\\generation2\\hotspot_ready_2.png",
+      "pid": 3828,
+      "title": "LLM-PDA XR Demo"
+    }
+  ],
+  "public_checkpoints": [
+    {
+      "phase": "enrollment_request"
+    },
+    {
+      "phase": "enrollment_response",
+      "http_status": 303
+    },
+    {
+      "phase": "cookie_validation"
+    },
+    {
+      "phase": "cookie_facts",
+      "cookie_present": true,
+      "secure": true,
+      "http_only": true,
+      "shape_valid": true
+    },
+    {
+      "phase": "bootstrap_request"
+    },
+    {
+      "phase": "bootstrap_response",
+      "http_status": 200
+    },
+    {
+      "phase": "bootstrap_validation"
+    },
+    {
+      "phase": "websocket_connect"
+    },
+    {
+      "phase": "websocket_upgrade",
+      "subprotocol_matches": true
+    },
+    {
+      "phase": "hello_send"
+    },
+    {
+      "phase": "hello_receive"
+    },
+    {
+      "phase": "hello_response",
+      "envelope_type": "result",
+      "request_correlated": true,
+      "client_correlated": true,
+      "session_correlated": true,
+      "status": {
+        "aborted": false,
+        "completed": false,
+        "connected": true,
+        "prepareAllowed": false,
+        "preparing": false,
+        "ready": false,
+        "resetAllowed": false,
+        "running": false,
+        "scenarioLoaded": false,
+        "startAllowed": false,
+        "reason": "invalid_state"
+      }
+    },
+    {
+      "phase": "hello_validation",
+      "version_matches": true
+    },
+    {
+      "phase": "status_send"
+    },
+    {
+      "phase": "status_receive"
+    },
+    {
+      "phase": "status_response",
+      "envelope_type": "result",
+      "request_correlated": true,
+      "client_correlated": true,
+      "session_correlated": true,
+      "status": {
+        "aborted": false,
+        "completed": false,
+        "connected": true,
+        "prepareAllowed": false,
+        "preparing": false,
+        "ready": false,
+        "resetAllowed": false,
+        "running": false,
+        "scenarioLoaded": false,
+        "startAllowed": false,
+        "reason": "invalid_state"
+      }
+    },
+    {
+      "phase": "status_validation",
+      "status": {
+        "aborted": false,
+        "completed": false,
+        "connected": true,
+        "prepareAllowed": false,
+        "preparing": false,
+        "ready": false,
+        "resetAllowed": false,
+        "running": false,
+        "scenarioLoaded": false,
+        "startAllowed": false,
+        "reason": "invalid_state"
+      }
+    },
+    {
+      "phase": "catalog_send"
+    },
+    {
+      "phase": "catalog_receive"
+    },
+    {
+      "phase": "catalog_response",
+      "envelope_type": "result",
+      "request_correlated": true,
+      "client_correlated": true,
+      "session_correlated": true,
+      "catalog_count": 2
+    },
+    {
+      "phase": "catalog_validation",
+      "catalog_count": 2
+    },
+    {
+      "phase": "public_complete"
+    }
+  ],
+  "authenticated_public_connection": {
+    "enroll_http": 303,
+    "bootstrap_http": 200,
+    "protocol": 4,
+    "accepted_hello": true,
+    "status": {
+      "aborted": false,
+      "completed": false,
+      "connected": true,
+      "prepareAllowed": false,
+      "preparing": false,
+      "ready": false,
+      "resetAllowed": false,
+      "running": false,
+      "scenarioLoaded": false,
+      "startAllowed": false,
+      "reason": "invalid_state"
+    },
+    "catalog_count": 2,
+    "commands_sent": [
+      "hello",
+      "status",
+      "catalog"
+    ],
+    "credential_source": "normal public enrollment cookie/bootstrap only"
+  },
+  "native_status_connected": {
+    "connected": true,
+    "failed": false,
+    "gateway_ready": true,
+    "media_ready": true,
+    "observed_at": 1792009276.6173313,
+    "pid": 7620,
+    "run_id": "c0b547eed32c1c48ef15b8b56dca4e17",
+    "service_ready": true,
+    "service_state": "EMPTY",
+    "stage_ready": true,
+    "timeline_playing": false
+  },
+  "gui_connected_event": {
+    "facts": {},
+    "observed_at": 1792009276.7640805,
+    "state": "connected"
+  },
+  "screenshots_connected": [
+    {
+      "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0035\\qa_hotspot_repair2\\generation2\\hotspot_connected_0.png",
+      "pid": 3828,
+      "title": "LLM-PDA XR Demo"
+    },
+    {
+      "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0035\\qa_hotspot_repair2\\generation2\\hotspot_connected_1.png",
+      "pid": 7620,
+      "title": "LLM-PDA Simulator XR 0.1.1"
+    }
+  ],
+  "cleanup_seconds": 1.834559440612793,
+  "shutdown_observations": [
+    {
+      "at": 1792009277.0290072,
+      "owned_kit_alive": true,
+      "sentinel_alive": true,
+      "native_window_titles": [
+        "LLM-PDA Simulator XR 0.1.1",
+        ""
+      ]
+    },
+    {
+      "at": 1792009277.230125,
+      "owned_kit_alive": true,
+      "sentinel_alive": true,
+      "native_window_titles": [
+        "LLM-PDA Simulator XR 0.1.1",
+        ""
+      ]
+    },
+    {
+      "at": 1792009277.4311495,
+      "owned_kit_alive": true,
+      "sentinel_alive": true,
+      "native_window_titles": [
+        "LLM-PDA Simulator XR 0.1.1",
+        ""
+      ]
+    },
+    {
+      "at": 1792009277.633455,
+      "owned_kit_alive": true,
+      "sentinel_alive": true,
+      "native_window_titles": [
+        "LLM-PDA Simulator XR 0.1.1",
+        ""
+      ]
+    },
+    {
+      "at": 1792009277.8358774,
+      "owned_kit_alive": true,
+      "sentinel_alive": true,
+      "native_window_titles": [
+        "LLM-PDA Simulator XR 0.1.1",
+        ""
+      ]
+    },
+    {
+      "at": 1792009278.0374093,
+      "owned_kit_alive": true,
+      "sentinel_alive": true,
+      "native_window_titles": [
+        "LLM-PDA Simulator XR 0.1.1",
+        ""
+      ]
+    },
+    {
+      "at": 1792009278.2393808,
+      "owned_kit_alive": true,
+      "sentinel_alive": true,
+      "native_window_titles": [
+        "LLM-PDA Simulator XR 0.1.1",
+        ""
+      ]
+    },
+    {
+      "at": 1792009278.4409244,
+      "owned_kit_alive": true,
+      "sentinel_alive": true,
+      "native_window_titles": [
+        ""
+      ]
+    },
+    {
+      "at": 1792009278.642907,
+      "owned_kit_alive": true,
+      "sentinel_alive": true,
+      "native_window_titles": [
+        ""
+      ]
+    },
+    {
+      "at": 1792009278.8439767,
+      "owned_kit_alive": false,
+      "sentinel_alive": true,
+      "native_window_titles": [
+        ""
+      ]
+    },
+    {
+      "at": 1792009279.0448363,
+      "owned_kit_alive": false,
+      "sentinel_alive": true,
+      "native_window_titles": [
+        ""
+      ]
+    }
+  ],
+  "owned_cleanup": true,
+  "human_dialog_actions": 0,
+  "native_window_actions": 0,
+  "raw_logs": [
+    "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0035\\qa_hotspot_repair2\\generation2\\native_omni.telemetry.transmitter.log",
+    "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0035\\qa_hotspot_repair2\\generation2\\native_kit_20261014_132103.log"
+  ],
+  "native_flags": {
+    "scene_open": true,
+    "no_START": true,
+    "no_shutdown_cancellation": true
+  },
+  "ca_key_and_templates_unchanged": true,
+  "scene_sha256_after": "22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266",
+  "sentinel_alive_final": true,
+  "legacy_run_byte_identical_final": true,
+  "archives_prior_unchanged": true,
+  "owned_state_final": {
+    "kit_alive": false,
+    "launcher_alive": false,
+    "run_retained": false,
+    "lease_retained": false,
+    "listeners": []
+  },
+  "secret_scan_matches": [],
+  "passed": true
+}

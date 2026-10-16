@@ -1,0 +1,36 @@
+# TASK-0028 repair2 terminal research — source authoring boundary
+
+2026-10-03 UTC. **BLOCKED_TECHNICAL_UNCERTAINTY / NO_SUPPORTED_CORRECTION in the current authorized scope.** Same repair2/3; no third dispatch, no new candidate change, acceptance verdict or runtime launch by Research. Existing r2 settings mapping and all original105 obligations remain protected.
+
+## Actual diagnostic result
+
+Unchanged r2 run `20261003T061752178306Z-c1810fb1ad7e4a27ad2136426c782388`, Kit7464, evidence `../qa_repair_2/investigation/native_smoke/20261003T061752178306Z-c1810fb1ad7e4a27ad2136426c782388/native_evidence.json` and `source_failure_iso_loss.diff`:
+
+- Root DriverCamera ISO attribute spec stays present, but authored default HasInfo changes True→False. USD changed-info notice names the exact ISO path and `default` field. Loaded root source checks fail at ISO loss, after disable request and after native stop. Composed ISO remains100.0; this does not preserve authored source serialization or waive AC6.
+- Relevant USD-notice Python stacks contain observer delivery only. filmIso CHANGED is delivered approximately0.109s later, also observer-only; sampled filmIso is100.0 before/loss/after. Neither timing nor unchanged sampled values identify a native writer or exclude intermediate values. No exposed Python Clear caller was established.
+- Seven controls stay unchanged: ignoreSyncFalse, clearSamplesTrue, restoreFromMetadataFalse, save/use USD/use FabricTrue. Exact19 transient receipts and three False native prevention controls pass; those protect their own effects, not every renderer source write.
+- Orchestrator reports independently collected native inactive,19 settings restoration, candidate callbacks3→0, diagnostic2→0, QA2→0, profiler restoration, stage closure and disk/UsdUtils equality. QA is finalizing signed artifacts; these are narrow cleanup observations, not repaired runtime acceptance. Original loaded ISO failure remains. No stereo/motion/desktop acceptance is inferred.
+
+## Versioned controls: what is and is not established
+
+Installed schema1.0.2 Python maps `exposure:iso` to `/rtx/post/tonemap/filmIso`, but does not contain the observed Clear writer; its authored-attribute synchronization skips authored values. Native implementations are not exposed by this mapping.
+
+Exact [schema1.0.2 settings documentation](https://docs.omniverse.nvidia.com/kit/docs/omni.usd.schema.render_settings.rtx/1.0.2/SETTINGS.html), generated2026-09-03, publicly lists ignoreSync, clearSamples, restoreFromMetadata and save/use USD/use Fabric. [Its overview](https://docs.omniverse.nvidia.com/kit/docs/omni.usd.schema.render_settings.rtx/1.0.2/Overview.html) describes compatibility synchronization and camera exposure schemas. This establishes public controls, not that any one prevents this native default removal:
+
+- ignoreSync ignores deprecated-global setting changes during synchronization; the current diagnostic does not prove that the observed removal originates in that sync path. It would change renderer-wide compatibility behavior, beyond the adapter's19 XR settings.
+- clearSamples addresses time-sampled data; this failure removes an authored default. No default-preservation contract is documented.
+- restoreFromMetadata addresses stage-open application of globals; this failure occurs after source load at XR activation. No activation protection contract is documented.
+- saveUsdAttributes controls authoring, but installed `usd/schema/render_settings/rtx/__init__.py:29–32` labels disabling it debug-only/not officially supported. Published docs do not resolve that implementation/version contradiction or promise the native camera-clear operation obeys it on Kit110.2. Do not call it an approved supported repair.
+- [Kit110.3 release notes](https://docs.omniverse.nvidia.com/dev-guide/latest/release-notes/110_3.html) explicitly add session-layer routing through saveUsdAttributes (OMPE-79040). [Kit110.2 notes](https://docs.omniverse.nvidia.com/dev-guide/latest/release-notes/110_2.html) do not supply that contract. This suggests a version boundary, not a proven upgrade cure. Replacing the protected runtime is outside this task's authority.
+
+No installed/public XR token for ISO-source prevention, exact Python writer or documented pinned110.2 native authoring isolation has been established. Source clearing persists after ordinary inactive/restoration. Camera copies, manual ISO rewrite/restore, stage locking, edit-target redirection, private instrumentation, vendor patch and AC6 narrowing are not acceptable substitutes.
+
+## Smallest next owner/vendor action
+
+Obtain NVIDIA's supported **Kit110.2 + XRCore/OpenXR109 + schema1.0.2** contract for preventing XR activation from removing an authored default on the existing source camera, while retaining source edit target, world/scientific writes, actual XR rendering and desktop-after. A local support question is drafted below; no message/upload/contact is authorized or performed.
+
+If NVIDIA identifies an existing public XR-scoped/native render-authoring control, Research can design its exact transient ownership/readbacks/restoration within Task3 files and the original frozen acceptance protections. If the solution requires renderer-wide synchronization changes or Kit110.3 session routing, the researcher must explicitly approve that protected baseline/runtime decision before implementation; it still needs causal/source/render/desktop regression validation. No upgrade or diagnostic control toggle is currently authorized. A controlled ignoreSync experiment could test a publicly documented hypothesis only after explicit scope approval; it must not be presented as a known fix or silently expand the19-setting contract.
+
+Suggested question: "On Windows Kit110.2, XRCore/OpenXR109 and omni.usd.schema.render_settings.rtx1.0.2, enabling system/OpenXR VR to Meta XR Simulator207 removes the authored default of existing DriverCamera exposure:iso100 in the research root (scientific timeline paused/edit target unchanged), although composed ISO and Carb filmIso remain100. Public USD notice reports default removal; Python stack exposes no writer. Three XR stage-prevention settings are exactFalse at actual native transient locations. Which supported public setting/API prevents this native source authoring without changing edit target or rewriting/locking the source? Does110.2 honor saveUsdAttributesFalse for this camera operation despite the installed debug-only comment, or is110.3 OMPE-79040 required? Does ignoreSync govern this specific Clear path, and can it be scoped/restored while preserving native XR rendering? Please identify the writer/control and required version rather than a source cleanup workaround."
+
+Repair2 Implementation and repaired-candidate acceptance QA remain NOT_EXECUTED. This passive collection is not a formal acceptance verdict. Counter remains2/3; third repair is unused, no cap trip or third FAIL. The six r2 candidate files are unchanged. Root can record human review/owner block without rewriting prior verdicts. Required future proof stays unchanged: loaded source serialization during/after, actual native stereo/compositor/head/driver-follow, ownership/normal shutdown and desktop-after. No new QA exception or broader scientific authority follows from this report.

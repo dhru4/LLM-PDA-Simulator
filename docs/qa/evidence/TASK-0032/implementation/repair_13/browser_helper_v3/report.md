@@ -1,0 +1,15 @@
+# Cycle13 helper implementation handoff
+
+READY_FOR_PRE_QA; helper recipe requires Root review before independent QA execution. No Kit application, native XR, browser, simulator or Git operation was performed by Implementation.
+
+The versioned helper uses two public `sys.monitoring` callbacks and local START/RETURN events on exactly four synchronous code objects. Its global event mask stays zero. Code replacement uses identity comparisons; callbacks contain diagnostic exceptions, including failures of their first/final clock reads. A bounded ownership ledger handles partial setup and clean teardown, preserving foreign callbacks/tools/profile state. Dirty or lost ownership fails evidence quality and is never freed as clean. No automatic rearm or cleanup retry is introduced.
+
+The native observer changes only its code-target mapping and current-code verifier. Original admission, workload, lifecycle and cleanup assertions remain intact, checked by AST against QA11. Existing sample history, one background writer, final join and archive verification remain. The 30-second window, 780-second run, 512-record ring, depth8, 65535 counters, 4096 sample bound and 5%/50ms quality thresholds are unchanged. After-window teardown has a separate measured field; callback/owner accounting does not claim to measure VM delivery overhead or total slowdown.
+
+Final standalone installed-Python3.12.13 validation: **14 tests passed, 0 skipped, exit0**, 0.117s unittest duration (0.701s subprocess wall time). Six new exact named cases and eight retained cases cover actual public monitoring, foreign/dirty/racing owners, partial cleanup, cancellation, exceptions, wrong threads, structurally equal replacement code, callback clock failures, ignored hostile return objects, unchanged quality thresholds, bounded worker joins and archive integrity. `tests-01.log` retains the earlier 14-pass run. No descriptive benchmark or new benchmark gate was added.
+
+Before and after checks verify all51 production files against source checkpoint `83fcda0e14784b4018a3f3578d7338aef182474ac7746adf577e4de587db8861`; no production changes. Also verified QA12's113 sealed artifacts, the prior helper's12 pins, browser implementation's22 sealed artifacts and control diagnostic's91 artifacts. Full507 Python/49 JS and four-command production validation were not rerun for helper-only edits; their unchanged production fingerprint is recorded, not relabeled as a fresh run.
+
+Independent QA must establish actual30s overhead during ordinary Connect and active decoded stereo streaming, and then satisfy the remaining Task7 gates including separate installed Meta coverage. Offline test success establishes no native overhead or acceptance result. QA12's retained passing subset and overall FAIL remain unchanged.
+
+Only this new versioned evidence directory and an append in the assigned manifest implementation section are written. `helper.diff`, `provenance.json`, `checkpoint.json`, `test-result.json`, and `recipe.json` provide the review trail. Original helpers, research, frozen105 authority, external anchor and prior receipts are preserved.

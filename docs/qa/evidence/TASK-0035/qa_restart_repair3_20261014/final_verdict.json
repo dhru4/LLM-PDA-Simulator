@@ -1,0 +1,191 @@
+{
+  "verdict": "FAIL",
+  "exe_sha256": "e0d68a6172f951839a8e769700e1b553f04d7d5edccc4256fce96f6d785c9db2",
+  "task_id": "TASK-0035",
+  "actual_cumulative_repair_counter": "3/3",
+  "scope": "manifest sections30-33; three SAME untimed GUI control-only cycles hold60/240/120",
+  "classification": "UNKNOWN",
+  "failure_is_actual_product": true,
+  "exact_failure": "unsolicited stopping before any GUI Stop, reason status_invalid generation1, followed by error code native",
+  "lower_level_read_rejection_cause": "UNKNOWN; external sampler did not observe invalid/stale/failed status before termination",
+  "ready_seconds": 32.995617151260376,
+  "connected_before_stopping_seconds": 0.7694919109344482,
+  "failure_cleanup_seconds": 1.7280654907226562,
+  "generation": 1,
+  "stop_reason": "status_invalid",
+  "cycles": [
+    {
+      "cycle": 1,
+      "verdict": "FAIL",
+      "public_authenticated_connection": "PASS",
+      "required_hold_seconds": 60,
+      "completed": false
+    },
+    {
+      "cycle": 2,
+      "result": "NOT_EXECUTED: stop first product failure"
+    },
+    {
+      "cycle": 3,
+      "result": "NOT_EXECUTED: stop first product failure"
+    }
+  ],
+  "initial_attempt": "TEST_ERROR: cached sample before GUI readiness; fresh allready confirmed, ordinary Stop/Close clean; retained immutable",
+  "other_QA_error": "private preservation comparison used raw bytes versus in-memory digests; exact private before/after NOT_VERIFIED, no evidence of mutation",
+  "independent_gate": "106 PRE_QA_READY",
+  "independent_four_commands": [
+    {
+      "check": "project",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/validate_project.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.15467548370361328,
+      "log_sha256": "9df5f655db1f1ccf84bc2a136689fa18db7a959f1c85970f4b331bb0eb6a96e8"
+    },
+    {
+      "check": "usd",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/validate_usd_paths.py",
+        "scenes/highway_v4_physics.usda"
+      ],
+      "exit_code": 0,
+      "seconds": 0.07280445098876953,
+      "log_sha256": "e275e487ee5747fc89b4bb51ba9769fd7fd5172e5c0216a71c1bdfaecf2774b1"
+    },
+    {
+      "check": "full",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "exit_code": 0,
+      "seconds": 59.524773597717285,
+      "log_sha256": "8f73cb769c568d578df273c093b2db3acb0f76cfe894702380dc462be4d029ed"
+    },
+    {
+      "check": "extension",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/build_extension.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.4718461036682129,
+      "log_sha256": "3cf089eab871d8a3bc9547af9e30fa9c9d1fca7e74ccd5d5b20b3a12c7e1aea0"
+    }
+  ],
+  "focused_tests": 128,
+  "full_tests": 645,
+  "candidate_observer_qualification": {
+    "passed": true,
+    "watcher": {
+      "passed": true,
+      "status_cases": [
+        {
+          "case": "happy",
+          "passed": true
+        },
+        {
+          "case": "stale",
+          "passed": true
+        },
+        {
+          "case": "future",
+          "passed": true
+        },
+        {
+          "case": "identity",
+          "passed": true
+        },
+        {
+          "case": "pid",
+          "passed": true
+        },
+        {
+          "case": "wrong_bool",
+          "passed": true
+        },
+        {
+          "case": "extra_secret",
+          "passed": true
+        },
+        {
+          "case": "bad_time",
+          "passed": true
+        }
+      ],
+      "diagnostic_happy_and_secret_negatives": true,
+      "observer_mutates_runtime": false
+    },
+    "candidate_bootstrap_publish_held_share7_old_or_new": true,
+    "actual_GUI_record_held_share7_old_or_new": true,
+    "candidate_runtime_reader_new_snapshot": true,
+    "ordinary_reader_denied_no_fallback": true,
+    "failure_diagnostic_precedes_failed_publish": true,
+    "observer_bounded_close_failure_negatives": true,
+    "all_harness_files_parse": true,
+    "native_launches": 0,
+    "reader_sharing_flags": 7,
+    "candidate_source_hashes": {
+      "xr_demo_runtime.py": "76e81a7fd7593854cd42bffe97b073dd2865a64a36aec493fca3d1dc8738945c",
+      "xr_demo_launcher.py": "01eb16493052fb841594b691a2566908d8fc0871a128eb940a1c7c4853bba595",
+      "xr_demo_kit_bootstrap.py": "f643863558af072e90fd011c18c3a7af3acfddd1b8f64f0c1b90c756d042a98a"
+    }
+  },
+  "resource_cleanup": {
+    "owned": {
+      "kit_alive": false,
+      "launcher_bootstrap_alive": false,
+      "launcher_GUI_owner_alive": false,
+      "lease_present": false,
+      "new_run_present": false,
+      "reserved_listeners": [],
+      "ordinary_GUI_Close": true,
+      "Save_prompt_actions": 0,
+      "forced_kill": false
+    },
+    "legacy": {
+      "old_run_present": true,
+      "exact_legacy_archive_semantics": true,
+      "all_legacy_files_modified_before_initial_current_QA_launch": true,
+      "archived_lease_modified_before_initial_current_QA_launch": true,
+      "fresh_exact_private_before_after_bytes": "NOT_VERIFIED: QA compared bytes with in-memory digests; expected map not retained after harness exit",
+      "no_private_or_key_hashes_serialized": true
+    },
+    "sentinel_alive_at_harness_final": true,
+    "profiles_CA_key_templates_unchanged": true,
+    "actual_credential_literal_scan_matches": []
+  },
+  "preservation": {
+    "passed": true,
+    "protected_files": 14982,
+    "changed": [],
+    "current_five_sources_unchanged": true,
+    "exe_sha256": "e0d68a6172f951839a8e769700e1b553f04d7d5edccc4256fce96f6d785c9db2",
+    "HEAD": "e3a8cf46954c83e4850311e64327fd55605ca451",
+    "main": "ed505ed37ea917c95188d1f9576020e803150406",
+    "saved_scene_sha256": "22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266"
+  },
+  "credential_scan": {
+    "actual_fresh_proof_grant_cookie_literal_matches": [],
+    "scope": "entire current qa_restart_repair3_20261014 tree including copied raw Kit logs",
+    "values_not_serialized": true
+  },
+  "raw_logs": [
+    "native_omni.telemetry.transmitter.log",
+    "native_kit_20261014_195223.log"
+  ],
+  "limitations": [
+    "Physical Quest/browser/EnterXR/stereo/media streaming NOT_EXECUTED; user historical shutdown cause not established",
+    "Task7 Confirm/look-focus UNKNOWN/unfixed; second pinch/START blocked/unexecuted",
+    "No trial commands, production fixes, network/trust/profile changes or Git mutations by QA"
+  ],
+  "recommended_route": "HUMAN_REVIEW_REQUIRED; cumulative3/3 exhausted; no fourth repair/native retry"
+}

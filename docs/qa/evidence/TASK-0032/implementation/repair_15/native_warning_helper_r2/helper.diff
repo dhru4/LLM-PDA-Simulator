@@ -1,0 +1,79 @@
+--- r1/observation.py
++++ r2/observation.py
+@@ -206,7 +206,7 @@
+         self.out=Path(out);self.clock=clock;self.profile=ProfileWindow(targets,clock)
+         self.samples=deque(maxlen=512);self.pending_samples=[];self.sample_count=0;self.written_samples=0;self.sample_overflow=False
+         self.task=None;self.last_flush=0;self.write=writer or self._write
+-        self.paths=set();self.archives=[];self.verified=set();self.pending_paths=[];self.owner_cost=0.0;self.owner_max=0.0;self.failed=False;self.first_failure=None
++        self.paths=set();self.archives=[];self.verified=set();self.pending_paths=[];self.owner_cost=0.0;self.owner_max=0.0;self.failed=False;self.first_failure=None;self.failure_receipt_written=False
+ 
+     def fail(self,operation,error=None):
+         self.failed=True
+@@ -217,6 +217,12 @@
+         self.first_failure={'operation':operation if operation in operations else 'OTHER',
+                             'exception_name':name if name in names or name=='BoundExceeded' else 'OTHER',
+                             'utc':time.time()}
++
++    def persist_failure(self,write):
++        """One finite owner-thread receipt after the final worker has joined."""
++        if self.first_failure is None or self.failure_receipt_written:return
++        write('observer_first_failure.json',dict(self.first_failure))
++        self.failure_receipt_written=True
+ 
+     def measured(self,began):
+         if self.profile.start is not None and began>=self.profile.start and (self.profile.end is None or began<=self.profile.end):
+--- r1/native_observer.py
++++ r2/native_observer.py
+@@ -112,6 +112,9 @@
+         if observer is not None:
+             try:cleanup_check('observer_evidence_quality',await observer.finish())
+             except Exception:cleanup_check('observer_evidence_quality',False)
++            finally:
++                try:observer.persist_failure(write)
++                except Exception:code=1
+         try:
+             if service is not None and omni.timeline.get_timeline_interface().is_playing():
+                 service.abort();await updates(3);write('cleanup_running_abort.json',{'public_service_abort':True,'reason':'Owned teardown; not browser EXIT evidence'});await archive_logs(service,observer);await observer.finish()
+@@ -136,5 +139,9 @@
+             cleanup_check('stage_closed',omni.usd.get_context().get_stage() is None)
+         except Exception:
+             code=1;write('native_cleanup_failure.json',{'traceback':traceback.format_exc()});print(traceback.format_exc())
++        finally:
++            if observer is not None:
++                try:observer.persist_failure(write)
++                except Exception:code=1
+         write('quit.json',{'code':code,'utc':time.time()});APP.post_quit(code)
+ asyncio.ensure_future(run())
+--- r1/test_observation.py
++++ r2/test_observation.py
+@@ -292,6 +292,30 @@
+ 
+ 
+ class FailureMetadataTests(unittest.IsolatedAsyncioTestCase):
++    async def test_final_writer_failure_receipt_survives_snapshot_and_writes_once(self):
++        with tempfile.TemporaryDirectory() as folder:
++            snapshots=[];receipts=[]
++            def final_writer(payload,paths):
++                snapshots.append(payload)
++                raise OSError('SECRET final archive path /private')
++            observer=Observation(folder,{},writer=final_writer)
++            self.assertFalse(await observer.finish());self.assertIsNone(observer.task)
++            self.assertIsNone(snapshots[0]['first_failure'])
++            def write(name,value):
++                receipts.append((name,value))
++                (Path(folder)/name).write_text(json.dumps(value))
++            observer.persist_failure(write);observer.persist_failure(write)
++            self.assertEqual(len(receipts),1)
++            saved=json.loads((Path(folder)/'observer_first_failure.json').read_text())
++            self.assertEqual(saved,observer.first_failure)
++            self.assertEqual(set(saved),{'operation','exception_name','utc'})
++            self.assertEqual(saved['operation'],'finish');self.assertEqual(saved['exception_name'],'OSError')
++            self.assertIs(type(saved['utc']),float)
++            self.assertNotIn('SECRET',json.dumps(saved));self.assertNotIn('private',json.dumps(saved))
++            receipts[0][1]['operation']='foreign';self.assertEqual(observer.first_failure['operation'],'finish')
++            healthy=Observation(folder,{})
++            healthy.persist_failure(write);self.assertEqual(len(receipts),1)
++
+     async def test_first_failure_metadata_is_finite_copied_and_preserves_failure(self):
+         with tempfile.TemporaryDirectory() as folder:
+             observer=Observation(folder,{})

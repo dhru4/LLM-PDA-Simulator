@@ -1,0 +1,56 @@
+{
+  "task_id": "TASK-0032",
+  "date": "2026-10-07",
+  "purpose": "Read-only deployment planning, explicitly not an admitted QA cycle or verdict",
+  "authority_files": {
+    "research/design-r1.md": "28bf4426f024792369257c78f37d6c34b1f528922db2af32e8cdef874fdb07c2",
+    "orchestrator/approved_scope_r1.json": "304bc8d785af7ce2c3025f64870bc65407b9ef6d0efca27c8ee1de846492f7bc",
+    "orchestrator/qa_scope_r1.md": "f9ef486eecca38992632c759b601609e54a7b7deb077e3cf50f611488bf9b30c"
+  },
+  "browser_inventory": {
+    "method": "Existing CUA surfaces, existing Chrome browser documentation and advertised capability metadata; no tab opened or claimed",
+    "connected_host_browser": "Chrome, extension-backed, browser ID 1",
+    "advertised_optional_browser_capabilities": ["viewport"],
+    "supported_documented_interactions": ["page UI and keyboard input", "DOM observation", "screenshots", "console logs"],
+    "limitations": [
+      "Playwright evaluate is documented as read-only; it is not an arbitrary mutation or synthetic XR input injection seam",
+      "No CDP, WebXR input injection or certificate override capability is exposed by the inspected browser API",
+      "No browser WebXR session, hand source, media decode or localhost connection was tested",
+      "Existing unrelated user tabs were not inspected or interacted with; their identifying details are omitted"
+    ],
+    "installed_binary_metadata": [
+      {"path": "C:/Program Files/Google/Chrome/Application/chrome.exe", "file_version": "154.0.8037.98"},
+      {"path": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "file_version": "154.0.4258.62"}
+    ]
+  },
+  "trust_inventory": {
+    "method": "PowerShell certificate-provider read-only public metadata filter; no key material read or exported",
+    "filter": "Subject matches localhost, llmpda, llm-pda, cloudxr or mkcert (case insensitive), or DnsNameList contains localhost",
+    "stores": [
+      {"store": "Cert:/CurrentUser/Root", "matching_count": 0},
+      {"store": "Cert:/LocalMachine/Root", "matching_count": 0},
+      {"store": "Cert:/CurrentUser/My", "matching_count": 0},
+      {"store": "Cert:/LocalMachine/My", "matching_count": 0}
+    ],
+    "path_facilities": {"certutil.exe": "C:/WINDOWS/system32/certutil.exe", "openssl.exe": null, "mkcert.exe": null},
+    "limitations": [
+      "No exact deployment hostname, certificate chain or local certificate/key paths have been supplied and verified",
+      "Zero scoped matches does not prove that no usable domain certificate exists elsewhere",
+      "Tool presence is not certificate provisioning, browser trust or successful TLS evidence",
+      "Node extra-CA success and localhost secure-context status cannot substitute for the required trusted browser HTTPS/WSS connection",
+      "No browser security interstitial may be bypassed by QA; no TLS-ignore flags, trust imports or insecure-origin settings are authorized"
+    ]
+  },
+  "planning_blockers": [
+    "Resolve an operator-approved browser-trusted exact hostname/SAN and HTTPS/WSS certificate deployment",
+    "Provide the explicit development-only IWER route with supported host-managed UI/keyboard interactions for current head-look targeting and hand-pinch; hidden CDP/eval mutation is not an available route",
+    "After formal readiness admission, independently execute production browser enrollment/UI commands and actual decoded native CloudXR stereo with synthetic input provenance"
+  ],
+  "nonclaims": [
+    "No QA cycle, automated tests, native launch, browser navigation or enrollment occurred",
+    "No credentials were created or read, no trust/network/runtime settings changed",
+    "No production, accepted evidence or scientific inputs were edited",
+    "Physical headset sensing, optical stereo, wireless quality, comfort and timing remain unclaimed manual limitations",
+    "No PASS/FAIL QA verdict is issued by this planning receipt"
+  ]
+}

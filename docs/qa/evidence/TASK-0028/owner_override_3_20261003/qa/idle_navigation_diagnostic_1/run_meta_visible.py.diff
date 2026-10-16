@@ -1,0 +1,29 @@
+--- immutable_r7/run_meta_visible.py
++++ controlled_diagnostic/run_meta_visible.py
+@@ -80,13 +80,15 @@
+     return sample
+ 
+ def main():
+-    tier1_path=HERE.parent/'tier1_scale_override2_summary.json'
++    tier1_path=ROOT/'docs/qa/evidence/TASK-0028/owner_override_2_20261003/qa/tier1_scale_override2_summary.json'
+     tier1=json.loads(tier1_path.read_text(encoding='utf-8'))
+     assert tier1['status']=='PASS' and tier1['gate_result']=='PRE_QA_READY'
+     assert tier1['gate_required_count']==154
+     assert tier1['expected_anchor_digest']=='91ca90c1b20b2b3e69569e022e0de908edf3742c228fec33bf0531bbaf350bf5'
+     assert tier1['source_checkpoint_matches'] is True
+-    if len(sys.argv)!=2:raise RuntimeError('Fresh Root readiness path must be supplied by dispatch')
++    source_before=json.loads((HERE.parent.parent/'source_before.json').read_text(encoding='utf-8-sig'))
++    assert len(source_before)==9 and all(hashlib.sha256((ROOT/r['path']).read_bytes()).hexdigest()==r['sha256'] for r in source_before)
++    if len(sys.argv)!=2:raise RuntimeError('Root-approved historical154 path for unchanged-candidate diagnostic must be supplied')
+     root_gate_path=Path(sys.argv[1])
+     root_gate=json.loads(root_gate_path.read_text(encoding='utf-8-sig'))
+     assert root_gate['result']=='PRE_QA_READY' and len(root_gate['evidence'])==154 and not root_gate['failed_required_ids']
+@@ -112,7 +114,7 @@
+     assert os.environ.copy()==parent_env and env['OMNICLIENT_HUB_MODE']=='disabled'
+     profile=migration.prepare_profile()  # actual launch boundary, never dry-run
+     write(out/'profile_admission.json',{'path':str(profile),'marker_sha256':hashlib.sha256((profile/migration.PROFILE_MARKER).read_bytes()).hexdigest(),'marker':json.loads((profile/migration.PROFILE_MARKER).read_text()),'parent_unchanged':os.environ.copy()==parent_env})
+-    write(out/'launch.json',{'run_id':run,'argv':command,'owner_frontend_identity':owner[0],'root_readiness':str(root_gate_path),'root_gate_sha256':root_gate_sha256,'anchor_digest_independent':anchor_digest,'fresh_tier1_receipt':str(tier1_path),'fresh_tier1_sha256':tier1_sha256,'environment_overrides':{k:env[k] for k in ('OMNICLIENT_HUB_MODE','XR_RUNTIME_JSON')},
++    write(out/'launch.json',{'run_id':run,'argv':command,'owner_frontend_identity':owner[0],'root_readiness':str(root_gate_path),'root_gate_sha256':root_gate_sha256,'anchor_digest_independent':anchor_digest,'reused_predecessor_tier1_receipt':str(tier1_path),'reused_predecessor_tier1_sha256':tier1_sha256,'readiness_context':'UNCHANGED_CANDIDATE_CONTROLLED_DIAGNOSTIC; not successor acceptance or fresh gate execution','environment_overrides':{k:env[k] for k in ('OMNICLIENT_HUB_MODE','XR_RUNTIME_JSON')},
+                            'parent_relevant_env':{k:parent_env.get(k) for k in ('XR_RUNTIME_JSON','OMNICLIENT_HUB_MODE')},
+                            'utc':datetime.now(timezone.utc).isoformat()})
+     write(HERE/'current_native_run.json',{'run_id':run,'out':str(out)})

@@ -1,0 +1,75 @@
+{
+  "candidate_source_fingerprints_stable": true,
+  "enabled_extensions_count": 215,
+  "external_anchor_verified_unchanged": true,
+  "external_app_source_and_built_stable": true,
+  "failure_expected": "Genuine vendor XR dependency graph resolves; XR profile-off startup/base reuse/shutdown checks execute and pass",
+  "failure_observed": "All five direct vendor XR packages absent from actual registered desktop graph and observed runtime folders. XR application not launched because missing packages/defaults are unresolved and package installation/profile activation is outside scope.",
+  "installed_extensions_count": 227,
+  "kernel_runtime_and_user_folders_preserved": true,
+  "kit_version": "110.2.0+feature.342835.698af100.gl",
+  "log_bytes": 918887,
+  "missing_required_xr_packages": [
+    "omni.kit.xr.core",
+    "omni.kit.xr.ui.window.profile",
+    "omni.kit.xr.ui.window.viewport",
+    "omni.kit.xr.ui.stage",
+    "omni.kit.xr.cloudxr"
+  ],
+  "next_route": "Orchestrator presents explicitly authorized source-branch review with runtime gap; do not claim QA approval or release readiness. Environment resolution requires separately scoped researcher direction.",
+  "no_forced_termination": true,
+  "normal_user_and_xr_defaults_claimed": false,
+  "overall_verdict": "FAIL",
+  "participant_trial_or_recording_started": false,
+  "primary_failure_classification": "ENVIRONMENT_ERROR",
+  "process_exit_code": 0,
+  "qa_only_adjustments": [
+    "registryEnabled=false; disable disallowed package downloads",
+    "accepted probe pins simulator extension ID llm_pda.simulator-0.8.0",
+    "read-only startup graph observer and accepted smoke --exec probe",
+    "hidden process window; no headless/render/profile override"
+  ],
+  "raw_kit_log_sha256": "37511a8791a953169a42e2f8ebdbb8ff68c75fa01fe8c317b7fce588be83fc6a",
+  "repository_base_selected": {
+    "enabled": true,
+    "id": "llmpda.sim-0.1.0",
+    "name": "llmpda.sim",
+    "package_id": "llmpda.sim-0.1.0",
+    "path": "d:/ov/llm-pda-simulator/apps/llmpda.sim.kit",
+    "title": "LLM PDA Simualator",
+    "version": [
+      0,
+      1,
+      0,
+      "",
+      ""
+    ]
+  },
+  "repository_simulator_selected": {
+    "canonical_dev_paths": [
+      "d:\\ov\\llm-pda-simulator\\extension\\llm_pda.simulator"
+    ],
+    "configured_dev_paths": [
+      "D:\\\\ov\\\\LLM-PDA-Simulator\\\\extension\\\\llm_pda.simulator"
+    ],
+    "enabled": true,
+    "enabled_id": "llm_pda.simulator-0.8.0",
+    "expected_path": "d:\\ov\\llm-pda-simulator\\extension\\llm_pda.simulator",
+    "module_file": "d:\\ov\\llm-pda-simulator\\extension\\llm_pda.simulator\\llm_pda_simulator\\__init__.py",
+    "module_path": "d:\\ov\\llm-pda-simulator\\extension\\llm_pda.simulator",
+    "name": "llm_pda.simulator",
+    "requested_id": "llm_pda.simulator-0.8.0",
+    "resolved_path": "d:\\ov\\llm-pda-simulator\\extension\\llm_pda.simulator",
+    "version": null
+  },
+  "runtime_run_id": "20261002T191903154Z-4be4e2f56498445d823b80176e433e9a",
+  "runtime_scene": "D:\\ov\\LLM-PDA-Simulator\\scenes\\highway_v4_physics.usda",
+  "scope_note": "separately QA-approved TASK-0026 catalog repair is present and unchanged; no additional catalog edit",
+  "source_usd_saved": false,
+  "tier1": "PASS",
+  "tier2_desktop_smoke": "PASS",
+  "tier2_xr_smoke": "NOT_EXECUTED",
+  "tier3_full_runtime_regression": "NOT_EXECUTED",
+  "tier4_runtime_edges": "NOT_EXECUTED",
+  "unexpected_errors": 0
+}

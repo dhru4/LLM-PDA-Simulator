@@ -1,0 +1,49 @@
+*.usda text eol=lf
+*.py text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.toml text eol=lf
+*.kit text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.zip binary
+
+# Preserve the exact byte hashes of the validated XR Task 3 artifacts.
+app_exts/llmpda.xr.meta_simulator/** -text
+apps/kit1103/** -text
+tools/launch_kit1103.py -text
+tools/launch_meta_xr_simulator.py -text
+tests/test_kit1103_migration.py -text
+tests/test_meta_xr_simulator.py -text
+docs/XR_META_SIMULATOR.md -text
+docs/tasks/active/TASK-0028-xr-task-03-meta-xr-simulator.md -text
+docs/qa/evidence/TASK-0028/** -text
+
+# Preserve accepted XR Task 3 manifest bytes after workflow completion.
+docs/tasks/completed/TASK-0028-xr-task-03-meta-xr-simulator.md -text
+
+# Preserve the exact bytes of the QA-approved XR Integration Task 5 candidate.
+app_exts/llmpda.xr.gateway/llmpda_xr_gateway/host.py -text
+app_exts/llmpda.xr.gateway/llmpda_xr_gateway/protocol.py -text
+app_exts/llmpda.xr.gateway/llmpda_xr_gateway/session.py -text
+app_exts/llmpda.xr.gateway/llmpda_xr_gateway/dispatcher.py -text
+app_exts/llmpda.xr.gateway/llmpda_xr_gateway/wss.py -text
+app_exts/llmpda.xr.gateway/llmpda_xr_gateway/extension.py -text
+app_exts/llmpda.xr.gateway/llmpda_xr_gateway/participant.py -text
+clients/xr_gateway/protocol.js -text
+clients/xr_gateway/wss_transport.js -text
+clients/xr_gateway/participant_client.js -text
+clients/xr_gateway/tests/participant.test.mjs -text
+tools/create_xr_gateway_credentials.ps1 -text
+tools/launch_xr_participant.py -text
+docs/XR_PARTICIPANT_STATUS.md -text
+tests/test_xr_participant_projection.py -text
+tests/test_xr_participant_selection.py -text
+tests/test_xr_participant_protocol.py -text
+tests/test_xr_participant_transport.py -text
+tests/test_xr_participant_lifecycle.py -text
+docs/tasks/active/TASK-0030-xr-task-05-status-scenario-selection.md -text
+docs/qa/evidence/TASK-0030/** -text
+
+# Preserve explicitly accepted XR Task 5 manifest bytes after completion.
+docs/tasks/completed/TASK-0030-xr-task-05-status-scenario-selection.md -text

@@ -1,0 +1,37 @@
+{
+  "status": "PREPARATION_ONLY_ROOT_AUTHORITY_REQUIRED",
+  "source_scenario_sha256": "bc06977f2f2dcff1609f5a0fb318484f0161fa0aad4e07b80bce97de404f1af8",
+  "input_hashes": {
+    "conditions/fixed_visual_only.json": "6bc38a3f67e337cd6a0f1cf726d154170497a4d1b01e42f969e8227833a7cb94",
+    "conditions/fixed_audio_only.json": "e4437f83d306eb88d5828070f41462e19e340cd42303caf45ede60717321bce1",
+    "conditions/fixed_visual_audio.json": "963a8da7eeca03552bc43e226a00e6a50dec8bc58143f269531266168174c428",
+    "conditions/no_warning_control.json": "69077a68268736516ee488bef570c0d6d09c2993aa528c605d33215be1272089",
+    "early_tor_fixture.json": "4995f0847781c07cb4df471c636c973df63aba05ba09ada45dc8aa5ae3fd93a2"
+  },
+  "diagnostic_only": true,
+  "case_indices": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "bounds": {
+    "per_trial_sim": 20,
+    "per_trial_wall": 120,
+    "native_total_wall": 300,
+    "post_quit_owned_absence": 30
+  },
+  "public_controls": [
+    "prepare_trial",
+    "prepare_warning",
+    "run",
+    "reset_trial",
+    "abort_trial"
+  ],
+  "public_reads": [
+    "status",
+    "trial_status",
+    "preparation_status",
+    "warning_preparation_sources"
+  ]
+}

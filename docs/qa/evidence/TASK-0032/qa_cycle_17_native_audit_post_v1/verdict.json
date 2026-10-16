@@ -1,0 +1,43 @@
+{
+  "result": "PASS",
+  "scope": "N2B POST outcome-fsync failure and actual managed/core quarantine",
+  "native_assertions": 51,
+  "client_assertions": 24,
+  "trials": 0,
+  "remote_prepare_attempts": 1,
+  "actual_preparation": "PREPARED",
+  "receipt": {
+    "command": "PREPARE",
+    "accepted": true,
+    "resulting_state": "READY",
+    "reason": "audit_failed",
+    "audit": "failed",
+    "host_revision": 5,
+    "status": {
+      "resetAllowed": false,
+      "scenarioLoaded": true,
+      "aborted": false,
+      "connected": true,
+      "running": false,
+      "startAllowed": false,
+      "completed": false,
+      "ready": true,
+      "prepareAllowed": false,
+      "preparing": false,
+      "selected_id": "control",
+      "reason": "not_ready"
+    }
+  },
+  "natural_exit": 0,
+  "expected_journal_shutdown": "failed/busy; quarantine then orphaned marker after public core replacement; not clean journal recovery",
+  "released_resources": {
+    "closed": true,
+    "subscription_absent": true,
+    "workers": 0,
+    "sockets": 0,
+    "acceptor_absent": true,
+    "writer_alive": false
+  },
+  "full_task_pass": false,
+  "remaining": "Browser confirmation/EXIT/loss residuals and final security/confidence reconciliation."
+}

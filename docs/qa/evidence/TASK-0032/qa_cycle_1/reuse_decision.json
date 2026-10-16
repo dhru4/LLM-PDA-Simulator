@@ -1,0 +1,25 @@
+{
+  "harness_sha256": "268e0701d33bf55c7a23492c9b57066839661a0af6262d97bf94f5b93b99500e",
+  "eligibility": {
+    "result": "CLASS_A_INELIGIBLE",
+    "reasons": [
+      "missing exact pattern/version"
+    ]
+  },
+  "full_regression": {
+    "required": true,
+    "triggers": [
+      "architecture_boundary_change",
+      "major_schema_change",
+      "multiple_interacting_subsystems"
+    ],
+    "unknown_triggers": []
+  },
+  "result": "FRESH_FULL_APPLICABLE",
+  "reused_checks": [],
+  "reasons": [
+    "Initial QA supplied raw offline receipts but no validated phase checkpoint/dependency map for unaffected reuse",
+    "Native/browser were NOT_EXECUTED",
+    "Changed production cleanup requires native proof; no prior runtime PASS exists for Task32"
+  ]
+}

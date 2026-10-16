@@ -1,4 +1,5 @@
 import traceback
+import weakref
 from pathlib import Path
 
 import omni.ext
@@ -12,6 +13,21 @@ from .paths import (
 from .scenario_editor import ScenarioEditor
 
 
+_published_owner = None
+
+
+def get_existing_study_service():
+    """Read-only local composition seam for an optional frontend."""
+    owner = _published_owner() if _published_owner is not None else None
+    return owner.get_existing_study_service() if owner is not None else (None, None)
+
+
+def ensure_existing_study_service():
+    """Explicit optional composition; creation stays inside the live editor."""
+    owner = _published_owner() if _published_owner is not None else None
+    return owner.ensure_existing_study_service() if owner is not None else (None, None)
+
+
 class LlmPdaSimulatorExtension(omni.ext.IExt):
     WINDOW_TITLE = "LLM-PDA Driving Simulator"
 
@@ -22,6 +38,7 @@ class LlmPdaSimulatorExtension(omni.ext.IExt):
         self._extension_root = None
 
     def on_startup(self, ext_id):
+        global _published_owner
         print(f"[LLM-PDA M8] on_startup called: {ext_id}")
         try:
             ensure_data_directories()
@@ -46,12 +63,19 @@ class LlmPdaSimulatorExtension(omni.ext.IExt):
                     self._scenario_editor = ScenarioEditor()
                     self._scenario_editor.build_ui()
 
+            _published_owner = weakref.ref(self)
+
             print("[LLM-PDA M8] Startup completed successfully.")
         except Exception:
+            if _published_owner is not None and _published_owner() is self:
+                _published_owner = None
             print("[LLM-PDA M8] STARTUP ERROR")
             print(traceback.format_exc())
 
     def on_shutdown(self):
+        global _published_owner
+        if _published_owner is not None and _published_owner() is self:
+            _published_owner = None
         print("[LLM-PDA M8] on_shutdown called.")
         if self._scenario_editor is not None:
             try:
@@ -67,6 +91,16 @@ class LlmPdaSimulatorExtension(omni.ext.IExt):
                 pass
         self._window = None
         self._extension_root = None
+
+    def get_existing_study_service(self):
+        if self._scenario_editor is None:
+            return None, None
+        return self._scenario_editor.get_existing_study_service()
+
+    def ensure_existing_study_service(self):
+        if self._scenario_editor is None:
+            return None, None
+        return self._scenario_editor.ensure_existing_study_service()
 
     @staticmethod
     def _get_extension_root(ext_id):

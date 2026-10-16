@@ -1,0 +1,130 @@
+--- clients/xr_participant/app.js (before)
++++ clients/xr_participant/app.js (after)
+@@ -6,8 +6,8 @@
+ export class ParticipantApp {
+   constructor({client,interaction,view,render=()=>{},setTimer=globalThis.setInterval.bind(globalThis),clearTimer=globalThis.clearInterval.bind(globalThis)}){
+     Object.assign(this,{client,interaction,view,render,setTimer,clearTimer});
+-    this.entries=[];this.cursor=0;this.next=null;this.modal=null;this.busy=false;this.feedback='';this.timer=null;this.generation=0;this.closed=false;this.revision=null;
+-    client.onStatus=()=>{if(this.revision!==client.hostRevision){this.interaction.cancel();this.revision=client.hostRevision;if(this.modal){this.modal=null;this.feedback=COPY.stale_selection;}}if(!this.busy&&!this.closed&&client.status&&!client.status.connected){this.feedback=COPY.disconnected;this.stopPolling();}this.paint();};
++    this.entries=[];this.cursor=0;this.next=null;this.modal=null;this.busy=false;this.feedback='';this.timer=null;this.polling=null;this.generation=0;this.closed=false;this.revision=null;
++    client.onStatus=()=>{if(this.revision!==client.hostRevision){this.interaction.cancel();this.revision=client.hostRevision;if(this.modal){this.modal=null;this.feedback=COPY.stale_selection;}}if(!this.busy&&!this.closed&&!this.polling&&client.status&&!client.status.connected){this.feedback=COPY.disconnected;this.stopPolling();}this.paint();};
+   }
+   paint(){this.render(this.content());}
+   content(){
+@@ -24,11 +24,21 @@
+     const source=this.interaction.source();
+     return {title,buttons,compact:!!s?.running,footer:[COPY.eye_unavailable,source.look==='lost'?COPY.look_unavailable:source.look==='simulated_head'?COPY.simulated_source:COPY.head_source,source.hand==='lost'?COPY.hand_unavailable:COPY.instruction]};
+   }
+-  stopPolling(){if(this.timer!==null)this.clearTimer(this.timer);this.timer=null;}
++  stopPolling(){this.polling=null;if(this.timer!==null)this.clearTimer(this.timer);this.timer=null;}
++  async poll(){
++    if(this.timer===null||this.polling||this.busy||this.closed||!this.client.sessionId)return;
++    // refresh may synchronously disconnect for planned session renewal. Own its
++    // presentation until settlement; authoritative connected=false still gates controls.
++    const token={};this.polling=token;let failed=false;
++    try{await this.client.refresh();}catch{failed=true;}
++    if(this.polling!==token)return;
++    this.polling=null;
++    if(failed||!this.client.status?.connected){this.feedback=COPY.disconnected;this.stopPolling();this.paint();}
++  }
+   async connect(){
+-    if(this.busy||this.closed)return;const generation=this.generation;this.busy=true;this.feedback=COPY.connecting;this.paint();
++    if(this.busy||this.closed)return;this.stopPolling();const generation=this.generation;this.busy=true;this.feedback=COPY.connecting;this.paint();
+     try{await this.client.connect();if(this.closed||generation!==this.generation)return;await this.load(0);if(this.closed||generation!==this.generation)return;this.feedback='';this.stopPolling();
+-      this.timer=this.setTimer(()=>{if(!this.busy&&!this.closed&&this.client.sessionId)void this.client.refresh().catch(()=>{this.feedback=COPY.disconnected;this.stopPolling();this.paint();});},1000);
++      const timer=this.setTimer(()=>{if(this.timer===timer)void this.poll();},1000);this.timer=timer;
+     }catch{this.feedback=COPY.simulator_unavailable;}finally{this.busy=false;this.paint();}
+   }
+   async load(cursor){const generation=this.generation,result=await this.client.catalog(cursor);if(this.closed||generation!==this.generation)throw new Error('unavailable');this.interaction.cancel();this.entries=result.entries.slice(0,2);this.cursor=cursor;this.next=result.next_cursor;}
+--- clients/xr_participant/tests/app.test.mjs (before)
++++ clients/xr_participant/tests/app.test.mjs (after)
+@@ -24,6 +24,89 @@
+  try{await run({client,app,sockets,records,deadlines,polls,Socket,hello,status,catalog});}
+  finally{await app.dispose();globalThis.setTimeout=original.setTimeout;globalThis.clearTimeout=original.clearTimeout;assert.equal(deadlines.size,0);assert.equal(polls.size,0);}
+ }
++
++const selectedStatus={...controlStatus,scenarioLoaded:true,selected_id:'demo',prepareAllowed:true,reason:'stale'};
++const readyStatus={...selectedStatus,ready:true,startAllowed:true,resetAllowed:true,reason:'none'};
++async function pollFixture(run){
++ await controlFixture(async context=>{
++  const {app,client,hello,status,catalog,polls,sockets}=context;
++  const pending=app.connect(),socket=await hello(['status','catalog','PREPARE','START']);await status(socket);await catalog(socket);await pending;
++  app.view.session={};app.view.streaming=true;
++  const respond=async(socket,value=selectedStatus,revision=1)=>{assert.equal(socket.sent.at(-1).type,'status');socket.reply({outcome:'status',host_revision:revision,status:value});await flushControl();};
++  const initial=client.refresh();await respond(socket);await initial;
++  const tick=()=>{assert.equal(polls.size,1);[...polls][0]();};
++  const renew=()=>{client.sequence=240;tick();assert.equal(sockets.length,2);return sockets.at(-1);};
++  await run({...context,respond,tick,renew});
++ });
++}
++
++test('poll_renewal_success_preserves_feedback_polling_and_disabled_state',async()=>{
++ await pollFixture(async({app,client,polls,sockets,hello,respond,tick,renew})=>{
++  const timer=[...polls][0],socket=renew();
++  assert.equal(client.status.connected,false);assert.ok(app.content().buttons.filter(row=>row.id!=='exit').every(row=>row.disabled));
++  const provisionalFeedback=app.feedback,provisionalTimers=polls.size;
++  timer();timer();assert.equal(sockets.length,2);assert.equal(socket.sent.length,0);
++  await hello(['status','catalog','PREPARE','START']);await respond(socket);
++  assert.equal(client.status.connected,true);assert.equal(app.feedback,'','successful renewal must not retain lost feedback');
++  assert.equal(provisionalFeedback,'','planned renewal must not latch lost feedback');assert.equal(provisionalTimers,1);assert.deepEqual([...polls],[timer]);
++  assert.deepEqual(socket.sent.map(row=>row.type),['hello','status']);
++  tick();tick();assert.deepEqual(socket.sent.map(row=>row.type),['hello','status','status']);await respond(socket,readyStatus);
++  assert.equal(app.content().title,COPY.ready);assert.equal(polls.size,1);assert.ok(!sockets.flatMap(row=>row.sent).some(row=>row.type==='START'));
++ });
++});
++
++test('poll_terminal_failure_preserves_lost_feedback_and_stops_once',async()=>{
++ for(const failure of ['hello_rejected','timeout','status_timeout','status_rejected','error','close','disconnected'])await pollFixture(async({app,client,polls,sockets,deadlines,hello,respond,renew})=>{
++  const socket=renew(),timer=[...polls][0];let stops=0;const clear=app.clearTimer;app.clearTimer=token=>{stops++;clear(token);};
++  if(failure==='hello_rejected'){socket.open();socket.reply({code:'unauthorized',host_revision:1,status:controlStatus},'error');}
++  else if(failure==='timeout'){assert.equal(deadlines.size,1);[...deadlines.values()][0]();}
++  else if(failure==='status_timeout'){await hello(['status','catalog']);assert.equal(deadlines.size,1);[...deadlines.values()][0]();}
++  else if(failure==='status_rejected'){await hello(['status','catalog']);socket.reply({code:'expired',host_revision:1,status:{...controlStatus,connected:false}},'error');}
++  else if(failure==='error')socket.onerror();
++  else if(failure==='close')socket.onclose({code:1006});
++  else{await hello(['status','catalog']);await respond(socket,{...selectedStatus,connected:false,prepareAllowed:false});}
++  await flushControl();assert.equal(app.feedback,COPY.disconnected);assert.equal(polls.size,0);assert.equal(stops,1);
++  assert.ok(app.content().buttons.filter(row=>row.id!=='exit').every(row=>row.disabled));
++  timer();await flushControl();assert.equal(sockets.length,2);assert.equal(stops,1);assert.equal(polls.size,0);
++  // A later valid status notification alone cannot erase a terminal loss.
++  if(client.sessionId){const request=client.refresh();await respond(socket);await request;assert.equal(app.feedback,COPY.disconnected);}
++ });
++});
++
++test('poll_renewal_prepare_pending_and_authoritative_outcomes',async()=>{
++ for(const outcome of ['accepted','rejected','audit_failed','unknown'])await pollFixture(async({app,client,polls,sockets,hello,respond,renew})=>{
++  const socket=renew();await hello(['status','catalog','PREPARE']);await respond(socket);
++  const prepare=app.activate('prepare');await respond(socket);
++  assert.equal(socket.sent.at(-1).type,'PREPARE');assert.equal(app.feedback,'');assert.equal(app.busy,true);
++  assert.ok(app.content().buttons.every(row=>row.disabled));assert.equal(client.status.ready,false);
++  if(outcome==='unknown')socket.onclose({code:1006});
++  else socket.reply({command:'PREPARE',accepted:outcome!=='rejected',resulting_state:outcome==='rejected'?'IDLE':'READY',reason:outcome==='rejected'?'not_ready':outcome==='audit_failed'?'audit_failed':'none',audit:outcome==='audit_failed'?'failed':'durable',host_revision:2,status:outcome==='rejected'?selectedStatus:readyStatus});
++  await prepare;
++  const expected={accepted:'',rejected:COPY.selection_rejected,audit_failed:COPY.audit_failed,unknown:COPY.unknown_result};
++  assert.equal(app.feedback,expected[outcome]);assert.equal(client.uncertain,['audit_failed','unknown'].includes(outcome));
++  if(outcome==='accepted'){assert.equal(app.content().title,COPY.ready);assert.equal(client.status.ready,true);assert.equal(polls.size,1);}
++  if(client.uncertain)assert.ok(app.content().buttons.filter(row=>row.id!=='exit').every(row=>row.disabled));
++  assert.equal(sockets.flatMap(row=>row.sent).filter(row=>row.type==='PREPARE').length,1);assert.ok(!sockets.flatMap(row=>row.sent).some(row=>row.type==='START'));
++ });
++});
++
++test('poll_stale_revision_cleanup_and_explicit_reconnect_are_owned',async()=>{
++ await pollFixture(async({app,client,hello,respond,renew})=>{
++  await app.activate('start');assert.equal(app.modal,'start');const socket=renew();
++  await hello(['status','catalog','PREPARE']);await respond(socket,selectedStatus,2);
++  assert.equal(app.modal,null);assert.equal(app.feedback,COPY.stale_selection);assert.equal(client.status.startAllowed,false);
++  assert.equal(app.content().buttons.find(row=>row.id==='start').disabled,true);
++ });
++ for(const operation of ['dispose','stop','reconnect'])await pollFixture(async({app,polls,sockets,hello,status,catalog,renew})=>{
++  const timer=[...polls][0];renew();let renders=0;app.render=()=>{renders++;};
++  if(operation==='dispose'){await app.dispose();const count=renders;await flushControl();timer();await flushControl();assert.equal(renders,count);assert.equal(polls.size,0);}
++  else if(operation==='stop'){app.stopPolling();const count=renders;sockets.at(-1).onclose({code:1006});await flushControl();assert.equal(renders,count+1,'only immediate authoritative onStatus may paint');assert.equal(polls.size,0);}
++  else{const pending=app.connect();await flushControl();const socket=await hello();await status(socket);await catalog(socket);await pending;
++   assert.equal(app.feedback,'');assert.equal(polls.size,1);assert.equal(sockets.length,3);const requests=socket.sent.length;
++   timer();await flushControl();assert.equal(socket.sent.length,requests,'retired timer cannot start a new read');}
++  assert.ok(!sockets.flatMap(row=>row.sent).some(row=>row.type==='START'));
++ });
++});
+ 
+ test('control_connect_integration_hello_status_catalog_success',async()=>{
+  await controlFixture(async({app,client,records,sockets,polls,hello,status,catalog})=>{

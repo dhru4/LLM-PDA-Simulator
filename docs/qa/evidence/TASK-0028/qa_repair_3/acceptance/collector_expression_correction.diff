@@ -1,0 +1,11 @@
+--- preserved/desktop_smoke_probe.py
++++ desktop_smoke_probe_r2.py
+@@ -45,7 +45,7 @@
+            'edit_target':stage.GetEditTarget().GetLayer().identifier,'root':stage.GetRootLayer().identifier,
+            'authored_local':{p:str(UsdGeom.Xformable(stage.GetPrimAtPath(p)).GetLocalTransformation()) for p in REQUIRED[:2]},
+            'iso':{'composed':iso.Get(),'type':str(iso.GetTypeName()),'has_authored_value':iso.HasAuthoredValueOpinion(),
+-+           'layer_specs':[{'layer':layer.identifier,'has_default':spec.HasInfo('default'),'default':spec.GetInfo('default')} for layer in stage.GetLayerStack() if (spec:=layer.GetAttributeAtPath(iso.GetPath())) is not None]},
++            'layer_specs':[{'layer':layer.identifier,'has_default':spec.HasInfo('default'),'default':spec.GetInfo('default')} for layer in stage.GetLayerStack() if (spec:=layer.GetAttributeAtPath(iso.GetPath())) is not None]},
+            'disk':fingerprint.compare(SNAPSHOT),'loaded':fingerprint.inspect_loaded_stage(SNAPSHOT,stage)}
+     write('source_'+label+'.json',facts);return facts,texts
+ def source_equal(before,after,old,new,label):

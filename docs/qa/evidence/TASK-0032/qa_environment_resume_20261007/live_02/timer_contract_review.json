@@ -1,0 +1,27 @@
+{
+  "purpose": "Read-only public API contract review after observed browser failure; no reproduction or repair",
+  "candidate_call_sites": {
+    "file": "clients/xr_participant/app.js",
+    "constructor_lines": [7,8],
+    "polling_call_line": 31,
+    "clear_call_line": 27,
+    "catch_line": 32,
+    "facts": "Constructor takes browser setInterval/clearInterval as defaults and stores them on ParticipantApp. Polling invokes this.setTimer(...), giving ParticipantApp as the JavaScript receiver. The surrounding catch maps any exception to Simulator unavailable without retaining it."
+  },
+  "primary_api_contracts": [
+    {
+      "url": "https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html#dom-setinterval",
+      "section": "8.7 Timers",
+      "retrieved": "2026-10-07",
+      "paraphrase": "setInterval initializes a timer using the method's this value as a WindowOrWorkerGlobalScope global. clearInterval removes the timer entry from this global's timer map."
+    },
+    {
+      "url": "https://webidl.spec.whatwg.org/#es-operations",
+      "section": "3.7.6 Operations, regular operation steps",
+      "retrieved": "2026-10-07",
+      "paraphrase": "A regular interface operation takes the provided non-null receiver and throws TypeError if that receiver does not implement its target interface."
+    }
+  ],
+  "inference": "The stored native timer called as a ParticipantApp method conflicts with the public browser receiver contract and is a strong source-supported candidate for failure after successful catalog load. Node/fake timer behavior does not establish the browser binding contract.",
+  "limits": "No actual caught exception message/stack was retained by production or exposed in console. This source/API inference does not claim an observed Chrome Illegal invocation exception, nor prove the later WebSocket close reason. Exact runtime cause remains unconfirmed; Root owns classification/routing."
+}

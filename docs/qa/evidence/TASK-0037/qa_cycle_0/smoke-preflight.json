@@ -1,0 +1,16 @@
+{
+  "stage": "prelaunch",
+  "native_launched": false,
+  "assertion": "existing launcher.lease.json absent",
+  "result": "STOPPED",
+  "lease_sha256": "e2866fb84a663c820da6eddc11d42fbed9f4ee275289bab130642f276a986e43",
+  "run_id": "5bb1fb177aecf12ff186c658d0194043",
+  "launcher_expected": {"pid":17880,"created":134365951708918940},
+  "launcher_observed": {"state":"absent","created":null},
+  "child_expected": {"pid":6200,"created":134365953435362021},
+  "child_observed": {"state":"live","created":134365980220424380},
+  "ports_clear": true,
+  "conflict": false,
+  "interpretation": "Child PID reused by a different currently live process. Existing production archive_dead_lease conservatively rejects any live PID even when creation differs. No direct lease mutation or process termination allowed.",
+  "route": "Orchestrator environment resolution; no product defect established"
+}

@@ -1,0 +1,52 @@
+--- preserved/desktop_smoke_probe.py
++++ repair3/desktop_smoke_probe.py
+@@ -3,6 +3,7 @@
+ from pathlib import Path
+ import carb
+ import carb.settings
++import carb.tokens
+ import carb.eventdispatcher
+ import omni.kit.app
+ import omni.timeline
+@@ -43,7 +44,8 @@
+     facts={'label':label,'layers':{p:hashlib.sha256(text.encode()).hexdigest() for p,text in texts.items()},
+            'edit_target':stage.GetEditTarget().GetLayer().identifier,'root':stage.GetRootLayer().identifier,
+            'authored_local':{p:str(UsdGeom.Xformable(stage.GetPrimAtPath(p)).GetLocalTransformation()) for p in REQUIRED[:2]},
+-           'iso':{'composed':iso.Get(),'type':str(iso.GetTypeName()),'has_authored_value':iso.HasAuthoredValueOpinion()},
++           'iso':{'composed':iso.Get(),'type':str(iso.GetTypeName()),'has_authored_value':iso.HasAuthoredValueOpinion(),
+++           'layer_specs':[{'layer':layer.identifier,'has_default':spec.HasInfo('default'),'default':spec.GetInfo('default')} for layer in stage.GetLayerStack() if (spec:=layer.GetAttributeAtPath(iso.GetPath())) is not None]},
+            'disk':fingerprint.compare(SNAPSHOT),'loaded':fingerprint.inspect_loaded_stage(SNAPSHOT,stage)}
+     write('source_'+label+'.json',facts);return facts,texts
+ def source_equal(before,after,old,new,label):
+@@ -81,13 +83,29 @@
+                   'python':list(sys.version_info[:3]),'saveUsdAttributes':SETTINGS.get('/app/hydra/renderSettings/saveUsdAttributes'),
+                   'ecoMode':SETTINGS.get('/rtx/ecoMode/enabled')}
+         STATE['identity']=identity
+-        check('actual_1103_hash_and_abi',identity['kit_hash']=='00c488ae' and identity['python']==[3,12,13],identity)
++        check('actual_1103_hash_and_abi',identity['kit_version']=='110.3.0+feature.371399.00c488ae.gl' and identity['kit_hash']=='00c488ae' and identity['python']==[3,12,13],identity)
+         check('desktop_default_eco_true',identity['ecoMode'] is True,identity['ecoMode'])
+         manager=APP.get_extension_manager();enabled=manager.get_enabled_extension_id('llm_pda.simulator')
+         provenance=json.loads((ROOT/'apps/kit1103/application_provenance.json').read_text())
+         packages={p['id'].split('-',1)[0]:p for p in provenance['resolved_packages']}
++        tokens=carb.tokens.get_tokens_interface()
++        profile={name:tokens.resolve('${'+name+'}') for name in ('data','cache','config','app','app_documents','app_program_data','kit','root')}
++        profile['settings']={key:{'value':SETTINGS.get(key),'type':type(SETTINGS.get(key)).__name__} for key in ('/app/userConfigPath','/app/settings/persistent','/app/settings/loadUserConfig','/app/settings/saveUserConfig','/app/hydra/renderSettings/saveUsdAttributes','/rtx/ecoMode/enabled')}
++        STATE['profile']=profile;save()
++        portable=Path('D:/ov/kit-app-template-llmpda-1103/_profiles/task3-1103')
++        check('actual_portable_data_path',Path(profile['data']).resolve().is_relative_to(portable.resolve()),profile)
++        check('desktop_routing_default_true',identity['saveUsdAttributes'] is True,identity['saveUsdAttributes'])
++        graph=[]
++        for package in provenance['resolved_packages']:
++            name=package['id'].split('-',1)[0];enabled_id=manager.get_enabled_extension_id(name)
++            if not enabled_id:continue
++            native_dict=manager.get_extension_dict(enabled_id);actual_id=native_dict['package/packageId'] if native_dict else None
++            path=manager.get_extension_path(enabled_id)
++            graph.append({'name':name,'enabled_id':enabled_id,'package_id':actual_id,'path':path,'matches':actual_id==package['id'] and Path(path).resolve()==Path(package['target']).resolve()})
++        STATE['enabled_graph']=graph;check('actual_enabled_package_graph_matches',all(row['matches'] for row in graph),graph)
++
+         peer_rows=[]
+-        for name in ('omni.physx','omni.physx.stageupdate','omni.hydra.rtx',
++        for name in ('omni.physx','omni.physx.vehicle','omni.physx.stageupdate','omni.hydra.rtx',
+                      'omni.usd.schema.render_settings.rtx','omni.kit.viewport.utility',
+                      'omni.kit.xr.core','omni.kit.xr.system.openxr'):
+             peer_id=manager.get_enabled_extension_id(name)

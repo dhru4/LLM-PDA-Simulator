@@ -1,0 +1,140 @@
+--- preserved/run_meta_visible.py
++++ new/run_meta_visible.py
+@@ -62,21 +62,38 @@
+                      'raw_matches':raw_matches,'scope_valid':scope_valid,'matches':scope_valid})
+     return rows
+ 
++def shutdown_sample(proc,rows,identities_for_deadline,quit_request):
++    now=time.monotonic()
++    remaining=[r for r in rows if (r['ProcessId'],r['CreationDate'],r['ExecutablePath']) in identities_for_deadline]
++    ids=[identity[0] for identity in identities_for_deadline]
++    identity_by_pid={r['ProcessId']:(r['CreationDate'],r['ExecutablePath']) for r in rows}
++    identity_discrimination=[{'pid':identity[0],'expected_birth':identity[1],'expected_executable':identity[2],'current':identity_by_pid.get(identity[0]),'classification':'same_owned_birth' if identity_by_pid.get(identity[0])==(identity[1],identity[2]) else ('PID_REUSED' if identity[0] in identity_by_pid else 'ABSENT')} for identity in identities_for_deadline]
++    code='$taskOwnedIds=@('+','.join(str(v) for v in ids)+'); @(Get-NetTCPConnection -ErrorAction SilentlyContinue | Where-Object {$_.OwningProcess -in $taskOwnedIds}) | Select-Object LocalAddress,LocalPort,State,OwningProcess | ConvertTo-Json -Depth 3 -Compress'
++    endpoint_proc=subprocess.run(['powershell','-NoProfile','-Command',code],capture_output=True,text=True,timeout=5)
++    if endpoint_proc.returncode:raise RuntimeError('QA_TEST_ERROR owned endpoint observation: '+endpoint_proc.stderr)
++    endpoints=json.loads(endpoint_proc.stdout) if endpoint_proc.stdout.strip() else []
++    if isinstance(endpoints,dict):endpoints=[endpoints]
++    completion=time.monotonic()
++    possible_owned_endpoints=[e for e in endpoints if identity_by_pid.get(e['OwningProcess'])==next((identity[1:] for identity in identities_for_deadline if identity[0]==e['OwningProcess']),None)]
++    ambiguous_endpoints=[e for e in endpoints if e['OwningProcess'] not in identity_by_pid]
++    sample={'quit_elapsed_seconds':completion-quit_request['monotonic'],'sample_begin_monotonic':now,'post_endpoint_query_monotonic':completion,'actual_poll':proc.poll(),'remaining_owned':remaining,'queried_all_observed_owned_ids':ids,'identity_discrimination':identity_discrimination,'all_queried_endpoint_rows':endpoints,'owned_endpoints':possible_owned_endpoints,'ambiguous_endpoints':ambiguous_endpoints}
++    return sample
++
+ def main():
+-    tier1_path=HERE.parent/'candidate_initial_view_acceptance_1/tier1_initial_view_pin1_summary.json'
++    tier1_path=HERE.parent/'tier1_scale_override2_summary.json'
+     tier1=json.loads(tier1_path.read_text(encoding='utf-8'))
+     assert tier1['status']=='PASS' and tier1['gate_result']=='PRE_QA_READY'
+-    assert tier1['gate_required_count']==151
+-    assert tier1['expected_anchor_digest']=='c202882adeec130ad6b02f6e88067199b8dd1846884281a9156be2d8146068aa'
++    assert tier1['gate_required_count']==154
++    assert tier1['expected_anchor_digest']=='91ca90c1b20b2b3e69569e022e0de908edf3742c228fec33bf0531bbaf350bf5'
+     assert tier1['source_checkpoint_matches'] is True
+     if len(sys.argv)!=2:raise RuntimeError('Fresh Root readiness path must be supplied by dispatch')
+     root_gate_path=Path(sys.argv[1])
+     root_gate=json.loads(root_gate_path.read_text(encoding='utf-8-sig'))
+-    assert root_gate['result']=='PRE_QA_READY' and len(root_gate['evidence'])==151 and not root_gate['failed_required_ids']
+-    assert root_gate['approved_anchor_digest']=='c202882adeec130ad6b02f6e88067199b8dd1846884281a9156be2d8146068aa'
+-    anchor=Path('C:/Users/Dhru/.codex/visualizations/2026/10/02/01a0fe81-3c1c-7192-8a7f-863a0f2324f3/xr-task-03-initial-view-pin1-preqa-anchor.json')
++    assert root_gate['result']=='PRE_QA_READY' and len(root_gate['evidence'])==154 and not root_gate['failed_required_ids']
++    assert root_gate['approved_anchor_digest']=='91ca90c1b20b2b3e69569e022e0de908edf3742c228fec33bf0531bbaf350bf5'
++    anchor=Path('C:/Users/Dhru/.codex/visualizations/2026/10/02/01a0fe81-3c1c-7192-8a7f-863a0f2324f3/xr-task-03-scale-override2-preqa-anchor.json')
+     anchor_digest=hashlib.sha256(json.dumps(json.loads(anchor.read_text(encoding='utf-8-sig')),sort_keys=True,separators=(',',':'),ensure_ascii=False).encode('utf-8')).hexdigest()
+-    assert anchor_digest=='c202882adeec130ad6b02f6e88067199b8dd1846884281a9156be2d8146068aa'
++    assert anchor_digest=='91ca90c1b20b2b3e69569e022e0de908edf3742c228fec33bf0531bbaf350bf5'
+     root_gate_sha256=hashlib.sha256(root_gate_path.read_bytes()).hexdigest()
+     tier1_sha256=hashlib.sha256(tier1_path.read_bytes()).hexdigest()
+     run=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')+'-'+uuid.uuid4().hex
+@@ -105,6 +122,7 @@
+         write(out/'wrapper.json',wrapper)
+         print(json.dumps({'run':run,'pid':proc.pid,'out':str(out)}),flush=True)
+         start=time.monotonic();last_inventory=0;observed=set();meta_thread=None;identity_thread=None;layer_thread=None
++        wrapper['owned_shutdown_samples']=[];quit_request=None;last_shutdown_sample=0;rows=before
+         before_identities={(r['ProcessId'],r['CreationDate'],r['ExecutablePath']) for r in before}
+         while proc.poll() is None and time.monotonic()-start<420:
+             if time.monotonic()-last_inventory>2:
+@@ -125,15 +143,39 @@
+                 notice={'event':'ACTUAL_NATIVE_SESSION_READY','run_id':run,'kit_pid':proc.pid,'out':str(out),'utc':datetime.now(timezone.utc).isoformat(),'session_handle':ready['actual']['session_handle'],'xr_enabled':ready['actual']['xr_enabled'],'display_enabled':ready['actual']['display_enabled']}
+                 write(out/'session_notification.json',notice);print(json.dumps(notice),flush=True)
+                 identity_thread=threading.Thread(target=collect_identity,args=(out,),daemon=True);identity_thread.start()
+-            evidence_path=out/'native_evidence.json'
+-            if evidence_path.exists():
+-                evidence=json.loads(evidence_path.read_text())
+-                quit_request=evidence.get('app_quit_request')
+-                if quit_request and time.monotonic()-quit_request['monotonic']>30:
+-                    wrapper['shutdown_timeout']=True;break
++            marker=out/'app_quit_call_begin.json'
++            if quit_request is None and marker.exists():quit_request=json.loads(marker.read_text())
++            if quit_request:
++                # Conservative deadline starts at the tiny BEFORE-call marker; never extended.
++                identities_for_deadline={(r['ProcessId'],r['CreationDate'],r['ExecutablePath']) for r in wrapper['process_history']}
++                if time.monotonic()-last_shutdown_sample>=.5:
++                    rows=inventory();sample=shutdown_sample(proc,rows,identities_for_deadline,quit_request)
++                    wrapper['owned_shutdown_samples'].append(sample);last_shutdown_sample=time.monotonic()
++                    wrapper['all_owned_absent_within_30s']=sample['actual_poll']==0 and not sample['remaining_owned'] and not sample['owned_endpoints'] and not sample['ambiguous_endpoints'] and sample['quit_elapsed_seconds']<=30
++                    write(out/'wrapper.json',wrapper)
++                if time.monotonic()-quit_request['monotonic']>=30:
++                    wrapper['shutdown_timeout']=not wrapper.get('all_owned_absent_within_30s',False);break
+             time.sleep(0.3)
+         wrapper.update(has_exited=proc.poll() is not None,process_exit_code=proc.poll(),termination_kind='NATURAL' if proc.poll() is not None else 'UNRESOLVED',elapsed_seconds=time.monotonic()-start)
+         # Save actual Popen poll result before any fallible cleanup reader.
++        write(out/'wrapper.json',wrapper)
++        if quit_request is None and (out/'app_quit_call_begin.json').exists():quit_request=json.loads((out/'app_quit_call_begin.json').read_text())
++        identities_for_deadline={(r['ProcessId'],r['CreationDate'],r['ExecutablePath']) for r in wrapper['process_history']}
++        if quit_request:
++            while not wrapper.get('all_owned_absent_within_30s',False):
++                rows=inventory();sample=shutdown_sample(proc,rows,identities_for_deadline,quit_request)
++                wrapper['owned_shutdown_samples'].append(sample)
++                wrapper['all_owned_absent_within_30s']=sample['actual_poll']==0 and not sample['remaining_owned'] and not sample['owned_endpoints'] and not sample['ambiguous_endpoints'] and sample['quit_elapsed_seconds']<=30
++                write(out/'wrapper.json',wrapper)
++                if wrapper['all_owned_absent_within_30s'] or sample['quit_elapsed_seconds']>=30:break
++                time.sleep(min(.5,max(0,30-sample['quit_elapsed_seconds'])))
++            wrapper['shutdown_timeout']=not wrapper['all_owned_absent_within_30s']
++        else:
++            wrapper['all_owned_absent_within_30s']=False
++            wrapper['shutdown_deadline_observation']='NOT_CAPTURED: no actual-quit marker'
++            rows=inventory()
++        # Refresh actual poll after independent deadline observation; no inferred exit code.
++        wrapper.update(has_exited=proc.poll() is not None,process_exit_code=proc.poll(),termination_kind='NATURAL' if proc.poll() is not None else 'UNRESOLVED')
+         write(out/'wrapper.json',wrapper)
+         try:
+             shared_after=shared_profiles();write(out/'shared_profiles_after.json',shared_after)
+@@ -141,37 +183,6 @@
+         except Exception as exc:
+             wrapper['shared_profile_rows_match']=False
+             wrapper['shared_profile_collection_error']={'type':type(exc).__name__,'message':str(exc)}
+-        write(out/'wrapper.json',wrapper)
+-        rows=inventory()
+-        identities_for_deadline={(r['ProcessId'],r['CreationDate'],r['ExecutablePath']) for r in wrapper['process_history']}
+-        quit_request=None
+-        if (out/'native_evidence.json').exists():quit_request=json.loads((out/'native_evidence.json').read_text()).get('app_quit_request')
+-        wrapper['owned_shutdown_samples']=[]
+-        if quit_request:
+-            deadline=quit_request['monotonic']+30
+-            while True:
+-                now=time.monotonic()
+-                remaining=[r for r in rows if (r['ProcessId'],r['CreationDate'],r['ExecutablePath']) in identities_for_deadline]
+-                ids=[identity[0] for identity in identities_for_deadline]
+-                identity_by_pid={r['ProcessId']:(r['CreationDate'],r['ExecutablePath']) for r in rows}
+-                identity_discrimination=[{'pid':identity[0],'expected_birth':identity[1],'expected_executable':identity[2],'current':identity_by_pid.get(identity[0]),'classification':'same_owned_birth' if identity_by_pid.get(identity[0])==(identity[1],identity[2]) else ('PID_REUSED' if identity[0] in identity_by_pid else 'ABSENT')} for identity in identities_for_deadline]
+-                code='$taskOwnedIds=@('+','.join(str(v) for v in ids)+'); @(Get-NetTCPConnection -ErrorAction SilentlyContinue | Where-Object {$_.OwningProcess -in $taskOwnedIds}) | Select-Object LocalAddress,LocalPort,State,OwningProcess | ConvertTo-Json -Depth 3 -Compress'
+-                endpoint_proc=subprocess.run(['powershell','-NoProfile','-Command',code],capture_output=True,text=True,timeout=5)
+-                if endpoint_proc.returncode:raise RuntimeError('QA_TEST_ERROR owned endpoint observation: '+endpoint_proc.stderr)
+-                endpoints=json.loads(endpoint_proc.stdout) if endpoint_proc.stdout.strip() else []
+-                if isinstance(endpoints,dict):endpoints=[endpoints]
+-                completion=time.monotonic()
+-                possible_owned_endpoints=[e for e in endpoints if identity_by_pid.get(e['OwningProcess'])==next((identity[1:] for identity in identities_for_deadline if identity[0]==e['OwningProcess']),None)]
+-                ambiguous_endpoints=[e for e in endpoints if e['OwningProcess'] not in identity_by_pid]
+-                sample={'quit_elapsed_seconds':completion-quit_request['monotonic'],'sample_begin_monotonic':now,'post_endpoint_query_monotonic':completion,'actual_poll':proc.poll(),'remaining_owned':remaining,'queried_all_observed_owned_ids':ids,'identity_discrimination':identity_discrimination,'all_queried_endpoint_rows':endpoints,'owned_endpoints':possible_owned_endpoints,'ambiguous_endpoints':ambiguous_endpoints}
+-                wrapper['owned_shutdown_samples'].append(sample);write(out/'wrapper.json',wrapper)
+-                wrapper['all_owned_absent_within_30s']=not remaining and not possible_owned_endpoints and not ambiguous_endpoints and completion<=deadline
+-                if wrapper['all_owned_absent_within_30s'] or time.monotonic()>=deadline:break
+-                time.sleep(min(.5,max(0,deadline-time.monotonic())))
+-                rows=inventory()
+-        else:
+-            wrapper['all_owned_absent_within_30s']=False
+-            wrapper['shutdown_deadline_observation']='NOT_CAPTURED: no native quit request'
+         write(out/'processes_after.json',rows)
+         identities={(r['ProcessId'],r['CreationDate'],r['ExecutablePath']) for r in wrapper['process_history']}
+         wrapper['remaining_owned']=[r for r in rows if (r['ProcessId'],r['CreationDate'],r['ExecutablePath']) in identities]

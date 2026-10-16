@@ -1,0 +1,221 @@
+{
+  "checks": [
+    {
+      "name": "scene_open",
+      "passed": true,
+      "observed": null,
+      "time": 1791405084.1433449
+    },
+    {
+      "name": "render_barrier_after_open",
+      "passed": true,
+      "observed": {
+        "seconds": 8.60899999999674
+      },
+      "time": 1791405092.7551847
+    },
+    {
+      "name": "ordinary_owner_released_before_injection",
+      "passed": true,
+      "observed": null,
+      "time": 1791405093.495089
+    },
+    {
+      "name": "injected_owner_same_editor_service",
+      "passed": true,
+      "observed": null,
+      "time": 1791405093.558845
+    },
+    {
+      "name": "local_warning_prepared",
+      "passed": true,
+      "observed": null,
+      "time": 1791405094.3950582
+    },
+    {
+      "name": "durable_intent_required_before_mutation",
+      "passed": true,
+      "observed": {
+        "before": 1,
+        "current": 1,
+        "fsync_call": 2
+      },
+      "time": 1791405094.532723
+    },
+    {
+      "name": "exact_actual_mutation_count",
+      "passed": true,
+      "observed": {
+        "before": 1,
+        "after": 1,
+        "expected_delta": 0,
+        "runtime": "armed"
+      },
+      "time": 1791405094.6663508
+    },
+    {
+      "name": "actual_runtime_matches_receipt",
+      "passed": true,
+      "observed": null,
+      "time": 1791405094.672142
+    },
+    {
+      "name": "fatal_audit_latched",
+      "passed": true,
+      "observed": null,
+      "time": 1791405094.6783013
+    },
+    {
+      "name": "no_automatic_retry",
+      "passed": true,
+      "observed": null,
+      "time": 1791405094.7760234
+    },
+    {
+      "name": "reconnect_cannot_mutate",
+      "passed": true,
+      "observed": {
+        "sequence": 1,
+        "state": "armed",
+        "selected_id": "demo"
+      },
+      "time": 1791405095.4621258
+    },
+    {
+      "name": "reconnect_cannot_mutate",
+      "passed": true,
+      "observed": {
+        "sequence": 1,
+        "state": "armed",
+        "selected_id": "demo"
+      },
+      "time": 1791405096.0558631
+    },
+    {
+      "name": "desktop_reset_after_remote_audit_failure",
+      "passed": true,
+      "observed": null,
+      "time": 1791405096.137197
+    },
+    {
+      "name": "render_barrier_before_stage_replace",
+      "passed": true,
+      "observed": {
+        "seconds": 0.01600000000325963
+      },
+      "time": 1791405096.1666634
+    },
+    {
+      "name": "latch_survives_no_stage",
+      "passed": true,
+      "observed": null,
+      "time": 1791405096.4700196
+    },
+    {
+      "name": "stage_reopen",
+      "passed": true,
+      "observed": null,
+      "time": 1791405096.6718116
+    },
+    {
+      "name": "render_barrier_after_stage_replace",
+      "passed": true,
+      "observed": {
+        "seconds": 0.21899999998277053
+      },
+      "time": 1791405096.9000041
+    },
+    {
+      "name": "latch_survives_editor_service_replacement",
+      "passed": true,
+      "observed": null,
+      "time": 1791405096.963524
+    },
+    {
+      "name": "replacement_zero_mutation",
+      "passed": true,
+      "observed": {
+        "sequence": 0,
+        "state": "empty",
+        "selected_id": null
+      },
+      "time": 1791405097.555534
+    },
+    {
+      "name": "replacement_zero_mutation",
+      "passed": true,
+      "observed": {
+        "sequence": 0,
+        "state": "empty",
+        "selected_id": null
+      },
+      "time": 1791405098.124054
+    },
+    {
+      "name": "production_fault_client_completed",
+      "passed": true,
+      "observed": {
+        "exit": 0
+      },
+      "time": 1791405098.1626356
+    },
+    {
+      "name": "intent_barrier_observed",
+      "passed": true,
+      "observed": null,
+      "time": 1791405098.182736
+    },
+    {
+      "name": "failed_audit_shutdown_truthful",
+      "passed": true,
+      "observed": {
+        "code": "busy",
+        "seconds": 0.0,
+        "journal": {
+          "ready": false,
+          "failed": true,
+          "closing": true,
+          "writer_alive": false,
+          "pending_tickets": 1,
+          "journal_id": "dc23b7ec581a414795a5bfe6d3e8d445",
+          "attempts": 1,
+          "bytes": 175,
+          "capacity": true
+        }
+      },
+      "time": 1791405098.2009554
+    },
+    {
+      "name": "failed_owner_resources_released_not_falsely_clean",
+      "passed": true,
+      "observed": null,
+      "time": 1791405098.2202642
+    },
+    {
+      "name": "public_failed_startup_retains_owner",
+      "passed": true,
+      "observed": null,
+      "time": 1791405098.2512028
+    },
+    {
+      "name": "native_reenable_cannot_replace_failed_ownership",
+      "passed": false,
+      "observed": null,
+      "time": 1791405098.3403742
+    },
+    {
+      "name": "render_barrier_before_close",
+      "passed": true,
+      "observed": {
+        "seconds": 0.031000000017229468
+      },
+      "time": 1791405098.425294
+    },
+    {
+      "name": "stage_closed_without_save",
+      "passed": true,
+      "observed": null,
+      "time": 1791405098.7268903
+    }
+  ]
+}

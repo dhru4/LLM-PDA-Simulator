@@ -1,0 +1,40 @@
+--- before/docs/XR_META_SIMULATOR.md
++++ proposed/docs/XR_META_SIMULATOR.md
+@@ -119,10 +119,24 @@
+ strictly positive integer native session, an actual head device with valid
+ position/orientation flags, finite rigid head pose and the validated existing
+ `ego.camera` world matrix. It schedules one total public initial teleport before
+-waiting for display output; head pose only gates readiness and never moves ego.
++waiting for display output. The separately resolved, unique manifest `ego` role
++must be an active/defined Xform and the direct parent of the validated
++DriverCamera. Its current world matrix is validated as finite rigid within the
++existing stage check. The native call uses this ego Xform as anchor and the
++unchanged DriverCamera world matrix as initial view; neither source prim is
++authored. Public `driver_path` retains the Camera role and `anchor_path` records
++the selected ego role, without claiming native binding or rendered follow.
++It retains the same one-call initialization and output-confirmation lifecycle;
++head pose only gates readiness and never moves ego.
+ Ownership and an attempt receipt are recorded before the call, so partial native
+ scheduling failure retains cleanup ownership and cannot retry automatically.
+-Subsequent driver movement uses the native anchor without another teleport.
++The intended native composition retains the initial driver-seat offset while
++the ego Xform moves and adds physical head motion, without another teleport or
++project pose/navigation writes. Prior Camera-anchor dynamic follow failed;
++compatible public Xform-anchor references support this narrow alternative,
++but actual native eye transforms and rendered carry still require independent
++QA. Driver/ego roles, direct hierarchy and rigid matrices remain validated during
++viewing; invalid/replaced source runs the existing owned teardown.
+ 
+ Public `initial_view_attempt_count` counts lifetime native call attempts and
+ `initial_view_count` counts successful initialization calls. `calibration_count`
+@@ -150,6 +164,10 @@
+ ownership guard remains after callbacks release, blocks a second adapter, and
+ can clear only after an explicit stop retry proves cleanup. External
+ intervening settings values are preserved, and absent prior settings are removed.
++An untracked late stop-done callback returns even if its task attribute was
++already removed. A still-tracked cancelled or unfinished task retains the full
++failure/ownership/restart-block path; ignoring a stale callback does not establish
++successful native cleanup or release unresolved resources.
+ 
+ The offline mocked tests prove control/ownership logic only. Runtime QA must
+ prove actual two-eye scene pixels, Meta projection-layer provenance, supported

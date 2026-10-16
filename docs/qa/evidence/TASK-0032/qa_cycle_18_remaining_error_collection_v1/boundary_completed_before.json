@@ -1,0 +1,111 @@
+{
+  "label": "completed_before",
+  "utc": 1791759554.4841087,
+  "runtime_state": "running",
+  "event_sequence": 2,
+  "closed": false,
+  "preparation": "PREPARED",
+  "time_s": 11.002494999999993,
+  "events_fired": [
+    "diagnostic_early_tor",
+    "diagnostic_end"
+  ],
+  "hmi": {
+    "last_warning": {
+      "time_s": 3.0,
+      "source": "preparation",
+      "condition_id": "no_warning_control",
+      "presented": false,
+      "modalities": [],
+      "message": "TAKE OVER NOW",
+      "message_text_rendered": false,
+      "approved_audio_playback_call_succeeded": null,
+      "selected_audio_sha256": null,
+      "intended_audio_components": null,
+      "audio_failure_category": null,
+      "backend_status": {},
+      "warning_plan": {
+        "condition_id": "no_warning_control",
+        "created_utc": "2026-10-11T22:57:58.517+00:00",
+        "enabled": false,
+        "message": {
+          "enabled": true,
+          "text": "TAKE OVER NOW"
+        },
+        "modalities": {
+          "auditory_tone": {
+            "duration_ms": 500,
+            "enabled": false,
+            "frequency_hz": 1000.0,
+            "intensity": 1.0
+          },
+          "tactile": {
+            "duration_ms": 500,
+            "enabled": false,
+            "intensity": 1.0,
+            "pattern": "single"
+          },
+          "visual_text": {
+            "duration_s": 4.0,
+            "enabled": false
+          }
+        },
+        "provenance": {
+          "decision_provider": "fixed",
+          "delivery_source": "fixed",
+          "message_source": "fixed",
+          "personalize_delivery": false,
+          "personalize_message": false
+        },
+        "schema": "llm_pda_warning_plan_v1",
+        "simulation_time_s": 0.0,
+        "source": "preparation"
+      }
+    },
+    "history_count": 1,
+    "tactile_backend_connected": false,
+    "audio_last_error": null
+  },
+  "logger_active": false,
+  "timeline": false,
+  "media": {
+    "label": "completed_before",
+    "utc": 1791759554.4856088,
+    "status": {
+      "profile_owned": true,
+      "anchor_owned": true,
+      "stopping": false,
+      "failed": false,
+      "setting_count": 17,
+      "calibrations": 1
+    },
+    "diagnostics": {
+      "phase": "pose_validation",
+      "failure_phase": null,
+      "failure_reason": null,
+      "scene_admitted": true,
+      "cleanup_failed": false
+    },
+    "failure_details": {
+      "setting_ordinal": null,
+      "setting_operation": null,
+      "requested_type": null,
+      "observed_type": null,
+      "item_type": null,
+      "child_count": null,
+      "array_length": null,
+      "cleanup_phase": null,
+      "cleanup_restore_ordinal": null,
+      "cleanup_error_name": null
+    },
+    "warning_view": {
+      "owned": true,
+      "visible": false,
+      "failed": false
+    },
+    "runtime_path": "/xr/system/openxr/runtime",
+    "runtime": "cloudxr-webrtc"
+  },
+  "session_generation": 2,
+  "trials": 1
+}

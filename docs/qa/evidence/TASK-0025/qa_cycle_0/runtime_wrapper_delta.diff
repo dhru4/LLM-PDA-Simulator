@@ -1,0 +1,35 @@
+--- tools/qa/run_runtime_probe.ps1
++++ qa_cycle_0/run_desktop_smoke.ps1
+@@ -726,11 +726,11 @@
+     exit 0
+ }
+ 
+-$repositoryRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
++$repositoryRoot = 'D:\ov\LLM-PDA-Simulator'
+ $scenePath = Join-Path $repositoryRoot 'scenes\highway_v4_physics.usda'
+ $extensionRoot = Join-Path $repositoryRoot 'extension\llm_pda.simulator'
+ $extensionId = 'llm_pda.simulator-0.8.0'
+-$probePath = Join-Path $PSScriptRoot 'kit_runtime_probe.py'
++$probePath = Join-Path $PSScriptRoot 'desktop_graph_probe.py'
+ $kitLogRoot = Join-Path $env:USERPROFILE '.nvidia-omniverse\logs\Kit\llmpda.sim\0.1'
+ if (-not $EvidenceRoot) {
+     $EvidenceRoot = Join-Path $repositoryRoot 'docs\qa\evidence\TASK-0001'
+@@ -747,6 +747,10 @@
+ $devPathsJson = ConvertTo-Json -Compress -InputObject @($extensionRoot)
+ $arguments = @(
+     $Experience,
++    '--ext-folder', 'D:/ov/kit-app-template/_build/windows-x86_64/release/exts',
++    '--ext-folder', 'D:/ov/kit-app-template/_build/windows-x86_64/release/extscache',
++    '--ext-folder', 'D:/ov/LLM-PDA-Simulator/apps',
++    '--/app/extensions/registryEnabled=false',
+     "--/app/exts/devPaths=$devPathsJson",
+     '--enable',
+     $extensionId,
+@@ -865,6 +869,7 @@
+     $startInfo.Arguments = $nativeArguments
+     $startInfo.WorkingDirectory = $repositoryRoot
+     $startInfo.UseShellExecute = $false
++    $startInfo.WindowStyle = [System.Diagnostics.ProcessWindowStyle]::Hidden
+     $process = [System.Diagnostics.Process]::new()
+     $process.StartInfo = $startInfo
+     if (-not $process.Start()) {

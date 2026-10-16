@@ -1,0 +1,133 @@
+{
+  "kind": "qa5_native_qualification",
+  "started_at": 1792087613.2619786,
+  "events": [
+    {
+      "state": "checking",
+      "at": 1792087613.2624962
+    },
+    {
+      "state": "checking",
+      "at": 1792087615.0244925
+    },
+    {
+      "state": "kit_started",
+      "at": 1792087633.1904047
+    },
+    {
+      "state": "native_ready",
+      "at": 1792087645.5948253
+    },
+    {
+      "state": "waiting",
+      "at": 1792087645.6684127
+    },
+    {
+      "state": "waiting_connection",
+      "at": 1792087645.925064
+    },
+    {
+      "state": "stopping",
+      "at": 1792087657.0570006
+    },
+    {
+      "state": "error",
+      "at": 1792087717.058056
+    }
+  ],
+  "source_hashes": {
+    "native_probe.py": "7b40d54e2ba11a52dda5edd8f20927d8efa009b7b8ca76a97d45a772df8f7117",
+    "evidence_writer.py": "a8fe23c076f15a1812e019d5b5df4f8cffdd7e77cb011e0ca21393967d827c8a",
+    "observation.py": "72064fe2b477a9c92d7709aeef0d74117620d1e66b26205e866685d4ab4f7d80",
+    "test_native_feature_contract.py": "97f7ad7d60c94430c775f961c116d5a12fe1b5c1a67b7071df393e6758ad927a",
+    "supervisor.py": "f9b5ee9f85cb4ebcd7d5f6997d342fee79e59a086e4bcd79cb69456cfc32ec13",
+    "plan.md": "e46e7fbe05aa9bbbd849b1fceada39fd10a41ad3add78f06b6fbe635deeadbdd"
+  },
+  "protected_before": {
+    "tools/xr_demo_runtime.py": "667312717b76b2dc353c74ef7b6feeab40d62edea0ba2ba40cf383d79c8bedb0",
+    "tools/xr_demo_kit_bootstrap.py": "f643863558af072e90fd011c18c3a7af3acfddd1b8f64f0c1b90c756d042a98a",
+    "app_exts/llmpda.xr.participant/llmpda_xr_participant/extension.py": "2db20b131eb7d1817f9e3ec87f2d8da9c871bf5c898eb4c9392ea0af58de1b66",
+    "app_exts/llmpda.xr.participant/llmpda_xr_participant/warning_view.py": "a85e7ad52f9b7d4ab7c2a017ef3e3e79190e694dc095816b8aac40c180e791f1",
+    "app_exts/llmpda.xr.participant/llmpda_xr_participant/media.py": "aeddf38f94326291125e0f13d81b4684543212829999196dc36f9c98bee65ac6",
+    "scenes/highway_v4_physics.usda": "22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266",
+    "conditions/fixed_visual_audio.json": "963a8da7eeca03552bc43e226a00e6a50dec8bc58143f269531266168174c428"
+  },
+  "kit_pid": 31152,
+  "normal_stop_at": 1792087657.0570006,
+  "worker_stopped": true,
+  "child_exit_code": null,
+  "lease_absent": false,
+  "run_absent": false,
+  "protected_unchanged": true,
+  "profile_unchanged": true,
+  "finished_at": 1792087717.0595558,
+  "listeners": [],
+  "native_events": [
+    {
+      "event": "ready",
+      "snapshot": {
+        "at": 1792087645.6932971,
+        "trial_state": "IDLE",
+        "sim_time": 0.0,
+        "timeline": false,
+        "logger_active": false,
+        "warning_visible": false,
+        "warning_failed": false,
+        "audio_success": false
+      }
+    },
+    {
+      "event": "explicit_run"
+    },
+    {
+      "event": "first_complete",
+      "snapshot": {
+        "at": 1792087656.9984715,
+        "trial_state": "COMPLETE",
+        "sim_time": 11.007686999999995,
+        "timeline": true,
+        "logger_active": false,
+        "warning_visible": false,
+        "warning_failed": false,
+        "audio_success": true
+      }
+    },
+    {
+      "event": "settled_complete",
+      "snapshot": {
+        "at": 1792087657.0292218,
+        "trial_state": "COMPLETE",
+        "sim_time": 11.007686999999995,
+        "timeline": false,
+        "logger_active": false,
+        "warning_visible": false,
+        "warning_failed": false,
+        "audio_success": true
+      },
+      "updates": 1,
+      "warning_seen": true,
+      "audio_seen": true
+    },
+    {
+      "event": "ready_for_normal_stop",
+      "fixture_failed": false
+    },
+    {
+      "event": "diagnostic_observer_failure",
+      "error": "AssertionError"
+    },
+    {
+      "event": "qualification_finished",
+      "fixture_failed": true,
+      "shutdown_rows": 5
+    }
+  ],
+  "outcome": "FAIL",
+  "scientific_hashes_preserved": true,
+  "writer_result": {
+    "error": null,
+    "submitted": 66,
+    "written": 66,
+    "closed": true
+  }
+}

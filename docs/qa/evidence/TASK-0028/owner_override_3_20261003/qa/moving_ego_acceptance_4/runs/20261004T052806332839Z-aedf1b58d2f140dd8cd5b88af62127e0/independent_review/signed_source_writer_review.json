@@ -1,0 +1,69 @@
+{
+  "signed_by": "Independent Omniverse QA Agent /root/qa",
+  "utc": "2026-10-04T05:37:46.201962+00:00",
+  "status": "REVIEW_COMPLETE_SCOPED_NORMAL_WRITER_ATTRIBUTION",
+  "diff": [
+    {
+      "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_3_20261003\\qa\\moving_ego_acceptance_4\\runs\\20261004T052806332839Z-aedf1b58d2f140dd8cd5b88af62127e0\\independent_review\\xr_motion.diff",
+      "sha256": "ba11ea488af9d87f3bb5f2931db9929650369da1583c79cafc2156f7b10556c6",
+      "changed_lines": [
+        "-            vector3f physics:angularVelocity = (0, 0, 0)",
+        "+            vector3f physics:angularVelocity = (0.37207225, 0.0001298403, 0.0022223732)",
+        "-            vector3f physics:velocity = (0, 0, 0)",
+        "+            vector3f physics:velocity = (-0.07740631, 17.94424, 173.52914)",
+        "-            float physxVehicleController:accelerator = 0",
+        "+            float physxVehicleController:accelerator = 0.3758825",
+        "-            quatf xformOp:orient = (1, 0, 0, 0)",
+        "+            quatf xformOp:orient = (0.9999996, -0.00086673745, -0.00022276529, -4.4401156e-7)",
+        "-            float3 xformOp:translate = (0, 60, 0)",
+        "+            float3 xformOp:translate = (-0.08121553, 93.259445, 81.32057)",
+        "-                quatf xformOp:orient = (1, 0, 0, 0)",
+        "+                quatf xformOp:orient = (-0.31738943, 0.9482953, -0.0000014594109, -0.000004389655)",
+        "-                float3 xformOp:translate = (90, -60, 136.5)",
+        "+                float3 xformOp:translate = (90.001236, -56.64496, 136.49709)",
+        "-                quatf xformOp:orient = (1, 0, 0, 0)",
+        "+                quatf xformOp:orient = (-0.37235835, 0.928089, -0.0000017138685, -0.0000042967117)",
+        "-                float3 xformOp:translate = (-90, -60, 136.5)",
+        "+                float3 xformOp:translate = (-89.99871, -56.645073, 136.49876)",
+        "-                quatf xformOp:orient = (1, 0, 0, 0)",
+        "+                quatf xformOp:orient = (0.4595094, 0.8881729, 0.000002133917, -0.0000041043236)",
+        "-                float3 xformOp:translate = (90, -60, -136.5)",
+        "+                float3 xformOp:translate = (89.99871, -56.15264, -136.5028)",
+        "-                quatf xformOp:orient = (1, 0, 0, 0)",
+        "+                quatf xformOp:orient = (0.45977545, 0.8880352, 0.000002135153, -0.000004103684)",
+        "-                float3 xformOp:translate = (-90, -60, -136.5)",
+        "+                float3 xformOp:translate = (-90.001236, -56.152756, -136.50114)"
+      ]
+    }
+  ],
+  "actual_value_review": "Full diff changes only ego velocity/angularVelocity, accelerator, ego pose and four declared wheel poses. Actual values and schema context independently reviewed; no other authored opinion changed.",
+  "controller": {
+    "path": "D:\\ov\\LLM-PDA-Simulator\\extension\\llm_pda.simulator\\llm_pda_simulator\\ego_controller.py",
+    "sha256": "077eb94a4b677aebdeacf4ca87f74c4f23b3cc33ffe301e1c2ff816221237323",
+    "lines": "257-280,322-334",
+    "velocity": [
+      -0.07740631,
+      17.94424,
+      173.52914
+    ],
+    "authored_accelerator": 0.3758825,
+    "saved_formula_value": 0.3758825056413884,
+    "raw_residual": -5.6413884119699276e-09
+  },
+  "physx": {
+    "path": "D:\\ov\\kit-app-template-llmpda-1103\\_build\\windows-x86_64\\release\\extscache\\omni.physx-110.3.2+110.3.0.wx64.r.cp312.u7f4\\docs\\index.rst",
+    "sha256": "23706840addab759578e36f98bc7bee55041ce6f9613ffb25d3072190f581559",
+    "lines": "12-14",
+    "interpretation": "Documented simulation USD writeback plus actual playing/valid PhysX samples and declared wheel schemas corroborate these normal outputs."
+  },
+  "adapter": {
+    "path": "D:\\ov\\LLM-PDA-Simulator\\app_exts\\llmpda.xr.meta_simulator\\llmpda_xr_meta_simulator\\extension.py",
+    "sha256": "9f5f274dbf3a871bf681a6c48e2bdf6015ae0341d990aa1da74471b3fe68594c",
+    "no_USD_Set_Save_Export_path": true
+  },
+  "limitations": [
+    "Source/schema-backed attribution, no per-write stack or simultaneous boundary sample.",
+    "Different real-time samples do not establish equal trajectories. Raw residual is diagnostic, no tolerance or key-based arbitrary mutation acceptance.",
+    "Full applicable migration baseline remains outstanding."
+  ]
+}

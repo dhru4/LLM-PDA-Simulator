@@ -1,0 +1,26 @@
+{
+  "schema": "task32_root_deleted_program_hash_fixture_approval",
+  "date": "2026-10-11",
+  "design_sha256": "50cd9a1651e0aec49f8f6cc21ec93edb233094dcf6496c6969540231e010b8c7",
+  "prior_approval_sha256": "a163c6d2e139ba3d537952d34f8dd5f0d8a16c44aa8897abfb305e15de8bb3f6",
+  "two_file_checkpoint_sha256": "954ac6fdc8dc9f6cd9f0273b91a14672608bdf4871579ee8efd367e0615d0b1e",
+  "literal_override_changes": {
+    "clients/xr_participant/panel.js": "e13a176fe6c13ad1e117aa28a8847301f0ee1a9f7e1cb900db023a6eb1bb01df",
+    "clients/xr_participant/tests/media.test.mjs": "0872b956a42378a8e1cf535aac608b47cccafe457f41b79f51d7b972ebbe7c5c"
+  },
+  "literal_overrides": {
+    "clients/xr_participant/app.js": "926b01f50c6634c75c7b9ce6585999252d7d61a12d0701eee65eb68fa1730cfe",
+    "clients/xr_participant/media.js": "fccb2e16a96bab448783ef30bbadf4a80a58b81257c8143f748dd51f3f1393c5",
+    "clients/xr_participant/tests/app.test.mjs": "c7ac0291e23ba48afed571a4fa8396143a7d7fc5fd6fb9713c878e513ce9cf7d",
+    "clients/xr_participant/tests/media.test.mjs": "0872b956a42378a8e1cf535aac608b47cccafe457f41b79f51d7b972ebbe7c5c",
+    "clients/xr_participant/tests/security.test.mjs": "e65d6a952948a0a71352d7f1d17a9632faa2c5eec4a70ceafd69d08b84732393",
+    "clients/xr_participant/panel.js": "e13a176fe6c13ad1e117aa28a8847301f0ee1a9f7e1cb900db023a6eb1bb01df"
+  },
+  "review": "Root read complete two-file diff. Only the savedprogram restoration guard plus six public-GL model cases changed; remaining52 source hashes identical. Live renderer cause is not claimed.",
+  "allowed_third_path": "tests/test_xr_interface_composition.py",
+  "restriction": "Exact literal media.test hash replacement and added panel.js override only; preserve all protected path enumeration, unrelated hashes, assertions, setting count17, emptyGUI and wire semantics. No candidate-derived expectation or weakening.",
+  "counter": {
+    "regular_production_repairs": 17,
+    "increment": 0
+  }
+}

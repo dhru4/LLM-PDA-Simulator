@@ -1,0 +1,108 @@
+{
+  "schema": "task32_root_stable_exit_resume1_admission",
+  "runtime_authorized": true,
+  "helper_freeze_sha256": "d5276173ed81d4dbeb2c3805c831e01007c9b543264a07014975e5aed55c68dd",
+  "recipe_sha256": "f27610d2dc9ff294206623fb6be7088024f2214cb2658078bfe6f654b329f317",
+  "profile_facts": {
+    "raw_sha256": "c35a03a0f54d18d0d3a7739e2c13c8da9cd6f5ca5e95266d958dea802c94475d",
+    "settings": {
+      "/app/hydra/renderSettings/saveUsdAttributes": {
+        "present": false,
+        "value": null,
+        "valid_type": true,
+        "required": false,
+        "source": "launch_xr_interface CLI and pinned XR app"
+      },
+      "/xr/persistence/enabled": {
+        "present": false,
+        "value": null,
+        "valid_type": true,
+        "required": false,
+        "source": "launch_xr_interface CLI"
+      },
+      "/xr/system/openxr/runtime": {
+        "present": false,
+        "value": null,
+        "valid_type": true,
+        "required": null,
+        "source": "existing MediaOwner sets cloudxr-webrtc after scene admission; observer verifies"
+      }
+    },
+    "historical_drift": "UNKNOWN",
+    "native_reuse_valid": false
+  },
+  "source_checkpoint_sha256": "2f2fc7f7c511a63feda1d0512849da39d1e387496ef23be646806c74de7b2d89",
+  "gate_sha256": "aecfa479108f06da9f351492f2d6ce2dcc0d78919624b406c7519dd3c2bdbc1a",
+  "original_anchor_expected": "5ba451b66c3a12edc94310dfafd8e1762fdef9147c81763c88b83a66d52c783a",
+  "warning_anchor_expected": "62563f71765e1433688ecac19ad1194f1518b3636ceafe7be2ea860514f9ae18",
+  "validated_checkpoint_sha256": "7ef36e628d590369329f7b1373affbe368308fcf9c51b080462159c4ad740a86",
+  "output": "docs/qa/evidence/TASK-0032/qa_cycle_18_post_abort_stable_exit_v1_resume1",
+  "pins": {
+    "freeze.json": "d5276173ed81d4dbeb2c3805c831e01007c9b543264a07014975e5aed55c68dd",
+    "recipe.json": "f27610d2dc9ff294206623fb6be7088024f2214cb2658078bfe6f654b329f317",
+    "phase_checkpoint_offline.json": "7ef36e628d590369329f7b1373affbe368308fcf9c51b080462159c4ad740a86",
+    "scoped.diff": "ae8877b160a8f733ee3d1e623c2b42ad53688870e8de5727e0c3f930aa7e76e8",
+    "reuse_decision.json": "bb6ea2ff95e1d458588e93811fff49aeb3ea0a726943c0b7acd0bf3a0d22c62a",
+    "current_profile.json": "c4a7167dbc86211355940dfb4be15a70e173654f49113909a9d86545650e88b7"
+  },
+  "bounds": {
+    "grant_s": 900,
+    "parent_s": 840,
+    "native_s": 780,
+    "trial_wall_s": 120,
+    "trial_sim_s": 20,
+    "trial_updates": 3000,
+    "max_trials": 2,
+    "sample_count": 4096,
+    "sample_interval_s": 0.25,
+    "render_barrier_s": 30,
+    "snapshots": 7
+  },
+  "diagnostic_bounds": {
+    "connects": 2,
+    "xr_entry_attempts": 2,
+    "local_exit": 1,
+    "console_calls": 12,
+    "records_per_prefix_call": 64,
+    "safe_line_bytes": 512
+  },
+  "stable_exit_gate": {
+    "runtime_state": "running",
+    "trial_state": "MANUAL_DRIVING",
+    "logger_active": true,
+    "events_fired_contains": "diagnostic_early_tor",
+    "current_owned_run_identity_required": true,
+    "time_s": "finite nonnegative",
+    "snapshot_age_s": "finite 0..1",
+    "remaining_margin_s": "11-time_s-snapshot_age_s >= 5.75"
+  },
+  "stable_exit_wait_bounds": {
+    "seconds": 6,
+    "reads": 24,
+    "pace_ms": 250,
+    "bytes_per_read": 65536
+  },
+  "exit_acquisition_s": 3.25,
+  "command_ttl_reserve_s": 2,
+  "other_reserve_s": 0.5,
+  "regular_production_count": 18,
+  "routed_rework_label": 19,
+  "increment": 0,
+  "verified": {
+    "helpers": 25,
+    "source": 54,
+    "static": 98,
+    "package": 42,
+    "historical_sealed_entries": 4557,
+    "checkpoint_validator_errors": 0,
+    "fresh_tests": 0,
+    "reused_checks": 12,
+    "production_delta": [],
+    "namespace_only_inverse_matches": 5
+  },
+  "rules": "ONE current owned session, required firstSTART->bounded existing-native postTOR gate->oneEXITConfirm->accepted durableABORT/fresh stopped then originalGEN2Confirm onepinch/oneadditionalSTART. No source edits, autoABORTretry, duration/guard/publication change, blindpinch, DOMConfirmfallback, pose-search/thirdentry/newloss/Meta/audio/warning/security trial. Exact expectedownedidentity independently bound before runningExit. Installedinventory before finitecredentials; actual native/package/service/trustedTLS before freshmanualenrollment. Insufficientgatewindow/rejection/newindependenterror records/stops/seals, no newtest/investigation; CloudXRconnection-only ownedcleanup and freshRootrestartadmission/manualenrollment allowed. Final independent frozen security/confidence reconciliation required before fullPASS. Source frozen; no Git authorized by runtime admission.",
+  "overall_Task7_pass": false,
+  "git_actions_authorized": false,
+  "owner_direction": "do the enrollment again. i am back",
+  "previous_admission_sha256": "eaa68ea0e6b817129d1497d46333a672ad161bf764f2ef31977b5511e1aa6e96"
+}

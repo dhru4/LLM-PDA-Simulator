@@ -1,0 +1,130 @@
+{
+  "task_id": "TASK-0034",
+  "qa_cycle": 3,
+  "verdict": "PASS",
+  "repair_counter": "0/3",
+  "scope": "one valid fresh Wi-Fi acceptance after two preserved QA-only TEST_ERROR attempts; no reopening behavior tests",
+  "native_acceptance_receipt": "native_result.json",
+  "protected_baseline": {
+    "protected_files": 14535,
+    "changed": [],
+    "main": "ed505ed37ea917c95188d1f9576020e803150406",
+    "source_receipts_match": true,
+    "GUI_and_bootstrap_unchanged": true,
+    "candidate_sha256": "b57a2cf4dfb8f202c2f72be85ef245cd9c427dc5bbf52451b3d430b021dadf63",
+    "scene_sha256": "22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266",
+    "owned_PIDs_listeners_run_lease_absent": true,
+    "leaf_key_config_absent_with_run": true,
+    "passed": true
+  },
+  "independent_offline_commands": [
+    {
+      "check": "project",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/validate_project.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.15206193923950195,
+      "log_sha256": "9df5f655db1f1ccf84bc2a136689fa18db7a959f1c85970f4b331bb0eb6a96e8"
+    },
+    {
+      "check": "usd",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/validate_usd_paths.py",
+        "scenes/highway_v4_physics.usda"
+      ],
+      "exit_code": 0,
+      "seconds": 0.06502175331115723,
+      "log_sha256": "e275e487ee5747fc89b4bb51ba9769fd7fd5172e5c0216a71c1bdfaecf2774b1"
+    },
+    {
+      "check": "full",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "exit_code": 0,
+      "seconds": 55.18282699584961,
+      "log_sha256": "dfbac557b4f5ff24d37847f60118a95786df1474861dcd5cfff15672df405f3b"
+    },
+    {
+      "check": "extension",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "tools/build_extension.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.4118001461029053,
+      "log_sha256": "3cf089eab871d8a3bc9547af9e30fa9c9d1fca7e74ccd5d5b20b3a12c7e1aea0"
+    }
+  ],
+  "focused_tests": "73 freshly rerun by independently anchored69-obligation gate",
+  "required_current_ip": {
+    "ip": "10.251.41.98",
+    "luid": 19985273102270464,
+    "adapter_id": "{6B2902CD-AD0C-4111-870A-52E12819B40D}",
+    "name": "Wi-Fi",
+    "metric": 35,
+    "if_type": 71,
+    "gateway": true
+  },
+  "url": "https://10.251.41.98:19444/participant/enroll",
+  "authenticated_connection": {
+    "enroll_http": 303,
+    "bootstrap_http": 200,
+    "cookie_secure_httponly": true,
+    "protocol": 4,
+    "subprotocol": "llmpda.xr.control.v4",
+    "hello_accepted": true,
+    "authoritative_status": {
+      "ready": false,
+      "running": false,
+      "connected": true,
+      "resetAllowed": false,
+      "scenarioLoaded": false,
+      "aborted": false,
+      "startAllowed": false,
+      "completed": false,
+      "prepareAllowed": false,
+      "preparing": false,
+      "selected_id": null,
+      "reason": "invalid_state"
+    },
+    "catalog_count": 2,
+    "commands_sent": [
+      "hello",
+      "status",
+      "catalog"
+    ],
+    "grant_obtained_only_from_public_bootstrap": true
+  },
+  "gui_connected": true,
+  "normal_owned_cleanup_seconds": 4.144454479217529,
+  "owned_leaf_key_config_run_lease_PIDs_listeners_absent": true,
+  "CA_key_templates_unchanged": true,
+  "actual_fresh_proof_public_grant_cookie_literal_scan_matches": [],
+  "prior_TEST_ERROR_checkpoints": [
+    {
+      "cycle": 1,
+      "path": "../native_result.json",
+      "cause": "server-response encoder used for client hello"
+    },
+    {
+      "cycle": 2,
+      "path": "../resume_1/native_result.json",
+      "cause": "participant safe_status v4 guessed state field"
+    }
+  ],
+  "contract_audit": "harness_contract_audit.json",
+  "connection_execution": "original public enrollment POST/cookie/bootstrap followed by authenticated v4 hello/status/catalog using pinned transport and original codec; browser Connect UI and physical Quest not executed",
+  "no_select_PREPARE_START_RESET_ABORT_EnterXR": true,
+  "no_merge_tag_manual_acceptance": true,
+  "post_QA_scoped_commit_push": "Orchestrator-owned, not yet performed by QA"
+}

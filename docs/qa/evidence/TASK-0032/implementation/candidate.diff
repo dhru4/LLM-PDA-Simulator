@@ -1,0 +1,2946 @@
+diff --git a/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/dispatcher.py b/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/dispatcher.py
+index 08bce18..b97fd72 100644
+--- a/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/dispatcher.py
++++ b/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/dispatcher.py
+@@ -36,7 +36,7 @@ class Dispatcher:
+         self.pending = None
+         self.closing_generation = None
+         self.lifecycle = None
+-        if sessions.protocol_version == 3:
++        if sessions.protocol_version >= 3:
+             if journal is None: raise ProtocolError("audit_unavailable")
+             from .lifecycle import LifecyclePipeline
+             self.lifecycle = LifecyclePipeline(self,journal)
+@@ -67,9 +67,10 @@ class Dispatcher:
+     def _error(self, message, generation, code):
+         if self.sessions.protocol_version >= 2:
+             status = project(self.participant_observation, connected=self.sessions.valid(generation),
+-                             permissions=self.sessions.permissions)
++                             permissions=self.sessions.permissions, version=self.sessions.protocol_version)
+             if self.lifecycle is not None and (not self.host.audit_ready or self.host.audit_failed):
+                 status["startAllowed"] = status["resetAllowed"] = False
++                if self.sessions.protocol_version == 4: status["prepareAllowed"] = False
+                 if status["connected"]: status["reason"] = "not_ready"
+             self._reply(message, generation, dict(code=code, host_revision=self.snapshot["host_revision"],
+                                                  status=status), error=True)
+@@ -88,8 +89,14 @@ class Dispatcher:
+                 generation = enrolled.generation
+                 self.rate = Bucket(16, 8, now)
+                 self.rate.take(1, now)
+-                self._reply(message, generation, dict(version=self.sessions.protocol_version, commands=sorted(self.sessions.permissions),
+-                                                     host_revision=self.snapshot["host_revision"]))
++                payload = dict(version=self.sessions.protocol_version, commands=sorted(self.sessions.permissions),
++                               host_revision=self.snapshot["host_revision"])
++                if self.sessions.protocol_version == 4:
++                    payload["status"] = project(self.participant_observation, connected=True,
++                                                permissions=self.sessions.permissions, version=4)
++                    if not self.host.audit_ready or self.host.audit_failed:
++                        payload["status"].update(startAllowed=False, resetAllowed=False, prepareAllowed=False, reason="not_ready")
++                self._reply(message, generation, payload)
+                 return generation
+             if self.lifecycle is not None:
+                 return self.lifecycle.receive(message,generation,receive_clock)
+diff --git a/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/extension.py b/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/extension.py
+index 52fa5e0..f798322 100644
+--- a/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/extension.py
++++ b/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/extension.py
+@@ -29,7 +29,7 @@ def load_config(path, *, now=time.time, expected_version=None):
+     version = profile(value.get("protocol_version", 1))
+     if expected_version is None:
+         if version not in (1, 2): raise ProtocolError()
+-    elif type(expected_version) is not int or expected_version != 3 or version != 3:
++    elif type(expected_version) is not int or expected_version not in (3, 4) or version != expected_version:
+         raise ProtocolError()
+     expiry = value["grant_expires_at"]
+     if type(expiry) not in (float, int) or not math.isfinite(expiry) or not 0 < expiry - now() <= 900:
+@@ -67,13 +67,13 @@ class GatewayOwner:
+         # Convert the absolute private-config deadline to this process's monotonic clock.
+         self.sessions.born -= max(0, 900 - (config["grant_expires_at"] - time.time()))
+         try:
+-            if version == 3:
++            if version >= 3:
+                 self._claim = self.ownership_store.claim(self)
+                 if audit_factory is None:
+                     from llm_pda_simulator.study_service import StudyService
+                     audit_factory = StudyService.open_xr_command_audit
+                 try:
+-                    self.journal = audit_factory()
++                    self.journal = audit_factory(schema="llmpda_xr_command_audit_v2") if version == 4 else audit_factory()
+                 except Exception:
+                     # A failed factory cannot prove it returned all its resources.
+                     self._cleanup_failed = True
+@@ -166,6 +166,8 @@ class GatewayExtension(omni.ext.IExt):
+                 config = load_config(private_path)
+             elif marker == "3":
+                 config = load_config(private_path, expected_version=3)
++            elif marker == "4":
++                config = load_config(private_path, expected_version=4)
+             else:
+                 raise ProtocolError()
+             # Mutate only after the manager's ordinary update callback. A RESET
+diff --git a/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/host.py b/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/host.py
+index cd47a8c..01759f1 100644
+--- a/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/host.py
++++ b/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/host.py
+@@ -2,7 +2,7 @@
+ from dataclasses import dataclass
+ import hashlib
+ import json
+-from .protocol import COMMANDS, ID, OUTCOMES, ProtocolError, matches, profile
++from .protocol import COMMANDS, ID, OUTCOMES, ProtocolError, matches, profile, commands_for, lifecycle_commands_for
+ from . import participant
+ 
+ 
+@@ -89,6 +89,7 @@ class Host:
+         self.revision = 0
+         self.selected = None
+         self.selection_sources = self.selection_context = None
++        self.prepare_attempted = False
+         self.observation = self.boundary = None
+         self.snapshot = self._unavailable()
+ 
+@@ -123,7 +124,7 @@ class Host:
+             raise ProtocolError("unavailable")
+         state = state_label(status.state)
+         permissions = frozenset(self.permission_policy())
+-        if not permissions <= COMMANDS:
++        if not permissions <= commands_for(self.protocol_version):
+             raise ProtocolError("unavailable")
+         context = self.context_supplier(self.selected) if self.selected else None
+         sources = service.warning_preparation_sources()
+@@ -140,7 +141,9 @@ class Host:
+         if self.protocol_version >= 2:
+             self.participant_observation = participant.capture(
+                 service, state, self.selected, context, sources, preparation, artifact,
+-                source_digest == self.selection_sources, context_digest == self.selection_context, permissions)
++                source_digest == self.selection_sources, context_digest == self.selection_context, permissions,
++                prepare_attempted=self.prepare_attempted if self.protocol_version == 4 else False,
++                version=self.protocol_version)
+             # Local preparation can populate previously empty public identity.
+             # Reobserve/revise without retiring the approved selection/session.
+             observation += (self.participant_observation,)
+@@ -194,10 +197,10 @@ class Host:
+         """Caller must observe immediately before this method on the Kit thread."""
+         if message.version != self.protocol_version:
+             raise ProtocolError()
+-        if self.protocol_version == 3:
+-            if message.type in {"START", "RESET", "ABORT", "select"} and self.audit_failed:
++        if self.protocol_version >= 3:
++            if message.type in lifecycle_commands_for(self.protocol_version) | {"select"} and self.audit_failed:
+                 raise ProtocolError("audit_failed")
+-            if message.type in {"START", "RESET", "ABORT"} and (not self.audit_ready or not audit_permitted):
++            if message.type in lifecycle_commands_for(self.protocol_version) and (not self.audit_ready or not audit_permitted):
+                 raise ProtocolError("audit_unavailable")
+         if self.protocol_version >= 2:
+             return self._execute_participant(message, session_valid, session_permissions)
+@@ -259,9 +262,10 @@ class Host:
+ 
+     def participant_status(self, session_valid, session_permissions):
+         view = participant.project(self.participant_observation, connected=session_valid,
+-                                   permissions=session_permissions)
+-        if self.protocol_version == 3 and (not self.audit_ready or self.audit_failed):
++                                   permissions=session_permissions, version=self.protocol_version)
++        if self.protocol_version >= 3 and (not self.audit_ready or self.audit_failed):
+             view["startAllowed"] = view["resetAllowed"] = False
++            if self.protocol_version == 4: view["prepareAllowed"] = False
+             if view["connected"]: view["reason"] = "not_ready"
+         return view
+ 
+@@ -292,6 +296,8 @@ class Host:
+                 raise ProtocolError("unknown_selection")
+             if not participant.selection_allowed(self.participant_observation):
+                 raise ProtocolError("invalid_state")
++        elif kind == "PREPARE" and (self.protocol_version != 4 or not view["prepareAllowed"]):
++            raise ProtocolError("not_ready")
+         elif kind == "START" and not view["startAllowed"]:
+             raise ProtocolError("not_ready")
+         elif kind == "RESET" and not view["resetAllowed"]:
+@@ -299,7 +305,7 @@ class Host:
+         elif kind == "ABORT" and (not self.participant_observation.coherent or
+                                   self.participant_observation.runtime not in {"ARMED", "RUNNING", "FINALIZED"}):
+             raise ProtocolError("invalid_state")
+-        elif kind not in {"START", "RESET", "ABORT", "select"}:
++        elif kind not in lifecycle_commands_for(self.protocol_version) | {"select"}:
+             raise ProtocolError()
+         try:
+             if kind == "select":
+@@ -314,6 +320,12 @@ class Host:
+                 self.selected = bundle
+                 self.selection_sources = digest(self.service.warning_preparation_sources())
+                 self.selection_context = digest(self.context_supplier(bundle))
++                self.prepare_attempted = False
++            elif kind == "PREPARE":
++                self.prepare_attempted = True
++                result = self.service.prepare_warning(self.context_supplier(self.selected))
++                if type(result) is not dict or result.get("status") not in {"PREPARED", "PREPARING"}:
++                    raise ProtocolError("rejected")
+             elif kind == "START":
+                 self.service.start(self.context_supplier(self.selected))
+             elif kind == "RESET":
+@@ -334,4 +346,4 @@ class Host:
+             raise ProtocolError("load_failed" if kind == "select" else "rejected") from None
+         self.revision += 1
+         self.observe(owned=True)
+-        return self._participant_result(kind, session_valid, session_permissions)
++        return self._participant_result("status" if kind == "PREPARE" else kind, session_valid, session_permissions)
+diff --git a/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/lifecycle.py b/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/lifecycle.py
+index 92e9fca..3027116 100644
+--- a/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/lifecycle.py
++++ b/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/lifecycle.py
+@@ -7,8 +7,8 @@ from collections import deque
+ from dataclasses import dataclass
+ import re
+ import time
+-from llm_pda_simulator.xr_command_audit import CommandRecord, AuditBusy, AuditUnavailable
+-from .protocol import LIFECYCLE_COMMANDS, MUTATIONS, ProtocolError
++from llm_pda_simulator.xr_command_audit import CommandRecord, AuditBusy, AuditUnavailable, SCHEMA, SCHEMA_V2
++from .protocol import LIFECYCLE_COMMANDS, MUTATIONS, ProtocolError, lifecycle_commands_for, mutations_for
+ 
+ 
+ @dataclass(frozen=True)
+@@ -64,6 +64,9 @@ class ReadWork:
+ 
+ class LifecyclePipeline:
+     def __init__(self, dispatcher, journal):
++        self.schema = SCHEMA_V2 if dispatcher.sessions.protocol_version == 4 else SCHEMA
++        if journal.schema != self.schema:
++            raise ProtocolError("audit_unavailable")
+         self.dispatcher, self.journal = dispatcher, journal
+         self.queue = deque()
+         self.attempts = 0
+@@ -87,7 +90,7 @@ class LifecyclePipeline:
+         if self.stopping or generation in self.force_close or d.closing_generation == generation:
+             self.dropped = min(2**53-1,self.dropped+1)
+             raise ProtocolError("expired")
+-        if message.type not in LIFECYCLE_COMMANDS:
++        if message.type not in lifecycle_commands_for(d.sessions.protocol_version):
+             if not d.rate.take(1,d.clock()):
+                 self.force_close.add(generation)
+                 raise ProtocolError("limit")
+@@ -153,7 +156,7 @@ class LifecyclePipeline:
+                              work.message.request_id,work.message.sequence,work.clocks.monotonic_ns,work.clocks.utc_ns,
+                              None if phase=="intent" else receipt["accepted"],
+                              None if phase=="intent" else receipt["resulting_state"],
+-                             "pending" if phase=="intent" else receipt["reason"])
++                             "pending" if phase=="intent" else receipt["reason"], schema=self.schema)
+ 
+     def _failed(self, work):
+         self.failed = True
+@@ -162,6 +165,8 @@ class LifecyclePipeline:
+         if work.receipt is None: work.receipt = self._receipt(work,False,"audit_failed")
+         work.receipt = dict(work.receipt,audit="failed",reason="audit_failed")
+         work.receipt["status"] = dict(work.receipt["status"],startAllowed=False,resetAllowed=False,reason="not_ready")
++        if self.dispatcher.sessions.protocol_version == 4:
++            work.receipt["status"]["prepareAllowed"] = False
+         self.failed_records.append(work)
+         self._deliver(work,close=True)
+         # A live client must get the truthful final receipt before socket close.
+@@ -202,7 +207,7 @@ class LifecyclePipeline:
+             if not isinstance(work,Attempt):
+                 if draining:
+                     self.queue.popleft(); continue
+-                mutation = work.message.type in MUTATIONS
++                mutation = work.message.type in mutations_for(d.sessions.protocol_version)
+                 if (mutation and mutations) or (not mutation and reads>=4): break
+                 self.queue.popleft()
+                 if not d.sessions.valid(work.generation): continue
+diff --git a/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/participant.py b/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/participant.py
+index 470adf5..7514a7f 100644
+--- a/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/participant.py
++++ b/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/participant.py
+@@ -76,10 +76,13 @@ class Observation:
+     prepared_mode: bool = False
+     identity_digest: str = ""
+     permissions: frozenset = frozenset()
++    selection_current: bool = False
++    preparing: bool = False
++    prepare_attempted: bool = False
+ 
+ 
+ def capture(service, runtime, selected, context, sources, preparation, artifact,
+-            source_current, context_current, permissions):
++            source_current, context_current, permissions, *, prepare_attempted=False, version=2):
+     raw = service.trial_status()
+     # Restrict immediately; never cache/hash the raw HMI/logger/research snapshot.
+     trial = raw["state"]
+@@ -116,17 +119,23 @@ def capture(service, runtime, selected, context, sources, preparation, artifact,
+     mode_current = selected is not None and getattr(mode, "value", mode) == selected.runtime_mode and service.warning_execution_mode == selected.warning_execution_mode
+     current = bool(selected and source_current and context_current and mode_current and
+                    context_matches(context, identity, sources.get("condition")))
++    selection_current = bool(version == 4 and selected and source_current and context_current and mode_current and
++                             context == json.loads(selected.context_json) and
++                             context_matches(context, tuple(context.get(k) for k in IDENTITY_KEYS), sources.get("condition")))
+     if artifact is not None and not artifact_current:
+         current = False
+     return Observation(True, coherent, runtime, trial, active, loaded,
+                        selected.id if selected else None, current,
+                        preparation.get("status") == "PREPARED" and artifact_current,
+                        bool(selected and selected.warning_acknowledged), backend, scene,
+-                       service.warning_execution_mode == "PREPARED", digest(identity), frozenset(permissions))
++                       service.warning_execution_mode == "PREPARED", digest(identity), frozenset(permissions),
++                       selection_current, version == 4 and preparation.get("status") == "PREPARING", prepare_attempted)
+ 
+ 
+-def project(observation, *, connected, permissions):
++def project(observation, *, connected, permissions, version=2):
+     view = {key: False for key in FLAGS}
++    if version == 4:
++        view.update(prepareAllowed=False, preparing=False)
+     view.update(connected=bool(connected), selected_id=None, reason="unavailable")
+     if not connected or not observation.available:
+         return view
+@@ -138,6 +147,9 @@ def project(observation, *, connected, permissions):
+                 running=observation.trial in ACTIVE_TRIALS,
+                 completed=observation.trial == "COMPLETE", aborted=observation.trial == "ABORTED",
+                 resetAllowed=observation.loaded and observation.runtime in RESET_STATES and "RESET" in allowed)
++    if version == 4:
++        view.update(selected_id=observation.selected_id if observation.selection_current else None,
++                    preparing=observation.preparing, prepareAllowed=preparation_allowed(observation) and "PREPARE" in allowed)
+     if observation.runtime != "ARMED" or observation.trial != "READY" or observation.logger_active:
+         reason = "invalid_state"
+     elif observation.selected_id is None:
+@@ -158,6 +170,14 @@ def project(observation, *, connected, permissions):
+     return view
+ 
+ 
++def preparation_allowed(observation):
++    return (observation.available and observation.coherent and observation.runtime == "ARMED" and
++            observation.trial == "READY" and not observation.logger_active and observation.loaded and
++            observation.selection_current and observation.prepared_mode and observation.acknowledged and
++            observation.backend_ready and observation.scene_ready and not observation.preparing and
++            not observation.prepare_attempted)
++
++
+ def selection_allowed(observation):
+     return (observation.available and observation.coherent and observation.runtime in SELECT_STATES and
+             observation.trial in {"IDLE", "READY", "COMPLETE", "ABORTED"} and not observation.logger_active and
+diff --git a/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/protocol.py b/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/protocol.py
+index 519ba35..318f965 100644
+--- a/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/protocol.py
++++ b/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/protocol.py
+@@ -42,11 +42,23 @@ def matches(pattern, value):
+ 
+ 
+ def profile(version):
+-    if type(version) is not int or version not in (1, 2, 3):
++    if type(version) is not int or version not in (1, 2, 3, 4):
+         raise ProtocolError()
+     return version
+ 
+ 
++def commands_for(version):
++    return COMMANDS | {"PREPARE"} if profile(version) == 4 else COMMANDS
++
++
++def mutations_for(version):
++    return MUTATIONS | {"PREPARE"} if profile(version) == 4 else MUTATIONS
++
++
++def lifecycle_commands_for(version):
++    return LIFECYCLE_COMMANDS | {"PREPARE"} if profile(version) == 4 else LIFECYCLE_COMMANDS
++
++
+ def safe_text(value, maximum=80):
+     if not isinstance(value, str) or not 1 <= len(value) <= maximum:
+         raise ProtocolError()
+@@ -63,9 +75,10 @@ def safe_text(value, maximum=80):
+         raise ProtocolError()
+ 
+ 
+-def safe_status(value):
+-    exact(value, FLAGS | {"selected_id", "reason"})
+-    if any(type(value[name]) is not bool for name in FLAGS):
++def safe_status(value, version=2):
++    flags = FLAGS | {"prepareAllowed", "preparing"} if version == 4 else FLAGS
++    exact(value, flags | {"selected_id", "reason"})
++    if any(type(value[name]) is not bool for name in flags):
+         raise ProtocolError()
+     if value["selected_id"] is not None and not matches(ID, value["selected_id"]):
+         raise ProtocolError()
+@@ -137,7 +150,7 @@ def _payload(kind, payload, server, version=1):
+         exact(payload, {"cursor"})
+         if not integer(payload["cursor"], 0, 63):
+             raise ProtocolError()
+-    elif kind in MUTATIONS:
++    elif kind in mutations_for(version):
+         exact(payload, {"selection_id", "host_revision"} if kind == "select" else {"host_revision"})
+         if not integer(payload["host_revision"]):
+             raise ProtocolError()
+@@ -183,16 +196,18 @@ def _payload(kind, payload, server, version=1):
+ def _v2_response(kind, payload, version=2):
+     if kind == "error":
+         exact(payload, {"code", "host_revision", "status"})
+-        if payload["code"] not in (V3_CODES if version == 3 else V2_CODES):
++        if payload["code"] not in (V3_CODES if version >= 3 else V2_CODES):
+             raise ProtocolError()
+-        safe_status(payload["status"])
++        safe_status(payload["status"], version)
+     elif kind == "result" and "commands" in payload:
+-        exact(payload, {"version", "commands", "host_revision"})
++        exact(payload, {"version", "commands", "host_revision"} | ({"status"} if version == 4 else set()))
+         if type(payload["version"]) is not int or payload["version"] != version:
+             raise ProtocolError()
+         commands = payload["commands"]
+-        if type(commands) is not list or len(commands) > 6 or any(x not in COMMANDS for x in commands) or len(set(commands)) != len(commands):
++        if type(commands) is not list or len(commands) > len(commands_for(version)) or any(x not in commands_for(version) for x in commands) or len(set(commands)) != len(commands):
+             raise ProtocolError()
++        if version == 4:
++            safe_status(payload["status"], version)
+     elif kind == "result" and "entries" in payload:
+         exact(payload, {"entries", "next_cursor", "host_revision"})
+         if type(payload["entries"]) is not list or len(payload["entries"]) > 2:
+@@ -201,9 +216,9 @@ def _v2_response(kind, payload, version=2):
+             catalog_entry(entry)
+         if payload["next_cursor"] is not None and not integer(payload["next_cursor"], 0, 63):
+             raise ProtocolError()
+-    elif kind == "result" and version == 3 and "command" in payload:
++    elif kind == "result" and version >= 3 and "command" in payload:
+         exact(payload, {"command", "accepted", "resulting_state", "reason", "audit", "host_revision", "status"})
+-        if (payload["command"] not in LIFECYCLE_COMMANDS or type(payload["accepted"]) is not bool or
++        if (payload["command"] not in lifecycle_commands_for(version) or type(payload["accepted"]) is not bool or
+                 payload["resulting_state"] not in RESULT_STATES or payload["audit"] not in {"durable", "failed"} or
+                 payload["reason"] not in V3_CODES | {"none"}):
+             raise ProtocolError()
+@@ -212,12 +227,12 @@ def _v2_response(kind, payload, version=2):
+                 raise ProtocolError()
+         elif payload["reason"] == "none":
+             raise ProtocolError()
+-        safe_status(payload["status"])
++        safe_status(payload["status"], version)
+     elif kind == "result":
+         exact(payload, {"outcome", "host_revision", "status"})
+-        if payload["outcome"] not in ({"status", "selected"} if version == 3 else OUTCOMES.values()):
++        if payload["outcome"] not in ({"status", "selected"} if version >= 3 else OUTCOMES.values()):
+             raise ProtocolError()
+-        safe_status(payload["status"])
++        safe_status(payload["status"], version)
+     else:
+         raise ProtocolError()
+     if not integer(payload["host_revision"]):
+diff --git a/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/session.py b/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/session.py
+index 59ccf13..571d033 100644
+--- a/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/session.py
++++ b/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/session.py
+@@ -4,7 +4,7 @@ import secrets
+ import threading
+ import time
+ from dataclasses import dataclass, field
+-from .protocol import COMMANDS, GRANT, ID, ProtocolError, matches, encode, profile
++from .protocol import COMMANDS, GRANT, ID, ProtocolError, matches, encode, profile, commands_for
+ 
+ 
+ class Bucket:
+@@ -34,7 +34,7 @@ class Enrollment:
+ class Sessions:
+     def __init__(self, grant, client_id, permissions, *, clock=time.monotonic, protocol_version=1):
+         self.protocol_version = profile(protocol_version)
+-        if not matches(GRANT, grant) or not matches(ID, client_id) or not set(permissions) <= COMMANDS:
++        if not matches(GRANT, grant) or not matches(ID, client_id) or not set(permissions) <= commands_for(self.protocol_version):
+             raise ProtocolError()
+         self.clock, self.grant, self.client_id = clock, grant, client_id
+         self.permissions = frozenset(permissions)
+diff --git a/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/wss.py b/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/wss.py
+index 29294e0..ad6d80f 100644
+--- a/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/wss.py
++++ b/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/wss.py
+@@ -61,7 +61,10 @@ def validate_upgrade(request, authority, origins, version=1):
+         values = request.headers.get_all(name)
+         if len(values) != 1 or values[0] not in allowed:
+             raise ProtocolError("unauthorized")
+-    if request.headers.get_all("Sec-WebSocket-Extensions"):
++    # The browser offers this by default. V4 may decline this exact offer;
++    # server_protocol always uses extensions=[], never enabling compression.
++    offered = request.headers.get_all("Sec-WebSocket-Extensions")
++    if offered and not (version == 4 and offered == ["permessage-deflate; client_max_window_bits"]):
+         raise ProtocolError()
+ 
+ 
+diff --git a/clients/xr_gateway/protocol.js b/clients/xr_gateway/protocol.js
+index b52b8ab..fbfc7c8 100644
+--- a/clients/xr_gateway/protocol.js
++++ b/clients/xr_gateway/protocol.js
+@@ -17,7 +17,9 @@ const bytes = value => new TextEncoder().encode(value).length;
+ const integer = (x, low = 0, high = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(x) && x >= low && x <= high;
+ function require(ok) { if (!ok) throw new Error('invalid'); }
+ function match(re, value) { return typeof value === 'string' && re.exec(value)?.[0] === value; }
+-export function profile(version) { require(Number.isInteger(version) && [1,2,3].includes(version)); return version; }
++export function profile(version) { require(Number.isInteger(version) && [1,2,3,4].includes(version)); return version; }
++export function commandsFor(version) { return profile(version) === 4 ? [...COMMANDS,'PREPARE'] : COMMANDS; }
++export function lifecycleCommandsFor(version) { return profile(version) === 4 ? [...lifecycleCommands,'PREPARE'] : lifecycleCommands; }
+ export function subprotocol(version = 1) { return `llmpda.xr.control.v${profile(version)}`; }
+ function exact(value, keys) {
+   require(value !== null && typeof value === 'object' && !Array.isArray(value));
+@@ -81,9 +83,10 @@ export function strictJSON(text) {
+   const result = value(0); ws(); require(pos === text.length); return result;
+ }
+ 
+-export function safeStatus(value) {
+-  exact(value,[...flags,'selected_id','reason']);
+-  require(flags.every(key => typeof value[key] === 'boolean') && (value.selected_id === null || match(id,value.selected_id)) && reasons.has(value.reason));
++export function safeStatus(value, version = 2) {
++  const currentFlags=version===4?[...flags,'prepareAllowed','preparing']:flags;
++  exact(value,[...currentFlags,'selected_id','reason']);
++  require(currentFlags.every(key => typeof value[key] === 'boolean') && (value.selected_id === null || match(id,value.selected_id)) && reasons.has(value.reason));
+   return value;
+ }
+ 
+@@ -95,10 +98,11 @@ export function safeText(value, maximum = 80) {
+ 
+ function v2Response(kind,p,version=2) {
+   if (kind === 'error') {
+-    exact(p,['code','host_revision','status']); require((version===3?v3Codes:v2Codes).has(p.code)); safeStatus(p.status);
++    exact(p,['code','host_revision','status']); require((version>=3?v3Codes:v2Codes).has(p.code)); safeStatus(p.status,version);
+   } else if (Object.hasOwn(p,'commands')) {
+-    exact(p,['version','commands','host_revision']);
+-    require(p.version === version && Array.isArray(p.commands) && p.commands.length <= 6 && new Set(p.commands).size === p.commands.length && p.commands.every(x => COMMANDS.includes(x)));
++    exact(p,version===4?['version','commands','host_revision','status']:['version','commands','host_revision']);
++    require(p.version === version && Array.isArray(p.commands) && p.commands.length <= commandsFor(version).length && new Set(p.commands).size === p.commands.length && p.commands.every(x => commandsFor(version).includes(x)));
++    if(version===4) safeStatus(p.status,version);
+   } else if (Object.hasOwn(p,'entries')) {
+     exact(p,['entries','next_cursor','host_revision']);
+     require(Array.isArray(p.entries) && p.entries.length <= 2 && (p.next_cursor === null || integer(p.next_cursor,0,63)));
+@@ -107,14 +111,14 @@ function v2Response(kind,p,version=2) {
+       require(match(id,entry.id)); safeText(entry.label);
+       if (Object.hasOwn(entry,'description')) safeText(entry.description,160);
+     }
+-  } else if (version===3 && Object.hasOwn(p,'command')) {
++  } else if (version>=3 && Object.hasOwn(p,'command')) {
+     exact(p,['command','accepted','resulting_state','reason','audit','host_revision','status']);
+-    require(lifecycleCommands.includes(p.command) && typeof p.accepted==='boolean' && resultingStates.has(p.resulting_state) && ['durable','failed'].includes(p.audit));
++    require(lifecycleCommandsFor(version).includes(p.command) && typeof p.accepted==='boolean' && resultingStates.has(p.resulting_state) && ['durable','failed'].includes(p.audit));
+     require(p.accepted ? p.reason===(p.audit==='durable'?'none':'audit_failed') : v3Codes.has(p.reason));
+-    safeStatus(p.status);
++    safeStatus(p.status,version);
+   } else {
+     exact(p,['outcome','host_revision','status']);
+-    require((version===3?['status','selected']:Object.values(OUTCOMES)).includes(p.outcome)); safeStatus(p.status);
++    require((version>=3?['status','selected']:Object.values(OUTCOMES)).includes(p.outcome)); safeStatus(p.status,version);
+   }
+   require(integer(p.host_revision));
+ }
+@@ -154,7 +158,7 @@ export function validate(raw, server = false, version = 1) {
+   } else if (m.type === 'status') exact(p,[]);
+   else if (m.type === 'catalog') { exact(p,['cursor']); require(integer(p.cursor,0,63)); }
+   else {
+-    require(['select','START','RESET','ABORT'].includes(m.type));
++    require(['select',...lifecycleCommandsFor(version)].includes(m.type));
+     exact(p,m.type === 'select' ? ['selection_id','host_revision'] : ['host_revision']);
+     require(integer(p.host_revision));
+     if (m.type === 'select') require(match(id,p.selection_id));
+diff --git a/clients/xr_gateway/wss_transport.js b/clients/xr_gateway/wss_transport.js
+index d89b2f0..e647e1e 100644
+--- a/clients/xr_gateway/wss_transport.js
++++ b/clients/xr_gateway/wss_transport.js
+@@ -1,4 +1,4 @@
+-import { COMMANDS, OUTCOMES, envelope, validate, profile, subprotocol } from './protocol.js';
++import { COMMANDS, OUTCOMES, envelope, validate, profile, subprotocol, commandsFor, lifecycleCommandsFor } from './protocol.js';
+ 
+ function nonce() {
+   const data = new Uint8Array(16); globalThis.crypto.getRandomValues(data);
+@@ -66,7 +66,7 @@ export class WssTransport {
+           } else if (message.type === 'result') {
+             const hasEntries = Object.hasOwn(message.payload,'entries');
+             if (Object.hasOwn(message.payload,'commands') || hasEntries !== (item.type === 'catalog')) throw new Error('invalid');
+-            if (this.protocolVersion === 3 && ['START','RESET','ABORT'].includes(item.type)) {
++            if (this.protocolVersion >= 3 && lifecycleCommandsFor(this.protocolVersion).includes(item.type)) {
+               if (message.payload.command !== item.type) throw new Error('invalid');
+             } else if (this.protocolVersion >= 2 && item.type !== 'catalog' && message.payload.outcome !== OUTCOMES[item.type]) throw new Error('invalid');
+           }
+@@ -74,7 +74,7 @@ export class WssTransport {
+           this.pending.delete(message.request_id); clearTimeout(item.timer);
+           this._received(message);
+           if (message.type === 'error') item.reject(new Error(message.payload.code)); else item.resolve(message.payload);
+-          if (message.type === 'result' && (this.protocolVersion === 3
++          if (message.type === 'result' && (this.protocolVersion >= 3
+               ? (message.payload.audit === 'failed' || (message.payload.accepted === true && ['RESET','ABORT'].includes(item.type)))
+               : ['RESET','ABORT'].includes(item.type))) this._disconnect();
+         } catch { this._disconnect('invalid'); }
+@@ -100,7 +100,7 @@ export class WssTransport {
+   }
+ 
+   request(type,payload = {}) {
+-    if (!this.sessionId || !COMMANDS.includes(type) || !this.commands.includes(type)) return Promise.reject(new Error('unauthorized'));
++    if (!this.sessionId || !commandsFor(this.protocolVersion).includes(type) || !this.commands.includes(type)) return Promise.reject(new Error('unauthorized'));
+     return this._send(type,payload);
+   }
+ 
+diff --git a/extension/llm_pda.simulator/llm_pda_simulator/experiment_logger.py b/extension/llm_pda.simulator/llm_pda_simulator/experiment_logger.py
+index b137e44..6cc83b7 100644
+--- a/extension/llm_pda.simulator/llm_pda_simulator/experiment_logger.py
++++ b/extension/llm_pda.simulator/llm_pda_simulator/experiment_logger.py
+@@ -62,10 +62,10 @@ class ExperimentLogger:
+     """
+ 
+     @staticmethod
+-    def open_xr_command_audit():
++    def open_xr_command_audit(*, schema=None):
+         """Open an operational journal without creating a scientific trial logger."""
+         from .xr_command_audit import open_command_audit
+-        return open_command_audit(SOFTWARE_VERSION)
++        return open_command_audit(SOFTWARE_VERSION) if schema is None else open_command_audit(SOFTWARE_VERSION, schema=schema)
+ 
+     def __init__(self):
+         self.active = False
+diff --git a/extension/llm_pda.simulator/llm_pda_simulator/extension.py b/extension/llm_pda.simulator/llm_pda_simulator/extension.py
+index 104f196..f9b8a10 100644
+--- a/extension/llm_pda.simulator/llm_pda_simulator/extension.py
++++ b/extension/llm_pda.simulator/llm_pda_simulator/extension.py
+@@ -22,6 +22,12 @@ def get_existing_study_service():
+     return owner.get_existing_study_service() if owner is not None else (None, None)
+ 
+ 
++def ensure_existing_study_service():
++    """Explicit optional composition; creation stays inside the live editor."""
++    owner = _published_owner() if _published_owner is not None else None
++    return owner.ensure_existing_study_service() if owner is not None else (None, None)
++
++
+ class LlmPdaSimulatorExtension(omni.ext.IExt):
+     WINDOW_TITLE = "LLM-PDA Driving Simulator"
+ 
+@@ -91,6 +97,11 @@ class LlmPdaSimulatorExtension(omni.ext.IExt):
+             return None, None
+         return self._scenario_editor.get_existing_study_service()
+ 
++    def ensure_existing_study_service(self):
++        if self._scenario_editor is None:
++            return None, None
++        return self._scenario_editor.ensure_existing_study_service()
++
+     @staticmethod
+     def _get_extension_root(ext_id):
+         try:
+diff --git a/extension/llm_pda.simulator/llm_pda_simulator/scenario_editor.py b/extension/llm_pda.simulator/llm_pda_simulator/scenario_editor.py
+index 6ed10c4..02051c0 100644
+--- a/extension/llm_pda.simulator/llm_pda_simulator/scenario_editor.py
++++ b/extension/llm_pda.simulator/llm_pda_simulator/scenario_editor.py
+@@ -59,6 +59,7 @@ class ScenarioEditor:
+     """Single fixed-scene researcher control panel over StudyService."""
+ 
+     def __init__(self, parent_set_status=None):
++        self._composition_closed = False
+         self._external_status = parent_set_status
+         self.manager = None
+         self.manager_stage = None
+@@ -117,6 +118,7 @@ class ScenarioEditor:
+         self.warning_execution_combo = None
+ 
+     def shutdown(self):
++        self._composition_closed = True
+         if self._configuration_picker is not None:
+             try:
+                 self._configuration_picker.hide()
+@@ -158,6 +160,19 @@ class ScenarioEditor:
+             return None, None
+         return self.manager, stage
+ 
++    def ensure_existing_study_service(self):
++        """Opt-in frontend creation through this editor, never a panel action."""
++        stage = omni.usd.get_context().get_stage()
++        if self._composition_closed or stage is None:
++            return None, None
++        if self.manager is not None:
++            return self.get_existing_study_service()
++        try:
++            self._ensure_manager()
++            return self.get_existing_study_service()
++        except Exception:
++            return None, None
++
+     def _ensure_manager(self):
+         stage = omni.usd.get_context().get_stage()
+         if stage is None:
+diff --git a/extension/llm_pda.simulator/llm_pda_simulator/study_service.py b/extension/llm_pda.simulator/llm_pda_simulator/study_service.py
+index 05d2ebe..646fe49 100644
+--- a/extension/llm_pda.simulator/llm_pda_simulator/study_service.py
++++ b/extension/llm_pda.simulator/llm_pda_simulator/study_service.py
+@@ -69,10 +69,11 @@ class StudyService:
+     """Authoritative F2 control facade without GUI or Kit types in its API."""
+ 
+     @staticmethod
+-    def open_xr_command_audit():
++    def open_xr_command_audit(*, schema=None):
+         """Public logging factory; needs no runtime, manager or participant context."""
+         from .experiment_logger import ExperimentLogger
+-        return ExperimentLogger.open_xr_command_audit()
++        return (ExperimentLogger.open_xr_command_audit() if schema is None else
++                ExperimentLogger.open_xr_command_audit(schema=schema))
+ 
+     SCHEMA: ClassVar[str] = "llm_pda_study_service_v1"
+     VERSION: ClassVar[int] = 1
+diff --git a/extension/llm_pda.simulator/llm_pda_simulator/xr_command_audit.py b/extension/llm_pda.simulator/llm_pda_simulator/xr_command_audit.py
+index e6ea8e8..7eb109f 100644
+--- a/extension/llm_pda.simulator/llm_pda_simulator/xr_command_audit.py
++++ b/extension/llm_pda.simulator/llm_pda_simulator/xr_command_audit.py
+@@ -14,6 +14,7 @@ import time
+ import uuid
+ 
+ SCHEMA = "llmpda_xr_command_audit_v1"
++SCHEMA_V2 = "llmpda_xr_command_audit_v2"
+ COMMANDS = frozenset({"START", "RESET", "ABORT"})
+ STATES = frozenset({"IDLE", "READY", "RUNNING", "COMPLETED", "ABORTED", "FAULTED", "UNAVAILABLE"})
+ REASONS = frozenset({"none", "invalid", "unauthorized", "unavailable", "expired", "replay", "busy",
+@@ -48,12 +49,12 @@ class CommandRecord:
+     schema: str = SCHEMA
+ 
+     def encoded(self):
+-        if self.schema != SCHEMA or any(type(value) is not str or not HEX.fullmatch(value)
++        if self.schema not in (SCHEMA, SCHEMA_V2) or any(type(value) is not str or not HEX.fullmatch(value)
+                                        for value in (self.journal_id, self.xr_session_id, self.request_id)):
+             raise ValueError("invalid")
+         if (type(self.audit_sequence) is not int or not 1 <= self.audit_sequence <= 1024 or
+                 type(self.request_sequence) is not int or not 1 <= self.request_sequence <= 2**53-1 or
+-                self.command not in COMMANDS or any(type(value) is not str or not DECIMAL.fullmatch(value)
++                self.command not in (COMMANDS | {"PREPARE"} if self.schema == SCHEMA_V2 else COMMANDS) or any(type(value) is not str or not DECIMAL.fullmatch(value)
+                 for value in (self.server_receive_monotonic_ns, self.server_receive_utc_ns))):
+             raise ValueError("invalid")
+         if self.phase == "intent":
+@@ -71,7 +72,11 @@ class CommandRecord:
+ class CommandAudit:
+     """Eight total outstanding input/completion tickets, one lifetime writer."""
+     def __init__(self, directory, *, software_version, opener=open, fsync=os.fsync,
+-                 id_factory=lambda: uuid.uuid4().hex, max_attempts=1024, max_bytes=4*1024*1024):
++                 id_factory=lambda: uuid.uuid4().hex, max_attempts=1024, max_bytes=4*1024*1024,
++                 schema=SCHEMA):
++        if type(schema) is not str or schema not in (SCHEMA, SCHEMA_V2):
++            raise ValueError("invalid")
++        self.schema = schema
+         self._directory = Path(directory)
+         self._software_version = software_version
+         self._opener, self._fsync, self._id_factory = opener, fsync, id_factory
+@@ -94,7 +99,7 @@ class CommandAudit:
+         return cls(directory, software_version="test", **kwargs)
+ 
+     def submit(self, record):
+-        if type(record) is not CommandRecord: raise ValueError("invalid")
++        if type(record) is not CommandRecord or record.schema != self.schema: raise ValueError("invalid")
+         raw = record.encoded()
+         with self._lock:
+             if not self._ready or self._failed or self._closing or record.journal_id != self._journal_id:
+@@ -168,7 +173,7 @@ class CommandAudit:
+                 with self._lock: self._journal_id, self._path = identity, str(path)
+                 break
+             if stream is None: raise AuditUnavailable()
+-            header = dict(schema=SCHEMA, journal_id=self._journal_id, software_version=self._software_version,
++            header = dict(schema=self.schema, journal_id=self._journal_id, software_version=self._software_version,
+                           clock_domains=["server_monotonic_ns", "server_utc_unix_ns"])
+             self._write(stream, json.dumps(header,separators=(",", ":")).encode()+b"\n")
+             with self._lock: self._ready = True
+@@ -195,9 +200,9 @@ class CommandAudit:
+                     if state == "pending": self._tickets[ticket] = "failed"
+ 
+ 
+-def open_command_audit(software_version):
++def open_command_audit(software_version, *, schema=SCHEMA):
+     from .paths import DIAGNOSTIC_DIR
+-    return CommandAudit(DIAGNOSTIC_DIR / "xr_control", software_version=software_version)
++    return CommandAudit(DIAGNOSTIC_DIR / "xr_control", software_version=software_version, schema=schema)
+ 
+ 
+ # The Carbonite database outlives ordinary extension-folder Python eviction.
+--- /dev/null
++++ app_exts/llmpda.xr.participant/config/extension.toml
+@@ -0,0 +1,12 @@
++[package]
++title = "LLM-PDA XR Participant Interface"
++version = "0.1.0"
++description = "Explicit v4 participant composition with view-only CloudXR media."
++
++[dependencies]
++"llmpda.xr.gateway" = {}
++"omni.kit.xr.core" = {}
++"omni.kit.xr.system.openxr" = {}
++
++[[python.module]]
++name = "llmpda_xr_participant.extension"
+--- /dev/null
++++ app_exts/llmpda.xr.participant/llmpda_xr_participant/__init__.py
+@@ -0,0 +1 @@
++"""Opt-in participant composition; import has no startup side effects."""
+--- /dev/null
++++ app_exts/llmpda.xr.participant/llmpda_xr_participant/extension.py
+@@ -0,0 +1,61 @@
++"""Explicit Task7 composition over the existing editor service and one update owner."""
++import importlib.util
++import os
++from pathlib import Path
++import omni.ext
++from .media import MediaOwner,MANIFEST
++
++_active=None
++
++
++def interface_config(path):
++    source=Path(__file__).resolve().parents[3]/'tools/serve_xr_participant.py'
++    spec=importlib.util.spec_from_file_location('llmpda_participant_local_config',source)
++    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
++    return module.load_config(path)
++
++
++class ParticipantExtension(omni.ext.IExt):
++    def on_startup(self,ext_id):
++        global _active
++        self.gateway=self.media=None;self.failure_code=None
++        path=os.environ.get('LLMPDA_XR_INTERFACE_CONFIG')
++        if not path:return
++        if _active is not None or os.environ.get('LLMPDA_XR_GATEWAY_CONFIG') or os.environ.get('LLMPDA_XR_CONTROL_VERSION'):
++            self.failure_code='unavailable';return
++        try:
++            import carb.settings
++            import omni.kit.app
++            import omni.usd
++            from omni.kit.xr.core import XRCore,XRSettings
++            from omni.kit.xr.system.openxr import get_available_runtime_services
++            from llmpda_xr_gateway.extension import GatewayOwner
++            from llm_pda_simulator.extension import ensure_existing_study_service
++            from llm_pda_simulator.omniverse_world_adapter import load_scene_interface_manifest
++            config,control=interface_config(path)
++            if not any(service['type']=='cloudxr' for service in get_available_runtime_services()):raise ValueError('unavailable')
++            app=omni.kit.app.get_app()
++            self.media=MediaOwner(XRCore.get_singleton(),XRSettings.get_singleton(),carb.settings.get_settings(),app,
++                                  lambda:omni.usd.get_context().get_stage(),load_scene_interface_manifest(MANIFEST))
++            def subscribe(callback):
++                def update(event):
++                    self.media.update();callback(event)
++                return app.get_post_update_event_stream().create_subscription_to_pop(update,name='llmpda.xr.participant')
++            self.gateway=GatewayOwner(control,ensure_existing_study_service,subscribe)
++            _active=self;control.clear();config.clear()
++        except Exception:
++            self.failure_code='unavailable'
++            if self.media is not None:self.media.stop()
++    def on_shutdown(self):
++        global _active
++        try:
++            if self.gateway is not None:self.gateway.shutdown();self.gateway=None
++        except Exception:self.failure_code='unavailable'
++        if self.media is not None:
++            task=self.media.stop()
++            def finished(result):
++                global _active
++                if not result.cancelled() and result.result() and self.gateway is None and _active is self:_active=None
++                else:self.failure_code='unavailable'
++            task.add_done_callback(finished)
++        elif _active is self:_active=None
+--- /dev/null
++++ app_exts/llmpda.xr.participant/llmpda_xr_participant/media.py
+@@ -0,0 +1,131 @@
++"""Public view ownership only. No timeline, service mutation, or USD authoring."""
++import asyncio
++import copy
++import math
++from pathlib import Path
++import time
++
++ROOT=Path(__file__).resolve().parents[3]
++MANIFEST=ROOT/'scenes/highway_v4_interface.json'
++VALUES={
++    'system/display':'OpenXR','enableNavigationControls':False,'adjustForUserHeight':False,
++    'controllers/visible':False,'tooltips/visible':False,'tools/layout':'','gui/layers':[],
++    'alphaBlend/mode':'opaque','alphaBlend/overrideStage':False,'matteObject/overrideStage':False,
++    'alphaBlend/translucencyAsOpacityOverride':False,'scale/factor':1.0,'scale/relative':True,
++    'device/requestQuadviewMode':False,'device/requestARBlendMode':False,'device/requestTabletMode':False,
++}
++
++
++async def render_completion():
++    from omni.kit.viewport.utility import get_active_viewport
++    viewport=get_active_viewport(usd_context_name='')
++    if viewport is None:raise ValueError('unavailable')
++    await viewport.next_frame_async()
++
++
++def rigid(matrix):
++    rows=tuple(tuple(float(matrix[r][c]) for c in range(4)) for r in range(4))
++    if not all(math.isfinite(x) for row in rows for x in row):raise ValueError('unavailable')
++    if any(abs(rows[r][3])>1e-6 for r in range(3)) or abs(rows[3][3]-1)>1e-6:raise ValueError('unavailable')
++    for a in range(3):
++        for b in range(3):
++            if abs(sum(rows[a][k]*rows[b][k] for k in range(3))-(1 if a==b else 0))>1e-5:raise ValueError('unavailable')
++    determinant=sum(rows[0][i]*(rows[1][(i+1)%3]*rows[2][(i+2)%3]-rows[1][(i+2)%3]*rows[2][(i+1)%3]) for i in range(3))
++    if abs(determinant-1)>1e-5:raise ValueError('unavailable')
++    return matrix
++
++
++def resolve_view(stage,core,contract):
++    from pxr import UsdGeom
++    if stage is None:raise ValueError('unavailable')
++    root=Path(stage.GetRootLayer().realPath).resolve()
++    units=UsdGeom.GetStageMetersPerUnit(stage)
++    if not math.isfinite(units) or units<=0 or root!= (MANIFEST.parent/contract.root_layer).resolve() or abs(units-contract.meters_per_unit)>1e-12:raise ValueError('unavailable')
++    roles={}
++    for name,kind in (('ego','ego'),('ego.camera','camera')):
++        matches=[role for role in contract.roles if role.role_id==name and role.actor_kind==kind]
++        if len(matches)!=1 or not matches[0].path:raise ValueError('unavailable')
++        roles[name]=matches[0].path
++    ego=stage.GetPrimAtPath(roles['ego']);camera=stage.GetPrimAtPath(roles['ego.camera'])
++    if not all(prim and prim.IsActive() and prim.IsDefined() for prim in (ego,camera)):raise ValueError('unavailable')
++    if not ego.IsA(UsdGeom.Xform) or not camera.IsA(UsdGeom.Camera) or str(camera.GetParent().GetPath())!=roles['ego']:raise ValueError('unavailable')
++    rigid(core.get_world_transform_matrix(ego))
++    return roles['ego'],rigid(core.get_world_transform_matrix(camera))
++
++
++class MediaOwner:
++    def __init__(self,core,xr_settings,settings,app,stage_getter,contract,*,resolver=resolve_view,render_barrier=render_completion):
++        self.core,self.xr_settings,self.settings,self.app=core,xr_settings,settings,app
++        self.stage_getter,self.contract,self.resolver=stage_getter,contract,resolver
++        self.render_barrier=render_barrier
++        self.stage=None;self.previous={};self.owned={};self.profile=False;self.anchor=False
++        self.stopping=False;self.failed=False;self.cleanup_failed=False;self.closed=False;self.stop_task=None;self.connection=None;self.calibrations=0
++        if settings.get('/xr/persistence/enabled') is not False or core.is_xr_enabled():raise ValueError('unavailable')
++    def plan(self):
++        if self.settings.get('/xr/persistence/enabled') is not False:raise ValueError('unavailable')
++        runtime=self.xr_settings.get_setting_location('persistent/system/openxr/runtime')
++        if runtime!='/xr/system/openxr/runtime' or self.core.get_profile('vr').get_persistent_path()!='/xr/profile/vr/':raise ValueError('unavailable')
++        result=[(runtime,'cloudxr')]
++        for key,value in VALUES.items():
++            token=('profile/gui/layers' if key=='gui/layers' else 'profile/persistent/'+key,'vr')
++            path=self.xr_settings.get_setting_location(token)
++            if path not in {'/xr/'+key,'/xr/profile/vr/'+key}:raise ValueError('unavailable')
++            result.append((path,value))
++        if len(set(path for path,_ in result))!=len(result):raise ValueError('unavailable')
++        return result
++    def update(self):
++        if self.closed or self.stopping or self.failed:return
++        try:
++            stage=self.stage_getter()
++            if self.stage is not None and stage is not self.stage:raise ValueError('unavailable')
++            if stage is None:return
++            anchor,matrix=self.resolver(stage,self.core,self.contract)
++            if not self.profile:
++                for path,value in self.plan():
++                    self.previous[path]=copy.deepcopy(self.settings.get(path));self.owned[path]=copy.deepcopy(value)
++                    self.settings.set(path,copy.deepcopy(value))
++                    if self.settings.get(path)!=value:raise ValueError('unavailable')
++                self.stage=stage;self.profile=True;self.core.request_enable_profile('vr')
++            if any(self.settings.get(path)!=value for path,value in self.owned.items()):raise ValueError('unavailable')
++            device=self.core.get_input_device('/user/head') if self.core.is_xr_enabled() else None
++            if device is None:self.connection=None;return
++            pose=device.get_pose_desc()
++            if int(pose.validity_flags)&3!=3:return
++            rigid(pose.pose_matrix)
++            if self.connection is None or device!=self.connection:
++                self.anchor=True;self.core.schedule_teleport_to_view(anchor,matrix);self.connection=device;self.calibrations+=1
++        except Exception:self.failed=True;self.stop()
++    def stop(self):
++        self.closed=True
++        if self.stop_task is not None:return self.stop_task
++        self.stopping=True
++        if self.profile:
++            try:self.core.request_disable_profile()
++            except Exception:self.failed=True;self.cleanup_failed=True
++        self.stop_task=asyncio.ensure_future(self.finish_stop());return self.stop_task
++    async def finish_stop(self):
++        try:
++            deadline=time.monotonic()+30
++            for _ in range(300):
++                if not self.core.is_xr_enabled():break
++                remaining=deadline-time.monotonic()
++                if remaining<=0:break
++                await asyncio.wait_for(self.app.next_update_async(),remaining)
++            if self.core.is_xr_enabled():raise ValueError('unavailable')
++            self.profile=False
++            if self.anchor:self.core.detach_stage_anchor();self.anchor=False
++            for path,value in tuple(self.owned.items()):
++                if self.settings.get(path)==value:
++                    previous=self.previous[path]
++                    if previous is None:self.settings.destroy_item(path)
++                    else:self.settings.set(path,copy.deepcopy(previous))
++                    if self.settings.get(path)!=previous:raise ValueError('unavailable')
++                del self.owned[path];del self.previous[path]
++            # Observe native render completion after inactivity/restoration.
++            await asyncio.wait_for(self.render_barrier(),5)
++            return not self.cleanup_failed
++        except BaseException:self.failed=True;self.cleanup_failed=True;return False
++        finally:self.stopping=False
++    def status(self):
++        return dict(profile_owned=self.profile,anchor_owned=self.anchor,stopping=self.stopping,failed=self.failed,
++                    setting_count=len(self.owned),calibrations=self.calibrations)
+--- /dev/null
++++ clients/xr_participant/package.json
+@@ -0,0 +1,9 @@
++{
++  "name": "llmpda-xr-participant",
++  "private": true,
++  "version": "0.1.0",
++  "type": "module",
++  "scripts": {
++    "test": "node --test tests/*.test.mjs"
++  }
++}
+--- /dev/null
++++ clients/xr_participant/index.html
+@@ -0,0 +1,3 @@
++<!doctype html>
++<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title></title><link rel="stylesheet" href="/participant/xr_participant/style.css"><script defer src="/participant/xr_participant/vendor/cloudxr.js"></script><script type="module" src="/participant/xr_participant/app.js"></script></head>
++<body id="participant"><main><nav><button id="connect"></button><button id="enter"></button></nav><h1 id="status"></h1><section id="controls"></section><section id="catalog"></section><section id="sources"></section><canvas hidden></canvas></main><details id="developer" hidden><summary>Developer diagnostics</summary><div></div></details></body></html>
+--- /dev/null
++++ clients/xr_participant/style.css
+@@ -0,0 +1 @@
++:root{color-scheme:dark;font:20px system-ui;background:#0c1826;color:#fff}body{margin:0}main{max-width:56rem;margin:2rem auto;padding:1rem}nav,#controls{display:grid;grid-template-columns:1fr 1fr;gap:1rem}button{font:inherit;color:inherit;background:#1c536b;border:2px solid #6692a4;border-radius:.4rem;min-height:4rem;padding:1rem;overflow-wrap:anywhere}button:focus-visible{outline:4px solid #b8dfff}button:disabled{color:#aeb8bf;background:#354452}h1{font-size:1.7rem}p{overflow-wrap:anywhere}canvas{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;pointer-events:none}canvas[hidden]{display:none}details{margin:2rem;font-size:14px}details button{font-size:14px;min-height:2rem}input{display:block;font:inherit;margin:1rem 0;width:90%;padding:.7rem}
+--- /dev/null
++++ clients/xr_participant/enroll.html
+@@ -0,0 +1,2 @@
++<!doctype html>
++<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title></title><link rel="stylesheet" href="/participant/xr_participant/style.css"><script type="module" src="/participant/xr_participant/enroll.js"></script></head><body><main><form><input type="password" maxlength="43" autocomplete="off" required><button type="submit"></button></form><p role="status"></p></main></body></html>
+--- /dev/null
++++ clients/xr_participant/enroll.js
+@@ -0,0 +1,8 @@
++import {COPY} from './copy.js';
++const form=document.querySelector('form'),input=document.querySelector('input'),button=document.querySelector('button'),status=document.querySelector('[role=status]');
++button.textContent=COPY.connect;input.setAttribute('aria-label',COPY.connect);
++form.addEventListener('submit',async event=>{event.preventDefault();button.disabled=true;const proof=input.value;input.value='';
++  try{if(!/^[A-Za-z0-9_-]{43}(?![\s\S])/.test(proof))throw new Error('invalid');
++    const response=await fetch('/participant/enroll',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({proof})});
++    if(!response.ok)throw new Error('unavailable');location.assign('/participant/');
++  }catch{status.textContent=COPY.permission_denied;}finally{button.disabled=false;}});
+--- /dev/null
++++ clients/xr_participant/copy.js
+@@ -0,0 +1,44 @@
++export const COPY = Object.freeze({
++  "connect": "Connect",
++  "enter_xr": "Enter XR",
++  "start": "START",
++  "reset": "RESET",
++  "exit": "EXIT",
++  "confirm": "Confirm",
++  "cancel": "Cancel",
++  "previous": "Previous",
++  "next": "Next",
++  "choose": "Choose a demo",
++  "instruction": "Look at a button and pinch to select.",
++  "connecting": "Connecting…",
++  "connected": "Connected",
++  "loading": "Loading demo…",
++  "preparing": "Preparing demo…",
++  "ready": "Ready",
++  "running": "Running",
++  "complete": "Complete",
++  "resetting": "Resetting demo…",
++  "stopped": "Demo stopped.",
++  "no_demos": "No approved demos available.",
++  "simulator_unavailable": "Simulator unavailable.",
++  "xr_unavailable": "XR unavailable.",
++  "permission_denied": "Permission denied.",
++  "eye_unavailable": "Eye tracking unavailable.",
++  "head_source": "Using head-look selection.",
++  "simulated_source": "Using simulated input.",
++  "hand_unavailable": "Hand tracking unavailable.",
++  "look_unavailable": "Look targeting unavailable.",
++  "disconnected": "Connection lost. Demo may still be running.",
++  "stream_lost": "XR view lost. Demo may still be running.",
++  "unknown_result": "Result unknown. Please ask the operator.",
++  "start_rejected": "Could not start the demo.",
++  "reset_rejected": "Could not reset the demo.",
++  "selection_rejected": "Could not load the demo.",
++  "stale_selection": "Demo changed. Choose again.",
++  "stop_unconfirmed": "Could not confirm stop. Please ask the operator.",
++  "audit_failed": "Could not record the command. Please ask the operator.",
++  "start_confirmation": "Start this demo?",
++  "reset_confirmation": "Reset this demo?",
++  "exit_confirmation": "Exit this demo?",
++  "prepare": "Prepare"
++});
+--- /dev/null
++++ clients/xr_participant/client.js
+@@ -0,0 +1,53 @@
++import {WssTransport} from '../xr_gateway/wss_transport.js';
++import {safeStatus} from '../xr_gateway/protocol.js';
++
++const knownRejections=new Set(['unauthorized','stale','not_ready','invalid_state','unknown_selection','load_failed','rejected']);
++export class InterfaceClient extends WssTransport {
++  constructor(options) {
++    super({...options,protocolVersion:4});
++    this.status=null;this.uncertain=false;this.mutationPending=false;this.readPending=null;this.onStatus=null;
++  }
++  _notify() {try{this.onStatus?.(this.status);}catch{}}
++  _received(message) {
++    if(message.payload.audit==='failed')this.uncertain=true;
++    if(message.payload.status){safeStatus(message.payload.status,4);this.status=Object.freeze({...message.payload.status});this._notify();}
++  }
++  _disconnected() {
++    if(this.status)this.status=Object.freeze({...this.status,connected:false,startAllowed:false,resetAllowed:false,prepareAllowed:false});
++    this._notify();
++  }
++  async refresh({renew=true}={}) {
++    if(this.readPending)return this.readPending;
++    const read=async()=>{
++      if(!this.sessionId)throw new Error('unavailable');
++      if(renew&&this.sequence>=240)await this.connect();
++      return this.request('status');
++    };
++    this.readPending=read();
++    try{return await this.readPending;}finally{this.readPending=null;}
++  }
++  async catalog(cursor=0){await this.refresh();return this.request('catalog',{cursor});}
++  async mutate(command,selectionId=null,expectedRevision=null) {
++    if(this.uncertain||this.mutationPending)throw new Error('unknown');
++    this.mutationPending=true;let sent=false;
++    try {
++      await this.refresh();
++      if(expectedRevision!==null&&this.hostRevision!==expectedRevision)throw new Error('stale');
++      if(!this.commands.includes(command))throw new Error('unauthorized');
++      const view=this.status;
++      if(!view?.connected)throw new Error('unavailable');
++      const flag={PREPARE:'prepareAllowed',START:'startAllowed',RESET:'resetAllowed'}[command];
++      if(flag&&!view[flag])throw new Error('not_ready');
++      if(command==='select'&&(view.running||view.preparing))throw new Error('invalid_state');
++      const payload={host_revision:this.hostRevision};
++      if(command==='select')payload.selection_id=selectionId;
++      sent=true;
++      const result=await this.request(command,payload);
++      if(result.audit==='failed')this.uncertain=true;
++      return result;
++    } catch(error) {
++      if(sent&&!knownRejections.has(error.message))this.uncertain=true;
++      throw error;
++    } finally {this.mutationPending=false;}
++  }
++}
+--- /dev/null
++++ clients/xr_participant/app.js
+@@ -0,0 +1,125 @@
++import {COPY} from './copy.js';
++import {InterfaceClient} from './client.js';
++import {Interaction,developerControls} from './interaction.js';
++import {XRView} from './media.js';
++
++export class ParticipantApp {
++  constructor({client,interaction,view,render=()=>{},setTimer=setInterval,clearTimer=clearInterval}){
++    Object.assign(this,{client,interaction,view,render,setTimer,clearTimer});
++    this.entries=[];this.cursor=0;this.next=null;this.modal=null;this.busy=false;this.feedback='';this.timer=null;this.generation=0;this.closed=false;this.revision=null;
++    client.onStatus=()=>{if(this.revision!==client.hostRevision){this.interaction.cancel();this.revision=client.hostRevision;if(this.modal){this.modal=null;this.feedback=COPY.stale_selection;}}if(!this.busy&&!this.closed&&client.status&&!client.status.connected){this.feedback=COPY.disconnected;this.stopPolling();}this.paint();};
++  }
++  paint(){this.render(this.content());}
++  content(){
++    const s=this.client.status,disabled=this.busy||this.client.uncertain||!s?.connected||!this.view.session||!this.view.streaming;
++    if(this.modal)return {title:COPY[this.modal+'_confirmation'],buttons:[{id:'confirm',label:COPY.confirm,disabled:this.busy},{id:'cancel',label:COPY.cancel}],footer:[]};
++    const title=this.feedback||(s?.running?COPY.running:s?.completed?COPY.complete:s?.preparing?COPY.preparing:s?.ready?COPY.ready:s?.reason==='unavailable'?COPY.simulator_unavailable:this.entries.length===0?COPY.no_demos:COPY.choose);
++    const buttons=[];
++    if(!s?.running){
++      for(const entry of this.entries)buttons.push({id:'select:'+entry.id,label:entry.label,selected:s?.selected_id===entry.id,disabled:disabled||s?.preparing});
++      buttons.push({id:'previous',label:COPY.previous,disabled:disabled||this.cursor===0},{id:'next',label:COPY.next,disabled:disabled||this.next===null});
++      buttons.push({id:'prepare',label:COPY.prepare,disabled:disabled||!s?.prepareAllowed},{id:'start',label:COPY.start,disabled:disabled||!s?.startAllowed});
++    }
++    buttons.push({id:'reset',label:COPY.reset,disabled:disabled||!s?.resetAllowed},{id:'exit',label:COPY.exit,disabled:this.busy});
++    const source=this.interaction.source();
++    return {title,buttons,compact:!!s?.running,footer:[COPY.eye_unavailable,source.look==='lost'?COPY.look_unavailable:source.look==='simulated_head'?COPY.simulated_source:COPY.head_source,source.hand==='lost'?COPY.hand_unavailable:COPY.instruction]};
++  }
++  stopPolling(){if(this.timer!==null)this.clearTimer(this.timer);this.timer=null;}
++  async connect(){
++    if(this.busy||this.closed)return;const generation=this.generation;this.busy=true;this.feedback=COPY.connecting;this.paint();
++    try{await this.client.connect();if(this.closed||generation!==this.generation)return;await this.load(0);if(this.closed||generation!==this.generation)return;this.feedback='';this.stopPolling();
++      this.timer=this.setTimer(()=>{if(!this.busy&&!this.closed&&this.client.sessionId)void this.client.refresh().catch(()=>{this.feedback=COPY.disconnected;this.stopPolling();this.paint();});},1000);
++    }catch{this.feedback=COPY.simulator_unavailable;}finally{this.busy=false;this.paint();}
++  }
++  async load(cursor){const generation=this.generation,result=await this.client.catalog(cursor);if(this.closed||generation!==this.generation)throw new Error('unavailable');this.interaction.cancel();this.entries=result.entries.slice(0,2);this.cursor=cursor;this.next=result.next_cursor;}
++  async activate(id){
++    if(this.closed||this.busy)return;
++    if(id==='cancel'){this.modal=null;this.interaction.cancel();this.paint();return;}
++    if(id!=='confirm'&&id!=='exit'&&(!this.view.session||!this.view.streaming))return;
++    if(['start','reset','exit'].includes(id)){this.modal=id;this.modalRevision=this.client.hostRevision;this.interaction.cancel();this.paint();return;}
++    if(id==='confirm'){const action=this.modal,revision=this.modalRevision;this.interaction.cancel();
++      try{await this.client.refresh();}catch{this.modal=null;this.feedback=COPY.disconnected;this.paint();return;}
++      this.modal=null;if(revision!==this.client.hostRevision){this.feedback=COPY.stale_selection;this.paint();return;}
++      if(action)await this.perform(action,revision);return;}
++    if(id==='prepare'||id.startsWith('select:')){await this.perform(id);return;}
++    if(id==='next'&&this.next!==null||id==='previous'&&this.cursor>0){this.busy=true;try{await this.load(id==='next'?this.next:Math.max(0,this.cursor-2));}catch{this.feedback=COPY.simulator_unavailable;}finally{this.busy=false;this.paint();}}
++  }
++  async perform(action,expectedRevision=null){
++    if(this.busy||this.closed)return;this.busy=true;this.interaction.cancel();this.paint();
++    try{
++      if(action==='exit'){
++        await this.client.refresh();
++        if(this.closed)return;
++        if(!this.client.status?.connected||this.client.status.reason==='unavailable')throw new Error('stop');
++        if(this.client.status.running){
++          if(this.client.uncertain)throw new Error('unknown');
++          const receipt=await this.client.mutate('ABORT',null,expectedRevision);
++          if(this.closed)return;
++          if(receipt.accepted!==true||receipt.audit!=='durable')throw new Error('stop');
++          await this.client.connect();await this.client.refresh({renew:false});
++          if(this.client.status.running||!this.client.status.connected||this.client.status.reason==='unavailable')throw new Error('stop');
++        }
++        this.feedback=COPY.stopped;await this.dispose();return;
++      }
++      const command=action.startsWith('select:')?'select':action.toUpperCase();
++      const result=await this.client.mutate(command,command==='select'?action.slice(7):null,expectedRevision);
++      if(this.closed)return;
++      if(result.audit==='failed'){this.feedback=COPY.audit_failed;return;}
++      if(Object.hasOwn(result,'accepted')&&!result.accepted)throw new Error('rejected');
++      this.feedback='';
++      if(command==='RESET'){await this.client.connect();await this.client.refresh({renew:false});await this.load(0);}
++    }catch(error){
++      this.feedback=action==='exit'?COPY.stop_unconfirmed:this.client.uncertain?COPY.unknown_result:error.message==='stale'?COPY.stale_selection:action==='start'?COPY.start_rejected:action==='reset'?COPY.reset_rejected:COPY.selection_rejected;
++    }finally{this.busy=false;this.paint();}
++  }
++  async dispose(){this.closed=true;this.generation++;this.modal=null;this.stopPolling();this.interaction.cancel();this.client.dispose();await this.view.leave();this.entries=[];}
++}
++
++export async function bootstrap(fetchObject=fetch){
++  const response=await fetchObject('/participant/bootstrap',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:'{}'});
++  if(!response.ok)throw new Error('unavailable');
++  const reader=response.body?.getReader();if(!reader)throw new Error('unavailable');
++  const chunks=[];let size=0;
++  try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>4096){await reader.cancel();throw new Error('unavailable');}chunks.push(value);}}
++  finally{reader.releaseLock();}
++  const bytes=new Uint8Array(size);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}
++  const value=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
++  if(!value||Object.keys(value).sort().join(',')!=='clientId,development_enabled,endpoint,grant,media'||typeof value.development_enabled!=='boolean')throw new Error('unavailable');
++  return value;
++}
++
++async function mount(){
++  const controls=document.querySelector('#controls'),status=document.querySelector('#status'),canvas=document.querySelector('canvas');
++  const connect=document.querySelector('#connect'),enter=document.querySelector('#enter');connect.textContent=COPY.connect;enter.textContent=COPY.enter_xr;enter.disabled=true;
++  let app=null,developer=null,configuration=null,uncertain=false,device=null;
++  const stopDeveloper=()=>{developer?.dispose();developer=null;};
++  const display=content=>{
++    status.textContent=content.title;controls.replaceChildren();
++    for(const item of content.buttons){const button=document.createElement('button');button.textContent=item.label;button.disabled=!!item.disabled;if(Object.hasOwn(item,'selected'))button.setAttribute('aria-pressed',String(item.selected));button.addEventListener('click',()=>void app.activate(item.id));controls.append(button);}
++    const footer=document.querySelector('#sources');footer.replaceChildren(...content.footer.map(text=>{const p=document.createElement('p');p.textContent=text;return p;}));
++    const catalog=document.querySelector('#catalog');catalog.replaceChildren(...app.entries.map(entry=>{const p=document.createElement('p');p.textContent=entry.description;return p;}));
++  };
++  connect.addEventListener('click',async()=>{
++    connect.disabled=true;
++    try{
++      if(!app||app.closed){
++        uncertain=uncertain||!!app?.client.uncertain;stopDeveloper();
++        configuration=await bootstrap();const client=new InterfaceClient(configuration);
++        client.uncertain=uncertain;
++        const simulated=location.search==='?dev=iwer'&&configuration.development_enabled;
++        const interaction=new Interaction({activate:id=>void app.activate(id),simulated});
++        if(simulated&&!device){await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/participant/xr_participant/vendor/iwer.min.js';script.onload=resolve;script.onerror=reject;document.head.append(script);});
++          device=new globalThis.IWER.XRDevice(globalThis.IWER.metaQuest3);device.primaryInputMode='hand';device.stereoEnabled=true;device.position.set(0,1.6,0);device.installRuntime();}
++        const view=new XRView({canvas,interaction,content:()=>app.content(),onEnd:stopDeveloper,onLost:()=>{app.feedback=COPY.stream_lost;app.paint();},onFrame:()=>developer?.frame()});
++        const next=new ParticipantApp({client,interaction,view,render:content=>{if(app===next)display(content);}});app=next;
++      }
++      await app.connect();enter.disabled=!app.client.sessionId;
++    }catch{status.textContent=COPY.simulator_unavailable;}finally{connect.disabled=false;}
++  });
++  enter.addEventListener('click',async()=>{enter.disabled=true;try{
++    if(device&&!developer){const region=document.querySelector('#developer');region.hidden=false;developer=developerControls({device,region:region.querySelector('div'),interaction:app.interaction});}
++    await app.view.enter(configuration.media);
++  }catch(error){stopDeveloper();app.feedback=error.name==='NotAllowedError'?COPY.permission_denied:COPY.xr_unavailable;app.paint();}finally{enter.disabled=false;}});
++  window.addEventListener('pagehide',()=>{stopDeveloper();void app?.dispose();},{once:true});
++}
++if(typeof document!=='undefined'&&document.querySelector('#participant'))void mount();
+--- /dev/null
++++ clients/xr_participant/interaction.js
+@@ -0,0 +1,84 @@
++export function finitePose(pose){return !!pose?.transform?.matrix&&pose.transform.matrix.length===16&&Array.from(pose.transform.matrix).every(Number.isFinite);}
++export function validHand(frame,source,space){
++  if(!source?.hand||!frame||!space)return false;
++  let count=0;
++  try{for(const joint of source.hand.values()){if(++count>25||!finitePose(frame.getJointPose(joint,space)))return false;}}
++  catch{return false;}
++  return count===25;
++}
++
++export class Interaction {
++  constructor({activate,simulated=false,now=()=>performance.now()}) {
++    this.activate=activate;this.simulated=simulated;this.now=now;
++    this.focus=null;this.since=0;this.armed=null;this.pressed=false;this.pressSource=null;this.visible=true;this.hand=false;this.look=false;
++    this.generation=0;this.listeners=[];this.started=0;this.ended=0;
++  }
++  attach(session,space,panel) {
++    this.dispose();this.session=session;this.space=space;this.panel=panel;this.visible=true;
++    const listen=(object,type,fn)=>{object.addEventListener(type,fn);this.listeners.push(()=>object.removeEventListener(type,fn));};
++    listen(session,'selectstart',event=>this.press(event));
++    listen(session,'selectend',event=>this.release(event));
++    // Standalone select is deliberately ignored (IWER emits it before start).
++    listen(session,'visibilitychange',()=>{this.visible=session.visibilityState==='visible';if(!this.visible)this.cancel();});
++    listen(space,'reset',()=>this.cancel());
++  }
++  frame(frame,pose,time) {
++    this.look=this.visible&&finitePose(pose);
++    this.hand=this.look&&Array.from(frame.session.inputSources).some(source=>validHand(frame,source,this.space));
++    const target=this.look?this.panel.hit(pose):null;
++    if(!this.look||!this.hand){this.cancel();return;}
++    if(target!==this.focus){this.cancel();this.focus=target;this.since=time;}
++  }
++  eligible(event) {
++    try{return this.visible&&this.hand&&this.look&&finitePose(event.frame.getViewerPose(this.space))&&
++      validHand(event.frame,event.inputSource,this.space)&&this.panel.hit(event.frame.getViewerPose(this.space))===this.focus;}
++    catch{return false;}
++  }
++  press(event) {
++    this.started++;
++    if(!event.inputSource?.hand)return;
++    if(this.pressed)return;
++    this.pressed=true;this.pressSource=event.inputSource;
++    if(this.eligible(event)&&this.focus&&this.now()-this.since>=250)
++      this.armed={target:this.focus,source:event.inputSource,generation:this.generation};
++  }
++  release(event) {
++    this.ended++;if(this.pressSource&&this.pressSource!==event.inputSource)return;
++    const armed=this.armed;this.armed=null;this.pressed=false;this.pressSource=null;
++    if(armed&&armed.source===event.inputSource&&armed.generation===this.generation&&armed.target===this.focus&&this.eligible(event))
++      this.activate(armed.target);
++  }
++  // Cancellation revokes activation, but a held pinch must still be released.
++  cancel(){this.armed=null;this.focus=null;this.since=0;this.generation++;}
++  source(){return {eyes:'unavailable',look:this.look?(this.simulated?'simulated_head':'head'):'lost',hand:this.hand?(this.simulated?'simulated_hand':'hand'):'lost'};}
++  dispose(){this.cancel();for(const remove of this.listeners.splice(0))remove();this.session=this.space=this.panel=null;this.pressed=false;this.pressSource=null;}
++}
++
++export function developerControls({device,region,interaction,documentObject=document}) {
++  let yaw=0,pitch=0,frame=0,pressFrame=-1,releasing=false;const removers=[];
++  const pose=()=>{const y=yaw*Math.PI/360,p=pitch*Math.PI/360;device.quaternion.set(Math.sin(p)*Math.cos(y),Math.sin(y)*Math.cos(p),-Math.sin(y)*Math.sin(p),Math.cos(y)*Math.cos(p));};
++  const press=()=>{if(pressFrame>=0)return;pressFrame=frame;device.hands.right.updatePinchValue(1);};
++  const release=()=>{if(pressFrame<0)return;if(frame<=pressFrame){releasing=true;return;}device.hands.right.updatePinchValue(0);pressFrame=-1;releasing=false;};
++  const cancel=()=>{interaction.cancel();device.hands.right.updatePinchValue(0);pressFrame=-1;releasing=false;};
++  const listen=(object,type,fn)=>{object.addEventListener(type,fn);removers.push(()=>object.removeEventListener(type,fn));};
++  const status=documentObject.createElement('output');status.dataset.devDiagnostics='true';region.append(status);
++  const actions={
++    'Look left':()=>{yaw=Math.min(60,yaw+5);pose();},'Look right':()=>{yaw=Math.max(-60,yaw-5);pose();},
++    'Look up':()=>{pitch=Math.min(45,pitch+5);pose();},'Look down':()=>{pitch=Math.max(-45,pitch-5);pose();},
++    'Pinch press':press,'Pinch release':release,
++    'Reset simulated pose':()=>{cancel();yaw=pitch=0;pose();},
++    'Lose hand':()=>{cancel();device.hands.right.connected=false;device.hands.left.connected=false;},
++    'Restore hand':()=>{device.hands.right.connected=true;device.hands.left.connected=true;},
++    'Blur simulated view':()=>{cancel();device.updateVisibilityState('visible-blurred');},
++    'Restore simulated view':()=>device.updateVisibilityState('visible'),
++  };
++  for(const [text,action] of Object.entries(actions)){const button=documentObject.createElement('button');button.textContent=text;region.append(button);listen(button,'click',action);}
++  listen(documentObject,'keydown',event=>{
++    if(event.repeat||['INPUT','TEXTAREA','SELECT'].includes(event.target?.tagName))return;
++    const action={ArrowLeft:'Look left',ArrowRight:'Look right',ArrowUp:'Look up',ArrowDown:'Look down',p:'Pinch press',P:'Pinch press'}[event.key];
++    if(action){event.preventDefault();actions[action]();}
++  });
++  listen(documentObject,'keyup',event=>{if((event.key==='p'||event.key==='P')&&!['INPUT','TEXTAREA'].includes(event.target?.tagName))release();});
++  return {frame(){frame++;if(releasing)release();status.textContent=JSON.stringify({frame,yaw,pitch,selectstart:interaction.started,selectend:interaction.ended,focus:interaction.focus});},
++    cancel,dispose(){cancel();for(const remove of removers.splice(0))remove();region.replaceChildren();}};
++}
+--- /dev/null
++++ clients/xr_participant/panel.js
+@@ -0,0 +1,83 @@
++const multiply=(a,b)=>{const out=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)out[c*4+r]+=a[k*4+r]*b[c*4+k];return out;};
++
++export function withGlState(gl, action){
++  const p=name=>gl.getParameter(gl[name]);
++  const saved={program:p('CURRENT_PROGRAM'),vao:p('VERTEX_ARRAY_BINDING'),buffer:p('ARRAY_BUFFER_BINDING'),
++    framebuffer:p('FRAMEBUFFER_BINDING'),viewport:p('VIEWPORT'),active:p('ACTIVE_TEXTURE'),flip:p('UNPACK_FLIP_Y_WEBGL'),
++    mask:p('COLOR_WRITEMASK'),srcRGB:p('BLEND_SRC_RGB'),dstRGB:p('BLEND_DST_RGB'),srcA:p('BLEND_SRC_ALPHA'),dstA:p('BLEND_DST_ALPHA'),
++    equationRGB:p('BLEND_EQUATION_RGB'),equationA:p('BLEND_EQUATION_ALPHA')};
++  const enabled=['DEPTH_TEST','CULL_FACE','SCISSOR_TEST','BLEND'].map(name=>[name,gl.isEnabled(gl[name])]);
++  gl.activeTexture(gl.TEXTURE0);saved.texture=p('TEXTURE_BINDING_2D');
++  try{return action();}finally{
++    gl.bindTexture(gl.TEXTURE_2D,saved.texture);gl.activeTexture(saved.active);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,saved.flip);
++    gl.useProgram(saved.program);gl.bindVertexArray(saved.vao);gl.bindBuffer(gl.ARRAY_BUFFER,saved.buffer);
++    gl.bindFramebuffer(gl.FRAMEBUFFER,saved.framebuffer);gl.viewport(...saved.viewport);gl.colorMask(...saved.mask);
++    gl.blendFuncSeparate(saved.srcRGB,saved.dstRGB,saved.srcA,saved.dstA);gl.blendEquationSeparate(saved.equationRGB,saved.equationA);
++    for(const [name,value] of enabled)gl[value?'enable':'disable'](gl[name]);
++  }
++}
++
++export class Panel {
++  constructor(gl,{canvasFactory=()=>document.createElement('canvas')}={}) {
++    this.gl=gl;this.canvas=canvasFactory();this.canvas.width=1024;this.canvas.height=768;
++    this.context=this.canvas.getContext('2d');this.model=null;this.buttons=[];this.focus=null;this.width=1;this.height=.75;
++    const shader=(type,source)=>{const value=gl.createShader(type);gl.shaderSource(value,source);gl.compileShader(value);if(!gl.getShaderParameter(value,gl.COMPILE_STATUS)){gl.deleteShader(value);throw new Error('unavailable');}return value;};
++    try {
++    this.vertex=shader(gl.VERTEX_SHADER,'#version 300 es\nin vec2 position;out vec2 uv;uniform mat4 matrix;void main(){uv=position+0.5;gl_Position=matrix*vec4(position,0.,1.);}');
++    this.fragment=shader(gl.FRAGMENT_SHADER,'#version 300 es\nprecision mediump float;in vec2 uv;uniform sampler2D image;out vec4 color;void main(){color=texture(image,vec2(uv.x,1.-uv.y));}');
++    this.program=gl.createProgram();gl.attachShader(this.program,this.vertex);gl.attachShader(this.program,this.fragment);gl.linkProgram(this.program);
++    if(!gl.getProgramParameter(this.program,gl.LINK_STATUS)){this.dispose();throw new Error('unavailable');}
++    this.buffer=gl.createBuffer();this.texture=gl.createTexture();this.vao=gl.createVertexArray();
++    gl.bindVertexArray(this.vao);gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-.5,-.5,.5,-.5,-.5,.5,.5,.5]),gl.STATIC_DRAW);
++    const location=gl.getAttribLocation(this.program,'position');gl.enableVertexAttribArray(location);gl.vertexAttribPointer(location,2,gl.FLOAT,false,0,0);
++    gl.bindTexture(gl.TEXTURE_2D,this.texture);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
++    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
++    } catch(error){this.dispose();throw error;}
++  }
++  anchor(pose){
++    if(this.model)return;
++    const m=pose.transform.matrix;const yaw=Math.atan2(m[8],m[10]);const c=Math.cos(yaw),s=Math.sin(yaw);
++    this.model=new Float32Array([c,0,-s,0,0,1,0,0,s,0,c,0,m[12]-s*1.2,m[13]-.32,m[14]-c*1.2,1]);
++  }
++  setContent({title,buttons,footer=[],compact=false},focus=null){
++    const ctx=this.context;this.focus=focus;ctx.clearRect(0,0,1024,768);
++    // Running controls occupy the lower strip; preserve the central HMI view.
++    const top=compact?550:0;ctx.fillStyle='rgba(12,24,38,.92)';ctx.fillRect(0,top,1024,768-top);
++    ctx.fillStyle='#ffffff';ctx.font='bold 36px sans-serif';ctx.fillText(title,36,top+48);
++    this.buttons=buttons.slice(0,10).map((button,index)=>{
++      const columns=2,row=Math.floor(index/columns),x=30+(index%columns)*497,y=top+76+row*(compact?80:100);
++      return {...button,x,y,w:467,h:compact?70:90};
++    });
++    for(const b of this.buttons){ctx.fillStyle=b.id===focus?'#3976a7':b.selected?'#296048':b.disabled?'#354452':'#1c536b';ctx.fillRect(b.x,b.y,b.w,b.h);ctx.fillStyle=b.disabled?'#afb8bf':'#ffffff';this.text(b.label,b.x+18,b.y+30,b.w-36,23,3);}
++    ctx.fillStyle='#dce8ed';ctx.font='20px sans-serif';footer.slice(0,3).forEach((text,index)=>ctx.fillText(text,30,706+index*24));
++    const gl=this.gl;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.texture);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,this.canvas);
++  }
++  text(text,x,y,width,size,rows){
++    const ctx=this.context;let lines=[];
++    // Preserve every approved character; shrink to fit rather than truncate.
++    do{ctx.font=`${size}px sans-serif`;lines=[];let line='';
++      for(const char of Array.from(text)){if(ctx.measureText(line+char).width>width&&line){lines.push(line);line='';}line+=char;}
++      lines.push(line);if(lines.length<=rows)break;size--;
++    }while(size>1);
++    lines.forEach((line,row)=>ctx.fillText(line,x,y+row*size));
++  }
++  hit(pose){
++    if(!this.model)return null;
++    const m=this.model,v=pose.transform.matrix;const normal=[m[8],m[9],m[10]],direction=[-v[8],-v[9],-v[10]];
++    const denominator=direction.reduce((sum,value,i)=>sum+value*normal[i],0);if(Math.abs(denominator)<1e-6)return null;
++    const t=normal.reduce((sum,value,i)=>sum+value*(m[12+i]-v[12+i]),0)/denominator;if(t<=0)return null;
++    const offset=[0,1,2].map(i=>v[12+i]+t*direction[i]-m[12+i]);
++    const x=offset.reduce((sum,value,i)=>sum+value*m[i],0),y=offset.reduce((sum,value,i)=>sum+value*m[4+i],0);
++    const px=(x/this.width+.5)*1024,py=(.5-y/this.height)*768;
++    return this.buttons.find(b=>!b.disabled&&px>=b.x&&px<=b.x+b.w&&py>=b.y&&py<=b.y+b.h)?.id??null;
++  }
++  draw(view,viewport,layer){
++    if(!this.model)return;const gl=this.gl;const scale=new Float32Array([this.width,0,0,0,0,this.height,0,0,0,0,1,0,0,0,0,1]);
++    const matrix=multiply(view.projectionMatrix,multiply(view.transform.inverse.matrix,multiply(this.model,scale)));
++    gl.bindFramebuffer(gl.FRAMEBUFFER,layer.framebuffer);gl.viewport(viewport.x,viewport.y,viewport.width,viewport.height);
++    gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.disable(gl.SCISSOR_TEST);gl.colorMask(true,true,true,true);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
++    gl.useProgram(this.program);gl.bindVertexArray(this.vao);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.texture);
++    gl.uniform1i(gl.getUniformLocation(this.program,'image'),0);gl.uniformMatrix4fv(gl.getUniformLocation(this.program,'matrix'),false,matrix);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
++  }
++  dispose(){const gl=this.gl;for(const [name,method] of [['texture','deleteTexture'],['buffer','deleteBuffer'],['vao','deleteVertexArray'],['program','deleteProgram'],['vertex','deleteShader'],['fragment','deleteShader']])if(this[name]){gl[method](this[name]);this[name]=null;}this.buttons=[];this.model=null;}
++}
+--- /dev/null
++++ clients/xr_participant/media.js
+@@ -0,0 +1,63 @@
++import {Panel,withGlState} from './panel.js';
++import {finitePose} from './interaction.js';
++
++// Media only: this owner has no command transport, study logger, or message channel.
++export class XRView {
++  constructor({canvas,interaction,content,onLost=()=>{},onEnd=()=>{},onFrame=()=>{},sdk=globalThis.CloudXR,
++    navigatorObject=globalThis.navigator,Layer=globalThis.XRWebGLLayer,panelFactory=gl=>new Panel(gl),origin=globalThis.location?.origin}) {
++    Object.assign(this,{canvas,interaction,content,onLost,onEnd,onFrame,sdk,navigatorObject,Layer,panelFactory,origin});
++    this.session=null;this.media=null;this.panel=null;this.frameId=null;this.generation=0;this.listeners=[];this.starting=false;this.streaming=false;
++  }
++  async enter(options){
++    if(this.session||this.starting)throw new Error('unavailable');
++    this.starting=true;const generation=++this.generation;
++    try{
++      if(!this.navigatorObject?.xr||!this.sdk?.createSession)throw new Error('unavailable');
++      const session=await this.navigatorObject.xr.requestSession('immersive-vr',{requiredFeatures:['local','hand-tracking']});
++      if(generation!==this.generation){await session.end();throw new Error('unavailable');}
++      this.session=session;this.canvas.hidden=false;
++      const listen=(object,type,fn)=>{object.addEventListener(type,fn);this.listeners.push(()=>object.removeEventListener(type,fn));};
++      listen(session,'end',()=>{this.cleanup();});
++      listen(this.canvas,'webglcontextlost',event=>{event.preventDefault();this.lost();});
++      this.gl=this.canvas.getContext('webgl2',{xrCompatible:true,alpha:false,antialias:false});
++      if(!this.gl)throw new Error('unavailable');
++      await this.gl.makeXRCompatible();
++      const space=await session.requestReferenceSpace('local');
++      if(generation!==this.generation)throw new Error('unavailable');
++      const layer=new this.Layer(session,this.gl);session.updateRenderState({baseLayer:layer});
++      this.space=space;this.layer=layer;this.panel=withGlState(this.gl,()=>this.panelFactory(this.gl));
++      this.interaction.attach(session,space,this.panel);
++      const endpoint=new URL(this.origin);
++      if(endpoint.protocol!=='https:')throw new Error('unavailable');
++      this.media=this.sdk.createSession({...options,gl:this.gl,referenceSpace:space,
++        serverAddress:endpoint.hostname,serverPort:Number(endpoint.port||443),useSecureConnection:true,
++        signalingResourcePath:'participant/media',telemetry:{enabled:false}},
++        {onStreamStarted:()=>{if(generation===this.generation)this.streaming=true;},
++          onStreamStopped:()=>{if(generation===this.generation)this.lost();}});
++      this.media.connect();
++      this.frameId=session.requestAnimationFrame((time,frame)=>this.frame(time,frame,generation));
++    }catch(error){await this.leave();throw error;}finally{this.starting=false;}
++  }
++  frame(time,frame,generation){
++    if(generation!==this.generation||!this.session)return;
++    try{
++      this.onFrame();const pose=frame.getViewerPose(this.space);
++      this.interaction.frame(frame,pose,time);
++      this.media.sendTrackingStateToServer(time,frame);
++      if(this.streaming)this.media.render(time,frame,this.layer);
++      if(finitePose(pose))withGlState(this.gl,()=>{
++        this.panel.anchor(pose);this.panel.setContent(this.content(),this.interaction.focus);
++        for(const view of pose.views){const viewport=this.layer.getViewport(view);if(viewport)this.panel.draw(view,viewport,this.layer);}
++      });
++      this.frameId=this.session.requestAnimationFrame((nextTime,nextFrame)=>this.frame(nextTime,nextFrame,generation));
++    }catch{this.lost();}
++  }
++  lost(){if(!this.session&&!this.starting)return;try{this.onLost();}finally{void this.leave();}}
++  cleanup(){
++    ++this.generation;const session=this.session;this.session=null;this.canvas.hidden=true;
++    if(session&&this.frameId!==null)session.cancelAnimationFrame(this.frameId);this.frameId=null;
++    this.interaction.dispose();this.onEnd();for(const remove of this.listeners.splice(0))remove();
++    const media=this.media;this.media=null;try{media?.disconnect();}finally{this.panel?.dispose();this.panel=null;this.space=this.layer=this.gl=null;this.streaming=false;}
++  }
++  async leave(){const session=this.session;this.cleanup();if(session)try{await session.end();}catch{}}
++}
+--- /dev/null
++++ clients/xr_participant/dependencies.json
+@@ -0,0 +1,51 @@
++{
++  "schema": "llmpda_xr_participant_dependencies_v1",
++  "cloudxr": "6.1.0",
++  "iwer": "2.2.1",
++  "packages": [
++    {
++      "url": "https://api.ngc.nvidia.com/v2/resources/nvidia/cloudxr-js/versions/6.1.0/files/nvidia-cloudxr-6.1.0.tgz?download=true",
++      "archive_sha256": "14ce0393c394ba1455ceb2b872a7014b8b456aba3bd5dede8c81b25778dd82de",
++      "archive_bytes": 396109,
++      "files": [
++        {
++          "member": "package/build/cloudxr.js",
++          "path": "vendor/cloudxr.js",
++          "bytes": 1583348,
++          "sha256": "c8849de91ffa06abddc282f64d2b406f6e27b135ac567d473b6397d3634b1a7a"
++        },
++        {
++          "member": "package/LICENSE",
++          "path": "vendor/CLOUDXR-LICENSE",
++          "bytes": 20441,
++          "sha256": "c9592d8b912aff245b537e873f8dc839dc7375ece762e7129bd39dced88712d3"
++        },
++        {
++          "member": "package/package.json",
++          "path": "vendor/cloudxr-package.json",
++          "bytes": 565,
++          "sha256": "fd31d53905ad3e2201fecc65d3b13b9f088963d58d94ee7bb2b03e1536c73740"
++        }
++      ]
++    },
++    {
++      "url": "https://registry.npmjs.org/iwer/-/iwer-2.2.1.tgz",
++      "archive_sha256": "a72c6359226cabfb0fcbfdd9c5e83d253807e0e8e0453dd75d427b13a4d0a053",
++      "archive_bytes": 355446,
++      "files": [
++        {
++          "member": "package/build/iwer.min.js",
++          "path": "vendor/iwer.min.js",
++          "bytes": 180160,
++          "sha256": "d497f8925fcfb4da9bd2cd2c06e37e30775af50702d8fe0f82ec67bd0624e0b4"
++        },
++        {
++          "member": "package/LICENSE",
++          "path": "vendor/IWER-LICENSE",
++          "bytes": 1088,
++          "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
++        }
++      ]
++    }
++  ]
++}
+--- /dev/null
++++ clients/xr_participant/README.md
+@@ -0,0 +1,28 @@
++# Task7 participant client
++
++This opt-in client uses the existing authenticated v4 WSS gateway for commands and
++CloudXR.js 6.1.0 for view-only media. Open it through the verified HTTPS host described
++in [deployment instructions](../../docs/XR_PARTICIPANT_INTERFACE.md).
++
++The participant sequence is **Connect → Enter XR → choose a demo → Prepare → START**.
++START, RESET and EXIT require confirmation. Prepare does not start a trial. A failed
++or unknown mutation is never automatically resent. Unknown outcomes stay latched
++for operator review across reconnects. Natural completion comes from the host's
++`completed` flag, including a completed trial whose platform remains RUNNING.
++
++Only the explicit authenticated `?dev=iwer` route with private development enablement
++loads IWER 2.2.1. Its collapsed developer controls modify a closure-private synthetic
++head/hand device; ordinary WebXR events drive the same interaction code. Arrow keys
++adjust head direction by five degrees; press/release P across separate XR frames to
++pinch. The controls never dispatch commands. Normal mode has no emulation fallback.
++
++`dependencies.json` records independently acquired official archive/member hashes.
++CloudXR is distributed with its original proprietary license; IWER retains its MIT
++license. Run `python tools/fetch_xr_participant_dependencies.py --verify` from the
++repository root. The fetch operation verifies pinned upstream bytes and never
++installs packages, patches vendors or imports Task2 assets.
++
++Offline tests: `node --test --test-reporter=tap clients/xr_participant/tests/*.test.mjs`.
++These tests establish local logic and resource contracts, not decoded media, real
++browser certificate trust, physical sensing, optical stereo or latency. Fresh
++independent native/browser QA is required.
+--- /dev/null
++++ tools/launch_xr_interface.py
+@@ -0,0 +1,60 @@
++"""Explicit Task7 v4 interface on the accepted Kit110.3 XR application."""
++import argparse
++import json
++import os
++from pathlib import Path
++import subprocess
++import sys
++if __package__:
++    from . import launch_kit1103 as base
++    from .serve_xr_participant import load_config,ParticipantServer
++    from .fetch_xr_participant_dependencies import verify
++else:
++    import launch_kit1103 as base
++    from serve_xr_participant import load_config,ParticipantServer
++    from fetch_xr_participant_dependencies import verify
++
++ROOT=Path(__file__).resolve().parents[1]
++
++
++def build_command(kit_root,*,receipt=base.DEFAULT_RECEIPT):
++    command=base.build_command(kit_root,"xr",receipt=receipt)
++    return command+["--ext-folder",str(ROOT/"app_exts"),"--enable","llmpda.xr.participant",
++                    "--/xr/persistence/enabled=false","--/app/hydra/renderSettings/saveUsdAttributes=false"]
++
++
++def build_child_environment(private_config,parent=None):
++    env=base.build_child_environment(parent)
++    for key in tuple(env):
++        if key=="XR_RUNTIME_JSON" or key in {"LLMPDA_XR_GATEWAY_CONFIG","LLMPDA_XR_CONTROL_VERSION"} or key.startswith("LLMPDA_META_"):
++            env.pop(key)
++    env["LLMPDA_XR_INTERFACE_CONFIG"]=str(Path(private_config).resolve())
++    return env
++
++
++def main(argv=None):
++    parser=argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--kit-root",required=True,type=Path)
++    parser.add_argument("--private-config",required=True,type=Path)
++    parser.add_argument("--migration-receipt",type=Path,default=base.DEFAULT_RECEIPT)
++    parser.add_argument("--dry-run",action="store_true")
++    args=parser.parse_args(argv);server=None
++    try:
++        config,control=load_config(args.private_config);verify()
++        command=build_command(args.kit_root,receipt=args.migration_receipt)
++        env=build_child_environment(args.private_config)
++        if args.dry_run:
++            print(json.dumps({"argv":command,"private_config_validated":True,"protocol_version":4}));return 0
++        base.prepare_profile()
++        server=ParticipantServer(config,control);server.start()
++        child=subprocess.Popen(command,cwd=ROOT,env=env)
++        try:return child.wait()
++        except KeyboardInterrupt:
++            print("Kit remains owned by its normal lifecycle; close it normally.",file=sys.stderr);return 130
++    except Exception:
++        print("Participant launch rejected; check local inputs.",file=sys.stderr);return 2
++    finally:
++        if server is not None:server.shutdown()
++
++
++if __name__=="__main__":raise SystemExit(main())
+--- /dev/null
++++ tools/serve_xr_participant.py
+@@ -0,0 +1,417 @@
++"""Bounded Task7 HTTPS enrollment/static host and fixed CloudXR signaling proxy."""
++import argparse
++from collections import deque
++import hashlib
++import hmac
++import json
++import logging
++import math
++import os
++from pathlib import Path
++import secrets
++import selectors
++import socket
++import ssl
++import struct
++import sys
++import threading
++import time
++from urllib.parse import urlsplit
++
++ROOT=Path(__file__).resolve().parents[1]
++GATEWAY=ROOT/"app_exts/llmpda.xr.gateway"
++if str(GATEWAY) not in sys.path: sys.path.insert(0,str(GATEWAY))
++from llmpda_xr_gateway.protocol import GRANT, ID, commands_for, matches, safe_text
++from llmpda_xr_gateway.host import Bundle
++from llmpda_xr_gateway.participant import validate_catalog, context_matches, IDENTITY_KEYS
++from llmpda_xr_gateway.session import Bucket
++
++COOKIE="__Secure-llmpdaXR"
++MEDIA_PATH="/participant/media/sign_in"
++UPSTREAM=("127.0.0.1",49100)
++MAX_ASSET=8*1024*1024
++STATIC={"/participant/":("clients/xr_participant/index.html","text/html"),
++        "/participant/enroll":("clients/xr_participant/enroll.html","text/html")}
++for name in ("app.js","client.js","copy.js","enroll.js","interaction.js","media.js","panel.js"):
++    STATIC["/participant/xr_participant/"+name]=("clients/xr_participant/"+name,"text/javascript")
++STATIC["/participant/xr_participant/style.css"]=("clients/xr_participant/style.css","text/css")
++for name in ("cloudxr.js","iwer.min.js"):
++    STATIC["/participant/xr_participant/vendor/"+name]=("clients/xr_participant/vendor/"+name,"text/javascript")
++for name in ("protocol.js","wss_transport.js"):
++    STATIC["/participant/xr_gateway/"+name]=("clients/xr_gateway/"+name,"text/javascript")
++
++
++class Rejected(Exception):
++    pass
++
++
++def strict_object(pairs):
++    result={}
++    for key,value in pairs:
++        if key in result:raise Rejected()
++        result[key]=value
++    return result
++
++
++def authority(value):
++    if type(value) is not str or not value or any(ord(c)<33 or ord(c)>126 for c in value):raise Rejected()
++    parsed=urlsplit("wss://"+value)
++    if not parsed.hostname or parsed.path or parsed.query or parsed.fragment or parsed.username or parsed.password:raise Rejected()
++    if parsed.port is not None and not 1<=parsed.port<=65535:raise Rejected()
++    return parsed
++
++
++def private_json(path):
++    location=Path(path)
++    if not location.is_absolute(): raise Rejected()
++    location=location.resolve()
++    if location.is_relative_to(ROOT) or location.stat().st_size>1024*1024: raise Rejected()
++    value=json.loads(location.read_text(encoding="utf-8"),object_pairs_hook=strict_object)
++    if type(value) is not dict: raise Rejected()
++    return value
++
++
++def control_config(path, *, now=time.time):
++    value=private_json(path)
++    fields={"address","port","authority","origins","certificate","private_key","client_id","permissions",
++            "grant","grant_expires_at","catalog","lan_approved","protocol_version"}
++    if set(value)!=fields or type(value["protocol_version"]) is not int or value["protocol_version"]!=4: raise Rejected()
++    if not matches(GRANT,value["grant"]) or not matches(ID,value["client_id"]): raise Rejected()
++    if type(value["permissions"]) is not list or not set(value["permissions"])<=commands_for(4): raise Rejected()
++    if len(set(value["permissions"]))!=len(value["permissions"]): raise Rejected()
++    expiry=value["grant_expires_at"]
++    if type(expiry) not in (int,float) or not math.isfinite(expiry) or not 0<expiry-now()<=900: raise Rejected()
++    if type(value["port"]) is not int or not 1<=value["port"]<=65535 or type(value["lan_approved"]) is not bool: raise Rejected()
++    if value["address"] not in {"127.0.0.1","::1"} and not value["lan_approved"]: raise Rejected()
++    if type(value["catalog"]) is not list: raise Rejected()
++    bundles=tuple(Bundle.from_local(x) for x in value["catalog"]);validate_catalog(bundles)
++    for bundle in bundles:
++        context=json.loads(bundle.context_json);condition=json.loads(bundle.condition_json)
++        if bundle.runtime_mode!="VALIDATION" or bundle.warning_execution_mode!="PREPARED": raise Rejected()
++        if not context_matches(context,tuple(context.get(k) for k in IDENTITY_KEYS),condition): raise Rejected()
++    for name in ("certificate","private_key"):
++        location=Path(value[name])
++        if not location.is_absolute() or location.resolve().is_relative_to(ROOT) or not location.is_file(): raise Rejected()
++    authority(value["authority"])
++    if type(value['origins']) is not list or not value['origins'] or len(value['origins'])>8:raise Rejected()
++    for item in value['origins']:
++        if type(item) is not str or not item.startswith('https://'):raise Rejected()
++        authority(item[8:])
++    return value
++
++
++def load_config(path, *, now=time.time):
++    value=private_json(path)
++    if set(value)!={"address","port","authority","origin","certificate","private_key","control_config",
++                    "enrollment_proof","development_enabled","media","lan_approved"}: raise Rejected()
++    control=control_config(value["control_config"],now=now)
++    if type(value["port"]) is not int or not 1<=value["port"]<=65535: raise Rejected()
++    if type(value["lan_approved"]) is not bool or (value["address"] not in {"127.0.0.1","::1"} and not value["lan_approved"]): raise Rejected()
++    origin=urlsplit(value["origin"])
++    authority(value['authority'])
++    if origin.scheme!="https" or origin.netloc!=value["authority"] or not origin.hostname or origin.username or origin.password or origin.path or origin.query or origin.fragment: raise Rejected()
++    if value["origin"] not in control["origins"] or not matches(GRANT,value["enrollment_proof"]): raise Rejected()
++    if type(value["development_enabled"]) is not bool: raise Rejected()
++    media=value["media"]
++    limits={"perEyeWidth":(256,4096),"perEyeHeight":(256,4096),"deviceFrameRate":(30,120),"maxStreamingBitrateKbps":(1000,150000)}
++    if type(media) is not dict or set(media)!=set(limits): raise Rejected()
++    if any(type(media[k]) is not int or not lo<=media[k]<=hi for k,(lo,hi) in limits.items()): raise Rejected()
++    if media["perEyeWidth"]%64 or media["perEyeHeight"]%64: raise Rejected()
++    for key in ("certificate","private_key"):
++        location=Path(value[key])
++        if not location.is_absolute() or location.resolve().is_relative_to(ROOT) or not location.is_file(): raise Rejected()
++    return value,control
++
++
++def websocket_api():
++    pinned=os.environ.get("XR_GATEWAY_WEBSOCKETS_PATH")
++    if pinned and pinned not in sys.path:sys.path.insert(0,pinned)
++    import websockets
++    if websockets.__version__!="12.0": raise Rejected()
++    from websockets.server import ServerProtocol
++    from websockets.client import ClientProtocol
++    from websockets.uri import parse_uri
++    logger=logging.Logger("llmpda.participant.silent",logging.CRITICAL+1)
++    logger.addHandler(logging.NullHandler());logger.propagate=False
++    return ServerProtocol,ClientProtocol,parse_uri,logger
++
++
++class FrameGuard:
++    """Consume frame headers before any declared payload is buffered by Sans-I/O."""
++    def __init__(self,masked,now=time.monotonic):
++        self.masked=masked;self.header=bytearray();self.remaining=0
++        self.rate=Bucket(64,128,now());self.now=now
++    def feed(self,data):
++        pos=0
++        while pos<len(data):
++            if self.remaining:
++                count=min(self.remaining,len(data)-pos);self.remaining-=count;pos+=count;continue
++            self.header.append(data[pos]);pos+=1
++            if len(self.header)<2:continue
++            first,second=self.header[:2];length=second&127
++            if first&0x70 or not first&0x80 or first&15 not in {1,2,8,9,10} or bool(second&128)!=self.masked:raise Rejected()
++            extra=2 if length==126 else 8 if length==127 else 0
++            if len(self.header)<2+extra:continue
++            size=struct.unpack("!H" if extra==2 else "!Q",self.header[2:2+extra])[0] if extra else length
++            if size>65536 or (first&15>=8 and size>125) or (extra==2 and size<126) or (extra==8 and size<65536):raise Rejected()
++            if len(self.header)<2+extra+(4 if self.masked else 0):continue
++            if not self.rate.take(1,self.now()):raise Rejected()
++            self.header.clear();self.remaining=size
++
++
++def read_request(sock,deadline):
++    raw=bytearray()
++    while b"\r\n\r\n" not in raw:
++        sock.settimeout(max(.001,deadline-time.monotonic()))
++        if time.monotonic()>=deadline:raise Rejected()
++        chunk=sock.recv(min(1024,4097-len(raw)))
++        if not chunk:raise Rejected()
++        raw.extend(chunk)
++        if len(raw)>4096:raise Rejected()
++    head,body=bytes(raw).split(b"\r\n\r\n",1)
++    lines=head.split(b"\r\n")
++    if len(lines[0])>1024 or len(lines)-1>32:raise Rejected()
++    try:
++        method,target,version=lines[0].decode("ascii").split(" ")
++        if any(ord(c)<33 or ord(c)>126 for c in target):raise Rejected()
++        headers={}
++        for line in lines[1:]:
++            key,value=line.decode("ascii").split(":",1);key=key.lower()
++            if not key or not all(c.isalnum() or c=="-" for c in key) or key in headers:raise Rejected()
++            value=value.strip()
++            if any(ord(c)<32 or ord(c)>126 for c in value):raise Rejected()
++            headers[key]=value
++        if version!="HTTP/1.1" or method not in {"GET","POST"} or "transfer-encoding" in headers:raise Rejected()
++        length=headers.get("content-length","0")
++        if not length.isdigit() or len(length)>3 or int(length)>256:raise Rejected()
++        length=int(length)
++        if method=="GET" and length:raise Rejected()
++        if len(body)>length:raise Rejected()  # No pipelining or early WebSocket frame.
++        while len(body)<length:
++            sock.settimeout(max(.001,deadline-time.monotonic()))
++            if time.monotonic()>=deadline:raise Rejected()
++            chunk=sock.recv(length-len(body)+1)
++            if not chunk:raise Rejected()
++            body+=chunk
++            if len(body)>length:raise Rejected()
++        return method,target,headers,body,head+b"\r\n\r\n"
++    except (UnicodeError,ValueError):raise Rejected() from None
++
++
++class ParticipantServer:
++    def __init__(self,config,control,*,clock=time.monotonic,wall=time.time):
++        self.config,self.control=config,control;self.clock,self.wall=clock,wall
++        self.context=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER);self.context.minimum_version=ssl.TLSVersion.TLSv1_2
++        self.context.load_cert_chain(config["certificate"],config["private_key"])
++        websocket_api()
++        self.proof=config["enrollment_proof"];self.cookie_digest=None
++        self.expiry=control["grant_expires_at"];self.enrollment_rate=Bucket(2,4,clock())
++        self.lock=threading.RLock();self.slots=threading.BoundedSemaphore(4)
++        self.stop=threading.Event();self.listener=None;self.acceptor=None;self.workers=set();self.sockets=set();self.media_active=False
++        self.counters={"accepted":0,"rejected":0,"closed":0}
++    def _count(self,key):
++        with self.lock:self.counters[key]=min(2**53-1,self.counters[key]+1)
++    def start(self):
++        if self.listener is not None or self.stop.is_set():raise Rejected()
++        sock=socket.socket(socket.AF_INET6 if ":" in self.config["address"] else socket.AF_INET,socket.SOCK_STREAM)
++        try:sock.bind((self.config["address"],self.config["port"]));sock.listen(4);sock.settimeout(.1)
++        except Exception:sock.close();raise
++        self.listener=sock;self.port=sock.getsockname()[1]
++        self.acceptor=threading.Thread(target=self._accept,name="xr-participant-accept",daemon=True);self.acceptor.start()
++    def _accept(self):
++        while not self.stop.is_set():
++            try:raw,_=self.listener.accept()
++            except socket.timeout:continue
++            except OSError:break
++            if not self.slots.acquire(False):raw.close();self._count("rejected");continue
++            deadline=time.monotonic()+5
++            worker=threading.Thread(target=self._serve,args=(raw,deadline),name="xr-participant-peer",daemon=True)
++            with self.lock:
++                if self.stop.is_set():raw.close();self.slots.release();continue
++                self.sockets.add(raw);self.workers.add(worker)
++                try:worker.start()
++                except Exception:
++                    self.sockets.discard(raw);self.workers.discard(worker);raw.close();self.slots.release();continue
++            self._count("accepted")
++    def _headers(self):
++        endpoint="wss://"+self.control["authority"]
++        return {"Content-Security-Policy":f"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self' {endpoint}; media-src 'self' blob:; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
++                "Permissions-Policy":'xr-spatial-tracking=(self)',"X-Content-Type-Options":"nosniff",
++                "Cache-Control":"no-store","Referrer-Policy":"no-referrer"}
++    def respond(self,sock,status,body=b"",mime="text/plain",extra=None):
++        names={200:"OK",303:"See Other",400:"Bad Request",403:"Forbidden",404:"Not Found"}
++        headers=self._headers();headers.update({"Content-Type":mime,"Content-Length":str(len(body)),"Connection":"close"})
++        headers.update(extra or {})
++        raw=(f"HTTP/1.1 {status} {names[status]}\r\n"+"".join(f"{k}: {v}\r\n" for k,v in headers.items())+"\r\n").encode("ascii")
++        sock.settimeout(5);sock.sendall(raw+body)
++    def authenticated(self,headers):
++        if self.wall()>=self.expiry or headers.get("host")!=self.config["authority"]:return False
++        value=headers.get("cookie","")
++        parts=[x.strip().split("=",1) for x in value.split(";")]
++        tokens=[pair[1] for pair in parts if len(pair)==2 and pair[0]==COOKIE]
++        return len(tokens)==1 and matches(GRANT,tokens[0]) and self.cookie_digest is not None and hmac.compare_digest(hashlib.sha256(tokens[0].encode()).digest(),self.cookie_digest)
++    def _route(self,sock,request):
++        method,target,headers,body,raw=request
++        if headers.get("host")!=self.config["authority"]:raise Rejected()
++        if method=="POST":
++            if headers.get("origin")!=self.config["origin"] or headers.get("content-type")!="application/json":raise Rejected()
++            if target=="/participant/enroll":
++                with self.lock:
++                    if not self.enrollment_rate.take(1,self.clock()) or self.wall()>=self.expiry:raise Rejected()
++                    value=json.loads(body,object_pairs_hook=strict_object)
++                    if type(value) is not dict or set(value)!={"proof"} or not matches(GRANT,value["proof"]):raise Rejected()
++                    if not self.proof or not hmac.compare_digest(value["proof"],self.proof):raise Rejected()
++                    cookie=secrets.token_urlsafe(32);self.cookie_digest=hashlib.sha256(cookie.encode()).digest();self.proof=""
++                self.respond(sock,303,extra={"Location":"/participant/","Set-Cookie":f"{COOKIE}={cookie}; Secure; HttpOnly; SameSite=Strict; Path=/participant/; Max-Age={max(0,int(self.expiry-self.wall()))}"});return
++            if target=="/participant/bootstrap" and self.authenticated(headers) and body==b"{}":
++                value=dict(endpoint="wss://"+self.control["authority"]+"/xr-control",clientId=self.control["client_id"],grant=self.control["grant"],
++                           media=self.config["media"],development_enabled=self.config["development_enabled"])
++                encoded=json.dumps(value,separators=(",",":")).encode()
++                if len(encoded)>4096:raise Rejected()
++                self.respond(sock,200,encoded,"application/json");return
++            raise Rejected()
++        path=urlsplit(target)
++        if path.scheme or path.netloc or path.fragment:raise Rejected()
++        if path.path==MEDIA_PATH:
++            if headers.get("origin")!=self.config["origin"] or not self.authenticated(headers):raise Rejected()
++            if len(path.query.encode("ascii"))>768 or any(ord(c)<33 or ord(c)>126 for c in path.query) or "@" in path.query:raise Rejected()
++            with self.lock:
++                if self.media_active:raise Rejected()
++                self.media_active=True
++            try:self._proxy(sock,raw,path.query)
++            except Exception:self._count('rejected')  # A WebSocket must never receive a subsequent HTTP response.
++            finally:
++                with self.lock:self.media_active=False
++            return
++        if path.query and not (target=="/participant/?dev=iwer" and self.config["development_enabled"] and self.authenticated(headers)):raise Rejected()
++        asset=STATIC.get(path.path)
++        if asset is None:raise Rejected()
++        if path.path.endswith("iwer.min.js") and not (self.config["development_enabled"] and self.authenticated(headers)):raise Rejected()
++        location=ROOT/asset[0]
++        if location.stat().st_size>MAX_ASSET:raise Rejected()
++        self.respond(sock,200,location.read_bytes(),asset[1])
++    def _serve(self,raw,deadline):
++        sock=None
++        try:
++            raw.settimeout(max(.001,deadline-time.monotonic()))
++            sock=self.context.wrap_socket(raw,server_side=True,do_handshake_on_connect=False)
++            with self.lock:self.sockets.discard(raw);self.sockets.add(sock)
++            sock.do_handshake();self._route(sock,read_request(sock,deadline))
++        except Exception:
++            self._count("rejected")
++            if sock is not None:
++                try:self.respond(sock,403)
++                except Exception:pass
++        finally:
++            if sock is not None:sock.close()
++            raw.close()
++            with self.lock:self.sockets.discard(raw);self.sockets.discard(sock);self.workers.discard(threading.current_thread())
++            self.slots.release();self._count("closed")
++    def _proxy(self,downstream,raw,query):
++        ServerProtocol,ClientProtocol,parse_uri,logger=websocket_api()
++        server=ServerProtocol(origins=[self.config["origin"]],extensions=[],max_size=65536,logger=logger)
++        server.receive_data(raw);events=server.events_received()
++        if len(events)!=1:raise Rejected()
++        request=events[0];offers=request.headers.get_all("Sec-WebSocket-Extensions")
++        if offers and offers!=["permessage-deflate; client_max_window_bits"]:raise Rejected()
++        if request.headers.get_all("Sec-WebSocket-Protocol"):raise Rejected()
++        upstream=socket.create_connection(UPSTREAM,timeout=5)
++        with self.lock:self.sockets.add(upstream)
++        try:
++            uri="ws://127.0.0.1:49100/sign_in"+("?"+query if query else "")
++            client=ClientProtocol(parse_uri(uri),extensions=[],max_size=65536,logger=logger)
++            client.send_request(client.connect());upstream.sendall(b"".join(client.data_to_send()))
++            deadline=time.monotonic()+5;header=bytearray()
++            while b'\r\n\r\n' not in header:
++                upstream.settimeout(max(.001,deadline-time.monotonic()))
++                if time.monotonic()>=deadline:raise Rejected()
++                chunk=upstream.recv(4096)
++                if not chunk:raise Rejected()
++                header.extend(chunk)
++                if b'\r\n\r\n' not in header and len(header)>4096:raise Rejected()
++            head,initial=bytes(header).split(b'\r\n\r\n',1)
++            if len(head)+4>4096:raise Rejected()
++            client.receive_data(head+b'\r\n\r\n');events=client.events_received()
++            if len(events)!=1 or getattr(events[0],'status_code',None)!=101:raise Rejected()
++            server.send_response(server.accept(request));downstream.sendall(b"".join(server.data_to_send()))
++            self._relay(downstream,upstream,server,client,initial_upstream=initial)
++        finally:
++            upstream.close()
++            with self.lock:self.sockets.discard(upstream)
++    def _relay(self,downstream,upstream,server,client,initial_upstream=b''):
++        from websockets.frames import Frame,OP_TEXT,OP_BINARY,OP_CLOSE
++        sockets=[downstream,upstream];protocols=[server,client];guards=[FrameGuard(True),FrameGuard(False)]
++        queues=[deque(),deque()];queued=[0,0];started=[None,None];idle=time.monotonic();born=idle
++        def receive(index,chunk,now):
++            guards[index].feed(chunk);protocols[index].receive_data(chunk)
++            for event in protocols[index].events_received():
++                if not isinstance(event,Frame):raise Rejected()
++                if event.opcode==OP_CLOSE:return False
++                if event.opcode==OP_TEXT:protocols[1-index].send_text(event.data)
++                elif event.opcode==OP_BINARY:protocols[1-index].send_binary(event.data)
++            for destination in (0,1):
++                for output in protocols[destination].data_to_send():
++                    if not output:return False
++                    if len(queues[destination])>=4 or queued[destination]+len(output)>256*1024:raise Rejected()
++                    queues[destination].append(memoryview(output));queued[destination]+=len(output)
++                    if started[destination] is None:started[destination]=now
++            return True
++        if initial_upstream and not receive(1,initial_upstream,idle):return
++        for sock in sockets:sock.setblocking(False)
++        with selectors.DefaultSelector() as selector:
++            for index,sock in enumerate(sockets):selector.register(sock,selectors.EVENT_READ,index)
++            while not self.stop.is_set():
++                now=time.monotonic()
++                if now-idle>=30 or now-born>=900 or self.wall()>=self.expiry:raise Rejected()
++                for index in (0,1):
++                    if started[index] is not None and now-started[index]>=5:raise Rejected()
++                    selector.modify(sockets[index],selectors.EVENT_READ|(selectors.EVENT_WRITE if queues[index] else 0),index)
++                selected=selector.select(.1)
++                if isinstance(downstream,ssl.SSLSocket) and downstream.pending() and not any(key.data==0 for key,_ in selected):
++                    selected.append((selector.get_key(downstream),selectors.EVENT_READ))
++                for key,mask in selected:
++                    index=key.data;sock=sockets[index]
++                    if mask&selectors.EVENT_READ:
++                        try:chunk=sock.recv(16384)
++                        except (BlockingIOError,ssl.SSLWantReadError,ssl.SSLWantWriteError):chunk=None
++                        if chunk==b"":return
++                        if chunk:
++                            idle=now
++                            if not receive(index,chunk,now):return
++                    if mask&selectors.EVENT_WRITE and queues[index]:
++                        try:count=sock.send(queues[index][0])
++                        except (BlockingIOError,ssl.SSLWantWriteError,ssl.SSLWantReadError):continue
++                        if count<=0:raise Rejected()
++                        queued[index]-=count;queues[index][0]=queues[index][0][count:]
++                        if not queues[index][0]:queues[index].popleft()
++                        if not queues[index]:started[index]=None
++    def shutdown(self):
++        self.stop.set();deadline=time.monotonic()+10
++        if self.listener is not None:self.listener.close()
++        with self.lock:sockets=tuple(self.sockets);workers=tuple(self.workers)
++        for sock in sockets:
++            try:sock.shutdown(socket.SHUT_RDWR)
++            except OSError:pass
++            sock.close()
++        for thread in ((self.acceptor,) if self.acceptor else ())+workers:
++            thread.join(max(0,deadline-time.monotonic()))
++        self.proof="";self.control=dict(self.control,grant="");self.cookie_digest=None
++        if any(t.is_alive() for t in workers) or (self.acceptor and self.acceptor.is_alive()):raise Rejected()
++        self.listener=self.acceptor=None
++
++
++def main(argv=None):
++    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument("--private-config",required=True,type=Path)
++    args=parser.parse_args(argv);server=None
++    try:
++        config,control=load_config(args.private_config);server=ParticipantServer(config,control);server.start()
++        while not server.stop.wait(.25):pass
++        return 0
++    except KeyboardInterrupt:return 0
++    except Exception:
++        print("Participant host unavailable.",file=sys.stderr);return 2
++    finally:
++        if server is not None:server.shutdown()
++
++
++if __name__=="__main__":raise SystemExit(main())
+--- /dev/null
++++ tools/fetch_xr_participant_dependencies.py
+@@ -0,0 +1,68 @@
++"""Acquire exact Task7 upstream bytes; never install packages or reuse Task2."""
++import argparse
++import hashlib
++import io
++import json
++from pathlib import Path
++import tarfile
++import urllib.request
++
++ROOT=Path(__file__).resolve().parents[1]
++CLIENT=ROOT/"clients/xr_participant"
++PINNED_ARCHIVES={
++    "https://api.ngc.nvidia.com/v2/resources/nvidia/cloudxr-js/versions/6.1.0/files/nvidia-cloudxr-6.1.0.tgz?download=true":
++        "14ce0393c394ba1455ceb2b872a7014b8b456aba3bd5dede8c81b25778dd82de",
++    "https://registry.npmjs.org/iwer/-/iwer-2.2.1.tgz":
++        "a72c6359226cabfb0fcbfdd9c5e83d253807e0e8e0453dd75d427b13a4d0a053",
++}
++FILES=frozenset({"vendor/cloudxr.js","vendor/CLOUDXR-LICENSE","vendor/cloudxr-package.json","vendor/iwer.min.js","vendor/IWER-LICENSE"})
++
++
++def manifest():
++    value=json.loads((CLIENT/"dependencies.json").read_text())
++    packages=value["packages"]
++    if len(packages)!=2 or {p["url"] for p in packages}!=set(PINNED_ARCHIVES): raise ValueError("invalid")
++    if {f["path"] for p in packages for f in p["files"]}!=FILES: raise ValueError("invalid")
++    if any(p["archive_sha256"]!=PINNED_ARCHIVES[p["url"]] for p in packages): raise ValueError("invalid")
++    return packages
++
++
++def verify():
++    for package in manifest():
++        for member in package["files"]:
++            raw=(CLIENT/member["path"]).read_bytes()
++            if len(raw)!=member["bytes"] or hashlib.sha256(raw).hexdigest()!=member["sha256"]: raise ValueError("dependency mismatch")
++
++
++def fetch():
++    staged=[]
++    for package in manifest():
++        with urllib.request.urlopen(package["url"],timeout=30) as response: raw=response.read(8*1024*1024+1)
++        if len(raw)!=package["archive_bytes"] or hashlib.sha256(raw).hexdigest()!=package["archive_sha256"]: raise ValueError("archive mismatch")
++        with tarfile.open(fileobj=io.BytesIO(raw),mode="r:gz") as archive:
++            for item in package["files"]:
++                member=archive.getmember(item["member"])
++                if not member.isfile() or member.size!=item["bytes"] or member.size>8*1024*1024: raise ValueError("invalid member")
++                content=archive.extractfile(member).read()
++                if hashlib.sha256(content).hexdigest()!=item["sha256"]: raise ValueError("member mismatch")
++                destination=CLIENT/item["path"]
++                if destination.exists() and destination.read_bytes()!=content: raise ValueError("existing dependency differs")
++                staged.append((destination,content))
++    for destination,content in staged:
++        destination.parent.mkdir(parents=True,exist_ok=True)
++        if not destination.exists():
++            with destination.open("xb") as stream: stream.write(content)
++    verify()
++
++
++def main(argv=None):
++    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument("--verify",action="store_true")
++    args=parser.parse_args(argv)
++    try:
++        verify() if args.verify else fetch()
++        print("Pinned Task7 dependency bytes verified.");return 0
++    except Exception:
++        print("Task7 dependency verification failed.");return 2
++
++
++if __name__=="__main__":raise SystemExit(main())
+--- /dev/null
++++ tests/test_xr_interface_protocol.py
+@@ -0,0 +1,64 @@
++import copy
++import json
++import unittest
++from test_xr_interface_preparation import p,wire,host_fixture,select,execute
++
++
++class InterfaceProtocolTests(unittest.TestCase):
++    def test_v4_prepare_exact_payload_and_subprotocol_pin(self):
++        from llmpda_xr_gateway.wss import subprotocol
++        raw=wire("PREPARE",{"host_revision":1})
++        self.assertEqual(p.decode(raw,version=4).type,"PREPARE")
++        self.assertEqual(subprotocol(4),"llmpda.xr.control.v4")
++        for payload in ({},{"host_revision":True},{"host_revision":1,"context":{}},{"host_revision":1,"path":"private"}):
++            with self.assertRaises(p.ProtocolError): p.decode(wire("PREPARE",payload),version=4)
++        for version in (1,2,3):
++            with self.assertRaises(p.ProtocolError): p.decode(raw,version=version)
++
++    def test_legacy_profiles_reject_prepare_and_preserve_shapes(self):
++        for version in (1,2,3):
++            message=json.loads(wire("PREPARE",{"host_revision":1})); message["version"]=version
++            with self.assertRaises(p.ProtocolError): p.decode(json.dumps(message),version=version)
++            self.assertNotIn("PREPARE",p.commands_for(version))
++        self.assertNotIn("PREPARE",p.COMMANDS); self.assertNotIn("prepareAllowed",p.FLAGS)
++        h,*_=host_fixture(); view=h.participant_status(True,p.commands_for(4))
++        with self.assertRaises(p.ProtocolError): p.safe_status(view)
++
++    def test_all_v4_responses_project_only_safe_preparation_flags(self):
++        h,*_=host_fixture(); selected=select(h); execute(h,"PREPARE")
++        status=h.participant_status(True,p.commands_for(4))
++        self.assertEqual(set(status),p.FLAGS|{"selected_id","reason","prepareAllowed","preparing"})
++        for kind,payload in (("result",selected),("result",dict(version=4,commands=sorted(p.commands_for(4)),host_revision=h.revision,status=status)),
++                             ("error",dict(code="stale",host_revision=h.revision,status=status)),
++                             ("result",dict(command="PREPARE",accepted=True,resulting_state="READY",reason="none",audit="durable",host_revision=h.revision,status=status))):
++            raw=p.encode(kind,"xr-client","a"*32,"b"*32,2,payload,version=4)
++            self.assertEqual(p.decode(raw,server=True,version=4).version,4)
++            bad=copy.deepcopy(payload); bad["status"]["preparing"]=1
++            with self.assertRaises(p.ProtocolError): p.encode(kind,"xr-client","a"*32,"b"*32,2,bad,version=4)
++        self.assertNotIn("condition",json.dumps(status))
++
++    def test_v4_wire_catalog_unicode_bounds_unchanged(self):
++        for text in ("Notice: demo","Demo:example","Élan 🚙"):
++            p.catalog_entry(dict(id="demo",label=text))
++        for text in ("bad\n","\ud800","/private","https:secret","<internal>","é"*81):
++            with self.assertRaises(p.ProtocolError): p.catalog_entry(dict(id="demo",label=text))
++        for revision in (True,-1,2**53):
++            with self.assertRaises(p.ProtocolError): p.decode(wire("PREPARE",{"host_revision":revision}),version=4)
++
++    def test_v4_browser_offer_never_negotiates_compression(self):
++        from test_xr_gateway_wss import ClientProtocol,parse_uri,quiet_logger
++        from llmpda_xr_gateway.wss import server_protocol,validate_upgrade,subprotocol
++        client=ClientProtocol(parse_uri("wss://localhost:9443/xr-control"),origin="https://localhost",subprotocols=[subprotocol(4)],logger=quiet_logger())
++        request=client.connect(); request.headers["Sec-WebSocket-Extensions"]="permessage-deflate; client_max_window_bits"
++        validate_upgrade(request,"localhost:9443",["https://localhost"],4)
++        server=server_protocol(["https://localhost"],4); server.receive_data(request.serialize())
++        response=server.accept(server.events_received()[0])
++        self.assertEqual(response.status_code,101); self.assertEqual(response.headers.get_all("Sec-WebSocket-Extensions"),[])
++        server.send_response(response); server.data_to_send()
++        # RSV1 set with a masked zero-length text frame is rejected, not inflated.
++        server.receive_data(b"\xc1\x80\0\0\0\0")
++        self.assertEqual(server.events_received(),[])
++        self.assertTrue(any(chunk and chunk[0] == 0x88 for chunk in server.data_to_send()))
++        for offer in ("permessage-deflate","permessage-deflate; client_max_window_bits, permessage-deflate","x-private"):
++            del request.headers["Sec-WebSocket-Extensions"]; request.headers["Sec-WebSocket-Extensions"]=offer
++            with self.assertRaises(p.ProtocolError): validate_upgrade(request,"localhost:9443",["https://localhost"],4)
+--- /dev/null
++++ tests/test_xr_interface_preparation.py
+@@ -0,0 +1,143 @@
++"""V4 preparation fixtures use the actual repository RuntimeState/RuntimeStatus."""
++import copy
++import json
++import tempfile
++import unittest
++from test_xr_lifecycle_receipts import (Host, Sessions, Dispatcher, ReceiveClock, Clock, GRANT,
++                                       audit, wait, records, drain, wire as old_wire)
++from test_xr_participant_projection import Service as BaseService, bundle, CONTEXT, RuntimeState, p
++
++
++def wire(kind="status", payload=None, **kwargs):
++    return old_wire(kind, payload, version=4, **kwargs)
++
++
++class PreparationService(BaseService):
++    def __init__(self):
++        super().__init__()
++        self.context={}
++        self.prepare_contexts=[]
++        self.prepare_result="PREPARED"
++    def prepare_warning(self, context):
++        self.mutations.append("PREPARE"); self.prepare_contexts.append(copy.deepcopy(context))
++        if self.prepare_result=="exception": raise RuntimeError("private operator detail")
++        self.context=copy.deepcopy(context)
++        if self.prepare_result=="PREPARED": self.prepare_locally()
++        else: self.prepared=self.prepare_result; self.generation+=1
++        return self.preparation_status()
++
++
++def host_fixture(**bundle_options):
++    service=PreparationService(); owner=[service,object()]; approved=bundle(**bundle_options)
++    context=json.loads(approved.context_json); permissions=set(p.commands_for(4))
++    host=Host(lambda:tuple(owner),protocol_version=4)
++    host.bind_host(service,owner[1],[approved],lambda _:copy.deepcopy(context),lambda:permissions)
++    host.audit_ready=True
++    return host,service,owner,context,permissions
++
++
++def execute(host,kind,payload=None):
++    if payload is None: payload={"host_revision":host.revision}
++    return host.execute(p.decode(wire(kind,payload),version=4),session_valid=True,
++                        session_permissions=p.commands_for(4),audit_permitted=True)
++
++
++def select(host):
++    return execute(host,"select",dict(selection_id="demo",host_revision=host.revision))
++
++
++def fixture(case,*,select_first=True,fsync=None,permissions=None,**bundle_options):
++    host,service,owner,context,policy=host_fixture(**bundle_options)
++    if select_first: select(host)
++    directory=tempfile.TemporaryDirectory(prefix="xr4-audit-"); case.addCleanup(directory.cleanup)
++    options={} if fsync is None else {"fsync":fsync}
++    journal=audit.CommandAudit.for_tests(directory.name,schema=audit.SCHEMA_V2,**options)
++    case.addCleanup(journal.close,1); wait(lambda:journal.status()["ready"] or journal.status()["failed"])
++    clock=Clock(); sessions=Sessions(GRANT,"xr-client",policy if permissions is None else permissions,clock=clock,protocol_version=4)
++    dispatch=Dispatcher(host,sessions,clock=clock,journal=journal); dispatch.update()
++    generation,sid=enroll(dispatch)
++    return dispatch,service,owner,clock,generation,sid,journal
++
++
++def enroll(dispatch,nonce="b"*32):
++    generation=dispatch.receive(wire("hello",dict(grant=GRANT,client_nonce=nonce),sequence=1,session=None),upgraded_at=dispatch.clock())
++    response=p.decode(dispatch.take_reply(generation).wire,server=True,version=4)
++    p.safe_status(response.payload["status"],4)
++    return generation,dispatch.sessions.current.session_id
++
++
++def send(dispatch,generation,sid,kind="PREPARE",*,sequence=2,payload=None,stamp=None):
++    stamp=stamp or ReceiveClock(str(int(dispatch.clock()*1e9)),"1730000000000000000")
++    return dispatch.receive(wire(kind,payload or {"host_revision":dispatch.host.revision},sequence=sequence,session=sid),
++                            generation,receive_clock=stamp)
++
++
++def receipt(dispatch,generation):
++    reply=dispatch.take_reply(generation)
++    if reply is None: raise AssertionError("missing receipt")
++    return p.decode(reply.wire,server=True,version=4).payload,reply.close
++
++
++class InterfacePreparationTests(unittest.TestCase):
++    def test_empty_coherent_selection_needs_no_seed(self):
++        h,s,*_=host_fixture()
++        self.assertEqual(h.snapshot["state"],"EMPTY"); self.assertEqual(s.mutations,[])
++        self.assertFalse(h.participant_status(True,p.commands_for(4))["prepareAllowed"])
++        result=select(h)
++        self.assertEqual(s.mutations,["select"]); self.assertEqual(s.context,{})
++        self.assertEqual(result["status"]["selected_id"],"demo")
++        self.assertTrue(result["status"]["prepareAllowed"]); self.assertFalse(result["status"]["startAllowed"])
++
++    def test_prepare_uses_exact_selected_server_context_once(self):
++        h,s,_,context,_=host_fixture(); select(h); execute(h,"PREPARE")
++        self.assertEqual(s.prepare_contexts,[context]); self.assertEqual(s.mutations,["select","PREPARE"])
++        self.assertTrue(h.participant_status(True,p.commands_for(4))["startAllowed"])
++        with self.assertRaises(p.ProtocolError): execute(h,"PREPARE")
++        self.assertEqual(len(s.prepare_contexts),1)
++        select(h); execute(h,"PREPARE"); self.assertEqual(len(s.prepare_contexts),2)
++
++    def test_prepare_rejects_stale_source_context_mode_or_ack(self):
++        for change in ("revision","source","context","mode","ack","backend","scene","stage","closed"):
++            h,s,owner,context,_=host_fixture(warning_acknowledged=change!="ack"); select(h)
++            revision=h.revision
++            if change=="source": s.sources["scenario"]["changed"]=True
++            if change=="context": context["session_id"]="changed"
++            if change=="mode": s.runtime_mode=None
++            if change=="backend": s.backend="unavailable"
++            if change=="scene": s.scene="unavailable"
++            if change=="stage": owner[1]=object()
++            if change=="closed": s.closed=True
++            h.observe()
++            with self.subTest(change=change),self.assertRaises(p.ProtocolError):
++                execute(h,"PREPARE",{"host_revision":revision-1 if change=="revision" else h.revision})
++            self.assertEqual(s.prepare_contexts,[])
++
++    def test_prepare_denies_running_live_external_pending_and_repeat(self):
++        for mode in ("running","live","pending","failed","exception"):
++            h,s,*_=host_fixture(warning_execution_mode="LIVE_EXTERNAL" if mode=="live" else "PREPARED"); select(h)
++            if mode=="running": s.state=RuntimeState.RUNNING; s.trial="AUTOMATED_DRIVING"; s.active=True
++            if mode=="pending": s.prepared="PREPARING"
++            if mode in {"failed","exception"}: s.prepare_result="FAILED" if mode=="failed" else "exception"
++            h.observe()
++            with self.subTest(mode=mode),self.assertRaises(p.ProtocolError): execute(h,"PREPARE")
++            calls=len(s.prepare_contexts)
++            with self.assertRaises(p.ProtocolError): execute(h,"PREPARE")
++            self.assertEqual(len(s.prepare_contexts),calls)
++
++    def test_start_requires_current_finished_artifact_after_prepare(self):
++        h,s,*_=host_fixture(); select(h); s.prepare_result="PREPARING"; execute(h,"PREPARE")
++        view=h.participant_status(True,p.commands_for(4)); self.assertTrue(view["preparing"]); self.assertFalse(view["startAllowed"])
++        with self.assertRaises(p.ProtocolError): execute(h,"START")
++        s.prepare_locally(); h.observe(); execute(h,"START")
++        self.assertEqual(s.mutations,["select","PREPARE","START"])
++        h,s,*_=host_fixture(); select(h); execute(h,"PREPARE"); s.context["session_id"]="wrong"; h.observe()
++        with self.assertRaises(p.ProtocolError): execute(h,"START")
++
++    def test_reset_abort_stage_loss_and_reconnect_never_prepare_or_start(self):
++        for action in ("RESET","ABORT","stage","reconnect"):
++            d,s,o,c,g,sid,j=fixture(self); before=list(s.mutations)
++            if action=="stage": o[1]=object(); d.update()
++            elif action=="reconnect": d.invalidate(); enroll(d,"c"*32); d.update()
++            else: send(d,g,sid,action); drain(d)
++            self.assertNotIn("PREPARE",s.mutations); self.assertNotIn("START",s.mutations)
++            if action in {"stage","reconnect"}: self.assertEqual(s.mutations,before)
+--- /dev/null
++++ tests/test_xr_interface_audit.py
+@@ -0,0 +1,86 @@
++import dataclasses
++import json
++from pathlib import Path
++import tempfile
++import unittest
++from test_xr_interface_preparation import (fixture,send,receipt,enroll,drain,records,wait,audit,p,ReceiveClock)
++from test_xr_command_audit import FsyncControl,record
++
++
++class InterfaceAuditTests(unittest.TestCase):
++    def test_schema1_rejects_prepare_and_schema2_is_explicit(self):
++        with tempfile.TemporaryDirectory() as directory:
++            one=audit.CommandAudit.for_tests(directory); two=audit.CommandAudit.for_tests(directory,schema=audit.SCHEMA_V2)
++            self.addCleanup(one.close); self.addCleanup(two.close)
++            wait(lambda:one.status()["ready"] and two.status()["ready"])
++            with self.assertRaises(ValueError): dataclasses.replace(record(one),command="PREPARE").encoded()
++            item=dataclasses.replace(record(two),command="PREPARE",schema=audit.SCHEMA_V2)
++            ticket=two.submit(item); wait(lambda:two.poll(ticket)!="pending")
++            with self.assertRaises(ValueError): two.submit(record(two,2))
++            with self.assertRaises(ValueError): one.submit(item)
++            self.assertEqual(json.loads(Path(one.status()["path"]).read_text().splitlines()[0])["schema"],audit.SCHEMA)
++            self.assertEqual(json.loads(Path(two.status()["path"]).read_text().splitlines()[0])["schema"],audit.SCHEMA_V2)
++            for invalid in (None,True,2,"unknown"):
++                with self.assertRaises(ValueError): audit.CommandAudit.for_tests(directory,schema=invalid)
++            self.assertEqual(one.close(),"clean"); self.assertEqual(two.close(),"clean")
++
++    def test_prepare_intent_and_outcome_use_actual_receive_clocks(self):
++        control=FsyncControl(block=2); d,s,o,c,g,sid,j=fixture(self,fsync=control); self.addCleanup(control.release.set)
++        stamp=ReceiveClock("0","1730000000123456789")
++        send(d,g,sid,stamp=stamp); d.update(); wait(control.entered.is_set)
++        self.assertEqual(s.prepare_contexts,[])
++        control.release.set(); drain(d); result,_=receipt(d,g)
++        self.assertTrue(result["accepted"]); self.assertEqual(result["command"],"PREPARE")
++        values=records(j); self.assertEqual([v["phase"] for v in values],["intent","outcome"])
++        self.assertTrue(all(v["schema"]==audit.SCHEMA_V2 and v["server_receive_monotonic_ns"]=="0" and
++                            v["server_receive_utc_ns"]==stamp.utc_ns for v in values))
++
++    def test_prepare_admitted_denials_survive_disconnect_invalidation_shutdown(self):
++        for action in ("disconnect","stage","shutdown","permission","expiry"):
++            d,s,o,c,g,sid,j=fixture(self,permissions=p.commands_for(4)-{"PREPARE"} if action=="permission" else None)
++            send(d,g,sid)
++            if action=="disconnect": d.invalidate()
++            if action=="stage": o[1]=object()
++            if action=="expiry": c.advance(2.1)
++            if action=="shutdown": self.assertEqual(d.shutdown_audit(1),"clean")
++            else: drain(d)
++            self.assertEqual(s.prepare_contexts,[])
++            value=records(j)[-1]; self.assertEqual(value["phase"],"outcome"); self.assertFalse(value["accepted"])
++            self.assertEqual(value["command"],"PREPARE"); self.assertEqual(value["xr_session_id"],sid)
++
++    def test_prepare_prewrite_failure_has_zero_call(self):
++        d,s,o,c,g,sid,j=fixture(self,fsync=FsyncControl(fail=2)); send(d,g,sid); drain(d)
++        result,close=receipt(d,g)
++        self.assertFalse(result["accepted"]); self.assertEqual(result["audit"],"failed"); self.assertTrue(close)
++        self.assertEqual(s.prepare_contexts,[]); self.assertEqual(d.shutdown_audit(.1),"failed")
++
++    def test_prepare_postwrite_failure_preserves_actual_outcome_and_quarantine(self):
++        d,s,o,c,g,sid,j=fixture(self,fsync=FsyncControl(fail=3)); send(d,g,sid); drain(d)
++        result,close=receipt(d,g)
++        self.assertTrue(result["accepted"]); self.assertEqual(result["audit"],"failed"); self.assertTrue(close)
++        self.assertEqual(result["resulting_state"],"READY"); self.assertFalse(result["status"]["prepareAllowed"])
++        self.assertEqual(len(s.prepare_contexts),1); d.invalidate(); g,sid=enroll(d,"c"*32)
++        with self.assertRaises(p.ProtocolError): send(d,g,sid)
++        d.update(); self.assertEqual(len(s.prepare_contexts),1)
++        self.assertEqual(d.shutdown_audit(.1),"failed"); self.assertEqual(len(d.lifecycle.failed_records),1)
++
++    def test_v4_registry_eviction_never_reopens_failed_owner(self):
++        from test_xr_lifecycle_session_cleanup import OwnershipSettings
++        from test_xr_gateway_lifecycle import extension_module,Server,Subscription,LifecycleTests
++        settings=OwnershipSettings(); store=audit.XrAuditOwnership.for_tests(settings)
++        module=extension_module(); config=dict(LifecycleTests().config(),protocol_version=4)
++        with tempfile.TemporaryDirectory() as directory:
++            def factory(*,schema):
++                self.assertEqual(schema,audit.SCHEMA_V2)
++                value=audit.CommandAudit.for_tests(directory,schema=schema,fsync=FsyncControl(fail=1))
++                self.addCleanup(value.close); wait(lambda:value.status()["failed"]); return value
++            owner=module.GatewayOwner(config,lambda:(None,None),lambda _:Subscription(),server_factory=Server,
++                                      audit_factory=factory,ownership_store=store)
++            with self.assertRaises(p.ProtocolError): owner.shutdown()
++            self.assertEqual(store.status().disposition,"quarantined")
++            orphan=audit.XrAuditOwnership.for_tests(settings)
++            self.assertEqual(orphan.status().disposition,"orphaned")
++            with self.assertRaises(p.ProtocolError):
++                module.GatewayOwner(config,lambda:(None,None),lambda _:self.fail("replacement callback"),
++                                    server_factory=lambda *a,**k:self.fail("replacement listener"),
++                                    audit_factory=lambda **k:self.fail("replacement journal"),ownership_store=orphan)
+--- /dev/null
++++ tests/test_xr_interface_composition.py
+@@ -0,0 +1,101 @@
++import ast
++import asyncio
++import importlib.util
++from pathlib import Path
++import sys
++from types import ModuleType,SimpleNamespace
++import unittest
++from unittest.mock import patch
++from test_xr_interface_preparation import PreparationService
++from test_xr_gateway_protocol import ROOT
++
++PARTICIPANT=ROOT/'app_exts/llmpda.xr.participant'
++if str(PARTICIPANT) not in sys.path:sys.path.insert(0,str(PARTICIPANT))
++from llmpda_xr_participant.media import MediaOwner,rigid
++
++
++def editor_fixture():
++    tree=ast.parse((ROOT/'extension/llm_pda.simulator/llm_pda_simulator/scenario_editor.py').read_text(encoding='utf-8'))
++    cls=next(n for n in tree.body if isinstance(n,ast.ClassDef) and n.name=='ScenarioEditor')
++    cls.body=[n for n in cls.body if isinstance(n,ast.FunctionDef) and n.name in {'get_existing_study_service','ensure_existing_study_service'}]
++    stage=[object()];scope={'omni':SimpleNamespace(usd=SimpleNamespace(get_context=lambda:SimpleNamespace(get_stage=lambda:stage[0])))}
++    exec(compile(ast.Module(body=[cls],type_ignores=[]),'actual-editor-accessors','exec'),scope)
++    editor=scope['ScenarioEditor']();editor._composition_closed=False;editor.manager=None;editor.manager_stage=None;created=[]
++    def create():editor.manager=PreparationService();editor.manager_stage=stage[0];created.append(editor.manager)
++    editor._ensure_manager=create
++    return editor,stage,created
++
++
++class CompositionTests(unittest.IsolatedAsyncioTestCase):
++    async def test_opt_in_accessor_borrows_same_editor_service_without_panel(self):
++        editor,stage,created=editor_fixture();self.assertEqual(editor.get_existing_study_service(),(None,None))
++        service,identity=editor.ensure_existing_study_service();self.assertIs(identity,stage[0]);self.assertIs(service,editor.manager)
++        self.assertEqual(editor.ensure_existing_study_service(),(service,identity));self.assertEqual(len(created),1);self.assertEqual(service.mutations,[])
++        tree=ast.parse((ROOT/'extension/llm_pda.simulator/llm_pda_simulator/extension.py').read_text(encoding='utf-8'))
++        methods=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='ensure_existing_study_service']
++        scope={'_active_extension':lambda:SimpleNamespace(ensure_existing_study_service=editor.ensure_existing_study_service)}
++        # Exercise the public module delegation with its existing weak publication.
++        import weakref
++        owner=SimpleNamespace()
++        class Owner:
++            def ensure_existing_study_service(self):return editor.ensure_existing_study_service()
++        owner=Owner();scope={'_published_owner':weakref.ref(owner)}
++        function=methods[0];names={n.id for n in ast.walk(function) if isinstance(n,ast.Name)}
++        for name in names:
++            if name.startswith('_') and name not in scope:scope[name]=weakref.ref(owner)
++        exec(compile(ast.Module(body=methods,type_ignores=[]),'public-ensure','exec'),scope)
++        self.assertIs(scope['ensure_existing_study_service']()[0],service)
++    async def test_unavailable_closed_or_replaced_stage_fails_closed(self):
++        editor,stage,created=editor_fixture();original=stage[0];stage[0]=None
++        self.assertEqual(editor.ensure_existing_study_service(),(None,None));self.assertEqual(created,[])
++        stage[0]=original;service,_=editor.ensure_existing_study_service();stage[0]=object()
++        self.assertEqual(editor.ensure_existing_study_service(),(None,None));self.assertEqual(len(created),1)
++        stage[0]=original;service.closed=True;self.assertEqual(editor.ensure_existing_study_service(),(None,None))
++        editor.manager=None;editor._composition_closed=True;self.assertEqual(editor.ensure_existing_study_service(),(None,None));self.assertEqual(len(created),1)
++    async def test_task7_composition_has_single_post_update_owner_and_no_auto_prepare(self):
++        modules={name:ModuleType(name) for name in ['omni','omni.ext','omni.kit','omni.kit.app','omni.usd','omni.kit.xr','omni.kit.xr.core','omni.kit.xr.system','omni.kit.xr.system.openxr','carb','carb.settings','llm_pda_simulator.extension','llm_pda_simulator.omniverse_world_adapter','llmpda_xr_gateway.extension']}
++        for name,module in modules.items():
++            if '.' in name and name.rsplit('.',1)[0] in modules:setattr(modules[name.rsplit('.',1)[0]],name.rsplit('.',1)[1],module)
++        modules['omni.ext'].IExt=object;subscriptions=[];calls=[];service=PreparationService();stage=object()
++        class Subscription:
++            def __init__(self,callback):self.callback=callback;self.closed=False;subscriptions.append(self)
++            def unsubscribe(self):self.closed=True
++        class App:
++            def get_update_event_stream(self):raise AssertionError('ordinary update forbidden')
++            def get_post_update_event_stream(self):return SimpleNamespace(create_subscription_to_pop=lambda callback,**_:Subscription(callback))
++        class Gateway:
++            def __init__(self,config,accessor,subscribe):self.sub=subscribe(lambda _:calls.append(accessor()));self.version=config['protocol_version']
++            def shutdown(self):self.sub.unsubscribe()
++        class Media:
++            def __init__(self,*_):self.updates=0
++            def update(self):self.updates+=1
++            def stop(self):future=asyncio.get_running_loop().create_future();future.set_result(True);return future
++        modules['omni.kit.app'].get_app=lambda:App();modules['omni.usd'].get_context=lambda:SimpleNamespace(get_stage=lambda:stage)
++        modules['omni.kit.xr.core'].XRCore=modules['omni.kit.xr.core'].XRSettings=SimpleNamespace(get_singleton=lambda:object())
++        modules['omni.kit.xr.system.openxr'].get_available_runtime_services=lambda:[{'type':'cloudxr'}]
++        modules['carb.settings'].get_settings=lambda:object();modules['llm_pda_simulator.extension'].ensure_existing_study_service=lambda:(service,stage)
++        modules['llm_pda_simulator.omniverse_world_adapter'].load_scene_interface_manifest=lambda _:object();modules['llmpda_xr_gateway.extension'].GatewayOwner=Gateway
++        with patch.dict(sys.modules,modules),patch.dict('os.environ',{'LLMPDA_XR_INTERFACE_CONFIG':'external'},clear=True):
++            spec=importlib.util.spec_from_file_location('llmpda_xr_participant._composition_test',PARTICIPANT/'llmpda_xr_participant/extension.py');module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
++            with patch.object(module,'MediaOwner',Media),patch.object(module,'interface_config',side_effect=lambda _:({},dict(protocol_version=4))):
++                for _ in range(3):
++                    owner=module.ParticipantExtension();owner.on_startup('test');self.assertIsNone(owner.failure_code);self.assertEqual(owner.gateway.version,4)
++                    self.assertEqual(sum(not x.closed for x in subscriptions),1);subscriptions[-1].callback(None);self.assertIs(calls[-1][0],service)
++                    owner.on_shutdown();await asyncio.sleep(0);self.assertIsNone(module._active)
++                self.assertTrue(all(x.closed for x in subscriptions));self.assertEqual(service.mutations,[])
++    async def test_media_view_only_anchor_and_owned_setting_cleanup(self):
++        identity=((1,0,0,0),(0,1,0,0),(0,0,1,0),(0,0,0,1));self.assertIs(rigid(identity),identity)
++        with self.assertRaises(ValueError):rigid(((2,0,0,0),*identity[1:]))
++        values={'/xr/persistence/enabled':False};settings=SimpleNamespace(get=lambda key:values.get(key),set=lambda key,value:values.__setitem__(key,value),destroy_item=lambda key:values.pop(key,None))
++        calls=[];active=[False];head=SimpleNamespace(get_pose_desc=lambda:SimpleNamespace(validity_flags=3,pose_matrix=identity))
++        core=SimpleNamespace(is_xr_enabled=lambda:active[0],get_profile=lambda _:SimpleNamespace(get_persistent_path=lambda:'/xr/profile/vr/'),
++             request_enable_profile=lambda name:(calls.append(('enable',name)),active.__setitem__(0,True)),request_disable_profile=lambda:(calls.append('disable'),active.__setitem__(0,False)),
++             get_input_device=lambda _:head,schedule_teleport_to_view=lambda path,matrix:calls.append(('anchor',path)),detach_stage_anchor=lambda:calls.append('detach'))
++        xr=SimpleNamespace(get_setting_location=lambda token:'/xr/system/openxr/runtime' if isinstance(token,str) else '/xr/profile/vr/'+token[0].replace('profile/persistent/','').replace('profile/',''))
++        stage=[object()]
++        async def barrier():calls.append('render-complete')
++        owner=MediaOwner(core,xr,settings,None,lambda:stage[0],object(),resolver=lambda *_:('/ego',identity),render_barrier=barrier)
++        owner.update();owner.update();self.assertEqual(owner.calibrations,1);self.assertEqual(values['/xr/system/openxr/runtime'],'cloudxr')
++        values['/xr/profile/vr/tooltips/visible']='external change';self.assertTrue(await owner.stop())
++        self.assertEqual(values['/xr/profile/vr/tooltips/visible'],'external change');self.assertEqual(owner.owned,{})
++        self.assertEqual(calls[-2:],['detach','render-complete']);self.assertFalse(owner.profile)
+--- /dev/null
++++ tests/test_xr_interface_web_host.py
+@@ -0,0 +1,131 @@
++"""Verified loopback TLS and public Sans-I/O tests; no native/media claim."""
++import http.client
++import json
++from pathlib import Path
++import socket
++import ssl
++import struct
++import threading
++import time
++import unittest
++from unittest.mock import patch
++import test_xr_gateway_wss as legacy
++from tools import serve_xr_participant as web
++
++
++class WebHostTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):legacy.WssTests.setUpClass.__func__(cls)
++    @classmethod
++    def tearDownClass(cls):legacy.WssTests.tearDownClass.__func__(cls)
++    def setUp(self):
++        self.config=dict(address='127.0.0.1',port=0,authority='localhost:8443',origin='https://localhost:8443',
++            certificate=str(self.private/'server.pem'),private_key=str(self.private/'server-key.pem'),enrollment_proof='P'*43,
++            development_enabled=True,media=dict(perEyeWidth=1024,perEyeHeight=1024,deviceFrameRate=60,maxStreamingBitrateKbps=50000))
++        self.control=dict(authority='localhost:9443',client_id='xr-client',grant='G'*43,grant_expires_at=time.time()+899)
++        self.server=web.ParticipantServer(self.config,self.control);self.server.start();self.addCleanup(self.server.shutdown)
++        self.tls=ssl.create_default_context(cafile=str(self.private/'ca.pem'))
++    def request(self,path,method='GET',body=None,headers=None):
++        conn=http.client.HTTPSConnection('localhost',self.server.port,context=self.tls,timeout=2)
++        values={'Host':self.config['authority'],'Origin':self.config['origin']};values.update(headers or {})
++        if body is not None:values['Content-Type']='application/json'
++        try:conn.request(method,path,body=body,headers=values);reply=conn.getresponse();return reply.status,dict(reply.getheaders()),reply.read()
++        finally:conn.close()
++    def enroll(self):
++        status,headers,_=self.request('/participant/enroll','POST',json.dumps({'proof':'P'*43}))
++        self.assertEqual(status,303);return headers['Set-Cookie'].split(';',1)[0]
++    def media(self,cookie):
++        sock=self.tls.wrap_socket(socket.create_connection(('127.0.0.1',self.server.port),timeout=2),server_hostname='localhost');self.addCleanup(sock.close)
++        client=legacy.ClientProtocol(legacy.parse_uri('wss://localhost:8443/participant/media/sign_in'),origin=self.config['origin'],logger=legacy.quiet_logger())
++        request=client.connect();request.headers['Cookie']=cookie;request.headers['Sec-WebSocket-Extensions']='permessage-deflate; client_max_window_bits'
++        client.send_request(request);sock.sendall(b''.join(client.data_to_send()));return sock,client
++    def upstream(self,initial=b'hello'):
++        listener=socket.socket();listener.bind(web.UPSTREAM);listener.listen(1);listener.settimeout(3)
++        stop=threading.Event();seen=[];errors=[]
++        def run():
++            peer=None
++            try:
++                peer,_=listener.accept();peer.settimeout(.1)
++                Server,*_=web.websocket_api();protocol=Server(extensions=[],max_size=65536,logger=legacy.quiet_logger())
++                deadline=time.monotonic()+3
++                while time.monotonic()<deadline and not stop.is_set():
++                    try:chunk=peer.recv(4096)
++                    except socket.timeout:continue
++                    if not chunk:break
++                    protocol.receive_data(chunk)
++                    for event in protocol.events_received():
++                        if hasattr(event,'headers'):
++                            seen.append(event);protocol.send_response(protocol.accept(event));protocol.send_text(initial)
++                        elif isinstance(event,legacy.Frame) and event.opcode==legacy.OP_TEXT:protocol.send_text(event.data)
++                    output=b''.join(protocol.data_to_send())
++                    if output:peer.sendall(output)
++            except (OSError,ValueError) as exc:
++                if not stop.is_set():errors.append(type(exc).__name__)
++            finally:
++                if peer:peer.close()
++                listener.close()
++        thread=threading.Thread(target=run);thread.start()
++        def cleanup():stop.set();listener.close();thread.join(4);self.assertFalse(thread.is_alive())
++        self.addCleanup(cleanup);return seen,errors
++    def test_enrollment_cookie_bootstrap_is_exact_origin_one_use_and_secret_safe(self):
++        self.assertEqual(self.request('/participant/enroll','POST','{"proof":"'+('P'*43)+'"}',{'Origin':'https://wrong'})[0],403)
++        cookie=self.enroll();self.assertEqual(self.request('/participant/enroll','POST',json.dumps({'proof':'P'*43}))[0],403)
++        status,headers,body=self.request('/participant/bootstrap','POST','{}',{'Cookie':cookie});self.assertEqual(status,200)
++        self.assertEqual(json.loads(body)['grant'],'G'*43);self.assertLessEqual(len(body),4096)
++        self.assertEqual(headers['Cache-Control'],'no-store');self.assertNotIn('unsafe-inline',headers['Content-Security-Policy'])
++        self.assertNotIn('G'*43,repr(headers));self.assertEqual(self.server.proof,'');self.assertNotIn(cookie.split('=')[1],repr(self.server.cookie_digest))
++        self.assertEqual(self.request('/participant/bootstrap','POST','{}',{'Cookie':cookie,'Origin':'null'})[0],403)
++    def test_unauthenticated_bootstrap_media_and_duplicate_connection_reject(self):
++        self.assertEqual(self.request('/participant/bootstrap','POST','{}')[0],403)
++        self.assertEqual(self.request(web.MEDIA_PATH)[0],403)
++        cookie=self.enroll();self.upstream();sock,client=self.media(cookie);client.receive_data(sock.recv(4096));self.assertEqual(client.events_received()[0].status_code,101)
++        self.assertEqual(self.request(web.MEDIA_PATH,headers={'Cookie':cookie})[0],403)
++        self.assertTrue(self.server.media_active);sock.close()
++    def test_pre_tls_slots_deadlines_headers_and_body_are_bounded(self):
++        sockets=[socket.create_connection(('127.0.0.1',self.server.port)) for _ in range(4)]
++        for sock in sockets:self.addCleanup(sock.close)
++        deadline=time.monotonic()+2
++        while len(self.server.workers)<4 and time.monotonic()<deadline:time.sleep(.01)
++        extra=socket.create_connection(('127.0.0.1',self.server.port));extra.settimeout(2)
++        try:self.assertEqual(extra.recv(1),b'')
++        finally:extra.close()
++        self.assertLessEqual(len(self.server.workers),4)
++        for sock in sockets:sock.close()
++        deadline=time.monotonic()+2
++        while self.server.workers and time.monotonic()<deadline:time.sleep(.01)
++        for raw in (b'GET / HTTP/1.1\r\n'+b'X: a\r\n'*33+b'\r\n',b'GET / HTTP/1.1\r\nX: '+b'a'*4096+b'\r\n\r\n',b'POST / HTTP/1.1\r\nContent-Length: 257\r\n\r\n',b'POST / HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n'):
++            a,b=socket.socketpair()
++            try:a.sendall(raw);self.assertRaises(web.Rejected,web.read_request,b,time.monotonic()+.1)
++            finally:a.close();b.close()
++        a,b=socket.socketpair()
++        try:self.assertRaises(web.Rejected,web.read_request,b,time.monotonic()-1)
++        finally:a.close();b.close()
++    def test_static_map_traversal_and_proxy_upstream_are_fixed(self):
++        for path in ('/../../AGENTS.md','/participant/%2e%2e/AGENTS.md','/participant/?host=evil','http://evil/participant/','/participant/media/elsewhere'):
++            self.assertEqual(self.request(path)[0],403)
++        status,_,body=self.request('/participant/');self.assertEqual(status,200);self.assertIn(b'participant',body)
++        self.assertEqual(web.UPSTREAM,('127.0.0.1',49100));self.assertEqual(self.request('/participant/?dev=iwer')[0],403)
++    def test_media_declared_oversize_fragment_compression_and_backlog_reject(self):
++        for header in (b'\x82\x7f'+struct.pack('!Q',65537),b'\x02\x00',b'\xc2\x00',b'\x89\x7e\x00\x7e'):
++            with self.subTest(header=header),self.assertRaises(web.Rejected):web.FrameGuard(False).feed(header)
++        guard=web.FrameGuard(False,now=lambda:0)
++        with self.assertRaises(web.Rejected):guard.feed(b'\x89\x00'*129)
++        # Five coalesced messages exceed the fixed four-output queue before writes.
++        Server,Client,uri,logger=web.websocket_api();server=Server(logger=logger);client=Client(uri('ws://localhost/sign_in'),logger=logger)
++        req=client.connect();client.send_request(req);server.receive_data(b''.join(client.data_to_send()));request=server.events_received()[0];server.send_response(server.accept(request));client.receive_data(b''.join(server.data_to_send()));client.events_received()
++        a,b=socket.socketpair();c,d=socket.socketpair()
++        try:
++            with self.assertRaises(web.Rejected):self.server._relay(a,c,server,client,initial_upstream=b'\x81\x01x'*5)
++        finally:
++            for sock in (a,b,c,d):sock.close()
++    def test_proxy_close_and_shutdown_join_all_owned_workers(self):
++        cookie=self.enroll();seen,errors=self.upstream();sock,client=self.media(cookie);frames=[];status=None;deadline=time.monotonic()+2
++        while not frames and time.monotonic()<deadline:
++            client.receive_data(sock.recv(4096))
++            for event in client.events_received():
++                if hasattr(event,'status_code'):status=event.status_code;self.assertFalse(event.headers.get_all('Sec-WebSocket-Extensions'))
++                elif isinstance(event,legacy.Frame):frames.append(bytes(event.data))
++        self.assertEqual(status,101);self.assertEqual(frames,[b'hello']);self.assertNotIn('Cookie',seen[0].headers);self.assertEqual(seen[0].path,'/sign_in')
++        client.send_text(b'bounded');sock.sendall(b''.join(client.data_to_send()));client.receive_data(sock.recv(4096));self.assertEqual(bytes(client.events_received()[0].data),b'bounded')
++        self.server.shutdown();self.assertFalse(self.server.workers);self.assertFalse(self.server.sockets);self.assertFalse(self.server.media_active)
++        self.assertEqual(errors,[])
+--- /dev/null
++++ tests/test_xr_interface_launch.py
+@@ -0,0 +1,78 @@
++import contextlib
++import copy
++import io
++import json
++from pathlib import Path
++import tempfile
++import time
++import unittest
++from unittest.mock import patch
++from test_xr_interface_preparation import host_fixture
++from test_xr_gateway_lifecycle import extension_module
++from tools import launch_xr_interface as launch
++from tools import serve_xr_participant as web
++from tools import fetch_xr_participant_dependencies as dependencies
++
++
++def private_config(directory):
++    root=Path(directory);certificate=root/'server.pem';certificate.write_text('synthetic certificate')
++    host,*_=host_fixture();bundle=host.catalog[0] if isinstance(host.catalog,tuple) else next(iter(host.catalog.values()))
++    local=dict(id=bundle.id,label=bundle.label,scenario=json.loads(bundle.scenario_json),condition=json.loads(bundle.condition_json),
++        runtime_mode='VALIDATION',warning_execution_mode='PREPARED',context=json.loads(bundle.context_json),warning_acknowledged=True)
++    control=dict(address='127.0.0.1',port=9443,authority='localhost:9443',origins=['https://localhost:8443'],certificate=str(certificate),private_key=str(certificate),
++        client_id='xr-client',permissions=list(web.commands_for(4)),grant='G'*43,grant_expires_at=time.time()+899,catalog=[local],lan_approved=False,protocol_version=4)
++    control_path=root/'control.json';control_path.write_text(json.dumps(control),encoding='utf-8')
++    value=dict(address='127.0.0.1',port=8443,authority='localhost:8443',origin='https://localhost:8443',certificate=str(certificate),private_key=str(certificate),control_config=str(control_path),
++        enrollment_proof='P'*43,development_enabled=False,media=dict(perEyeWidth=1024,perEyeHeight=1024,deviceFrameRate=60,maxStreamingBitrateKbps=50000),lan_approved=False)
++    path=root/'interface.json';path.write_text(json.dumps(value),encoding='utf-8');return path,value,control_path,control
++
++
++class InterfaceLaunchTests(unittest.TestCase):
++    def test_task7_explicit_v4_validation_catalog_and_no_context_defaults(self):
++        with tempfile.TemporaryDirectory(prefix='interface-config-') as directory:
++            path,value,control_path,control=private_config(directory);self.assertEqual(web.load_config(path)[1]['protocol_version'],4)
++            for change in ('version','mode','context','warning','ack'):
++                bad=copy.deepcopy(control)
++                if change=='version':bad['protocol_version']=3
++                if change=='mode':bad['catalog'][0]['runtime_mode']='PARTICIPANT'
++                if change=='context':bad['catalog'][0]['context']={}
++                if change=='warning':bad['catalog'][0]['warning_execution_mode']='LIVE_EXTERNAL'
++                if change=='ack':bad['catalog'][0]['warning_acknowledged']='yes'
++                control_path.write_text(json.dumps(bad),encoding='utf-8')
++                with self.subTest(change=change),self.assertRaises(Exception):web.load_config(path)
++    def test_old_launchers_load_config_and_clients_keep_exact_defaults(self):
++        module=extension_module()
++        with tempfile.TemporaryDirectory(prefix='interface-legacy-') as directory:
++            _,_,path,control=private_config(directory)
++            for version in (1,2,3,4):
++                control['protocol_version']=version;path.write_text(json.dumps(control),encoding='utf-8')
++                if version<3:self.assertEqual(module.load_config(path)['protocol_version'],version)
++                else:
++                    with self.assertRaises(Exception):module.load_config(path)
++                    self.assertEqual(module.load_config(path,expected_version=version)['protocol_version'],version)
++                for wrong in (True,None,1,2):
++                    if version>=3:
++                        with self.assertRaises(Exception):module.load_config(path,expected_version=wrong)
++            from tools import launch_xr_participant,launch_xr_lifecycle
++            self.assertTrue(callable(launch_xr_participant.main));self.assertTrue(callable(launch_xr_lifecycle.main))
++    def test_task7_child_environment_excludes_meta_and_legacy_gateway(self):
++        parent=dict(XR_RUNTIME_JSON='private',LLMPDA_XR_GATEWAY_CONFIG='old',LLMPDA_XR_CONTROL_VERSION='3',LLMPDA_META_TEST='old',KEEP='same')
++        result=launch.build_child_environment('external.json',parent);self.assertEqual(result['KEEP'],'same');self.assertIn('XR_RUNTIME_JSON',parent)
++        self.assertTrue(all(key not in result for key in parent if key!='KEEP'));self.assertTrue(Path(result['LLMPDA_XR_INTERFACE_CONFIG']).is_absolute())
++        with tempfile.TemporaryDirectory(prefix='interface-launch-') as directory:
++            path,*_=private_config(directory)
++            with patch.object(launch.base,'build_command',return_value=['kit','accepted-xr']),patch.object(launch.base,'prepare_profile') as prepare,patch.object(launch,'ParticipantServer') as server,patch.object(launch.subprocess,'Popen') as popen:
++                popen.return_value.wait.return_value=0
++                args=['--kit-root',directory,'--private-config',str(path)]
++                with contextlib.redirect_stdout(io.StringIO()) as output:self.assertEqual(launch.main(args+['--dry-run']),0)
++                self.assertNotIn('P'*43,output.getvalue());prepare.assert_not_called();popen.assert_not_called();server.assert_not_called()
++                self.assertEqual(launch.main(args),0);prepare.assert_called_once();server.return_value.shutdown.assert_called_once()
++                self.assertIn('llmpda.xr.participant',popen.call_args.args[0]);self.assertNotIn('LLMPDA_XR_GATEWAY_CONFIG',popen.call_args.kwargs['env'])
++    def test_dependencies_fresh_hash_license_and_task2_protection(self):
++        dependencies.verify();packages=dependencies.manifest();self.assertEqual(len(packages),2)
++        self.assertEqual({x['archive_sha256'] for x in packages},set(dependencies.PINNED_ARCHIVES.values()))
++        files={f['path'] for p in packages for f in p['files']};self.assertEqual(files,dependencies.FILES)
++        self.assertGreater((dependencies.CLIENT/'vendor/CLOUDXR-LICENSE').stat().st_size,1000)
++        self.assertIn('MIT License',(dependencies.CLIENT/'vendor/IWER-LICENSE').read_text(encoding='utf-8'))
++        for path in ('tools/launch_xr_interface.py','tools/fetch_xr_participant_dependencies.py','app_exts/llmpda.xr.participant/llmpda_xr_participant/media.py','app_exts/llmpda.xr.participant/llmpda_xr_participant/extension.py'):
++            source=(dependencies.ROOT/path).read_text(encoding='utf-8');self.assertNotIn('llmpda.xr.streaming',source);self.assertNotIn('meta_webxr',source)
+--- /dev/null
++++ clients/xr_participant/tests/app.test.mjs
+@@ -0,0 +1,16 @@
++import test from 'node:test';import assert from 'node:assert/strict';
++import {ParticipantApp} from '../app.js';import {COPY} from '../copy.js';
++function fixture(){
++ const calls=[],client={status:{reason:'none',connected:true,running:false,completed:false,prepareAllowed:true,startAllowed:true,resetAllowed:true},sessionId:'s',hostRevision:1,uncertain:false,
++ async connect(){calls.push('connect');this.sessionId='s';},async refresh(){calls.push('status');},async catalog(){return {entries:[{id:'demo',label:'Demo'}],next_cursor:null};},
++ async mutate(command,id){calls.push([command,id]);if(command==='START')this.status.running=true;if(command==='ABORT'||command==='RESET'){this.status.running=false;this.sessionId=null;}return {accepted:true,audit:'durable'};},dispose(){calls.push('dispose');}};
++ const input={cancel(){calls.push('cancel');},source(){return {look:'head',hand:'hand'};}},view={session:{},streaming:true,async leave(){calls.push('leave');}};
++ const timers=new Set();const app=new ParticipantApp({client,interaction:input,view,setTimer:fn=>(timers.add(fn),fn),clearTimer:fn=>timers.delete(fn)});return {app,client,calls,timers};
++}
++test('confirmed_selection_prepare_start_uses_authoritative_v4',async()=>{const {app,client,calls}=fixture();await app.connect();await app.activate('select:demo');await app.activate('prepare');await app.activate('start');assert.equal(calls.filter(x=>Array.isArray(x)&&x[0]==='START').length,0);await app.activate('confirm');assert.deepEqual(calls.filter(Array.isArray),[['select','demo'],['PREPARE',null],['START',null]]);assert.equal(app.content().title,COPY.running);client.status.running=false;client.status.completed=true;assert.equal(app.content().title,COPY.complete);await app.dispose();});
++test('rejected_or_uncertain_mutation_never_retries_or_claims_success',async()=>{const {app,client,calls}=fixture();client.mutate=async command=>{calls.push(command);client.uncertain=true;throw Error('private/path');};await app.perform('start');assert.equal(app.feedback,COPY.unknown_result);assert.equal(calls.filter(x=>x==='START').length,1);assert.ok(app.content().buttons.filter(x=>x.id!=='exit').every(x=>x.disabled));await app.connect();assert.equal(client.uncertain,true);assert.equal(calls.filter(x=>x==='START').length,1);await app.dispose();});
++test('approved_exit_running_and_completed_paths_are_exact',async()=>{const a=fixture();a.client.status.running=true;await a.app.activate('exit');await a.app.activate('cancel');assert.equal(a.calls.filter(Array.isArray).length,0);await a.app.activate('exit');await a.app.activate('confirm');assert.deepEqual(a.calls.filter(Array.isArray),[['ABORT',null]]);assert.ok(a.calls.indexOf('connect')>a.calls.findIndex(Array.isArray));assert.equal(a.app.closed,true);assert.equal(a.app.feedback,COPY.stopped);const b=fixture();b.client.status.completed=true;await b.app.perform('exit');assert.equal(b.calls.filter(Array.isArray).length,0);const c=fixture();c.client.status.running=true;c.client.mutate=async()=>({accepted:false,audit:'durable'});await c.app.perform('exit');assert.equal(c.app.closed,false);assert.equal(c.app.feedback,COPY.stop_unconfirmed);const unavailable=fixture();unavailable.client.status.reason='unavailable';await unavailable.app.perform('exit');assert.equal(unavailable.app.closed,false);assert.equal(unavailable.app.feedback,COPY.stop_unconfirmed);assert.equal(unavailable.calls.filter(Array.isArray).length,0);});
++test('reconnect_reset_and_read_budget_never_auto_start',async()=>{const {app,calls,timers}=fixture();await app.connect();await app.connect();assert.equal(timers.size,1);await app.activate('reset');await app.activate('confirm');assert.deepEqual(calls.filter(Array.isArray),[['RESET',null]]);await app.dispose();assert.equal(timers.size,0);
++ const delayed=fixture();let finish;delayed.client.connect=()=>new Promise(resolve=>{finish=resolve;});const pending=delayed.app.connect();await delayed.app.dispose();finish();await pending;assert.equal(delayed.timers.size,0);assert.deepEqual(delayed.app.entries,[]);
++ const stale=fixture();await stale.app.activate('start');stale.client.hostRevision++;stale.client.onStatus();assert.equal(stale.app.modal,null);assert.equal(stale.app.feedback,COPY.stale_selection);await stale.app.activate('confirm');assert.equal(stale.calls.filter(Array.isArray).length,0);
++});
+--- /dev/null
++++ clients/xr_participant/tests/input.test.mjs
+@@ -0,0 +1,6 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {Interaction,validHand} from '../interaction.js';
++function fixture(simulated=false){let time=0,target='demo';const activated=[],session=new EventTarget(),space=new EventTarget();session.visibilityState='visible';const source={hand:new Map(Array.from({length:25},(_,i)=>[i,{}]))};session.inputSources=[source];const pose={transform:{matrix:[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]}};const frame={session,getViewerPose:()=>pose,getJointPose:()=>pose};const input=new Interaction({activate:id=>activated.push(id),simulated,now:()=>time});input.attach(session,space,{hit:()=>target});return {input,activated,source,frame,pose,session,space,event:{frame,inputSource:source},tick(t=300){time=t;input.frame(frame,pose,t);},target(x){target=x;}};}
++test('stable_head_focus_requires_current_hand_pinch_and_release',()=>{const f=fixture();f.tick(0);f.input.press(f.event);f.input.release(f.event);assert.equal(f.activated.length,0);f.tick();f.input.press(f.event);f.input.press(f.event);assert.equal(f.activated.length,0);f.input.release(f.event);f.input.release(f.event);assert.deepEqual(f.activated,['demo']);f.input.dispose();});
++test('eye_head_simulated_lost_sources_remain_distinct_and_local',()=>{const real=fixture(),sim=fixture(true);real.tick();sim.tick();assert.deepEqual(real.input.source(),{eyes:'unavailable',look:'head',hand:'hand'});assert.equal(sim.input.source().look,'simulated_head');sim.input.frame(sim.frame,null,500);assert.equal(sim.input.source().look,'lost');assert.equal(sim.input.source().hand,'lost');sim.pose.transform.matrix[0]=NaN;assert.equal(validHand(sim.frame,sim.source,sim.space),false);assert.equal(real.activated.length,0);});
++test('focus_loss_modal_cancel_and_controller_sources_send_zero_commands',()=>{const f=fixture();f.tick(0);f.tick();f.input.press(f.event);f.input.cancel();f.tick(400);f.tick(800);f.input.press(f.event);f.input.release(f.event);assert.equal(f.activated.length,0);f.input.press({frame:f.frame,inputSource:{}});f.input.release({frame:f.frame,inputSource:{}});assert.equal(f.activated.length,0);f.input.press(f.event);f.session.visibilityState='hidden';f.session.dispatchEvent(new Event('visibilitychange'));f.input.release(f.event);assert.equal(f.activated.length,0);f.input.dispose();});
++test('catalog_changes_clear_armed_selection',()=>{const f=fixture();f.tick(0);f.tick();f.input.press(f.event);f.input.cancel();f.target('other');f.tick(500);f.tick(800);f.input.press(f.event);f.input.release(f.event);assert.deepEqual(f.activated,[]);f.input.press(f.event);f.input.release(f.event);assert.deepEqual(f.activated,['other']);f.space.dispatchEvent(new Event('reset'));assert.equal(f.input.focus,null);});
+--- /dev/null
++++ clients/xr_participant/tests/media.test.mjs
+@@ -0,0 +1,19 @@
++import test from 'node:test';import assert from 'node:assert/strict';import {XRView} from '../media.js';import {Panel} from '../panel.js';
++function fixture(){
++ const calls=[],session=new EventTarget(),space=new EventTarget(),canvas=new EventTarget();session.inputSources=[];session.end=async()=>{calls.push('end');session.dispatchEvent(new Event('end'));};session.cancelAnimationFrame=id=>calls.push(['cancel',id]);session.requestAnimationFrame=fn=>(session.callback=fn,1);session.requestReferenceSpace=async()=>space;session.updateRenderState=()=>{};
++ const identity=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],gl={makeXRCompatible:async()=>{},getParameter:name=>name==='VIEWPORT'?[0,0,1,1]:name==='COLOR_WRITEMASK'?[true,true,true,true]:null,isEnabled:()=>false};
++ for(const name of ['VIEWPORT','COLOR_WRITEMASK'])gl[name]=name;
++ for(const name of ['activeTexture','bindTexture','pixelStorei','useProgram','bindVertexArray','bindBuffer','bindFramebuffer','viewport','colorMask','blendFuncSeparate','blendEquationSeparate','enable','disable'])gl[name]=()=>{};
++ canvas.getContext=()=>gl;const panel={anchor(){},setContent(){},draw(view){calls.push(view.eye);},dispose(){calls.push('delete');}};
++ const interaction={attach(){calls.push('attach');},frame(){},dispose(){calls.push('input-dispose');},focus:null};
++ let options,delegates;const sdk={createSession(o,d){options=o;delegates=d;return {connect(){calls.push('connect');},disconnect(){calls.push('disconnect');},sendTrackingStateToServer(){calls.push('tracking');},render(){calls.push('media');}};}};
++ const view=new XRView({canvas,interaction,content:()=>({}),sdk,navigatorObject:{xr:{requestSession:async(mode,features)=>{assert.equal(mode,'immersive-vr');assert.deepEqual(features.requiredFeatures,['local','hand-tracking']);return session;}}},Layer:class{getViewport(){return {x:0,y:0,width:1,height:1};}},panelFactory:()=>panel,origin:'https://localhost:8443',onLost:()=>calls.push('lost')});
++ const pose={transform:{matrix:identity},views:[{eye:'left'},{eye:'right'}]},frame={session,getViewerPose:()=>pose};
++ return {view,session,canvas,calls,frame,gl,get options(){return options;},get delegates(){return delegates;}};
++}
++test('public_cloudxr_render_precedes_per_eye_panel_without_color_clear',async()=>{const f=fixture();await f.view.enter({perEyeWidth:1024,perEyeHeight:1024});assert.equal(f.view.streaming,false);f.delegates.onStreamStarted();f.session.callback(100,f.frame);assert.deepEqual(f.calls.slice(-4),['tracking','media','left','right']);assert.equal(f.options.signalingResourcePath,'participant/media');assert.deepEqual(f.options.telemetry,{enabled:false});assert.equal(f.view.streaming,true);await f.view.leave();});
++test('xr_permission_hand_and_gl_loss_cleanup_owned_resources',async()=>{const f=fixture();f.view.navigatorObject.xr.requestSession=async()=>{throw Object.assign(Error('private'),{name:'NotAllowedError'});};await assert.rejects(f.view.enter({}),{name:'NotAllowedError'});assert.equal(f.view.session,null);const g=fixture();await g.view.enter({});g.canvas.dispatchEvent(new Event('webglcontextlost',{cancelable:true}));await new Promise(resolve=>setImmediate(resolve));assert.ok(g.calls.includes('lost'));assert.ok(g.calls.includes('disconnect'));assert.equal(g.view.session,null);
++ const deleted=[];let created=0;const gl={VERTEX_SHADER:1,FRAGMENT_SHADER:2,COMPILE_STATUS:3,createShader(){return ++created;},shaderSource(){},compileShader(){},getShaderParameter(value){return value===1;},deleteShader(value){deleted.push(value);}};
++ assert.throws(()=>new Panel(gl,{canvasFactory:()=>({getContext:()=>({})})}));assert.deepEqual(deleted,[2,1]);});
++test('repeated_enter_exit_releases_all_listeners_frames_and_gl_objects',async()=>{const f=fixture();for(let i=0;i<3;i++){await f.view.enter({});assert.equal(f.view.listeners.length,2);assert.equal(f.canvas.hidden,false);await f.view.leave();assert.equal(f.canvas.hidden,true);assert.equal(f.view.listeners.length,0);assert.equal(f.view.frameId,null);}assert.equal(f.calls.filter(x=>x==='disconnect').length,3);assert.equal(f.calls.filter(x=>x==='delete').length,3);f.canvas.dispatchEvent(new Event('webglcontextlost'));assert.equal(f.calls.filter(x=>x==='lost').length,0);});
++test('media_callbacks_cannot_mutate_or_log_gaze',async()=>{const f=fixture();await f.view.enter({});assert.deepEqual(Object.keys(f.delegates).sort(),['onStreamStarted','onStreamStopped']);assert.ok(!Object.hasOwn(f.options,'availableMessageChannels'));f.delegates.onStreamStopped();await new Promise(resolve=>setImmediate(resolve));assert.equal(f.view.session,null);assert.equal(f.calls.filter(x=>x==='disconnect').length,1);});
+--- /dev/null
++++ clients/xr_participant/tests/security.test.mjs
+@@ -0,0 +1,6 @@
++import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
++import {COPY} from '../copy.js';import {bootstrap} from '../app.js';import {InterfaceClient} from '../client.js';import {commandsFor,subprotocol,envelope,safeText} from '../../xr_gateway/protocol.js';
++test('approved_copy42_and_catalog_text_have_no_raw_interpolation',()=>{const approved=JSON.parse(fs.readFileSync(new URL('../../../docs/qa/evidence/TASK-0032/orchestrator/approved_participant_copy.json',import.meta.url),'utf8'));assert.deepEqual(COPY,Object.fromEntries([...approved.strings.map(x=>[x.id,x.text]),['prepare','Prepare']]));for(const text of ['Notice: demo','Demo:example','é'.repeat(80)])assert.doesNotThrow(()=>safeText(text));for(const text of ['file:private','<img>','A\nB','x/y','\ud800'])assert.throws(()=>safeText(text));for(const file of ['app.js','panel.js','enroll.js'])assert.doesNotMatch(fs.readFileSync(new URL('../'+file,import.meta.url),'utf8'),/innerHTML|outerHTML|insertAdjacentHTML/);});
++test('grant_cookie_bootstrap_never_uses_url_storage_or_logs',async()=>{let call;const result=await bootstrap(async(...args)=>(call=args,new Response(JSON.stringify({endpoint:'wss://localhost:9443/xr-control',clientId:'xr-client',grant:'A'.repeat(43),media:{},development_enabled:false}))));assert.equal(call[0],'/participant/bootstrap');assert.equal(call[1].method,'POST');assert.equal(call[1].body,'{}');assert.equal(result.grant.length,43);await assert.rejects(bootstrap(async()=>new Response('x'.repeat(4097))));for(const file of ['app.js','client.js','enroll.js','media.js'])assert.doesNotMatch(fs.readFileSync(new URL('../'+file,import.meta.url),'utf8'),/localStorage|sessionStorage|document\.cookie|console\.|sendServerMessage|onServerMessage/);});
++test('pinned_v4_no_mixed_legacy_or_generic_media_messages',()=>{assert.equal(subprotocol(4),'llmpda.xr.control.v4');assert.ok(commandsFor(4).includes('PREPARE'));for(const version of [1,2,3])assert.throws(()=>envelope('PREPARE','xr-client','a'.repeat(32),'b'.repeat(32),2,{host_revision:1},version));assert.doesNotThrow(()=>envelope('PREPARE','xr-client','a'.repeat(32),'b'.repeat(32),2,{host_revision:1},4));assert.throws(()=>envelope('PREPARE','xr-client','a'.repeat(32),'b'.repeat(32),2,{host_revision:1,gaze:{}},4));});
++test('unknown_outcome_latch_survives_reconnect',async()=>{const client=new InterfaceClient({endpoint:'wss://localhost/xr-control',clientId:'xr-client',grant:'A'.repeat(43)});client.status={connected:true,startAllowed:true};client.commands=['START'];client.hostRevision=7;client.refresh=async()=>{};let calls=0;client.request=async()=>{calls++;throw Error('expired');};await assert.rejects(client.mutate('START'));assert.equal(client.uncertain,true);client._disconnected();client.status={connected:true,startAllowed:true};await assert.rejects(client.mutate('START'));assert.equal(calls,1);client.dispose();});
+--- /dev/null
++++ docs/XR_PARTICIPANT_INTERFACE.md
+@@ -0,0 +1,159 @@
++# XR Integration Task7 participant interface
++
++Task7 is an explicit deployment on accepted Kit 110.3, native CloudXR 6.0.8 and
++CloudXR.js 6.1.0. It borrows the existing editor-owned StudyService through the
++public `ensure_existing_study_service` accessor. The gateway uses one owned
++post-update callback. It does not create a second manager, runtime, logger or
++scientific lifecycle. Normal desktop startup and v1/v2/v3 remain unchanged.
++
++The operator supplies approved scenario/Condition/context bundles. Each Task7
++bundle must explicitly specify `runtime_mode: "VALIDATION"`,
++`warning_execution_mode: "PREPARED"`, and the existing warning acknowledgment.
++No demo mode, default identity, first selection, trial-number increment or hidden
++preparation is inferred. The original scientific logger stays required for running
++coherence. LIVE_EXTERNAL is unavailable through this interface.
++
++## Private deployment inputs
++
++Keep all certificates, keys, grants, proofs and JSON configuration outside the
++repository. Protect them with the operator's filesystem access controls. The tools
++do not print their values, change trust stores, enable insecure origins, alter
++machine XR runtimes or change firewall rules. Both browser HTTPS and control WSS
++must use a CA trusted by the actual browser with an exact SAN/hostname. Node extra-CA
++verification is not browser trust evidence.
++
++Create an external control JSON with exactly these keys:
++
++| Key | Required value |
++|---|---|
++| protocol_version | Integer 4 |
++| address, port, authority | Explicit local bind address, valid port, exact host:port authority |
++| origins | Finite exact HTTPS participant origin list |
++| certificate, private_key | Absolute external PEM paths |
++| client_id | Existing strict gateway identifier |
++| permissions | Approved subset of status, catalog, select, PREPARE, START, RESET, ABORT |
++| grant | Cryptographically generated 32-byte URL-safe token (43 characters) |
++| grant_expires_at | Absolute UTC Unix expiry, at most 900 seconds from generation |
++| catalog | Approved existing bundle objects, including complete context; no paths from the browser |
++| lan_approved | Explicit boolean; false restricts binding to loopback |
++
++Each catalog item uses the unchanged keys `id`, `label`, optional `description`,
++`scenario`, `condition`, `runtime_mode`, `warning_execution_mode`, `context`, and
++`warning_acknowledged`. Scenario and Condition are the approved JSON objects, not
++browser URLs or filenames. Context uses the existing experiment schema exactly.
++Labels/descriptions must satisfy the accepted bounded plain-text catalog contract.
++
++Create an external interface JSON with exactly:
++
++| Key | Required value |
++|---|---|
++| address, port, authority | HTTPS bind and exact host:port |
++| origin | Exact https://authority, present in control origins |
++| certificate, private_key | Absolute external PEM paths |
++| control_config | Absolute path of the external v4 control JSON |
++| enrollment_proof | Independent cryptographically generated 43-character URL-safe token |
++| development_enabled | Explicit boolean; enables only the authenticated dev route |
++| media | perEyeWidth, perEyeHeight, deviceFrameRate, maxStreamingBitrateKbps |
++| lan_approved | Explicit boolean |
++
++Media dimensions are multiples of 64 in 256–4096; frame rate is 30–120; bitrate is
++1000–150000 Kbps. These are configuration bounds, not promised performance. A
++representative media object is `{"perEyeWidth":1024,"perEyeHeight":1024,
++"deviceFrameRate":60,"maxStreamingBitrateKbps":50000}`.
++
++Set `XR_GATEWAY_WEBSOCKETS_PATH` to the installed pinned websockets 12.0 public
++package directory when the Python environment does not already provide it. On the
++approved Windows host this is
++`C:/Users/Dhru/AppData/Local/ov/data/exts/v2/omni.kit.pip_archive-02f133f0ec657f1a/pip_prebundle`.
++The launcher validates the accepted migration receipt/profile through the existing
++Kit launcher. Use the explicit external paths:
++
++```text
++python tools/fetch_xr_participant_dependencies.py --verify
++python tools/launch_xr_interface.py --kit-root <accepted-kit-root> --private-config <external-interface-json> --dry-run
++python tools/launch_xr_interface.py --kit-root <accepted-kit-root> --private-config <external-interface-json>
++```
++
++The Task7 child receives only `LLMPDA_XR_INTERFACE_CONFIG` for this composition;
++legacy gateway/version variables and Meta runtime overrides are excluded from the
++child environment. The accepted Task5 launcher is unchanged. Open the approved
++saved highway stage normally; no researcher panel action or initial bundle is
++needed to create the service. Absent, closed or replaced stages fail closed.
++
++Open `/participant/enroll` on the trusted origin and enter the one-use proof. It is
++sent only in a bounded POST body. The host issues a Secure, HttpOnly, SameSite=Strict
++cookie scoped to `/participant/`. An exact-origin POST bootstrap returns the WSS
++grant only to that enrolled browser; it remains in memory. No proof/grant is placed
++in a URL, storage or logs. Expiry is absolute and reloading never renews it.
++
++## Participant behavior and provenance
++
++The flow is Connect → Enter XR → choose → Prepare → START. Media readiness gates
++local presentation of mutations; the server still decides every command using its
++existing status, revision, permissions and audit admission. Hand-tracking is required;
++there is no controller or insecure fallback. A seated local panel follows no world
++physics and is anchored once about 1.2 m ahead. Current head-look plus a current
++finite hand pose and stable focus for 250 ms are required. Pinch press arms; matching
++release activates once. Loss, cancellation, catalog/revision changes and space reset
++revoke activation; a held pinch must release before rearming. Eyes are unavailable.
++Real, simulated and lost input remain distinct locally and never enter commands or
++scientific logs. CloudXR's ordinary view tracking remains separate.
++
++Only the 41 exact owner-approved strings plus **Prepare** are participant copy.
++Catalog text is operator-approved; raw exceptions, paths, identity, provider details,
++audit filenames and diagnostics are never participant text. Developer controls and
++diagnostics are collapsed and separate. Running controls occupy the lower strip so
++they do not replace HMI study messages. START/RESET confirmations are cancelled if
++their selection/revision changes. A rejected response shows actual projected state;
++it does not imply successful execution. Audit failure or unknown outcome disables
++mutations across reconnects and requests operator review.
++
++Confirmed running EXIT sends ABORT once, requires an accepted durable receipt,
++then performs only read-only reenrollment/status to confirm nonrunning before
++disposing XR/media/control and reporting stopped. Completed/nonrunning EXIT only
++disposes local resources. Unknown or rejected stop cannot claim termination.
++Browser/OS forced exit releases local resources and cannot guarantee ABORT.
++
++V4 PREPARE calls the existing `prepare_warning(exact_selected_context)` once per
++successful selection. START still requires the original current completed artifact
++and identity checks. The schema2 operational command audit records receive clocks,
++intent and actual outcome; schema1 remains default and rejects PREPARE. Failed audit
++ownership stays quarantined using the accepted core ownership marker; reconnect or
++module reload cannot create a replacement writer.
++
++## Fixed resource and media boundary
++
++The HTTPS host admits at most four sockets before TLS, with five-second handshake/
++request deadlines, 4096-byte headers, 32 fields, a 1024-byte request line and a
++256-byte body. Only fixed static GETs and enrollment/bootstrap POSTs exist; there
++are no command POST routes, chunking, pipelining or HTTP keepalive. Static assets are
++capped at 8 MiB, bootstrap at 4096 bytes, enrollment at two/s with burst four. CSP
++has no unsafe-inline/eval, and responses have no-store, nosniff, no-referrer and
++origin-scoped XR permissions. Do not broaden policy if a vendor deployment fails.
++
++CloudXR's public `signalingResourcePath='participant/media'` produces only
++`/participant/media/sign_in`, proxied to fixed `ws://127.0.0.1:49100/sign_in`. At most
++768 bytes of nonsecret negotiation query metadata may pass; no cookie/proof passes
++upstream. There is one authenticated media connection, 64 KiB message bounds, no
++compression/fragmentation, four queued messages/256 KiB per direction, 64 messages/s
++with burst128, five-second upstream/write deadlines, 30-second idle and 900-second
++maximum lifetime. Oversized declared lengths reject before payload arrival. Shutdown
++closes paired sockets and joins owned workers within ten seconds or reports failure.
++
++WebRTC video follows native CloudXR media. These signaling bounds do not bound
++proprietary video buffers or establish vendor generic-message predispatch isolation.
++The client never sends generic application messages or subscribes to their channels.
++Only public view APIs set the transient CloudXR runtime/profile and driver's view;
++there is no USD/physics/timeline write. Owned settings are restored only if unchanged.
++Native inactivity plus a bounded same-context viewport render barrier precede clean
++view release; a disable request alone is insufficient proof.
++
++## Validation limits
++
++Run all four repository checks and the six focused Python suites plus all old/new
++JavaScript tests. Implementation checks do not grant runtime approval. Fresh QA must
++prove actual browser certificate trust, SDK fresh load under CSP, actual decoded
++native stereo media, real production UI hand/head events, exact audit/lifecycle
++behavior, native cleanup and natural exit. IWER is synthetic input, not physical
++hand/eye sensing or optical stereo. Physical headset comfort, wireless quality and
++latency remain manual follow-up claims, never inferred from emulator success.

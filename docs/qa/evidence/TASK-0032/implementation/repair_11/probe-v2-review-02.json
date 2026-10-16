@@ -1,0 +1,23 @@
+{
+  "disposition": "READY_FOR_ROOT_PROBE_REVIEW",
+  "native_launches": 0,
+  "offline_runs": 2,
+  "latest_offline_exit": 0,
+  "test_methods": 5,
+  "failures": 0,
+  "seconds": 0.115,
+  "source_files_unchanged": 51,
+  "qa10_artifacts_unchanged": 77,
+  "source_checkpoint_sha256": "9c6217cdc002b29187a74ba6180ca7e013843540a14319af2b39bf28c1d86f3c",
+  "original_probe_sha256": "5248ac972382d71f2187b89f01d2527048ad3b04228430b800be5fbf8ddfd8d8",
+  "hashes": {
+    "settings-contract-probe-v2.py": "4e0704deb2600d7bd051e1a1fa65b4e85017cfcc0b3094a951d7358f93a74f59",
+    "test_probe_v2.py": "36f5431de1834570cd0f54857e27e650df40ea9358bc6035db0c36f1be6a5be7",
+    "probe-v2.diff": "4b93ab2cd87603e9b4a26ee517d178e035cf2d053d99e7542ae163cf08ad400f",
+    "probe-v2-tests-01.log": "b264e21165aef6d673c54cbab1b9c72100746e54fb812b6a71c0255207e4a8b6",
+    "probe-v2-tests-02.log": "bb80fbc77dfe5901d227e0810f3ef5fd4a3625430a7875566e02a923d73b9f35",
+    "probe-v2-launch-recipe.json": "33f1ba49e709b9313f60a3137401080749f0ffb7f1764350e2a8d2add21b630f"
+  },
+  "correction": "Only inject the offline read failure when path.startswith(PREFIX+'/'); prerequisite getters and absence checks remain unchanged.",
+  "scope": "Diagnostic evidence only; no production/testsuite/vendor/security/native changes."
+}

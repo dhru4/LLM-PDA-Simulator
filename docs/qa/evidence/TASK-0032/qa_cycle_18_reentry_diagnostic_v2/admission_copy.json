@@ -1,0 +1,84 @@
+{
+  "schema": "task32_root_reentry_diagnostic_v2_admission",
+  "runtime_authorized": true,
+  "date": "2026-10-11",
+  "pins": {
+    "docs\\qa\\evidence\\TASK-0032\\qa_cycle_18\\reentry_diagnostic_v2\\freeze.json": "025813e340cc655426866190c640939aefe4a5a8efd4cba4c52c48299b199445",
+    "docs\\qa\\evidence\\TASK-0032\\qa_cycle_18\\reentry_diagnostic_v2\\recipe.json": "e414751ce4b1eadd1a9cab91030aa6e03498186a234957a0d6239884f18a19ea",
+    "docs\\qa\\evidence\\TASK-0032\\qa_cycle_18\\reentry_diagnostic_v2\\phase_checkpoint_offline.json": "7c07a8881060bf46f453188be0c3325962da86efd8bdbe52c1d15be259e40240",
+    "docs\\qa\\evidence\\TASK-0032\\qa_cycle_18\\reentry_diagnostic_v2_impact_correction\\freeze.json": "02a1b8489bf65e672fac52691b7c4116309fb5ea2531fd40c4db070b77349d16",
+    "docs\\qa\\evidence\\TASK-0032\\qa_cycle_18\\reentry_diagnostic_v2_impact_correction\\receipt.json": "3649bd3e95fb6fafa54c184bf3dff0c075243794bac09159ce17f4ceda33490d",
+    "docs\\qa\\evidence\\TASK-0032\\qa_cycle_18\\reentry_diagnostic_v2_impact_correction\\phase_checkpoint_offline_corrected.json": "b7638efae904d142f15b2e58bba7e5474056730ef43299d9b4d91c70c2adea0d",
+    "docs\\qa\\evidence\\TASK-0032\\qa_cycle_18\\reentry_diagnostic_v2_impact_correction\\repair_impact_corrected.json": "48458e28342e5ad315629826d7ab6448cde6593107a4ccbfdec711a3db7ac97a"
+  },
+  "source_checkpoint_sha256": "b4a843fb18f1b9a5a177da7e214fb6ea7831f210eef08a3434bd0e6582fc1fb8",
+  "pre_qa_ready_sha256": "8ba50ded9738abe069fac6ec213db31777d25eaefc7712d9fb57d2b7c3fa1d61",
+  "original_anchor_canonical_sha256": "5ba451b66c3a12edc94310dfafd8e1762fdef9147c81763c88b83a66d52c783a",
+  "warning_anchor_canonical_sha256": "62563f71765e1433688ecac19ad1194f1518b3636ceafe7be2ea860514f9ae18",
+  "profile_facts": {
+    "raw_sha256": "712ef701b5c64968c6a3f4dd400a5875b8ebc63b5a8eb9462702cde307583f77",
+    "settings": {
+      "/app/hydra/renderSettings/saveUsdAttributes": {
+        "present": false,
+        "value": null,
+        "valid_type": true,
+        "required": false,
+        "source": "launch_xr_interface CLI and pinned XR app"
+      },
+      "/xr/persistence/enabled": {
+        "present": false,
+        "value": null,
+        "valid_type": true,
+        "required": false,
+        "source": "launch_xr_interface CLI"
+      },
+      "/xr/system/openxr/runtime": {
+        "present": false,
+        "value": null,
+        "valid_type": true,
+        "required": null,
+        "source": "existing MediaOwner sets cloudxr-webrtc after scene admission; observer verifies"
+      }
+    },
+    "historical_drift": "UNKNOWN",
+    "native_reuse_valid": false
+  },
+  "bounds": {
+    "grant_s": 900,
+    "parent_s": 840,
+    "native_s": 780,
+    "trial_wall_s": 120,
+    "trial_sim_s": 20,
+    "trial_updates": 3000,
+    "max_trials": 0,
+    "sample_count": 4096,
+    "sample_interval_s": 0.25,
+    "render_barrier_s": 30,
+    "snapshots": 4
+  },
+  "output": "docs/qa/evidence/TASK-0032/qa_cycle_18_reentry_diagnostic_v2",
+  "verified": {
+    "source": 54,
+    "unchanged": 48,
+    "static": 89,
+    "package": 42,
+    "historical_sealed_entries": 3970,
+    "impact": "DETERMINATE",
+    "metadata_correction": "VERIFIED_WITHOUT_TEST_REPLAY"
+  },
+  "rules": "One focused EMPTY zero-trial session only: max2 Connect/max2 EnterXR/max1 stopped local EXIT/Confirm. No selection/PREPARE/START/RESET/ABORT/forced loss or Meta/warning/audio reruns. Fresh manual enrollment after actual native/package/TLS readiness. Qualify finite console before Connect; exact five-field legacy plus separate sdk_factory enum only. Stop/seal on new independent error or crash; do not investigate crash. Strict guarded cleanup, no identity bypass. No automatic remaining acceptance; EMPTY success is NOT_REPRODUCED_IN_EMPTY_PATH, not repaired ABORTED/COMPLETE recovery. No production changes or Git. Known factory result returns for Root same-cycle decision.",
+  "counter": {
+    "regular_production_repairs": 17,
+    "increment": 0
+  },
+  "full_task_pass": false,
+  "git_actions_authorized": false,
+  "helper_freeze_sha256": "025813e340cc655426866190c640939aefe4a5a8efd4cba4c52c48299b199445",
+  "recipe_sha256": "e414751ce4b1eadd1a9cab91030aa6e03498186a234957a0d6239884f18a19ea",
+  "admission_schema_correction": {
+    "previous_sha256": "c30e7c6c3e4abb371bda70d22078bf83f6e1cd494495746c2b9b54d571220a96",
+    "reason": "Add supervisor-required exact freeze/recipe fields previously present only inside pins. Initial attempt stopped at admission read before inventory/output/credentials/runtime. All scope, guards, pins and authorization unchanged.",
+    "test_replay": false,
+    "cycle_increment": 0
+  }
+}

@@ -1,0 +1,10 @@
+--- used_r4
++++ r5_postprepare_canonical
+@@ -222,6 +222,7 @@
+             hard_guard()
+             return row
+         await carry.prepare(binding,ROOT,new_context(1),APP,emit)
++        before,before_texts=source(stage,'reference_prepared_paused');write('canonical_source_reference_prepared.json',{'facts':before,'texts':before_texts})
+         ref_pre=moving.opinions(stage,plain);emit('reference_source_prepared',ref_pre)
+         ref_first,ref_last,ref_samples=await carry.running_interval(binding,new_context(1),APP,timeline,physx,observe_world,emit,check)
+         ref_run=moving.opinions(stage,plain);emit('reference_source_running_end',ref_run)

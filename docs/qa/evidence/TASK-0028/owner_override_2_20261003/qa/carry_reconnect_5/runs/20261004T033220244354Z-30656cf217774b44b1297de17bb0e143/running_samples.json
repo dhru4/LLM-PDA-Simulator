@@ -1,0 +1,148 @@
+[
+  {
+    "utc": "2026-10-04T03:33:26.201223+00:00",
+    "trial": {
+      "state": "AUTOMATED_DRIVING",
+      "time_s": 41.794503,
+      "scenario_name": "ego_automation_test",
+      "automation_active": true,
+      "runtime_mode": "PARTICIPANT",
+      "ego_authority_source": "automation",
+      "ego_authority_epoch": 1,
+      "ego_speed_mps": 0.0,
+      "ego_lane": "center",
+      "front_gap_m": null,
+      "front_ttc_s": null,
+      "last_event": "trial_started",
+      "events_fired": [],
+      "participant_id": "QA_TASK0028_MIGRATION",
+      "session_id": "20261004T033220244354Z-30656cf217774b44b1297de17bb0e143",
+      "condition_id": "fixed_visual_only",
+      "condition_label": "Fixed visual warning",
+      "decision_provider": "fixed",
+      "trial_number": 1,
+      "logger": {
+        "active": true,
+        "sample_count": 1,
+        "csv_path": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA_TASK0028_MIGRATION\\20261004T033220244354Z-30656cf217774b44b1297de17bb0e143\\trial_001_fixed_visual_only_ego_automation_test.csv",
+        "last_saved_csv": null,
+        "last_saved_events": null,
+        "tor_time_s": null,
+        "first_driver_input_time_s": null
+      },
+      "hmi": {
+        "last_warning": null,
+        "history_count": 0,
+        "tactile_backend_connected": false,
+        "audio_last_error": null
+      },
+      "condition": {
+        "active_condition": {
+          "schema": "llm_pda_condition_v1",
+          "software_version": "0.8.0",
+          "condition_id": "fixed_visual_only",
+          "label": "Fixed visual warning",
+          "description": "Example visual-only condition.",
+          "factors": {
+            "delivery": "visual",
+            "message": "fixed"
+          },
+          "extensions": {},
+          "decision": {
+            "provider_id": "fixed",
+            "personalize_delivery": false,
+            "personalize_message": false
+          },
+          "warning": {
+            "enabled": true,
+            "message": {
+              "enabled": true,
+              "text": "TAKE OVER NOW"
+            },
+            "modalities": {
+              "visual_text": {
+                "enabled": true,
+                "duration_s": 4.0
+              },
+              "auditory_tone": {
+                "enabled": false,
+                "frequency_hz": 1000.0,
+                "duration_ms": 500,
+                "intensity": 1.0
+              },
+              "tactile": {
+                "enabled": false,
+                "intensity": 1.0,
+                "duration_ms": 500,
+                "pattern": "single"
+              }
+            }
+          }
+        },
+        "available_provider_ids": [
+          "fixed"
+        ],
+        "last_warning_plan": null
+      }
+    },
+    "actual_physx": {
+      "ret_val": true,
+      "position": [
+        -0.0001854253641795367,
+        60.749061584472656,
+        0.00044851674465462565
+      ],
+      "rotation_xyzw": [
+        4.6720497266505845e-06,
+        -5.089381065019605e-13,
+        1.9327828795212554e-06,
+        0.9999999403953552
+      ],
+      "units": "Raw public global components; declaration does not specify units"
+    },
+    "stage_mpu": 0.01,
+    "iso": {
+      "composed": 100.0,
+      "layer_specs": [
+        {
+          "layer": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+          "has_default": true,
+          "default": 100.0
+        }
+      ]
+    },
+    "loaded_source_layers": [
+      "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda"
+    ],
+    "driver_local": "( (-1, 0, -1.2246467991473532e-16, 0), (0, 1, 0, 0), (1.2246467991473532e-16, 0, -1, 0), (30, 122, -64, 1) )",
+    "driver_usd_world": [
+      [
+        -1.0,
+        0.0,
+        -1.2246467991473532e-16,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        1.2246467991473532e-16,
+        0.0,
+        -1.0,
+        0.0
+      ],
+      [
+        29.99981457463582,
+        182.74906158447266,
+        -63.999551483255345,
+        1.0
+      ]
+    ],
+    "source_edit_target": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+    "wall_elapsed": 0.15600000000267755,
+    "actual_simulation_time": 41.794503
+  }
+]

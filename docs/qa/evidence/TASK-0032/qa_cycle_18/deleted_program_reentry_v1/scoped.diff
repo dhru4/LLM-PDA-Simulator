@@ -1,0 +1,102 @@
+--- combined_reentry_v3/supervisor.py
++++ deleted_program_reentry_v1/supervisor.py
+@@ -4,7 +4,7 @@
+ HERE=pathlib.Path(__file__).resolve().parent;N=HERE.parent;ROOT=N.parents[4];E=N.parent
+ sys.path.insert(0,str(ROOT));sys.path.insert(0,str(N));sys.path.insert(0,str(E/"qa_cycle_17"));sys.path.insert(0,str(HERE))
+ from cleanup_steps import run_steps, require_same_identity
+-import source_expectations_v17 as o
++import source_expectations_restore as o
+ from publication import publish
+ from preflight import profile_snapshot,FailureDeadline,read_completion
+ from tools import launch_xr_interface as launcher,launch_kit1103
+--- combined_reentry_v3/running_exit.mjs
++++ deleted_program_reentry_v1/running_exit.mjs
+@@ -21,7 +21,7 @@
+ 
+ // One managed CUA call, no hidden page JS, app calls, waits, native commands or model-turn pauses.
+ export async function runningExit(tab,out){
+-  if(typeof out!=='string'||!out.endsWith('/qa_cycle_18_combined_reentry_v3'))throw new Error('explicit_output_required');
++  if(typeof out!=='string'||!out.endsWith('/qa_cycle_18_deleted_program_reentry_v1'))throw new Error('explicit_output_required');
+   let state=await tab.getAXState({emit:false,disableDiffing:true});
+   if(!state.includes('Start this demo?')||!focus(state,'confirm'))throw new Error('fresh_start_confirm_focus_required');
+   const eligibility=[];
+--- combined_reentry_v3/test_running_exit.mjs
++++ deleted_program_reentry_v1/test_running_exit.mjs
+@@ -1,5 +1,5 @@
+ import {test} from 'node:test';import assert from 'node:assert/strict';import {button,focus,runningExit,stableFocus} from './running_exit.mjs';
+ test('fresh visible unique controls and focus only',()=>{const s=' 55 button Pinch press\n56 button Pinch release\n78 text {"focus":"confirm"}';assert.equal(button(s,'Pinch press'),55);assert.equal(focus(s,'confirm'),true);assert.throws(()=>button(s+'\n57 button Pinch press','Pinch press'));assert.throws(()=>button(s,'START'));});
+-test('no action from wrong output or absent fresh confirmation',async()=>{let clicks=0;const tab={getAXState:async()=> 'heading Ready',click:async()=>clicks++};await assert.rejects(runningExit(tab,'old_out'));await assert.rejects(runningExit(tab,'D:/fixture/qa_cycle_18_combined_reentry_v3'));assert.equal(clicks,0);});
++test('no action from wrong output or absent fresh confirmation',async()=>{let clicks=0;const tab={getAXState:async()=> 'heading Ready',click:async()=>clicks++};await assert.rejects(runningExit(tab,'old_out'));await assert.rejects(runningExit(tab,'D:/fixture/qa_cycle_18_deleted_program_reentry_v1'));assert.equal(clicks,0);});
+ test('continuous visible focus requires at least250ms and same context',async()=>{let t=0,reads=0;const s='heading Running {"focus":"exit"}';const tab={getAXState:async()=>{t+=100;reads++;return s;}};assert.equal(await stableFocus(tab,s,'exit','heading Running',()=>{},2000,()=>t),s);assert.equal(reads,3);await assert.rejects(stableFocus(tab,'heading Complete','exit','heading Running',()=>{},2000,()=>t));});
+ test('lost focus resets dwell and finite observation limit cannot fabricate eligibility',async()=>{let t=0,n=0;const s='Running {"focus":"exit"}';const tab={getAXState:async()=>{t+=100;n++;return n===2?'Running {"focus":null}':s;}};await stableFocus(tab,s,'exit','Running',()=>{},2000,()=>t);assert.equal(n,6);await assert.rejects(stableFocus({getAXState:async()=>s},s,'exit','Running',()=>{},2000,()=>0));});
+--- combined_reentry_v3/console_capture.mjs
++++ deleted_program_reentry_v1/console_capture.mjs
+@@ -21,7 +21,7 @@
+   let calls=0;
+   return async function collectDiagnostics(tab,out,label){
+     if(typeof tab?.dev?.logs!=='function')throw new Error('documented_console_API_unavailable');
+-    if(typeof out!=='string'||!out.endsWith('/qa_cycle_18_combined_reentry_v3')||!/^[a-z0-9_]{1,48}$/.test(label))throw new Error('explicit_output_required');
++    if(typeof out!=='string'||!out.endsWith('/qa_cycle_18_deleted_program_reentry_v1')||!/^[a-z0-9_]{1,48}$/.test(label))throw new Error('explicit_output_required');
+     if(calls>=12)throw new Error('console_call_bound');calls++;
+     const started=new Date().toISOString(),records=[];let rejected=0;
+     for(const filter of prefixes){
+--- combined_reentry_v3/diagnostic_schema.mjs
++++ deleted_program_reentry_v1/diagnostic_schema.mjs
+@@ -1,4 +1,4 @@
+-// Evidence-only copy of pinned app.js finite schema; return instead of console output. No production import or browser state access.
++// Exact production sink extraction; only name and output-return adapted for QA sanitization.
+ export function finiteSchema(enabled){
+   if(enabled!==true)return undefined;
+   const names=new Set(['NotSupportedError','SecurityError','NotAllowedError','InvalidStateError','OperationError','TypeError','Error','OTHER']);
+@@ -8,6 +8,7 @@
+   const legacy=['stage','error_name','session_created','sdk_factory_present','cleanup_error_name'];
+   const events=['event','trigger','error_present','error_name','code','reason_code','sdk_state','stream_started','session_created','cleanup','cleanup_error_name'];
+   const control=['kind','phase','event','code','close_code','version','elapsed_ms','connected','status_reason','ready','catalog_count'];
++  const factory=['kind','error_code'];
+   const controlCodes=new Set(['OTHER','invalid','unauthorized','unavailable','expired','replay','busy','limit','stale','not_ready','rejected','internal','unknown_selection','invalid_state','load_failed','cancelled','audit_unavailable','audit_failed']);
+   const controlReasons=new Set(['none','unavailable','no_selection','invalid_state','not_prepared','stale','not_ready','unauthorized']);
+   let controlCount=0;
+@@ -16,7 +17,7 @@
+   return record=>{
+     try{
+       if(!record||typeof record!=='object')return;
+-      const keys=Reflect.ownKeys(record),shape=keys.includes('kind')?control:keys.length===legacy.length?legacy:events;
++      const keys=Reflect.ownKeys(record),shape=keys.includes('kind')?(keys.length===factory.length?factory:control):keys.length===legacy.length?legacy:events;
+       if(keys.length!==shape.length||keys.some(key=>!shape.includes(key)))return;
+       const safe=Object.create(null);
+       for(const key of shape){
+@@ -24,7 +25,9 @@
+         if(!descriptor||!Object.hasOwn(descriptor,'value'))return; // Never invoke source getters or toJSON.
+         safe[key]=descriptor.value;
+       }
+-      if(shape===control){
++      if(shape===factory){
++        if(safe.kind!=='sdk_factory'||!['RENDERER_INIT','OTHER'].includes(safe.error_code))return;
++      }else if(shape===control){
+         if(safe.kind!=='control'||!['socket','hello','status','catalog'].includes(safe.phase)||
+           !['open','result','server_rejected','request_timeout','connect_timeout','validation_failed','socket_error','socket_close','local_rejected'].includes(safe.event)||
+           (safe.code!==null&&!controlCodes.has(safe.code))||
+@@ -60,3 +63,4 @@
+     }catch{} // Optional evidence, including a failing console, has no application authority.
+   };
+ }
++
+--- combined_reentry_v3/browser_steps.md
++++ deleted_program_reentry_v1/browser_steps.md
+@@ -2,7 +2,7 @@
+ 
+ One session, maximum two unchanged no_warning trials, three ordinary Connect/EnterXR entries, two EXIT confirmations. No production edits, timing changes, warning/audio/quality/Meta/desktop replay or crash investigation. Runtime requires exact Root admission. Prior v1 EMPTY and v2 completed-first drafts were not executed and are superseded.
+ 
+-1. Verify supplied anchors/source54/Gate28/current profile/static86/renderer42/history and existing eligible proofs. Installed launcher inventory precedes credentials. Native79/settings17/service/listener and default TLS before fresh Root-coordinated manual enrollment. Never import or print proof/auth data.
++1. Verify supplied anchors/source54/Gate30/current profile/static93/renderer42/history and existing eligible proofs. Installed launcher inventory precedes credentials. Native79/settings17/service/listener and default TLS before fresh Root-coordinated manual enrollment. Never import or print proof/auth data.
+ 2. Prepare managed handle and documented read-only tab.dev.logs before first Connect. Existing safe prefixes only, info/limit64, exact finite schema<=512bytes. Collector stores no URL/raw network/unknown strings. Maximum12 calls with both prefix filters, exclusive explicit current output. Empty retained logs never establish cause. Capture baseline and after each Connect, entry, EXIT/loss boundary; prioritize first failure before pagehide. No hidden JavaScript or SDK calls.
+ 3. After fresh Done/redirect navigate exact dev=iwer. Generation1 ordinary Connect/EnterXR, require actual BOTH decoded cockpit/highway views. Snapshot connected. Reuse eligible cancellation/confirmation/quality proofs; ordinary select/Prepare reaches Ready. Snapshot ready. Acquire START confirmation and actual simulated focus confirm; then run reviewed running_exit.mjs in ONE CUA call. It independently observes >=250ms continuous fresh focus before starting its clock, confirms START, allows bounded Running settlement, aims EXIT(-5,-25), observes250ms focus, pinches, aims Confirm(5,-5), observes250ms focus and pinches. All critical actions in one call, 9s return-checked deadline inside unchanged11s scenario. No added sleeps/model turns/autoSTART or retries. Overrun/focus miss is acquisition failure, not invented product defect; no extra trial.
+ 4. Require actual accepted durable START and exactly-one accepted ABORT, fresh nonrunning public client status before disposal, Demo stopped and view/input removal; snapshot running_exit/journal. Visible stopped alone is insufficient. Preserve first-generation evidence before reconnect. If first trial did not abort, stop honest fixture gap; do not use second trial as retry.
+@@ -14,4 +14,6 @@
+ 
+ IPC labels are unique; bound10 snapshots/actions total: connected,ready,running_exit,aborted_reconnected,completed,complete_exit,acceptance,media_loss,final_connected plus optional reconnected. Action mapping is explicit in native helper; only snapshot,second_trial,seal_reentry,acceptance,media_loss. No service commands via IPC. The successful second/third view is QA-observed, never inferred from phase marker.
+ 
+-Console module: createCollector once, call collectDiagnostics(tab, explicitCurrentOut, uniqueLabel). Output directory must end qa_cycle_18_combined_reentry_v3. Same explicit output for runningExit. Existing logs may repeat across captures; correlate tool timestamps, action windows and generation separately, never infer event counts from duplicated console retrieval. No authentication/input-value capture.
++Console module: createCollector once, call collectDiagnostics(tab, explicitCurrentOut, uniqueLabel). Output directory must end qa_cycle_18_deleted_program_reentry_v1. Same explicit output for runningExit. Existing logs may repeat across captures; correlate tool timestamps, action windows and generation separately, never infer event counts from duplicated console retrieval. No authentication/input-value capture.
++
++Current candidate is the exact three-path deleted-program restore correction. Historical first-generation/running-EXIT success remains preserved; the first no_warning trial here is solely necessary to create real ABORTED input to the repaired re-entry boundary. Require generation-specific Connected and stream_started plus actual BOTH decoded views for generations2 and3; a console record alone is insufficient. Existing sdk_factory enum and separate legacy schema stay bounded. No EMPTY-only diagnostic session or inferred historical live GL cause.

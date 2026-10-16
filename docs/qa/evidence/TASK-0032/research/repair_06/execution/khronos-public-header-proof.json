@@ -1,0 +1,76 @@
+[
+  {
+    "url": "https://raw.githubusercontent.com/KhronosGroup/OpenXR-SDK/release-1.1.63/include/openxr/openxr.h",
+    "sha256": "17e8e334a7ad0c6933b31143330d4771010e393df5d5d9d08566eb15bb171a15",
+    "bytes": 694129,
+    "exact_public_declaration_excerpts": [
+      {
+        "line": 29,
+        "context": "// OpenXR current version number.\n#define XR_CURRENT_API_VERSION XR_MAKE_VERSION(1, 1, 63)\n\n// OpenXR 1.0 version number\n#define XR_API_VERSION_1_0 XR_MAKE_VERSION(1, 0, XR_VERSION_PATCH(XR_CURRENT_API_VERSION))\n\n#define XR_VERSION_MAJOR(version) (uint16_t)(((uint64_t)(version) >> 48)& 0xffffULL)\n#define XR_VERSION_MINOR(version) (uint16_t)(((uint64_t)(version) >> 32) & 0xffffULL)\n#define XR_VERSION_PATCH(version) (uint32_t)((uint64_t)(version) & 0xffffffffULL)\n"
+      },
+      {
+        "line": 32,
+        "context": "// OpenXR 1.0 version number\n#define XR_API_VERSION_1_0 XR_MAKE_VERSION(1, 0, XR_VERSION_PATCH(XR_CURRENT_API_VERSION))\n\n#define XR_VERSION_MAJOR(version) (uint16_t)(((uint64_t)(version) >> 48)& 0xffffULL)\n#define XR_VERSION_MINOR(version) (uint16_t)(((uint64_t)(version) >> 32) & 0xffffULL)\n#define XR_VERSION_PATCH(version) (uint32_t)((uint64_t)(version) & 0xffffffffULL)\n\n#define XR_MIN_COMPOSITION_LAYERS_SUPPORTED 16\n\n"
+      },
+      {
+        "line": 132,
+        "context": "#define XR_FALSE                          0\n#define XR_MAX_EXTENSION_NAME_SIZE        128\n#define XR_MAX_API_LAYER_NAME_SIZE        256\n#define XR_MAX_API_LAYER_DESCRIPTION_SIZE 256\n#define XR_MAX_SYSTEM_NAME_SIZE           256\n#define XR_MAX_APPLICATION_NAME_SIZE      128\n#define XR_MAX_ENGINE_NAME_SIZE           128\n#define XR_MAX_RUNTIME_NAME_SIZE          128\n#define XR_MAX_PATH_LENGTH                256\n#define XR_MAX_STRUCTURE_NAME_SIZE        64"
+      },
+      {
+        "line": 353,
+        "context": "    XR_TYPE_API_LAYER_PROPERTIES = 1,\n    XR_TYPE_EXTENSION_PROPERTIES = 2,\n    XR_TYPE_INSTANCE_CREATE_INFO = 3,\n    XR_TYPE_SYSTEM_GET_INFO = 4,\n    XR_TYPE_SYSTEM_PROPERTIES = 5,\n    XR_TYPE_VIEW_LOCATE_INFO = 6,\n    XR_TYPE_VIEW = 7,\n    XR_TYPE_SESSION_CREATE_INFO = 8,\n    XR_TYPE_SWAPCHAIN_CREATE_INFO = 9,\n    XR_TYPE_SESSION_BEGIN_INFO = 10,"
+      },
+      {
+        "line": 1325,
+        "context": "\ntypedef struct XrExtensionProperties {\n    XrStructureType       type;\n    void* XR_MAY_ALIAS    next;\n    char                  extensionName[XR_MAX_EXTENSION_NAME_SIZE];\n    uint32_t              extensionVersion;\n} XrExtensionProperties;\n\ntypedef struct XrApplicationInfo {\n    char         applicationName[XR_MAX_APPLICATION_NAME_SIZE];"
+      },
+      {
+        "line": 1328,
+        "context": "    void* XR_MAY_ALIAS    next;\n    char                  extensionName[XR_MAX_EXTENSION_NAME_SIZE];\n    uint32_t              extensionVersion;\n} XrExtensionProperties;\n\ntypedef struct XrApplicationInfo {\n    char         applicationName[XR_MAX_APPLICATION_NAME_SIZE];\n    uint32_t     applicationVersion;\n    char         engineName[XR_MAX_ENGINE_NAME_SIZE];\n    uint32_t     engineVersion;"
+      },
+      {
+        "line": 1833,
+        "context": "typedef XrResult (XRAPI_PTR *PFN_xrEnumerateApiLayerProperties)(uint32_t propertyCapacityInput, uint32_t* propertyCountOutput, XrApiLayerProperties* properties);\ntypedef XrResult (XRAPI_PTR *PFN_xrEnumerateInstanceExtensionProperties)(const char* layerName, uint32_t propertyCapacityInput, uint32_t* propertyCountOutput, XrExtensionProperties* properties);\ntypedef XrResult (XRAPI_PTR *PFN_xrCreateInstance)(const XrInstanceCreateInfo* createInfo, XrInstance* instance);\ntypedef XrResult (XRAPI_PTR *PFN_xrDestroyInstance)(XrInstance instance);\ntypedef XrResult (XRAPI_PTR *PFN_xrGetInstanceProperties)(XrInstance instance, XrInstanceProperties* instanceProperties);\ntypedef XrResult (XRAPI_PTR *PFN_xrPollEvent)(XrInstance instance, XrEventDataBuffer* eventData);\ntypedef XrResult (XRAPI_PTR *PFN_xrResultToString)(XrInstance instance, XrResult value, char buffer[XR_MAX_RESULT_STRING_SIZE]);\ntypedef XrResult (XRAPI_PTR *PFN_xrStructureTypeToString)(XrInstance instance, XrStructureType value, char buffer[XR_MAX_STRUCTURE_NAME_SIZE]);\ntypedef XrResult (XRAPI_PTR *PFN_xrGetSystem)(XrInstance instance, const XrSystemGetInfo* getInfo, XrSystemId* systemId);\ntypedef XrResult (XRAPI_PTR *PFN_xrGetSystemProperties)(XrInstance instance, XrSystemId systemId, XrSystemProperties* properties);"
+      },
+      {
+        "line": 1898,
+        "context": "\nXRAPI_ATTR XrResult XRAPI_CALL xrEnumerateInstanceExtensionProperties(\n    const char*                                 layerName,\n    uint32_t                                    propertyCapacityInput,\n    uint32_t*                                   propertyCountOutput,\n    XrExtensionProperties*                      properties);\n\nXRAPI_ATTR XrResult XRAPI_CALL xrCreateInstance(\n    const XrInstanceCreateInfo*                 createInfo,\n    XrInstance*                                 instance);"
+      },
+      {
+        "line": 2163,
+        "context": "// OpenXR 1.1 version number\n#define XR_API_VERSION_1_1 XR_MAKE_VERSION(1, 1, XR_VERSION_PATCH(XR_CURRENT_API_VERSION))\n\n#define XR_UUID_SIZE                      16\ntypedef struct XrColor3f {\n    float    r;\n    float    g;\n    float    b;\n} XrColor3f;\n"
+      }
+    ]
+  },
+  {
+    "url": "https://raw.githubusercontent.com/KhronosGroup/OpenXR-SDK/release-1.1.63/include/openxr/openxr_platform_defines.h",
+    "sha256": "a458ba5777415f2de518fdcdcc87fcf8651ba0468c9f69a101378672aad80946",
+    "bytes": 3912,
+    "exact_public_declaration_excerpts": [
+      {
+        "line": 31,
+        "context": "// On Windows, functions use the stdcall convention\n#define XRAPI_CALL __stdcall\n#define XRAPI_PTR XRAPI_CALL\n#elif defined(__ANDROID__) && defined(__ARM_ARCH) && __ARM_ARCH < 7\n#error \"API not supported for the 'armeabi' NDK ABI\"\n#elif defined(__ANDROID__) && defined(__ARM_ARCH) && __ARM_ARCH >= 7 && defined(__ARM_32BIT_STATE)\n// On Android 32-bit ARM targets, functions use the \"hardfloat\"\n// calling convention, i.e. float parameters are passed in registers. This\n// is true even if the rest of the application passes floats on the stack,\n// as it does by default when compiling for the armeabi-v7a NDK ABI."
+      },
+      {
+        "line": 32,
+        "context": "#define XRAPI_CALL __stdcall\n#define XRAPI_PTR XRAPI_CALL\n#elif defined(__ANDROID__) && defined(__ARM_ARCH) && __ARM_ARCH < 7\n#error \"API not supported for the 'armeabi' NDK ABI\"\n#elif defined(__ANDROID__) && defined(__ARM_ARCH) && __ARM_ARCH >= 7 && defined(__ARM_32BIT_STATE)\n// On Android 32-bit ARM targets, functions use the \"hardfloat\"\n// calling convention, i.e. float parameters are passed in registers. This\n// is true even if the rest of the application passes floats on the stack,\n// as it does by default when compiling for the armeabi-v7a NDK ABI.\n#define XRAPI_ATTR __attribute__((pcs(\"aapcs-vfp\")))"
+      },
+      {
+        "line": 41,
+        "context": "#define XRAPI_ATTR __attribute__((pcs(\"aapcs-vfp\")))\n#define XRAPI_CALL\n#define XRAPI_PTR XRAPI_ATTR\n#else\n// On other platforms, use the default calling convention\n#define XRAPI_ATTR\n#define XRAPI_CALL\n#define XRAPI_PTR\n#endif\n"
+      },
+      {
+        "line": 42,
+        "context": "#define XRAPI_CALL\n#define XRAPI_PTR XRAPI_ATTR\n#else\n// On other platforms, use the default calling convention\n#define XRAPI_ATTR\n#define XRAPI_CALL\n#define XRAPI_PTR\n#endif\n\n#include <stddef.h>"
+      },
+      {
+        "line": 46,
+        "context": "#define XRAPI_ATTR\n#define XRAPI_CALL\n#define XRAPI_PTR\n#endif\n\n#include <stddef.h>\n\n#if !defined(XR_NO_STDINT_H)\n#if defined(_MSC_VER) && (_MSC_VER < 1600)\ntypedef signed __int8 int8_t;"
+      },
+      {
+        "line": 47,
+        "context": "#define XRAPI_CALL\n#define XRAPI_PTR\n#endif\n\n#include <stddef.h>\n\n#if !defined(XR_NO_STDINT_H)\n#if defined(_MSC_VER) && (_MSC_VER < 1600)\ntypedef signed __int8 int8_t;\ntypedef unsigned __int8 uint8_t;"
+      }
+    ]
+  }
+]

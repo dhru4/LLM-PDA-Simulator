@@ -1,0 +1,46 @@
+Traceback (most recent call last):
+  File "D:\ov\LLM-PDA-Simulator\tools\build_extension.py", line 131, in main
+    stage = stage_tree(Path(td))
+            ^^^^^^^^^^^^^^^^^^^^
+  File "D:\ov\LLM-PDA-Simulator\tools\build_extension.py", line 62, in stage_tree
+    shutil.copytree(
+  File "C:\Users\Dhru\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 600, in copytree
+    return _copytree(entries=entries, src=src, dst=dst, symlinks=symlinks,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Dhru\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 498, in _copytree
+    os.makedirs(dst, exist_ok=dirs_exist_ok)
+  File "<frozen os>", line 225, in makedirs
+PermissionError: [WinError 5] Access is denied: 'C:\\Users\\Dhru\\AppData\\Local\\Packages\\sandbox.{434a1b2e-bca0-4c79-9357-5d30ed777ef8}\\AC\\Temp\\llmpda-build-p8nf5gt8\\extension'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\Dhru\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 637, in _rmtree_unsafe
+    os.rmdir(path)
+PermissionError: [WinError 5] Access is denied: 'C:\\Users\\Dhru\\AppData\\Local\\Packages\\sandbox.{434a1b2e-bca0-4c79-9357-5d30ed777ef8}\\AC\\Temp\\llmpda-build-p8nf5gt8'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\ov\LLM-PDA-Simulator\tools\build_extension.py", line 139, in <module>
+    main()
+  File "D:\ov\LLM-PDA-Simulator\tools\build_extension.py", line 130, in main
+    with tempfile.TemporaryDirectory(prefix="llmpda-build-") as td:
+  File "C:\Users\Dhru\AppData\Local\Programs\Python\Python312\Lib\tempfile.py", line 946, in __exit__
+    self.cleanup()
+  File "C:\Users\Dhru\AppData\Local\Programs\Python\Python312\Lib\tempfile.py", line 950, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+  File "C:\Users\Dhru\AppData\Local\Programs\Python\Python312\Lib\tempfile.py", line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "C:\Users\Dhru\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Dhru\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 639, in _rmtree_unsafe
+    onexc(os.rmdir, path, err)
+  File "C:\Users\Dhru\AppData\Local\Programs\Python\Python312\Lib\tempfile.py", line 902, in onexc
+    _resetperms(path)
+  File "C:\Users\Dhru\AppData\Local\Programs\Python\Python312\Lib\tempfile.py", line 286, in _resetperms
+    _dont_follow_symlinks(_os.chmod, path, 0o700)
+  File "C:\Users\Dhru\AppData\Local\Programs\Python\Python312\Lib\tempfile.py", line 277, in _dont_follow_symlinks
+    func(path, *args)
+PermissionError: [WinError 5] Access is denied: 'C:\\Users\\Dhru\\AppData\\Local\\Packages\\sandbox.{434a1b2e-bca0-4c79-9357-5d30ed777ef8}\\AC\\Temp\\llmpda-build-p8nf5gt8'

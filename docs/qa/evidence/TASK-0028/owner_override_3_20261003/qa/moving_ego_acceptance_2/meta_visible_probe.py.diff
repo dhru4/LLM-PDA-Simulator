@@ -1,0 +1,188 @@
+--- diagnostic3/meta_visible_probe.py
++++ moving_ego_acceptance_1/meta_visible_probe.py
+@@ -31,8 +31,6 @@
+ import carry_controls_readonly as carry
+ import moving_source_readonly as moving
+ from public_exclusive_binding_r2 import PublicExclusiveBinding
+-from zero_navigation_probe import ZeroNavigationProbe
+-from omni.kit.xr.core import XRCoreEventType
+ OUT=Path(carb.settings.get_settings().get('/llmpdaTask3Qa/out'))
+ RUN=OUT.name
+ STATE={'run_id':RUN,'status':'RUNNING','checks':[],'samples':[],'exceptions':[],'capture_requests':[]}
+@@ -115,7 +113,7 @@
+     for _ in range(n): await APP.next_update_async()
+ 
+ async def run():
+-    owner=core=xrs=stage=binding=refresh=None;before=before_texts=closure=None;original={};exit_code=0;last_public_trial=None
++    owner=core=xrs=stage=binding=None;before=before_texts=closure=None;original={};exit_code=0;last_public_trial=None
+     manager=APP.get_extension_manager();context=omni.usd.get_context()
+     callback_streams=[('stage',context.get_stage_event_stream(),'llmpda.xr.meta.stage'),('update',APP.get_update_event_stream(),'llmpda.xr.meta.update'),('timeline',omni.timeline.get_timeline_interface().get_timeline_event_stream(),'llmpda.xr.meta.stop')]
+     lifecycle();save();carb.log_info('TASK0028_META_VISIBLE_DIAGNOSTIC_START '+RUN)
+@@ -130,20 +128,6 @@
+             value=action();cleanup_record(name,value,predicate(value))
+             STATE.setdefault('cleanup_operation_timing',[]).append({'name':name,'seconds':time.monotonic()-begin,'utc':utc()})
+         except Exception as exc:cleanup_record(name,{'type':type(exc).__name__,'message':str(exc)},False)
+-    def release_refresh():
+-        nonlocal refresh
+-        if refresh is None:return
+-        obj=refresh
+-        streams=[('QA_presync',obj.stream,obj.name)]
+-        prior=named_callback_snapshot(streams,carb.events.ISubscription,utc)
+-        before_release=obj.snapshot()
+-        try:obj.release()
+-        except Exception as exc:cleanup_record('probe_unsubscribe',{'type':type(exc).__name__,'message':str(exc)},False)
+-        after=named_callback_snapshot(streams,carb.events.ISubscription,utc)
+-        STATE['controlled_navigation']=obj.snapshot()
+-        cleanup_record('probe_named_subscription_one_to_zero',{'before':prior,'after':after,'before_release':before_release,'after_release':obj.snapshot()},
+-            prior['captured'] and prior['named_total']==1 and after['captured'] and after['named_total']==0 and obj.unsubscribe_error is None and obj.subscription is None)
+-        refresh=None
+     try:
+         await updates(10)
+         import llmpda_xr_meta_simulator.extension as candidate
+@@ -220,11 +204,27 @@
+         # authored aliases, for strict subsequent paused/XR comparisons.
+         before,before_texts=factory_facts,factory_texts
+         write('canonical_source_post_factory.json',{'facts':before,'texts':before_texts})
++        # Independently bind the ONE approved manifest ego Xform, never either-anchor fallback.
++        from llm_pda_simulator.omniverse_world_adapter import load_scene_interface_manifest
++        contract=load_scene_interface_manifest(ROOT/'scenes/highway_v4_interface.json')
++        ego_roles=[role for role in contract.roles if role.role_id=='ego']
++        driver_roles=[role for role in contract.roles if role.role_id=='ego.camera']
++        check('manifest_exact_ego_and_driver_roles',len(ego_roles)==len(driver_roles)==1,
++              {'ego_count':len(ego_roles),'driver_count':len(driver_roles)})
++        anchor_path=ego_roles[0].path;driver_path=driver_roles[0].path
++        ego_prim=stage.GetPrimAtPath(anchor_path);driver_prim=stage.GetPrimAtPath(driver_path)
++        check('manifest_ego_anchor_validated',ego_roles[0].actor_kind=='ego' and anchor_path==carry.EGO
++              and ego_prim and ego_prim.IsActive() and ego_prim.IsDefined() and ego_prim.IsA(UsdGeom.Xform),anchor_path)
++        check('manifest_driver_initial_view_validated',driver_roles[0].actor_kind=='camera' and driver_path==carry.DRIVER
++              and driver_prim and driver_prim.IsActive() and driver_prim.IsDefined() and driver_prim.IsA(UsdGeom.Camera)
++              and driver_prim.GetParent()==ego_prim,driver_path)
++        STATE['anchor_contract']={'native_anchor':anchor_path,'initial_view_driver':driver_path,
++            'driver_local':str(UsdGeom.Xformable(driver_prim).GetLocalTransformation()),
++            'source':'Public pinned scene-interface manifest; no native setters/QA interception'}
+         physx=get_physx_interface();timeline=omni.timeline.get_timeline_interface()
+         fixture_begin=time.monotonic()
+         def hard_guard():
+             if time.monotonic()-fixture_begin>=240:raise AssertionError('fixture_hard240')
+-            if refresh is not None and (refresh.loss or refresh.error):raise RuntimeError('Controlled pre-sync loss/error: '+str(refresh.snapshot()))
+         def new_context(number):return {'participant_id':'QA_TASK0028_MIGRATION','session_id':RUN,'trial_number':number,'condition_id':'fixed_visual_only'}
+         def observe_world(trial):
+             cache=UsdGeom.XformCache();driver=stage.GetPrimAtPath(carry.DRIVER)
+@@ -235,6 +235,7 @@
+                  'iso':iso,'loaded_source_layers':[layer.identifier for layer in stage.GetLayerStack() if layer.realPath and not layer.anonymous],
+                  'driver_local':str(UsdGeom.Xformable(driver).GetLocalTransformation()),
+                  'driver_usd_world':plain(cache.GetLocalToWorldTransform(driver)),
++                 'ego_usd_world':plain(cache.GetLocalToWorldTransform(ego_prim)),
+                  'source_edit_target':stage.GetEditTarget().GetLayer().identifier}
+             if core.is_xr_enabled():
+                 # Shipped public XRCore python_api.md172 / wrapper846: USD prim
+@@ -243,11 +244,15 @@
+                 if len(matrix)!=4 or any(len(r)!=4 for r in matrix) or not all(math.isfinite(float(v)) for r in matrix for v in r):
+                     raise ValueError('Invalid public XR driver world matrix')
+                 row['driver_xr_public_world']=matrix
++                ego_matrix=plain(core.get_world_transform_matrix(anchor_path))
++                if len(ego_matrix)!=4 or any(len(r)!=4 for r in ego_matrix) or not all(math.isfinite(float(v)) for r in ego_matrix for v in r):
++                    raise ValueError('Invalid public XR ego world matrix')
++                row['ego_xr_public_world']=ego_matrix
+                 row['native']=native(owner,core,xrs,openxr)
++                check('running_candidate_driver_and_anchor_receipts',row['native']['adapter']['driver_path']==driver_path and row['native']['adapter']['anchor_path']==anchor_path,row['native']['adapter'])
+                 row['scale']=scale_observe(core,xrs,stage,plain,utc)
+-                if refresh is not None:row['controlled_navigation']=refresh.snapshot()
+                 check('running_public_scale_readable',not row['scale']['errors'],row['scale']['errors'])
+-                check('running_driver_anchor_exact',core.get_stage_anchor_prim_path()==carry.DRIVER,core.get_stage_anchor_prim_path())
++                check('running_manifest_ego_anchor_exact',core.get_stage_anchor_prim_path()==anchor_path,core.get_stage_anchor_prim_path())
+                 check('running_candidate_count1',all(row['native']['adapter'][k]==1 for k in ('initial_view_attempt_count','initial_view_count','calibration_count')) and row['native']['adapter']['output_confirmed'] is True,row['native']['adapter'])
+                 check('running_driver_local_exact',row['driver_local']==before['authored_transforms'][carry.DRIVER],row['driver_local'])
+                 check('running_source_layer_identity',set(row['loaded_source_layers'])==set(xr_pre['layers']),row['loaded_source_layers'])
+@@ -288,11 +293,12 @@
+                 eligible=values['display_enabled'] is True and status['output_confirmed'] is True and head is not None and head['validity_flags']&3==3 and all(status[k]==expected_count for k in ('initial_view_attempt_count','initial_view_count','calibration_count'))
+                 if eligible and not requested:
+                     facts,texts=source(stage,label+'_paused');same_source(before,facts,before_texts,texts)
++                    check('output_candidate_driver_and_anchor_receipts_'+label,status['driver_path']==driver_path and status['anchor_path']==anchor_path,status)
+                     emit(label+'_native',values)
+                     scale=scale_observe(core,xrs,stage,plain,utc)
+                     check('output_scale_readable_'+label,not scale['errors'],scale['errors'])
+                     check('output_scale_typed_true_one_'+label,scale['scale/relative']['value'] is True and scale['scale/relative']['type']=='bool' and scale['scale/factor']['value']==1.0 and scale['scale/factor']['type']=='float',scale)
+-                    check('output_driver_anchor_'+label,core.get_stage_anchor_prim_path()==carry.DRIVER,core.get_stage_anchor_prim_path())
++                    check('output_manifest_ego_anchor_'+label,core.get_stage_anchor_prim_path()==anchor_path,core.get_stage_anchor_prim_path())
+                     emit(label+'_scale',scale)
+                     for eye in ('hmdLeft','hmdRight'):
+                         stem=OUT/(label+'_'+eye);core.schedule_capture_display_frame(str(stem),eye,capture_output='color')
+@@ -302,39 +308,6 @@
+                 next_sample=now+.5
+             raise AssertionError('Actual output/both-eye pair missing within45s: '+label)
+         await output_pair('carry_before',1)
+-        pre_refresh=scale_observe(core,xrs,stage,plain,utc)
+-        check('pre_refresh_pose_readable',not pre_refresh['errors'],pre_refresh['errors'])
+-        emit('pre_refresh_scale',pre_refresh)
+-        timing_members={name:getattr(XRCoreEventType,name) for name in
+-            ('pre_sync_update','post_sync_update','post_layer_update','post_device_events_update')}
+-        timing_receipt={name:{'python_type':type(value).__module__+'.'+type(value).__qualname__,
+-            'value':value if type(value) is int else None,'declared_int_supported':type(value) is int}
+-            for name,value in timing_members.items()}
+-        emit('current_public_timing_members',timing_receipt)
+-        if not all(type(value) is int for value in timing_members.values()):
+-            STATE['current_event_phase']='NOT_EXECUTED_UNSUPPORTED_PUBLIC_MEMBER_TYPE'
+-            raise RuntimeError('Current declared public timing member is not an int; no conversion/fallback')
+-        if any(timing_members['pre_sync_update']==value for name,value in timing_members.items()
+-                if name!='pre_sync_update'):
+-            STATE['current_event_phase']='NOT_EXECUTED_PRE_SYNC_ALIAS'
+-            raise RuntimeError('Current pre-sync member aliases another timing phase; no scheduling')
+-        refresh=ZeroNavigationProbe(core,owner,openxr,context,stage,carry.DRIVER,
+-            XRCoreEventType.pre_sync_update,'TASK0028_QA_PRESYNC_ZERO_'+RUN,fixture_begin+240)
+-        STATE['controlled_navigation']=refresh.snapshot()
+-        for _ in range(3):
+-            await APP.next_update_async();binding.update_guard();hard_guard()
+-        emit('paused_refresh_delivery',refresh.snapshot())
+-        if refresh.deliveries==0 or refresh.calls==0:
+-            STATE['current_event_phase']='NOT_EXECUTED_NO_ELIGIBLE_DELIVERY'
+-            raise RuntimeError('Current pre-sync phase inconclusive: no eligible delivered call')
+-        facts,texts=source(stage,'after_paused_zero_refresh')
+-        write('canonical_source_after_paused_zero_refresh.json',{'facts':facts,'texts':texts})
+-        same_source(before,facts,before_texts,texts)
+-        post_refresh=scale_observe(core,xrs,stage,plain,utc)
+-        check('post_refresh_pose_readable',not post_refresh['errors'],post_refresh['errors'])
+-        check('physical_head_unchanged_paused_zero_refresh',post_refresh['head']['physical']['matrix']==pre_refresh['head']['physical']['matrix'],None)
+-        check('one_initial_view_after_paused_zero_refresh',all(owner.get_status()[k]==1 for k in ('initial_view_attempt_count','initial_view_count','calibration_count')),owner.get_status())
+-        emit('post_refresh_scale',post_refresh)
+         xr_first,xr_last,xr_samples=await carry.running_interval(binding,new_context(2),APP,timeline,physx,observe_world,emit,check)
+         xr_run=moving.opinions(stage,plain);emit('xr_source_running_end',xr_run)
+         attribution=moving.attribute(ref_pre,ref_run,xr_pre,xr_run);emit('moving_source_attribution',attribution)
+@@ -356,12 +329,35 @@
+         STATE['actual_device_identity']=json.loads((OUT/'meta_device_identity.json').read_text()) if (OUT/'meta_device_identity.json').exists() else None
+         check('actual_Meta_VR_Glasses_identity',STATE['actual_device_identity'] is not None and STATE['actual_device_identity'].get('verified') is True,STATE['actual_device_identity'])
+         STATE['fixture_elapsed']=time.monotonic()-fixture_begin;hard_guard()
+-        STATE['status']='CONTROLLED_IDLE_NAV_COLLECTED_PENDING_RENDER_HEAD_OFFSET_SOURCE_LOG_PROCESS_REVIEW'
++        # Existing reviewed explicit restart recipe, reached only after unchanged carry predicates.
++        last_public_trial=await carry.ordinary_abort(binding,APP,emit)
++        before,before_texts=source(stage,'after_carry_ordinary_abort_before_stop')
++        write('canonical_source_after_carry_abort_before_stop.json',{'facts':before,'texts':before_texts})
++        pending=owner.stop_viewing('QA ordinary public carry ABORT boundary')
++        if pending is not None:await asyncio.wait_for(asyncio.shield(pending),timeout=30)
++        check('inactive_after_carry_ABORT',core.is_xr_enabled() is False,core.is_xr_enabled())
++        check('settings19_typed_restored_after_carry',all(SETTINGS.get(p)==original[p] and type(SETTINGS.get(p)) is type(original[p]) for p in original),None)
++        check('ownership_cleared_before_reconnect',not any(owner.get_status()[key] for key in
++              ('viewing','stopping','owned_anchor','owned_profile','owned_settings','cleanup_error')),owner.get_status())
++        facts,texts=source(stage,'after_first_carry_stop');same_source(before,facts,before_texts,texts)
++        write('canonical_source_after_first_carry_stop.json',{'facts':facts,'texts':texts})
++        # Only ordinary existing simulator reset; no raw source restoration/normalization.
++        binding.control('reset_trial');await updates(3)
++        before,before_texts=source(stage,'before_explicit_reconnect')
++        write('canonical_source_before_reconnect.json',{'facts':before,'texts':before_texts})
++        activation=time.monotonic()
++        STATE['activation_request']={'monotonic':activation,'utc':utc(),'bound_seconds':50,'phase':'explicit_reconnect'}
++        check('explicit_reconnect_start',owner.start_viewing() is True,None)
++        await output_pair('reconnect',2)
++        reconnect_named=named_callback_snapshot(callback_streams,carb.events.ISubscription,utc)
++        check('reconnect_same_three_named_callbacks_no_duplicates',reconnect_named['captured'] and all(row['named_count']==1 for row in reconnect_named['rows']),reconnect_named)
++        STATE['fixture_elapsed']=time.monotonic()-fixture_begin;hard_guard()
++        check('genuine_carry_and_reconnect_eye_files',all((OUT/(label+'_'+eye+'.png')).is_file() for label in ('carry_before','carry_after','reconnect') for eye in ('hmdLeft','hmdRight')),STATE['capture_requests'])
++        STATE['status']='CARRY_RECONNECT_COLLECTED_PENDING_ATTRIBUTION_IMAGE_LOG_PROCESS_REVIEW'
+     except Exception as exc:
+         exit_code=1;STATE['status']='FAIL_DIAGNOSTIC';STATE['exceptions'].append({'phase':'runtime','type':type(exc).__name__,'message':str(exc),'traceback':traceback.format_exc()})
+         # Record errors without delaying the ordinary native stop request.
+     finally:
+-        release_refresh()  # Independent probe ownership released BEFORE candidate stop.
+         if binding is not None and binding.service is not None:
+             try:
+                 last_public_trial=await carry.ordinary_abort(binding,APP,emit)

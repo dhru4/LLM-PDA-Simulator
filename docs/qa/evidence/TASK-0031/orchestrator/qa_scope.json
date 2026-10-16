@@ -1,0 +1,52 @@
+{
+  "task_id": "TASK-0031",
+  "task_class": "CLASS_C",
+  "source_commit": "de8f3f4d84645aa5ed1cfa5752a4c542fef28793",
+  "approved_design_sha256": "377e4e605a57ae67f8e674ee9d6ee5c251019ade69848499d08ef854afb2a0eb",
+  "required_stages": ["offline_static_unit_JS_build", "native_minimal_smoke", "full_applicable_native_regression_and_lifecycle_round_trip", "security_resource_lifecycle_adversarial"],
+  "general_full_regression_triggers": ["architecture_boundary_change", "major_schema_change", "multiple_interacting_subsystems", "researcher_request"],
+  "required_feature_evidence": [
+    "Explicit pinned v3 production LifecycleClient over verified TLS into native same editor-owned StudyService; default v1 and participant v2 remain exact",
+    "Actual prepared START accepted exactly once; invalid lifecycle/unprepared/permission/stale/replay/duplicate START executes zero extra times",
+    "Actual deterministic RESET and ABORT through existing public service only; closing receipt and outcome precede normal rotation",
+    "Every correlated lifecycle receipt contains exact requested command, accepted bool, authoritative resulting state, safe reason, audit durability, revision and safe participant status",
+    "Native natural COMPLETE while runtime remains RUNNING maps COMPLETED, preserving sole authoritative lifecycle and participant readiness",
+    "Exclusive operational journal intent fsync before mutation and outcome fsync before durable receipt; typed XR session/request/sequence/actual TLS receive clocks correlate with actual result",
+    "Relevant authenticated rejection before trial/after reset/abort/no stage/reconnect persists without participant identity, grant, address, arbitrary input or scientific-file schema changes",
+    "Replay/wrong session/permission/rate/TTL/revision/queue rejection and close/cancellation retain all audit-admitted provenance, or truthfully report durability failure",
+    "Actual final TLS recv timestamps precede decode/owner queue delay; monotonic and UTC domains/units explicit; browser timestamp ignored for receive provenance",
+    "Bounded writer/attempts/file/queue admission including reserved denials, redacted overflow counters, zero mutation and no unlimited logging guarantee",
+    "Audit failure before mutation prevents execution; post-mutation failure reports actual accepted outcome, latches remote admission closed and never retries/rolls back",
+    "Fatal audit latch survives reconnect, stage replacement and reenable until clean explicit ownership restart; incomplete shutdown fails rather than claims zero resources"
+  ],
+  "required_regression_evidence": [
+    "Four required repository checks and all existing/new JS freshly pass; accepted Python/JS tests unchanged",
+    "Original native ego/world, deterministic traffic/perception/TOR/HMI/natural completion and safe reset/abort logging remain intact",
+    "RESET post-update restores time0/events/transient HMI/perception and transforms after subsequent updates",
+    "Desktop service remains usable; v1/v2 require no XR audit writer; no borrowed service shutdown or second simulator/logger ownership",
+    "Full relevant TLS/auth/HTTP/frame/message/depth/version/rate/queue/TTL/replay/single-session security regression",
+    "Live Kit sentinel positive controls and zero forbidden client-selected network event dispatch",
+    "Three fresh disconnect/reconnect and disable/re-enable/shutdown cycles; one update subscription, one v3 audit writer, no stale mutation/replay",
+    "Stage loss/recovery borrows existing replacement owner; pending cancellations and executed outcomes drain within10s without lifecycle calls",
+    "Natural native clean exit with no assertion/vendor/settings bypass; zero owned processes/sockets/subscriptions/threads/open journal files on clean shutdown",
+    "4982 accepted/protected artifact hashes, all out-of-scope baseline source hashes, Task2 artifacts and prior branch refs preserved"
+  ],
+  "current_task_diagnostic_admission": {
+    "scenario_path": "docs/qa/evidence/TASK-0028/owner_override_5_20261004/qa/early_tor_1/early_tor_fixture.json",
+    "scenario_sha256": "4995f0847781c07cb4df471c636c973df63aba05ba09ada45dc8aa5ae3fd93a2",
+    "fixed_visual_only_sha256": "6bc38a3f67e337cd6a0f1cf726d154170497a4d1b01e42f969e8227833a7cb94",
+    "no_warning_control_sha256": "69077a68268736516ee488bef570c0d6d09c2993aa528c605d33215be1272089",
+    "authority": "Root Task6 fresh lifecycle/scientific regression admission; unique synthetic context, unchanged definitions, no forced TOR/end or prior PASS/waiver inheritance",
+    "invalid_bundle": "QA-only private malformed local bundle for existing loading rejection; no trial execution",
+    "audit_fault_injection": "Only bounded new audit test-constructor seam for pre/post-mutation durability failures. No scientific logger corruption, real disk exhaustion, private simulator access or vendor patch. Record native/offline provenance separately.",
+    "native_render_barrier": "Public active same-context viewport plus next_frame_async(viewport=viewport,n_frames=2) with30s timeout after stage open and after reset/stop before close; natural clean exit required"
+  },
+  "client_runtime_admission": {
+    "runtime": "Node24 production LifecycleClient modules with diagnostic WebSocket adapter; exact HTTPS Origin, compression disabled",
+    "trust": "Fresh ephemeral public CA via NODE_EXTRA_CA_CERTS, certificate verification enabled, no persistent truststore edits",
+    "claim": "Native Kit/client control-channel round-trip only; browser/headset/CloudXR media NOT_EXECUTED"
+  },
+  "exclusions": ["No science/USD/physics/governance/vendor/accepted evidence changes", "No arbitrary method/path/Python/generic Kit events", "No Task2 acceptance", "No Task6 merge/tag/release", "No automatic mutation resend", "No secrets/raw hostile payloads in tracked evidence", "No false accepted=false/zero-execution claim after actual mutation"],
+  "initial_qa_cycle": 0,
+  "maximum_repair_cycles": 3
+}

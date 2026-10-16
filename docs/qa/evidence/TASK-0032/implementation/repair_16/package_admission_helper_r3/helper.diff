@@ -1,0 +1,193 @@
+--- r2/preflight.py
++++ r3/preflight.py
+@@ -24,7 +24,30 @@
+ def atomic(path,value):
+     data=json.dumps(value,ensure_ascii=True,separators=(',',':')).encode('utf-8')
+     if len(data)>128*1024:raise AdmissionError('receipt_bound')
+-    temporary=path.with_suffix(path.suffix+'.tmp');temporary.write_bytes(data);temporary.replace(path)
++    temporary=path.with_suffix(path.suffix+'.tmp');temporary.write_bytes(data)
++    deadline=time.monotonic()+.5
++    for attempt in range(6):
++        try:temporary.replace(path);return
++        except PermissionError:
++            if attempt==5 or time.monotonic()+.05>deadline:raise
++            time.sleep(.05)
++
++def read_completion(out):
++    """Do not open the progress receipt before the writer's completion marker."""
++    marker=out/'package_admission_complete.json'
++    if not marker.exists():return None
++    try:
++        if marker.stat().st_size>1024:raise ValueError('marker_bound')
++        value=json.loads(marker.read_text())
++        if type(value) is not dict or value.get('complete') is not True or type(value.get('passed')) is not bool or type(value.get('receipt_written')) is not bool:
++            raise ValueError('marker_schema')
++        if not value['passed']:return {'passed':False}
++        receipt=out/'native_package_admission.json'
++        if not value['receipt_written'] or receipt.stat().st_size>128*1024:raise ValueError('receipt_bound')
++        recorded=json.loads(receipt.read_text())
++        if type(recorded) is not dict or recorded.get('passed') is not True:raise ValueError('receipt_schema')
++        return {'passed':True}
++    except (OSError,ValueError,TypeError):return {'passed':False}
+ 
+ def operand(value,kind):
+     if kind=='bool':return value if type(value) is bool else None
+@@ -59,6 +82,8 @@
+         except Exception as error:return self.check(package,operation,expected,None,kind,error=type(error).__name__)
+         return self.check(package,operation,expected,actual,kind,**kwargs)
+     def failure(self,operation,error):
++        if self.failed:
++            self.save();return
+         if not self.failed:
+             try:self.check(RENDERER,operation,None,None,'id',error=type(error).__name__)
+             except AdmissionError:pass
+--- r2/bootstrap.py
++++ r3/bootstrap.py
+@@ -4,7 +4,7 @@
+ import json,os,runpy
+ from pathlib import Path
+ sys.path.insert(0,str(Path(__file__).resolve().parent))
+-from preflight import Checks,package_checks,effective_settings,profile_snapshot
++from preflight import Checks,package_checks,effective_settings,profile_snapshot,atomic,ERRORS
+ 
+ ROOT=Path('D:/ov/LLM-PDA-Simulator')
+ PROFILE=Path('D:/ov/kit-app-template-llmpda-1103/_profiles/task3-1103/data/Kit/llmpda.sim.xr/0.1/user.config.json')
+@@ -18,13 +18,34 @@
+         packages={p['id'].split('-',1)[0]:p for p in provenance['resolved_packages']}
+         package_checks(app.get_extension_manager(),recipe,packages,checks)
+         values=effective_settings(settings,checks)
+-        from preflight import atomic
+         atomic(out/'effective_profile_settings.json',{'settings':values,'raw_profile':profile_snapshot(PROFILE)})
+         checks.save(passed=True)
+     except Exception as error:
+-        checks.failure('public_package_preflight',error)
+-        app.post_quit(1);return False
++        receipt_written=False
++        try:
++            checks.failure('public_package_preflight',error);receipt_written=True
++        except Exception as failure:
++            finite_failure('failure_receipt',failure)
++        finally:
++            try:complete(out,False,receipt_written,'public_package_preflight',error)
++            except Exception as failure:finite_failure('completion_marker',failure)
++            finally:app.post_quit(1)
++        return False
++    try:complete(out,True,True,'complete',None)
++    except Exception as error:
++        try:finite_failure('completion_marker',error)
++        finally:app.post_quit(1)
++        return False
+     observe();return True
++
++def finite_failure(phase,error):
++    name=type(error).__name__
++    print('TASK32_ADMISSION_FAILURE '+json.dumps({'phase':phase,'error_name':name if name in ERRORS else 'OTHER'}),flush=True)
++
++def complete(out,passed,receipt_written,phase,error):
++    name=type(error).__name__ if error is not None else None
++    atomic(out/'package_admission_complete.json',{'complete':True,'passed':passed,'receipt_written':receipt_written,
++           'phase':phase,'error_name':name if name in ERRORS or name is None else 'OTHER'})
+ 
+ def main():
+     sys.path.insert(0,str(ROOT))
+--- r2/test_preflight.py
++++ r3/test_preflight.py
+@@ -1,4 +1,6 @@
+ import json,sys,tempfile,unittest
++import io
++from contextlib import redirect_stdout
+ from pathlib import Path
+ from types import SimpleNamespace
+ from unittest.mock import patch
+@@ -29,6 +31,63 @@
+     def receipt(self):return json.loads((self.root/'receipt.json').read_text())
+ 
+ class PreflightTests(unittest.TestCase):
++    def test_transient_replace_permission_error_retries_then_preserves_receipt(self):
++        with tempfile.TemporaryDirectory() as temp:
++            target=Path(temp)/'receipt.json';original=Path.replace;attempts=[];sleeps=[]
++            def replace(path,destination):
++                attempts.append(1)
++                if len(attempts)<3:raise PermissionError('private path')
++                return original(path,destination)
++            with patch.object(Path,'replace',replace),patch.object(p.time,'sleep',sleeps.append):p.atomic(target,{'passed':True})
++            self.assertEqual(len(attempts),3);self.assertEqual(sleeps,[.05,.05]);self.assertTrue(json.loads(target.read_text())['passed'])
++
++    def test_persistent_replace_permission_error_is_bounded_and_other_errors_not_retried(self):
++        with tempfile.TemporaryDirectory() as temp:
++            target=Path(temp)/'receipt.json';sleeps=[]
++            with patch.object(Path,'replace',side_effect=PermissionError('private')) as replace,patch.object(p.time,'sleep',sleeps.append):
++                with self.assertRaises(PermissionError):p.atomic(target,{'passed':False})
++            self.assertEqual(replace.call_count,6);self.assertLessEqual(sum(sleeps),.5);self.assertFalse(target.exists())
++            with patch.object(Path,'replace',side_effect=OSError('other')) as replace,patch.object(p.time,'sleep') as sleep:
++                with self.assertRaises(OSError):p.atomic(target,{})
++            self.assertEqual(replace.call_count,1);sleep.assert_not_called()
++
++    def test_receipt_io_failure_always_requests_quit_and_never_observes(self):
++        for blocked in ('receipt','all','marker'):
++            with tempfile.TemporaryDirectory() as temp:
++                f=Fixture(Path(temp));(f.root/'package_manifest.json').write_text(json.dumps(f.renderer))
++                app=SimpleNamespace(get_extension_manager=lambda:f.manager,post_quit=f.quit.append)
++                base=SimpleNamespace(load_provenance=lambda:{'resolved_packages':list(f.packages.values())},validate_live_runtime=lambda *a,**k:None)
++                original=Path.replace
++                def replace(path,destination):
++                    name=Path(destination).name
++                    if blocked=='all' or (blocked=='receipt' and name=='native_package_admission.json') or (blocked=='marker' and name=='package_admission_complete.json'):raise PermissionError('SECRET /private/path')
++                    return original(path,destination)
++                console=io.StringIO()
++                profile=f.root/'profile.json';profile.write_text('{}')
++                with patch.object(Path,'replace',replace),patch.object(p.time,'sleep'),patch.object(bootstrap,'PROFILE',profile),redirect_stdout(console):
++                    self.assertFalse(bootstrap.admit(app,SimpleNamespace(get=lambda _:False),base,f.root,lambda:f.observed.append(True)))
++                self.assertEqual(f.quit,[1]);self.assertEqual(f.observed,[])
++                self.assertNotIn('SECRET',console.getvalue());self.assertNotIn('/private',console.getvalue())
++                if blocked=='receipt':
++                    marker=json.loads((f.root/'package_admission_complete.json').read_text())
++                    self.assertFalse(marker['passed']);self.assertFalse(marker['receipt_written'])
++                if blocked=='marker':self.assertTrue(json.loads((f.root/'native_package_admission.json').read_text())['passed'])
++
++    def test_completion_marker_precedes_parent_receipt_read(self):
++        with tempfile.TemporaryDirectory() as temp:
++            out=Path(temp);(out/'native_package_admission.json').write_text('{"passed":true}')
++            original=Path.read_text;reads=[]
++            def read(path,*args,**kwargs):reads.append(path.name);return original(path,*args,**kwargs)
++            with patch.object(Path,'read_text',read):self.assertIsNone(p.read_completion(out))
++            self.assertEqual(reads,[])
++            bootstrap.complete(out,True,True,'complete',None)
++            with patch.object(Path,'read_text',read):self.assertEqual(p.read_completion(out),{'passed':True})
++            self.assertEqual(reads,['package_admission_complete.json','native_package_admission.json'])
++            bootstrap.complete(out,False,False,'public_package_preflight',PermissionError())
++            reads.clear()
++            with patch.object(Path,'read_text',read):self.assertEqual(p.read_completion(out),{'passed':False})
++            self.assertEqual(reads,['package_admission_complete.json'])
++
+     def test_manual_archive_runtime_id_is_exact_target_id(self):
+         for actual in (p.RUNTIME_ID,p.ARCHIVE_ID,'omni.kit.scene_view.xr-1.0.5+wx64.r.cp312'):
+             with tempfile.TemporaryDirectory() as temp:
+--- r2/launch.py
++++ r3/launch.py
+@@ -2,7 +2,7 @@
+ from pathlib import Path
+ sys.dont_write_bytecode=True
+ from prepare import ROOT,OUT,old,sha,save,current_dependencies
+-from preflight import FailureDeadline
++from preflight import FailureDeadline,read_completion
+ from tools import launch_xr_interface as launcher,launch_kit1103
+ os.environ['XR_GATEWAY_WEBSOCKETS_PATH']=old.WS
+ from tools.serve_xr_participant import websocket_api
+@@ -35,12 +35,11 @@
+         process=subprocess.Popen(command,cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT)
+         identity=next(x for x in inventory() if x['ProcessId']==process.pid);save('ownership.json',{'pid':process.pid,'identity':identity,'parent_pid':os.getpid()});print(json.dumps({'kit_pid':process.pid,'https_parent_pid':os.getpid(),'origin':'https://localhost:19444','proof_path':str(PRIVATE/'enrollment-proof.txt')}),flush=True)
+         try:
+-            deadline=time.monotonic()+840;observations=[];last_outcome=None;ready_captured=False;admission=FailureDeadline()
++            deadline=time.monotonic()+840;observations=[];last_outcome=None;ready_captured=False;admission=FailureDeadline();completion=None
+             while process.poll() is None:
+-                receipt=OUT/'native_package_admission.json'
+-                if receipt.exists():
+-                    if receipt.stat().st_size>128*1024:raise ValueError('admission_receipt_bound')
+-                    if admission.observe(json.loads(receipt.read_text()),time.monotonic()):
++                if completion is None:completion=read_completion(OUT)
++                if completion is not None:
++                    if admission.observe(completion,time.monotonic()):
+                         current=next((x for x in inventory() if x['ProcessId']==process.pid),None)
+                         code=admission.terminate(process,identity,current,save);break
+                 outcome=server.get_media_outcomes()

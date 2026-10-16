@@ -1,0 +1,503 @@
+{
+  "schema": "task32_remaining_after_census_v1",
+  "created_utc": "2026-10-10",
+  "mode": "PREPARATION_ONLY_NO_NEW_RUNTIME",
+  "qa_cycle_execution_started": false,
+  "cycle_verdict": null,
+  "live_actions": 0,
+  "test_runs": 0,
+  "credentials_minted": 0,
+  "source_edits": 0,
+  "historical_seals_verified": {
+    "qa15_warning": 74,
+    "prior": 1777
+  },
+  "reference_sha256": {
+    "orchestrator/qa_scope_r1.md": "f9ef486eecca38992632c759b601609e54a7b7deb077e3cf50f611488bf9b30c",
+    "research/design-r1.md": "28bf4426f024792369257c78f37d6c34b1f528922db2af32e8cdef874fdb07c2",
+    "research/repair_15/native_warning_view_design.md": "25ae0f33c72f0a4399e514cf2979ff1722ea73e341c1a3576aff8d5d682c24b8",
+    "research/repair_15/native_meta_audio_check_design.md": "0e27523b93e6a4c03c9b67596ee5eb18a04d1579ac377f6a68d805e346bc3051",
+    "qa_cycle_2/phase_checkpoint_final.json": "4dbb18bfca269feac020195edb09e37bb963f4ca4203a01e3860c7f327f52ae3",
+    "qa_cycle_2/checkpoint_dependency_map_final.json": "b419cd176ceb2d6a6edc8b3883df3c66060a27ea20f79560b1bf08bb8c77e452",
+    "qa_cycle_14/phase_checkpoint_final.json": "6cce2b5fb32eed3c1c2dedce7844b91523e18adf4480420765f83f149d31dec7",
+    "qa_cycle_15_warning/phase_checkpoint_final.json": "cd11d0eb88fad919819e8a99f5cad8584d02ee0314d34dbcdcf0ce3f55caccab",
+    "qa_cycle_15_warning/runtime_final_comparison.json": "0046f7672466d61d4bb298b6f4565900d82aa3fe9bdc7792f113b2c4b6e1b06a",
+    "qa_cycle_15_warning/sealed_hashes.json": "3288a1a1bd9f633a28642139a69e376e2015f25d32e932c5ff605ca90dc358ac"
+  },
+  "rows": [
+    {
+      "id": "R01",
+      "tier": 1,
+      "acceptance": "AC6",
+      "required": true,
+      "qa16_execution": "NOT_EXECUTED",
+      "case": "Independent original105 + supplemental13 authority, candidate scope and preservation",
+      "historical_evidence": "QA15-warning READY118/source54/prior1777",
+      "reuse_or_invalidation": "Fresh Root admission and independent trust tuple/obligation equality needed; planning does not admit QA",
+      "required_evidence": "Root supplied literal anchor digests, exact candidate/helper/runtime hashes, preservation",
+      "current_status": "PASS_CURRENT",
+      "current_evidence_note": "Current independent anchors/Gate28/source54 exact; all2764 prior sealed entries preserved after census."
+    },
+    {
+      "id": "R02",
+      "tier": 1,
+      "acceptance": "AC6",
+      "required": true,
+      "qa16_execution": "NOT_EXECUTED",
+      "case": "Four repository commands, full Python517, JS53, visual8/composition24, helper16 plus new helper cases",
+      "historical_evidence": "QA15-warning current Python517/project/USD/build/visual8/composition24/helper16; JS53 reused from QA14",
+      "reuse_or_invalidation": "Potential offline reuse only after final source/helper/binary/installed dependency and harness impact comparison. Changed helper invalidates affected helper tests; no blanket rerun or reuse grant now",
+      "required_evidence": "Named machine check IDs and exact before/after fingerprints; PASS_REUSED if formally eligible",
+      "current_status": "PASS_CURRENT_AND_PASS_REUSED",
+      "current_evidence_note": "Fresh517Python/8warning/24composition/fourcommands/helper14 after Python drift; unchangedJS53/Kit helper16 PASS_REUSED."
+    },
+    {
+      "id": "R03",
+      "tier": 2,
+      "acceptance": "AC6",
+      "required": true,
+      "qa16_execution": "NOT_EXECUTED",
+      "case": "Repair failed package admission; exact renderer and seven peers",
+      "historical_evidence": "QA15-warning preflight FAIL/UNKNOWN",
+      "reuse_or_invalidation": "Failed named preflight must execute fresh; old renderer absent in native runs; no cached native admission",
+      "required_evidence": "Safe actual/expected public packageId/version/path/target/config/allfile hashes; no peer upgrade; exact assertion receipt",
+      "current_status": "PASS_CURRENT",
+      "current_evidence_note": "QA17 current focused phase PASS; see warning_phase_result.json and exact check mappings."
+    },
+    {
+      "id": "R04",
+      "tier": 2,
+      "acceptance": "AC1,AC4,AC6",
+      "required": true,
+      "qa16_execution": "NOT_EXECUTED",
+      "case": "Minimal native startup/OPENED/render/service/media/TLS and clean exit",
+      "historical_evidence": "QA14 native admission/teardown passed; QA15-warning no observer and forced exit",
+      "reuse_or_invalidation": "Fresh required: new dependency, HMI/service/composition, helper and profile drift invalidate unchanged runtime claims",
+      "required_evidence": "17 owned media settings, cloudxr-webrtc readback, own49100 PID/address, sole editor service, before/after public diagnostics, natural0 and callback/resource/stage/settings cleanup",
+      "current_status": "PASS_CURRENT",
+      "current_evidence_note": "QA17 current focused phase PASS; see warning_phase_result.json and exact check mappings."
+    },
+    {
+      "id": "R05",
+      "tier": 3,
+      "acceptance": "AC1,AC2,AC4",
+      "required": true,
+      "qa16_execution": "NOT_EXECUTED",
+      "case": "Browser trusted manual enrollment, dev=iwer Connect/EnterXR, stereo and monitor quality",
+      "historical_evidence": "QA14 actual Connect/catalog2/stereo; QA13 and QA15 subsets",
+      "reuse_or_invalidation": "Prior observations preserved; new renderer composition and raw profile drift require fresh setup/quality/media health, not repeated unrelated failure history",
+      "required_evidence": "DefaultTLS exactorigin; manual proof; safe control/proxy/SDK receipts; actual native cockpit/highway BOTH views;30s <=5percent/50ms; clean local monitor",
+      "current_status": "PASS_CURRENT",
+      "current_evidence_note": "QA17 current focused phase PASS; see warning_phase_result.json and exact check mappings."
+    },
+    {
+      "id": "R06",
+      "tier": 3,
+      "acceptance": "AC1,AC2,AC3",
+      "required": true,
+      "qa16_execution": "NOT_EXECUTED",
+      "case": "Current head-look + simulated hand primary pinch catalog/select/Prepare/readiness",
+      "historical_evidence": "QA14 head yaw/pitch, pinch1/1 select and2/2 Prepare; no DOM substitute",
+      "reuse_or_invalidation": "Client unchanged is candidate for scoped offline reuse; fresh indispensable interaction establishes warning run; no need wait another planned renewal solely for unchanged app",
+      "required_evidence": "Synthetic provenance, current hand/view pose focus/release, authoritative selection and accepted durable PREPARE, explicit Ready; no scientist controls",
+      "current_status": "PASS_CURRENT",
+      "current_evidence_note": "QA17 current focused phase PASS; see warning_phase_result.json and exact check mappings."
+    },
+    {
+      "id": "R07",
+      "tier": 3,
+      "acceptance": "AC1,AC3,AC6; warning supplement",
+      "required": true,
+      "qa16_execution": "NOT_EXECUTED",
+      "case": "One normal confirmed START, actual TOR, bright warning positive pixels/expiry/complete",
+      "historical_evidence": "QA14 confirmed START, TOR3s, natural11s COMPLETE/logs; streamed warning FAIL. QA15-warning NOT_EXECUTED",
+      "reuse_or_invalidation": "Actual warning adapter never admitted/rendered: fresh mandatory; do not infer from sourcevisible",
+      "required_evidence": "BeforeSTART owned/nonfailed warning view and sourcehidden afterXR; source actual presentation and actual bright text BOTHdecodedviews; true clear after expiry; natural complete/logs; no optical latency/pixel-time claim",
+      "current_status": "PASS_CURRENT",
+      "current_evidence_note": "Full approved message readable BOTH views at yaw5/pitch-5, expiry/completion passed; phase checkpoint preserves exact scope."
+    },
+    {
+      "id": "R08",
+      "tier": 3,
+      "acceptance": "AC1,AC3,AC6",
+      "required": true,
+      "qa16_execution": "NOT_EXECUTED",
+      "case": "Confirmed RESET and deterministic state after three updates",
+      "historical_evidence": "QA2 productionJS reset and desktop reset passed",
+      "reuse_or_invalidation": "Old native source/runtime differs, ws beforehash missing; new source/renderer clear affects required regression",
+      "required_evidence": "Browser confirmation/receipt; time0, prepared transforms, empty events/HMI/perception and input/modal transient clear; warning released/hidden; current service state",
+      "current_status": "PARTIAL_PASS_REMAINDER_NOT_EXECUTED",
+      "current_evidence_note": "Current confirmed RESET time0/events/source/viewclear and cleanup pass. Exact three-update prepared-transform/perception/input-transient residual checks remain unproved; no redundant whole happy-path trial."
+    },
+    {
+      "id": "R09",
+      "tier": 3,
+      "acceptance": "AC1,AC3,AC4",
+      "required": true,
+      "qa16_execution": "NOT_EXECUTED",
+      "case": "START/RESET/EXIT cancel and dismiss zero command; completed EXIT disposal",
+      "historical_evidence": "QA14 START confirm passed; cancelled paths not accepted live",
+      "reuse_or_invalidation": "Required NOT_EXECUTED; unit tests do not replace UI behavior",
+      "required_evidence": "Ordinary simulated input; durable journal proves zero mutation on cancel; completed EXIT local disposal and noABORT",
+      "current_status": "NOT_EXECUTED",
+      "current_evidence_note": "Required live/native acceptance not completed; offline or prior-task passes do not substitute. No implementation defect inferred."
+    },
+    {
+      "id": "R10",
+      "tier": 3,
+      "acceptance": "AC1,AC3,AC4",
+      "required": true,
+      "qa16_execution": "NOT_EXECUTED",
+      "case": "Running EXIT exactly one ABORT then fresh nonrunning truth before disposal",
+      "historical_evidence": "QA2 remoteABORT passed, browser EXIT NOT_EXECUTED",
+      "reuse_or_invalidation": "Required fresh actual UI path; Node cannot substitute",
+      "required_evidence": "Accepted durable ABORT then readonly reenrollment/status as session closes; no secondABORT; scientific log finalizes; no false stop on unknown outcome",
+      "current_status": "NOT_EXECUTED",
+      "current_evidence_note": "Required live/native acceptance not completed; offline or prior-task passes do not substitute. No implementation defect inferred."
+    },
+    {
+      "id": "R11",
+      "tier": 3,
+      "acceptance": "AC3,AC4",
+      "required": true,
+      "qa16_execution": "NOT_EXECUTED",
+      "case": "Ordinary planned polling renewal retains selected/ready and no mutation replay",
+      "historical_evidence": "QA14 ordinary236s renewal and subsequentPrepare passed",
+      "reuse_or_invalidation": "Eligible limited prior application behavior only if final harness mapping excludes changed native dependencies; otherwise affected check fresh; no long idle redundant renewal by default",
+      "required_evidence": "Existing QA14 exact app/test/control fingerprints plus independent scope decision; if fresh, actual polling with no sequence injection",
+      "current_status": "HISTORICAL_PASS_REUSE_REVIEW_PENDING",
+      "current_evidence_note": "QA14 ordinary236s renewal passed; unchanged client. Exact dependency mapping must be accepted before PASS_REUSED; do not repeat long wait by default."
+    },
+    {
+      "id": "R12",
+      "tier": 3,
+      "acceptance": "AC1,AC6",
+      "required": true,
+      "qa16_execution": "NOT_EXECUTED",
+      "case": "Separate installed Meta native rendering and existing auditory warning",
+      "historical_evidence": "Task31 historical nativeMeta is recipe only; Task32 current gate NOT_EXECUTED",
+      "reuse_or_invalidation": "Mandatory sequential AFTER CloudXR release; new exact native recipe/pins require Root freeze. No competing view owners",
+      "required_evidence": "Accepted Meta launcher child-only runtime; public active owner/session/head pose and actualdisplay; fixed_visual_audio unchanged +realTOR; backend/log plus operator heard yes/no/uncertain/window/outputendpoint; naturalcleanup",
+      "current_status": "SCOPED_PASS_WITH_BOUNDED_UNCERTAINTY",
+      "current_evidence_note": "Actual installed Meta Left-eye full text/clear and original winsound realTOR playback initiation PASS; natural COMPLETE preserved, same-frame timeline assertion TEST_ERROR. No acoustic/volume/completion/Right-eye claim. Original view guard remains UNKNOWN; complete direct-control census proves only empty structural base after drop, no global-resource claim. Owner admits bounded container uncertainty without production change."
+    },
+    {
+      "id": "R13",
+      "tier": 3,
+      "acceptance": "AC1,AC6",
+      "required": true,
+      "qa16_execution": "NOT_EXECUTED",
+      "case": "Desktop startup/use without XR, sole lifecycle and preserved scientific baseline",
+      "historical_evidence": "QA2 native feature40+client25 includes desktop StudyService.reset, visual/no-warning TOR/complete/logs",
+      "reuse_or_invalidation": "Partial historical baseline only, no full desktopUI gate; HMI/service changes invalidate affected behavior. Missingbeforews hash prevents native reuse",
+      "required_evidence": "Defaultdesktop noXRdependency; scene/ego/traffic/perception/TOR/automation/manualcontrol; desktop controls; no-warning zeroHMI/network; actual logs nonoverwrite; sourceUSD unchanged",
+      "current_status": "HISTORICAL_PARTIAL_INVALIDATED",
+      "current_evidence_note": "Old native partial baseline differs in HMI/service/renderer/runtime provenance; only affected desktop baseline residuals require current checks."
+    },
+    {
+      "id": "R14",
+      "tier": 3,
+      "acceptance": "AC3,AC5,AC6",
+      "required": true,
+      "qa16_execution": "NOT_EXECUTED",
+      "case": "Native v1/v2/v3 compatibility/defaults and safe v4 projection",
+      "historical_evidence": "Offline current full tests; Task32 native legacy cases NOT_EXECUTED",
+      "reuse_or_invalidation": "Fresh native or exact existing current-task checkpoint required; no prior-task PASS inheritance",
+      "required_evidence": "v1 directsnapshot/v2wrapper/v3lifecycle shapes/defaultpin and restoration; selected/preparing/ready/running/complete/privatefield exclusion",
+      "current_status": "NOT_EXECUTED",
+      "current_evidence_note": "Required live/native acceptance not completed; offline or prior-task passes do not substitute. No implementation defect inferred."
+    },
+    {
+      "id": "R15",
+      "tier": 3,
+      "acceptance": "AC3,AC6",
+      "required": true,
+      "qa16_execution": "NOT_EXECUTED",
+      "case": "Selection/PREPARE invalid, repeated, failed, running, stale context/source/mode/ack and readiness",
+      "historical_evidence": "QA2 happy path plus repeated checks limited; full native matrix incomplete",
+      "reuse_or_invalidation": "Fresh outstanding cases with no changed scientific execution fixture",
+      "required_evidence": "Real public validation; safe rejected receipt; zero unauthorized prepare/start; accepted asyncPREPARING not falselyReady; no invisible automaticretry",
+      "current_status": "NOT_EXECUTED",
+      "current_evidence_note": "Required live/native acceptance not completed; offline or prior-task passes do not substitute. No implementation defect inferred."
+    },
+    {
+      "id": "R16",
+      "tier": 3,
+      "acceptance": "AC1,AC4,AC6",
+      "required": true,
+      "qa16_execution": "NOT_EXECUTED",
+      "case": "Stage/service replacement and new warning-view hide/release/loss behavior",
+      "historical_evidence": "Unit8 current; native NOT_EXECUTED",
+      "reuse_or_invalidation": "Fresh renderer/services changed; must preserve no hidden newservice or automatic reprepare",
+      "required_evidence": "Public owner/status beforeafter, sourceunavailable/foreign stage safe rejection, bounded deferred view release and no duplicate renderer/frame/subscription",
+      "current_status": "NOT_EXECUTED",
+      "current_evidence_note": "Direct-control sampled-subtree release PASS is limited; stage/service replacement of original production owner remains NOT_EXECUTED."
+    },
+    {
+      "id": "R17",
+      "tier": 4,
+      "acceptance": "AC2,AC3,AC4",
+      "required": true,
+      "qa16_execution": "NOT_EXECUTED",
+      "case": "Tracking/hand/view/reference-space/visibility loss, controller-only input, burst/stale focus/catalog revision",
+      "historical_evidence": "CurrentJS53 includes deterministic input tests; nativebrowser NOT_EXECUTED",
+      "reuse_or_invalidation": "Unchanged offline cases reuse candidate, remaining actual supported device/browser loss behavior required",
+      "required_evidence": "Supported visible IWER inputs only; no scientificgaze; zero command on invalidfocus/handloss/controlleronly; release-to-rearm and local source labels",
+      "current_status": "NOT_EXECUTED",
+      "current_evidence_note": "Required live/native acceptance not completed; offline or prior-task passes do not substitute. No implementation defect inferred."
+    },
+    {
+      "id": "R18",
+      "tier": 4,
+      "acceptance": "AC3,AC4",
+      "required": true,
+      "qa16_execution": "NOT_EXECUTED",
+      "case": "Control/media/XR loss, rejected/unknown command outcome, permission/unavailable feedback",
+      "historical_evidence": "Historical real failures are evidence, not complete acceptance",
+      "reuse_or_invalidation": "Outstanding; frozen meaningful supported recipe needed, no securityprompt automation/bypass",
+      "required_evidence": "Safe finite diagnostic + authoritative state/journal; no autoSTART/replay; latched uncertain outcome not silentlyresolved; reconnect restores currenttruth",
+      "current_status": "NOT_EXECUTED",
+      "current_evidence_note": "Required live/native acceptance not completed; offline or prior-task passes do not substitute. No implementation defect inferred."
+    },
+    {
+      "id": "R19",
+      "tier": 4,
+      "acceptance": "AC4,AC6",
+      "required": true,
+      "qa16_execution": "NOT_EXECUTED",
+      "case": "Three reconnect/enter/leave/reset and extension disable/re-enable/shutdown ownership cycles",
+      "historical_evidence": "Current Task32 complete repeatedcycle coverage NOT_EXECUTED",
+      "reuse_or_invalidation": "Fresh dependency/profile/source invalidate old Task6 lifetimes",
+      "required_evidence": "Exact owner resources beforeafter; timers/listeners/framecallbacks/GL textures-buffers-programs/media/control/nativeview/worker/writer/claim released; natural exit; no globalmarker forceclear",
+      "current_status": "NOT_EXECUTED",
+      "current_evidence_note": "Required live/native acceptance not completed; offline or prior-task passes do not substitute. No implementation defect inferred."
+    },
+    {
+      "id": "R20",
+      "tier": 4,
+      "acceptance": "AC5,AC6",
+      "required": true,
+      "qa16_execution": "NOT_EXECUTED",
+      "case": "Enrollment/bootstrap/HTTP/proxy origin-cookie-proof security and privacy",
+      "historical_evidence": "Fresh offline517 includes security; real complete matrix NOT_EXECUTED",
+      "reuse_or_invalidation": "Server unchanged allows offline candidate reuse; actual browser handshake/privacy/proxy checks stillrequired",
+      "required_evidence": "One-use exactorigin scopedcookie, no URL/storage/log secrets; unauth/duplicate/traversal/fixedupstream denied; no rawauthbody/header evidence",
+      "current_status": "NOT_EXECUTED",
+      "current_evidence_note": "Required live/native acceptance not completed; offline or prior-task passes do not substitute. No implementation defect inferred."
+    },
+    {
+      "id": "R21",
+      "tier": 4,
+      "acceptance": "AC5,AC6",
+      "required": true,
+      "qa16_execution": "NOT_EXECUTED",
+      "case": "WSS authentication/session/TTL/replay/permissions and bounds",
+      "historical_evidence": "QA2 clocks plus realTLSoffline, no fulladversarial native",
+      "reuse_or_invalidation": "Required outstanding; no generic media security claim",
+      "required_evidence": "Zero negotiation compression; reject compressed/oversize/fragments/hugeframes/slowinputs/preTLSslots/queueoverflow/rates/stale; current clockbounds; no duplicatecall",
+      "current_status": "NOT_EXECUTED",
+      "current_evidence_note": "Required live/native acceptance not completed; offline or prior-task passes do not substitute. No implementation defect inferred."
+    },
+    {
+      "id": "R22",
+      "tier": 4,
+      "acceptance": "AC5,AC6",
+      "required": true,
+      "qa16_execution": "NOT_EXECUTED",
+      "case": "Live native forbidden generic-event sentinel with positive control",
+      "historical_evidence": "Task4/6 accepted but Task32 NOT_EXECUTED",
+      "reuse_or_invalidation": "Must execute current Task32; evidence inheritance prohibited",
+      "required_evidence": "Positive control delivered; authenticated hostileWSS messages produce0forbiddenKitbusdispatch/0worldmutation; vendor genericmedia relay boundary explicitlyseparate",
+      "current_status": "NOT_EXECUTED",
+      "current_evidence_note": "Required live/native acceptance not completed; offline or prior-task passes do not substitute. No implementation defect inferred."
+    },
+    {
+      "id": "R23",
+      "tier": 4,
+      "acceptance": "AC3,AC5,AC6",
+      "required": true,
+      "qa16_execution": "NOT_EXECUTED",
+      "case": "Audit prewrite/postwrite faults, cancellation/receiveclock/resource bounds and retained quarantine",
+      "historical_evidence": "Currentoffline coverage; Task32 native NOT_EXECUTED",
+      "reuse_or_invalidation": "Fresh through admitted public constructors only, no loggercorruption/exhaustion/privateassignment",
+      "required_evidence": "Prewrite zero mutation; postwrite acceptedtruth+auditfailed/latch; durable admitted cancellations afterloss/TTL/shutdown; bounded34attempts/8tickets/1024attempts/4MiB/1024records; native vs offlineprovenance",
+      "current_status": "NOT_EXECUTED",
+      "current_evidence_note": "Required live/native acceptance not completed; offline or prior-task passes do not substitute. No implementation defect inferred."
+    },
+    {
+      "id": "R24",
+      "tier": 4,
+      "acceptance": "AC4,AC6",
+      "required": true,
+      "qa16_execution": "NOT_EXECUTED",
+      "case": "Failed ownership shutdown/re-enable/core module eviction quarantine",
+      "historical_evidence": "PriorTask6 tests not Task32 result",
+      "reuse_or_invalidation": "Currentnative composition changed; require admitted boundedpublic seam",
+      "required_evidence": "Actual managed extension/core dependency re-enable blocked with genuine retained marker; no private _active manipulation; separateprocess ifquarantine irrecoverable; exactcleanupfailuretruth",
+      "current_status": "NOT_EXECUTED",
+      "current_evidence_note": "Required live/native acceptance not completed; offline or prior-task passes do not substitute. No implementation defect inferred."
+    },
+    {
+      "id": "R25",
+      "tier": 4,
+      "acceptance": "AC4,AC6; warning supplement",
+      "required": true,
+      "qa16_execution": "NOT_EXECUTED",
+      "case": "Warning-specific reset-midwarning, transientXR loss/reuse, stage/service loss, terminalfail and deferredcleanup",
+      "historical_evidence": "Eightvisual/24compositionunit pass; runtime NOT_EXECUTED",
+      "reuse_or_invalidation": "Newnative renderer requires corresponding runtime lifetime evidence; no extra trials only for redundant assertion",
+      "required_evidence": "No stalevisibletext or secondtimer; sourcefollowsnativeHMI; owned hierarchy/frame/sceneview gone afterbarrier; source/rootUSD unchanged; cleanup failure finite and failclosed",
+      "current_status": "PARTIAL_PASS_REMAINDER_NOT_EXECUTED",
+      "current_evidence_note": "Browser warning expiry/post-expiryRESET and current scoped native text/clear preserved. Direct-control final census empty structural only; original mid-warning reset/transient/stage/fatal ownership edges remain NOT_EXECUTED, no private guard PASS."
+    },
+    {
+      "id": "R26",
+      "tier": "final",
+      "acceptance": "AC6",
+      "required": true,
+      "qa16_execution": "NOT_EXECUTED",
+      "case": "Repaired-runtime confidence and complete acceptance reconciliation",
+      "historical_evidence": "Task32 NOT_EXECUTED",
+      "reuse_or_invalidation": "After all prior tiers; smallest representative repaired warning/lifecycle/cleanup sequence, not whole repeatedsuite",
+      "required_evidence": "Independent currentcandidate/runtime/inputs evidence; no newerrors; full required matrix closed, source/protected/historyexact, clean naturalshutdown and noownedresources",
+      "current_status": "NOT_EXECUTED",
+      "current_evidence_note": "Required live/native acceptance not completed; offline or prior-task passes do not substitute. No implementation defect inferred."
+    },
+    {
+      "id": "R27",
+      "tier": "release",
+      "acceptance": "AC7",
+      "required": true,
+      "qa16_execution": "NOT_EXECUTED",
+      "case": "QA PASS before commit/push; owner manualacceptance before merge",
+      "historical_evidence": "No overallTask7PASS exists",
+      "reuse_or_invalidation": "Root exclusively owns Git/release after allrequiredpasses",
+      "required_evidence": "Final independent verdict then researcherhandoff; no QA Git operation",
+      "current_status": "BLOCKED",
+      "current_evidence_note": "Overall Task7 incomplete; remaining acceptance and final confidence required before release."
+    }
+  ],
+  "exclusions": [
+    "CloudXR audio delivery not required by latest owner clarification",
+    "No new tactile checks",
+    "No physical Quest/real eye or hand sensing/optical stereo/latency/comfort claim",
+    "No revived Chrome-native-Meta browser route; installed Meta separate native tier",
+    "No paired Sky screenshot prerequisite for warning pixels"
+  ],
+  "raw_profile_drift": {
+    "drift": {
+      "D:\\ov\\kit-app-template-llmpda-1103\\_profiles\\task3-1103\\data\\Kit\\llmpda.sim.xr\\0.1\\user.config.json": {
+        "before": "4c9baa0c96e8581959ee401fee7894838165cfdb65c7041f895db410dc36ad65",
+        "after": "6dde0398da1d5a7ddd0447520bddfdc765b978e400fe897eb525b67c068e0cc1"
+      }
+    },
+    "python_node_equal": true,
+    "exclusions": []
+  },
+  "profile_limit": "Only raw hashes retained; no saved before/after semantic configuration copies. No drift exclusion/restoration/reuse permission. Research must assess independently.",
+  "next_admission": "Await Root frozen helper/candidate and PRE_QA_READY; independently run harness impact/dependency decision, not this planning inventory.",
+  "counter_clarification": {
+    "root_latest_authority": "Owner task-bounded exception relayed after planning: helper-only16 is QA-unblock attempt16; regular repair count15. Earlier records preserved.",
+    "qa_blocker_routing": "QA-only diagnostic/environment issues may be corrected and resumed without owner reconfirmation or regular-cycle/breaker charge, after evidence-backed classification. No automatic assumption that runtime errors are harness errors; production defects retain owner repair rules.",
+    "current_state": "Planning only; wait Root Pre-QA and frozen helper handoff before independent execution."
+  },
+  "source_checkpoint": "a51163da293fae7847bfefaacd70412c87d21327eaab9e970eecdc031e407c80",
+  "known_implementation_needed": [],
+  "untested_is_not_defective": true,
+  "source_inventory_sha256": "cc28415c10070b2fcbe3c7c87fa744a93f5eb0fb91bdf347ce2a796c063d85a5",
+  "next_order": [
+    "Separate native Meta display/auditory helper final Root admission and operator observation",
+    "Remaining browser cancellation/EXIT/ABORT and deterministic reset residuals with versioned reviewed helper",
+    "Desktop/native compatibility and selection/stage validation residuals",
+    "Missing live edge/security/audit/quarantine cycles",
+    "Minimal final confidence then total acceptance reconciliation"
+  ],
+  "warning_phase_checkpoint_sha256": "4341d40b545dc7c4e9806f18b154920b3a37399b8248144dd8a171d56abd4070",
+  "source_checkpoint_sha256": "a51163da293fae7847bfefaacd70412c87d21327eaab9e970eecdc031e407c80",
+  "overall_pass": false,
+  "new_reference_sha256": {
+    "qa_cycle_17_meta_text_audio_v5/sealed_hashes.json": "42b8a58c4874b4ee3491e3f8fc0d2567845bbd00a43a61191214de2761d90e38",
+    "qa_cycle_17_native_renderer_census_v3/sealed_hashes.json": "1f8c31566e99048967a76c3b22fa40fe92bbb3e8a45a6de7a6f39c6c03a73a72",
+    "qa_cycle_17/warning_phase_sealed_hashes.json": "48ce615eb1866793e961691b8be7ad46fc3e0abcbc60d96b2de15164d3c442f6",
+    "qa_cycle_17/renderer_census_admission_verification.json": "8a1bac3ce6fcee265d2badf9461a32e2d467db7d655faf39d17b9e86a0124c56",
+    "implementation/repair_17/batch_gap_review_20261010.md": "f93c76565af4050e66492aaea121a28ce41c3997a0a713f39ab8bf11b60771b2"
+  },
+  "reuse_rules": [
+    "Do not replay browser warning readability/stereo quality/happy flow or native text/audio/naturalcompletion solely to prove them again.",
+    "Eight offline phases currently PASS_REUSED; re-evaluate exact dependencies at each frozen phase.",
+    "R11 historical QA14 renewal is pending exact source/helper/runtime dependency mapping; inspect first, do not schedule236s repeat by default.",
+    "Current profile changed to69fb67e5e4e0dd40e00d144d37c6792937c835944f359e1ada9144c56e89e332; three safe settings absent, historical other drift UNKNOWN. Fresh current-profile admission required for new native recipes.",
+    "No Task31/earlier-task overall acceptance or exemptions imported. No NOT_EXECUTED row promoted by offline tests."
+  ],
+  "ordered_batches": [
+    {
+      "id": "N1",
+      "status": "PREPARATION_ONLY",
+      "rows": [
+        "R08",
+        "R13",
+        "R14",
+        "R15",
+        "R16"
+      ],
+      "scope": "Small native desktop/control compatibility and authoritative state residuals; no Meta text/audio or browser warning replay. Public same editor service, production v1/v2/v3/v4 clients over verifiedTLS as applicable; exact default and restored-version policy. Three-update RESET transforms/perception/event/source check. Selection/PREPARE denial/failedload/staleness and original owner stage-replacement with separate no-mutation controls.",
+      "inputs": "Unchanged approved no_warning condition and existing Task32 catalog/scenario definitions, fresh synthetic context. Required invalid cases use existing public service validation, no science/scene corruption.",
+      "minimum_trial_need": "One actual no_warning START then deterministicRESET can cover R08 and running-state selection denial. Desktop noXR baseline can share that trial if supported frozen recipe proves same accepted launch context; otherwise do not silently conflate contexts. No warning or audio requested.",
+      "review_before_launch": "Exact input hashes, client/module/version env, source54, current profile/Kit/renderer pins, public service observation assertions, clean stage barrier, ownership/budgets and output freeze."
+    },
+    {
+      "id": "N2",
+      "status": "PREPARATION_ONLY",
+      "rows": [
+        "R19",
+        "R20",
+        "R21",
+        "R22",
+        "R23",
+        "R24"
+      ],
+      "scope": "Security/session/replay/resourcebounds and forbidden-event sentinel; separate isolated fault/quarantine subruns because retained failed ownership precludes clean shared process. Three clean ownership/re-enable cycles only where previously unexecuted.",
+      "inputs": "Fresh external credentials, approved origins, public CommandAudit.for_tests/audit_factory only for admitted faults; no raw auth/payload logging, disk exhaustion/private patches. Separate explicit provenance for offline composition vs native actual owner.",
+      "minimum_trial_need": "Most auth/bounds/sentinel/quarantine cases need no run; post-mutation journal truth requires only the smallest actual no_warning mutation once per distinct admitted failure class. Exact count must be justified in frozen case mapping.",
+      "review_before_launch": "Public fault seam unchanged eligibility; exact safe outcomes, clocks/cancellation/queue caps/sentinel positivecontrol; isolated startup quarantine recipe, identity cleanup and source/data protection."
+    },
+    {
+      "id": "B1",
+      "status": "PREPARATION_ONLY",
+      "rows": [
+        "R09",
+        "R10",
+        "R17",
+        "R18",
+        "R19"
+      ],
+      "scope": "One manual-enrolled browser session for unexecuted confirmation cancel/dismiss, completed EXIT disposal, running EXIT singleABORT, reconnect/loss, stalefocus/controller-only/handtracking where supported documented IWER controls exist. Existing positive stereo/quality is setup reference, not another warning acceptance trial.",
+      "inputs": "Current production UI, exact dev=iwer, trustedHTTPS/WSS, no_warning and fresh synthetic context; Root manual proof coordination only after native readiness.",
+      "minimum_trial_need": "START cancel has zero run; running EXIT needs one real no_warning START. Completed-state EXIT needs a naturally completed no_warning trial unless an eligible completed-state session can be safely reached without replay. RESET confirmation/deny and loss may share these states only if case isolation and timing permit. Never autoSTART or live sequence injection.",
+      "review_before_launch": "Supported visible IWER operations/absence of unavailable controls; exact action/receipt correlation and trial count; safe networkloss seam/public close actions, finite grant and cleanup. No browser security/auth automation."
+    },
+    {
+      "id": "W1",
+      "status": "PREPARATION_ONLY",
+      "rows": [
+        "R25"
+      ],
+      "scope": "Only unexecuted warning ownership edges: mid-warningRESET and transientXR/stage/terminal behavior. Positive text placement/audio must not replay.",
+      "inputs": "Existing approved visual-only earlyTOR condition/scenario, unchanged3s/4s timing, real WarningPlan path. No forcedTOR or warning timer changes.",
+      "minimum_trial_need": "Mid-warningRESET intrinsically needs one genuine warning-triggering run; first review whether independent current evidence already maps it. Transient loss/stage terminal can share only a valid still-active warning before reset; otherwise exact extra run requires explicit case justification. No audio.",
+      "review_before_launch": "Original view/public ownership seam, real state/event/logger observations, strict cleanup predicate kept; bounded container uncertainty documented separately, no guard waiver."
+    },
+    {
+      "id": "F1",
+      "status": "PREPARATION_ONLY",
+      "rows": [
+        "R11",
+        "R26",
+        "R27"
+      ],
+      "scope": "Resolve renewal provenance first; final current-state resource/source/history confidence and complete27row reconciliation after preceding residuals.",
+      "minimum_trial_need": "No blanket happy-path replay. Only unresolved acceptance-relevant state invalidation can justify additional native action.",
+      "review_before_launch": "Exact fresh/reused/NOT_EXECUTED mapping and dependency facts; no overallPASS until all required rows objectively covered."
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "classification": "TEST_ERROR",
+  "project_cycle_count_delta": 0,
+  "runtime_rerun": false,
+  "preserved_error": {
+    "name": "source_after_disable_request",
+    "status": "ERROR",
+    "type": "RuntimeError",
+    "message": "await wasn't used with future",
+    "traceback": "Traceback (most recent call last):\n  File \"D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\qa_repair_2\\investigation\\cleanup_collector.py\", line 27, in read\n    value = operation()\n            ^^^^^^^^^^^\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0028/qa_repair_2/investigation/meta_smoke_probe.py\", line 243, in <lambda>\n    'source_after_disable':lambda:source_check('after_disable_request'),\n                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0028/qa_repair_2/investigation/meta_smoke_probe.py\", line 204, in source_check\n    same_source(before,snap,before_texts,texts)\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0028/qa_repair_2/investigation/meta_smoke_probe.py\", line 81, in same_source\n    check('source_immutable_'+current['label'],same,current)\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0028/qa_repair_2/investigation/meta_smoke_probe.py\", line 50, in check\n    save()\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0028/qa_repair_2/investigation/meta_smoke_probe.py\", line 47, in save\n    def save(): write('native_evidence.json',STATE)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0028/qa_repair_2/investigation/meta_smoke_probe.py\", line 46, in write\n    write_evidence(OUT/name,plain(value),WRITE_RETRIES)\n                            ^^^^^^^^^^^^\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0028/qa_repair_2/investigation/meta_smoke_probe.py\", line 41, in plain\n    if isinstance(v,dict): return {str(k):plain(x) for k,x in v.items()}\n                                          ^^^^^^^^\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0028/qa_repair_2/investigation/meta_smoke_probe.py\", line 42, in plain\n    if isinstance(v,(tuple,list)): return [plain(x) for x in v]\n                                           ^^^^^^^^\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0028/qa_repair_2/investigation/meta_smoke_probe.py\", line 41, in plain\n    if isinstance(v,dict): return {str(k):plain(x) for k,x in v.items()}\n                                          ^^^^^^^^\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0028/qa_repair_2/investigation/meta_smoke_probe.py\", line 43, in plain\n    try: return [plain(x) for x in v]\n                 ^^^^^^^^\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0028/qa_repair_2/investigation/meta_smoke_probe.py\", line 43, in plain\n    try: return [plain(x) for x in v]\n                                   ^\nRuntimeError: await wasn't used with future\n",
+    "monotonic": 49835.296
+  },
+  "used_helper": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\qa_repair_2\\investigation\\cleanup_collector_used_run.py",
+  "used_sha256": "a0c978c7fa7a8cc2e998435f40fed19a17b014e87a8761f811aaa152e18f652e",
+  "corrected_helper": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\qa_repair_2\\investigation\\cleanup_collector.py",
+  "corrected_sha256": "85836681d586cd909b9ac0f3036686a44b8fea117e0bc54ed5d8c0b9abf75fc0",
+  "cause": "Cleanup read stored pending asyncio Task in evidence. Primitive plain serializer attempted iteration/__await__, raising RuntimeError before repeated source assertion completed.",
+  "correction": "Record only detached type/awaitable_returned metadata for coordination objects; return original awaitable to bounded shielded wait. No native method or production setting changed.",
+  "validation": "Syntax compilation only; no runtime execution of corrected helper. Source phase files and subsequent independent cleanup fields remain exact original-run evidence."
+}

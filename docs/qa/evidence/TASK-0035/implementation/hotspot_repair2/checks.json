@@ -1,0 +1,52 @@
+{
+  "status": "PASS",
+  "full_tests": 630,
+  "full_seconds": 62.762,
+  "focused_tests": 113,
+  "focused_seconds": 9.309,
+  "launcher_tests": 71,
+  "verified_external_temp": true,
+  "native_application_started": false,
+  "retained_private_run_archive_touched": false,
+  "checks": [
+    {
+      "command": "python tools/validate_project.py",
+      "exit_code": 0,
+      "log": "project.log",
+      "sha256": "9df5f655db1f1ccf84bc2a136689fa18db7a959f1c85970f4b331bb0eb6a96e8"
+    },
+    {
+      "command": "python tools/validate_usd_paths.py scenes/highway_v4_physics.usda",
+      "exit_code": 0,
+      "log": "usd.log",
+      "sha256": "e275e487ee5747fc89b4bb51ba9769fd7fd5172e5c0216a71c1bdfaecf2774b1"
+    },
+    {
+      "command": "python -m unittest discover -s tests -v",
+      "exit_code": 0,
+      "log": "unittest.log",
+      "sha256": "b2cfd12fc9e1e9dbe989fe2711537e304ad19f25eb2164d841cdcd3a05170cce"
+    },
+    {
+      "command": "python tools/build_extension.py",
+      "exit_code": 0,
+      "log": "extension.log",
+      "sha256": "3cf089eab871d8a3bc9547af9e30fa9c9d1fca7e74ccd5d5b20b3a12c7e1aea0"
+    },
+    {
+      "command": "python -m unittest discover -s tests -p test_xr_demo_*.py -v",
+      "exit_code": 0,
+      "log": "focused.log",
+      "sha256": "39fe6bcc0d167cf382fb7e50139f44ba5bbfe3379fec87ca00c1c8714a038bc3"
+    },
+    {
+      "command": "pinned build/xr-demo-build-env/Scripts/python.exe tools/build_xr_demo_exe.py",
+      "exit_code": 0,
+      "log": "exe-build.log",
+      "sha256": "448fa589221610cf37952d67ea839c45608d33a6b5ff8cc394935d25176d4a80"
+    }
+  ],
+  "initial_launcher_attempt": "launcher-initial.log PASS70",
+  "final_launcher_attempt": "launcher-final.log PASS71",
+  "candidate_sha256": "992b2df5006919ea20db446e37595a1487ba2bfcf1286ffa0e343a60125fb447"
+}

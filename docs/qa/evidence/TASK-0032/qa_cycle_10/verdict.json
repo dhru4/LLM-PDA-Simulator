@@ -1,0 +1,55 @@
+{
+  "task": "TASK-0032",
+  "cycle": 10,
+  "verdict": "FAIL",
+  "classification": "UNKNOWN",
+  "first_failed_tier": 2,
+  "first_failed_assertion": {
+    "name": "media_native_healthy",
+    "passed": false,
+    "value": {
+      "label": "native_admission",
+      "utc": 1791502312.276743,
+      "status": {
+        "profile_owned": false,
+        "anchor_owned": false,
+        "stopping": false,
+        "failed": true,
+        "setting_count": 0,
+        "calibrations": 0
+      },
+      "diagnostics": {
+        "phase": "failed",
+        "failure_phase": "settings_write",
+        "failure_reason": "settings_readback",
+        "scene_admitted": true,
+        "cleanup_failed": true
+      },
+      "runtime_path": "/xr/system/openxr/runtime",
+      "runtime": "system",
+      "listeners": []
+    },
+    "utc": 1791502314.0851126
+  },
+  "known_boundary": "After approved scene admission, settings_write/settings_readback failure",
+  "underlying_cause": "Exact setting operand and caught exception unknown; cleanup failure branch also unknown",
+  "fresh_python_tests": 495,
+  "javascript_tests_reused": 44,
+  "fresh_repository_commands": 4,
+  "pass_reused": 1,
+  "native_assertions_passed": 21,
+  "native_assertions_failed": 1,
+  "browser_attempts": 0,
+  "enrollment_requested": false,
+  "selection_or_trial_commands": 0,
+  "signaling_attempts": 0,
+  "source51_unchanged": true,
+  "prior_qa1077_preserved": true,
+  "offline33_seal_preserved": true,
+  "natural_exit": 1,
+  "external_owned_cleanup_complete": true,
+  "media_cleanup_reported_failed": true,
+  "remaining_required": "Operational native profile/listener; all browser/IWER/media/input/lifecycle; separate Meta native; remaining native regression/security/edge/confidence",
+  "no_automatic_eleventh_cycle": true,
+  "recommended_route": "HUMAN_REVIEW_REQUIRED; focused setting-write/readback and cleanup contract investigation proposal; signaling remains open"
+}

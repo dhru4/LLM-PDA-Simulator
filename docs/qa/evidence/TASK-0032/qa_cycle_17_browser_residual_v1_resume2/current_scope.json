@@ -1,0 +1,81 @@
+{
+  "checks": [
+    {
+      "check_id": "T32-B1-resume2-catalog-cancellation",
+      "status": "PASS_CURRENT",
+      "scope": "Actual simulated catalog pinch plus held hand loss and blur cancellation; no activation, exact journal/state unchanged; target catalog, not Prepare"
+    },
+    {
+      "check_id": "T32-B1-resume2-confirmation-cancel",
+      "status": "PASS_CURRENT",
+      "scope": "START/RESET/EXIT opened and Cancel acquired by simulated head/pinch; exact Ready/journal/event/preparation unchanged"
+    },
+    {
+      "check_id": "T32-B1-resume2-control-reconnect",
+      "status": "PASS_CURRENT",
+      "scope": "Stopped public Dispatcher.invalidate produced lost UI; ordinary Connect fresh generation/current Ready with no mutation/autoSTART; host session loss, not network outage"
+    },
+    {
+      "check_id": "T32-B1-resume2-completed-EXIT",
+      "status": "PASS_CURRENT",
+      "scope": "One actual no_warning trial naturally completed; later explicit EXIT/Confirm gave Demo stopped/input removal and unchanged journal/no ABORT; current subsequent Connect showed Complete"
+    },
+    {
+      "check_id": "T32-B1-resume2-running-EXIT",
+      "status": "NOT_EXECUTED",
+      "scope": "Required running ABORT not acquired within 11s: START01:33:44.874, modal Confirm focus01:33:53.431, next action01:34:52.229; TEST_ERROR timing, zero ABORT"
+    },
+    {
+      "check_id": "T32-B1-resume2-view-reentry",
+      "status": "FAIL",
+      "scope": "After completed EXIT, ordinary Connect showed Complete then one Enter XR showed XR unavailable; exact internal exception unavailable, cause UNKNOWN"
+    },
+    {
+      "check_id": "T32-B1-resume2-three-generations-aborted-reconnect",
+      "status": "NOT_EXECUTED",
+      "scope": "Only first generation decoded; second entry failed, no third; no aborted-trial branch"
+    },
+    {
+      "check_id": "T32-B1-resume2-final-profile-loss",
+      "status": "NOT_EXECUTED",
+      "scope": "No request_disable_profile acceptance action after re-entry failure; normal teardown is not loss-test proof"
+    },
+    {
+      "check_id": "T32-B1-resume2-native-cleanup",
+      "status": "PASS_CURRENT",
+      "scope": "51 native assertions all passed, writer2692/2692, runtime/claim/resources/barriers/unsavedstage release, Kit21428 natural0; parent identity-guard failure separately retained"
+    },
+    {
+      "check_id": "T32-final-security-confidence-union",
+      "status": "NOT_EXECUTED",
+      "scope": "Eligible previous proofs preserved; final acceptance remains blocked by running EXIT and view/loss/repeated-generation gaps"
+    }
+  ],
+  "actions": 10,
+  "trial_count": 1,
+  "journal_outcomes": [
+    {
+      "command": "PREPARE",
+      "accepted": true
+    },
+    {
+      "command": "START",
+      "accepted": true
+    }
+  ],
+  "native_assertions": 51,
+  "package_assertions": 79,
+  "complete_samples": 2692,
+  "new_quality_profile": "NOT_EXECUTED; eligible prior evidence retained",
+  "acquisition_deviation": {
+    "authorized_by": "Root current message",
+    "scope": "Held hand/blur cancellation on selectable catalog, not Prepare; ordinary visible DOM Prepare; remaining confirmations via simulated pinch",
+    "source_unchanged": true,
+    "utc": "2026-10-11T01:31:32.784Z"
+  },
+  "tool_errors": [
+    "Two stale DOM node clicks before Prepare made no action; refreshed node/click same call succeeded",
+    "Running EXIT Confirm acquisition was delayed beyond trial; no retry",
+    "Parent cleanup identity assertion prevented its remaining receipts; separate exact-hash cleanup completed without identity bypass/process kill"
+  ]
+}

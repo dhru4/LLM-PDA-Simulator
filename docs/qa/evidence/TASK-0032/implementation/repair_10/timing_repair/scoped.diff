@@ -1,0 +1,17 @@
+--- tests/test_xr_interface_web_host.py (before)
++++ tests/test_xr_interface_web_host.py (after)
+@@ -34,7 +34,13 @@
+         conn=http.client.HTTPSConnection('localhost',self.server.port,context=self.tls,timeout=2)
+         values={'Host':self.config['authority'],'Origin':self.config['origin']};values.update(headers or {})
+         if body is not None:values['Content-Type']='application/json'
+-        try:conn.request(method,path,body=body,headers=values);reply=conn.getresponse();return reply.status,dict(reply.getheaders()),reply.read()
++        try:
++            # Bind the fixture's TCP destination explicitly: localhost may try ::1
++            # first on an IPv4-only listener. Keep the actual TLS name/verification.
++            raw=socket.create_connection(('127.0.0.1',self.server.port),timeout=2)
++            try:conn.sock=self.tls.wrap_socket(raw,server_hostname=conn.host)
++            except BaseException:raw.close();raise
++            conn.request(method,path,body=body,headers=values);reply=conn.getresponse();return reply.status,dict(reply.getheaders()),reply.read()
+         finally:conn.close()
+     def enroll(self):
+         status,headers,_=self.request('/participant/enroll','POST',json.dumps({'proof':'P'*43}))

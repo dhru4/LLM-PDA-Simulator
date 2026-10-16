@@ -1,0 +1,11 @@
+{
+  "files": {
+    "clients/xr_participant/media.js": "76173fc2a149747d92a3f3a0830e0f67cd77ada6b567c0ccaabda31175ec34e7",
+    "clients/xr_participant/app.js": "2d2e13629d3e93153f4722f49369e9d61b9097363a1e2de7157c4bb9e499c008"
+  },
+  "request": "navigator.xr.requestSession(immersive-vr, requiredFeatures=[local,hand-tracking]) remains synchronous before first await",
+  "source_boundary": "media.js stage=request_session immediately precedes the awaited public request; sessionCreated set only after it resolves",
+  "diagnostic_sink": "app.js console.info XRView failure + finite record, enabled only bootstrap development_enabled===true",
+  "no_causal_claim": "Connected/stream tracking guard not exercised; no session created per operator record; prior QA4 exact cause remains unknown",
+  "no_hidden_runtime_inspection": true
+}

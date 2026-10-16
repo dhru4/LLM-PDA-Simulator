@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "d:/ov/llm-pda-simulator/docs/qa/evidence/task-0030/qa_cycle_1/native_feature.py", line 83, in run
+    check('production_participant_feature_complete',proc.poll()==0,{'exit':proc.poll()});check('logs_never_overwritten',all(hashlib.sha256(pathlib.Path(f['path']).read_bytes()).hexdigest()==f['sha256'] for r in saved_logs for f in r['files']))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "d:/ov/llm-pda-simulator/docs/qa/evidence/task-0030/qa_cycle_1/native_feature.py", line 7, in check
+    checks.append(dict(name=name,passed=bool(ok),observed=value,time=time.time()));save();assert ok,(name,value)
+                                                                                                 ^^
+AssertionError: ('production_participant_feature_complete', {'exit': 1})

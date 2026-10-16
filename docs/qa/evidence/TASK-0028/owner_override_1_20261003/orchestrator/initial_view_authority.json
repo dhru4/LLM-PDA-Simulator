@@ -1,0 +1,33 @@
+{
+  "schema": "task3_initial_view_override1_authority_v1",
+  "task_id": "TASK-0028",
+  "historical_automatic_cycles": "3/3 TRIPPED preserved",
+  "owner_extra_cycle": "1/1 ACTIVE",
+  "approval_reference": "2026-10-03-researcher-approved-xr-task3-extra-cycle-1",
+  "design_path": "docs/qa/evidence/TASK-0028/owner_override_1_20261003/research/initial-view-production-design-r1.md",
+  "design_sha256": "0d8908bddb0945589d256821081df1c22a9fae32862faf098f3eef2659cc5ec1",
+  "scope_before_sha256": {
+    "app_exts/llmpda.xr.meta_simulator/llmpda_xr_meta_simulator/extension.py": "6c6c93c85fb357a1a06e913e36d155af4cba992e100620cf9af148d908a2b4d0",
+    "tests/test_meta_xr_simulator.py": "8e1ffcb20df191e55449698906be0412250dd49966e63e808686cb7c36b1a3e8",
+    "docs/XR_META_SIMULATOR.md": "4f176805ec6fe4c9f40f85f9f8ab7769f66db4781abe91940c97708c479e5674"
+  },
+  "test_names": [
+    "test_initial_driver_view_precedes_output_readiness_once",
+    "test_output_readiness_is_separate_from_initialization",
+    "test_initialized_view_connection_loss_requires_explicit_restart",
+    "test_initial_view_failure_and_disable_clear_owned_anchor"
+  ],
+  "evidence": {
+    "native_evidence.json": "26edc999176d5d15eb5c244309797c85221c377ffc3603a49479a80e89b39750",
+    "diagnostic_report.md": "1ddef89a4d8796ecd3566ee5108b3af9f1de0bc8e27c5db98bd92d7ed5f7d55b",
+    "diagnostic_verdict.json": "fc891b61c19b2db6b91f8a2caa07c9ead02dd7f517e9312c5c7db773fe7cd42d",
+    "hmdLeft.png": "7051a35e6834023b6b3f81ac8cecc943ddcb93e40b6e6cac7e31504e3f7b6876",
+    "hmdRight.png": "31d6b163645a75aedae213ab5c03928bee0541b398bc8d29189d220dec61cdb5"
+  },
+  "evidence_run": "docs/qa/evidence/TASK-0028/owner_override_1_20261003/qa/initial_view_diagnostic_1/runs/20261003T231745989821Z-bd0f08120b214302b6b656abfcda1ac9",
+  "approved_correction": "One owned public initial driver teleport on native XR/viewport/session/valid-head/source readiness; output confirmation is separate and never schedules a second teleport. Ownership is recorded before the call. Output loss after confirmation and native connection loss still require stop and explicit restart.",
+  "explicit_test_reconciliation": "The old assertion in test_native_calibration_and_driver_isolation forbidding initial teleport before displayTrue is replaced by independent assertions: initialization can occur before display, output-confirmation calibration_count remains0 until actual displayTrue, and exactly one total teleport occurs. This project-owned lifecycle contract correction follows observed actual stereo scene recovery. Preserve every existing test method and all invalid-input, source, isolation, one-call, loss, cleanup and helper-preservation assertions; mock display remains independently controlled. No QA acceptance exception or metadata-only rendering claim is authorized.",
+  "status_contract": "Existing helper counts successful initializations only. Public calibration_count counts actual native output confirmations separately; initial_view_count, initial_view_attempt_count and output_confirmed expose the distinction. Cumulative counters survive explicit re-enable; latches clear on stop. Missing readiness waits; no automatic reinitialization after connection loss.",
+  "protected": "Task2/helper/evidence/history; USD/authored camera ISO/physics/scenarios/TOR/HMI/logger/governance; apps/launchers/runtime/provenance/native packages/GPU/global settings; all19 transient-setting and source-routing contracts; prior141 obligation objects and all predecessor anchors/results.",
+  "validation": "Required validators/USD/full units/build/application validation; fresh frozen150 Pre-QA then independent native QA with zero QA teleport/set-anchor calls and one total candidate initialization. Actual both-eye scene and Meta frontend delivery, head/ego isolation, driver carry, source/ISO/settings/callback/reconnect/shutdown/desktop-after and outstanding applicable scientific regression remain required. Unsupported Meta MP4 does not waive visible delivery."
+}

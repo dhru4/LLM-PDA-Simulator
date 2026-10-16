@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "d:/ov/llm-pda-simulator/docs/qa/evidence/task-0031/qa_cycle_1/native_fault.py", line 73, in run
+    check('production_fault_client_completed',proc.poll()==0,{'exit':proc.poll()});check('intent_barrier_observed',intent_proved)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "d:/ov/llm-pda-simulator/docs/qa/evidence/task-0031/qa_cycle_1/native_fault.py", line 8, in check
+    (OUT/'native.json').write_text(json.dumps(dict(checks=checks),indent=2,default=str));assert ok,(name,value)
+                                                                                                ^^
+AssertionError: ('production_fault_client_completed', {'exit': 1})

@@ -1,0 +1,134 @@
+{
+  "scenario": "fresh installed normal-token GUI on Windows Mobile Hotspot with Ethernet attached",
+  "exe_sha256": "9b8cf26b287e54d1d48432f46c0934f0587fe369f51f5a64236e8be810b7685b",
+  "selected": {
+    "ip": "192.168.137.1",
+    "prefix": 24,
+    "guid": "1a2eab90-eb7a-441f-bd52-89c780cec042",
+    "index": 5,
+    "luid": 19985273135824896,
+    "name": "Windows Mobile Hotspot",
+    "standard_token": true
+  },
+  "bootstrap_pid": 8500,
+  "started_at": 1792001817.1426578,
+  "path": "C:/Windows/System32",
+  "scene_sha256_before": "22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266",
+  "sentinel_pid": 12408,
+  "public_connection_method": "normal enrollment POST/cookie/bootstrap then original authenticated v4 hello/status/catalog; no browser Connect UI claim",
+  "packaged_hotspot_selection": {
+    "message": "Selected Windows hotspot: 192.168.137.1/24. Validating private setup.",
+    "network_mode": "windows_mobile_hotspot",
+    "selected_ip": "192.168.137.1",
+    "selected_prefix": 24
+  },
+  "kit_pid": 19440,
+  "run_id": "85709d7d0a95b6f856b248afdabe2fa2",
+  "ready_seconds": 42.69159436225891,
+  "native_status_ready": {
+    "connected": false,
+    "failed": false,
+    "gateway_ready": true,
+    "media_ready": true,
+    "observed_at": 1792001859.4061875,
+    "pid": 19440,
+    "run_id": "85709d7d0a95b6f856b248afdabe2fa2",
+    "service_ready": true,
+    "service_state": "EMPTY",
+    "stage_ready": true,
+    "timeline_playing": false
+  },
+  "participant_url": "https://192.168.137.1:19444/participant/enroll",
+  "expires_at": 1792002744.6369462,
+  "listeners_ready": [
+    {
+      "port": 19443,
+      "address": "192.168.137.1",
+      "pid": 19440
+    },
+    {
+      "port": 49100,
+      "address": "0.0.0.0",
+      "pid": 19440
+    },
+    {
+      "port": 19444,
+      "address": "192.168.137.1",
+      "pid": 28052
+    }
+  ],
+  "endpoint_and_unrelated_fields_verified": true,
+  "leaf_and_key_owned_present": true,
+  "verified_wss_tls": "TLSv1.3",
+  "leaf_ip_san": [
+    [
+      "IP Address",
+      "192.168.137.1"
+    ]
+  ],
+  "http": [
+    {
+      "path": "/participant/enroll",
+      "status": 200,
+      "bytes": 458,
+      "sha256": "7bb7e9aaddcd1f6ebbdeb66a1b793d576e8a5ed26ea2c2fc947defff429fd7a1"
+    },
+    {
+      "path": "/participant/",
+      "status": 200,
+      "bytes": 720,
+      "sha256": "b387cecfa9e3d49eefd10cbe041a684886bbd9912ac001d5b8488a6f9b65d6bf"
+    },
+    {
+      "path": "/participant/xr_participant/enroll.js",
+      "status": 200,
+      "bytes": 848,
+      "sha256": "64736572fee0bfe7925f41b87d74ed425c01b3af5367ea4b14a4d6a053a78a4d"
+    },
+    {
+      "path": "/participant/xr_participant/app.js",
+      "status": 200,
+      "bytes": 16590,
+      "sha256": "926b01f50c6634c75c7b9ce6585999252d7d61a12d0701eee65eb68fa1730cfe"
+    },
+    {
+      "path": "/participant/xr_participant/style.css",
+      "status": 200,
+      "bytes": 776,
+      "sha256": "6e739f310fa9b4ca190061f540463ff446ee909256f1dbba37ae202dc7c4403c"
+    },
+    {
+      "path": "/participant/xr_participant/vendor/cloudxr.js",
+      "status": 200,
+      "bytes": 1583348,
+      "sha256": "c8849de91ffa06abddc282f64d2b406f6e27b135ac567d473b6397d3634b1a7a"
+    }
+  ],
+  "screenshots_ready": [
+    {
+      "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0035\\qa_hotspot_r2\\generation1\\hotspot_ready_0.png",
+      "pid": 19440,
+      "title": "LLM-PDA Simulator XR 0.1.1"
+    },
+    {
+      "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0035\\qa_hotspot_r2\\generation1\\hotspot_ready_2.png",
+      "pid": 28052,
+      "title": "LLM-PDA XR Demo"
+    }
+  ],
+  "failure": "AssertionError: ",
+  "raw_logs": [
+    "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0035\\qa_hotspot_r2\\generation1\\native_omni.telemetry.transmitter.log",
+    "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0035\\qa_hotspot_r2\\generation1\\native_kit_20261014_111726.log"
+  ],
+  "native_flags": {
+    "scene_open": true,
+    "no_START": true,
+    "no_shutdown_cancellation": true
+  },
+  "ca_key_and_templates_unchanged": true,
+  "scene_sha256_after": "22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266",
+  "sentinel_alive_final": true,
+  "secret_scan_matches": [],
+  "passed": false
+}

@@ -1,0 +1,3 @@
+# Initial targeted test correction
+
+targeted_migration_1.log preserves nine passing tests and one raw LF-snippet assertion failure. The unchanged official resolver normalizes the existing routing section to CRLF while regenerating the lock. Corrected only the test snippet representation to normalize CRLF before counting that exact sole section. Full raw app SHA256 still must equal independently frozen A3 authority; complete TOML semantic comparison and exact boolFalse remain required. No app/source-routing mutation, acceptance change or cycle increment. Official build -r already exited0 without refresh.

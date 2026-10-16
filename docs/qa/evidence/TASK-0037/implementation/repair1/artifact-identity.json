@@ -1,0 +1,87 @@
+{
+  "artifacts": [
+    {
+      "path": "dist/xr-demo/LLM-PDA-XR-Demo.exe",
+      "sha256": "4b37acdc60d3e2a3a294290ca3df86ebc8bd2b6944535f14cf8a7fb8366f485e",
+      "expected_sha256": "4b37acdc60d3e2a3a294290ca3df86ebc8bd2b6944535f14cf8a7fb8366f485e",
+      "unchanged": true
+    },
+    {
+      "path": "dist/xr-demo/build-receipt.json",
+      "sha256": "249e54c856c53ce95fae62f066ed52ece720f38a06d92b223ee72769c6cde82d",
+      "expected_sha256": "249e54c856c53ce95fae62f066ed52ece720f38a06d92b223ee72769c6cde82d",
+      "unchanged": true
+    },
+    {
+      "path": "dist/llm_pda.simulator-0.8.0.zip",
+      "sha256": "55e6371516117716537cd725ceeb0ec6d6f45f17e5acee7ea354ab05a2bc72d0",
+      "expected_sha256": "55e6371516117716537cd725ceeb0ec6d6f45f17e5acee7ea354ab05a2bc72d0",
+      "unchanged": true
+    },
+    {
+      "path": "D:\\ov\\XR Demo\\LLM-PDA-XR-Demo.exe",
+      "sha256": "32406038a75a310a73383c3549871e63d38c7e3dfb28c55a63cee9d1d45cf7e4",
+      "expected_sha256": "32406038a75a310a73383c3549871e63d38c7e3dfb28c55a63cee9d1d45cf7e4",
+      "unchanged": true
+    }
+  ],
+  "receipt_sources": [
+    {
+      "category": "bundled_launcher_sources",
+      "path": "tools/xr_demo_launcher.py",
+      "unchanged": true
+    },
+    {
+      "category": "bundled_launcher_sources",
+      "path": "tools/xr_demo_runtime.py",
+      "unchanged": true
+    },
+    {
+      "category": "bundled_launcher_sources",
+      "path": "tools/xr_demo_lan.py",
+      "unchanged": true
+    },
+    {
+      "category": "bundled_launcher_sources",
+      "path": "tools/xr_demo_hotspot.py",
+      "unchanged": true
+    },
+    {
+      "category": "external_sources",
+      "path": "tools/xr_demo_kit_bootstrap.py",
+      "unchanged": true
+    },
+    {
+      "category": "external_sources",
+      "path": "tools/launch_xr_interface.py",
+      "unchanged": true
+    },
+    {
+      "category": "external_sources",
+      "path": "tools/launch_kit1103.py",
+      "unchanged": true
+    },
+    {
+      "category": "external_sources",
+      "path": "tools/serve_xr_participant.py",
+      "unchanged": true
+    },
+    {
+      "category": "external_sources",
+      "path": "tools/fetch_xr_participant_dependencies.py",
+      "unchanged": true
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "clients/xr_participant/app.js",
+      "sha256": "cb15fa3a43df2b23061f4882a06d3f3abb52a562e31ee6ae931a2476c7722be0"
+    },
+    {
+      "path": "clients/xr_participant/tests/projection_reliability.test.mjs",
+      "sha256": "aa1f0d2a847adaedf69629e00ef1d3024d1da5a3a3a897f162c5ff56a832c50f"
+    }
+  ],
+  "exe_rebuild_required": false,
+  "reason": "Browser JavaScript/tests are externally served; no bundled launcher or recorded external Python source changed. Candidate EXE, receipt, installed EXE and simulator ZIP are byte-identical."
+}

@@ -1,0 +1,32 @@
+--- used_r5/meta_visible_probe.py
++++ r6/meta_visible_probe.py
+@@ -163,8 +163,16 @@
+         receipt=json.loads((Path(__file__).parent/'public_binding_receipt.json').read_text())
+         authority=dict(receipt['authority'],run_id=RUN)
+         def emit(label,value):
+-            STATE.setdefault('public_control_records',[]).append({'label':label,'value':plain(value),'utc':utc()})
+-            write(label+'.json',value)
++            # Detached complete records stay in their own artifacts; avoid copying
++            # large source trees into every subsequent growing STATE save.
++            started=time.monotonic()
++            name='public_'+str(len(STATE.get('public_control_records',[]))+1).zfill(3)+'_'+label+'.json'
++            if (OUT/name).exists(): raise AssertionError('Evidence record path already exists: '+name)
++            write(name,value)
++            path=OUT/name
++            STATE.setdefault('public_control_records',[]).append({'label':label,
++                'artifact':name,'sha256':hashlib.sha256(path.read_bytes()).hexdigest(),
++                'bytes':path.stat().st_size,'write_seconds':time.monotonic()-started,'utc':utc()})
+         binding=PublicExclusiveBinding(types,receipt['sources'],context.get_stage,authority,emit)
+         opened_facts,opened_texts=before,before_texts
+         write('raw_opened_source_before_factory.json',{'facts':opened_facts,'texts':opened_texts})
+@@ -274,7 +282,9 @@
+         xr_first,xr_last,xr_samples=await carry.running_interval(binding,new_context(2),APP,timeline,physx,observe_world,emit,check)
+         xr_run=moving.opinions(stage,plain);emit('xr_source_running_end',xr_run)
+         attribution=moving.attribute(ref_pre,ref_run,xr_pre,xr_run);emit('moving_source_attribution',attribution)
+-        check('no_new_xr_only_source_opinions',attribution['no_new_xr_only_fields'],attribution)
++        # Raw identity checks above are live; exact authored-value/writer review
++        # is mandatory after exit. This collection cannot issue scoped source PASS.
++        STATE['moving_source_review']='PENDING_REVIEW_AFTER_NATIVE_EXIT'
+         check('driver_local_camera_unchanged',all(r['driver_local']==xr_first['driver_local'] for r in xr_samples),None)
+         check('head_state_stationary_carry',all(r['scale']['head']['physical']['matrix']==xr_first['scale']['head']['physical']['matrix'] for r in xr_samples),None)
+         before_eye=xr_first['scale']['left_eye']['virtual_world']['translation'];after_eye=xr_last['scale']['left_eye']['virtual_world']['translation']

@@ -1,0 +1,104 @@
+{
+  "provenance": "OFFLINE real CommandAudit public test constructor, no Kit/service",
+  "checks": [
+    {
+      "name": "production_default_limits",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "clamps_attempts_to1024_and_closes_admission",
+      "passed": true,
+      "observed": {
+        "ready": true,
+        "failed": false,
+        "closing": false,
+        "writer_alive": true,
+        "pending_tickets": 0,
+        "journal_id": "de990f5f52ea4cccabd57bbb23212101",
+        "attempts": 1024,
+        "bytes": 435212,
+        "capacity": false
+      }
+    },
+    {
+      "name": "attempt1025_never_admitted",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "attempt_limit_writer_clean_close",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "all1024_admitted_outcomes_retained",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "valid_record_space_stricter_than_file_ceiling",
+      "passed": true,
+      "observed": {
+        "actual_bytes": 435212,
+        "per_record_limit": 1024,
+        "max_valid_intent_outcome_bytes": 2097327,
+        "file_ceiling": 4194304
+      }
+    },
+    {
+      "name": "journal_exact_schema_redacted",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "ticket9_rejected_and8_total_retained",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "blocked_writer_not_falsely_clean",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "failed_close_stays_failed",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "small_file_boundary_ready_or_failed",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "file_limit_failed_ticket",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "file_limit_fails_closed_within_bound",
+      "passed": true,
+      "observed": {
+        "size": 175,
+        "diagnostic_max_bytes": 176,
+        "scope": "Scaled public test seam validates boundary failure; no physical disk exhaustion"
+      }
+    },
+    {
+      "name": "exclusive_create_preserves_existing_file",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "collision_exhaustion_fails_without_overwrite",
+      "passed": true,
+      "observed": null
+    },
+    {
+      "name": "all_offline_writers_stopped",
+      "passed": true,
+      "observed": null
+    }
+  ]
+}

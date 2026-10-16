@@ -1,0 +1,65 @@
+{
+  "schema": "task3_profile_registry_admission_v1",
+  "task_id": "TASK-0028",
+  "repair_cycle": 3,
+  "additional_cycles": 0,
+  "approval_reference": "2026-10-03-researcher-approved-kit1103-runtime-migration",
+  "routing": "PRE_QA_NOT_READY same-cycle ordinary project-owned repeat-launch correction under DEVELOPMENT_WORKFLOW4a; no new QA repair cycle.",
+  "design_path": "docs/qa/evidence/TASK-0028/research/kit1103_migration/repair3-profile-registry-junction-design-r1.md",
+  "design_sha256": "c0db2d0330e07d09eb7cf26f918a681be8b7221f1b090e3646f4b464e1cded8d",
+  "scope": [
+    "tools/launch_kit1103.py",
+    "apps/kit1103/application_provenance.json",
+    "tests/test_kit1103_migration.py",
+    "docs/XR_META_SIMULATOR.md"
+  ],
+  "approved_provenance_sha256": "2ff26dbe769d44e7c04fcac47ad6dcd42b4cf3a5a3de8847b9f7dbf969e46151",
+  "previous_provenance_sha256": "d72b249c243179a78d0d0740e3b480f96cab7a8aaf1345392b6cf05bb358c1a4",
+  "supplemental_package_policy": {
+    "id": "omni.kit.uiapp-0.0.0+00c488ae",
+    "allowed_relative_paths": [
+      "data/Kit/llmpda.sim/0.1/exts/3/omni.kit.uiapp-0.0.0+00c488ae",
+      "data/Kit/llmpda.sim.xr/0.1/exts/3/omni.kit.uiapp-0.0.0+00c488ae"
+    ],
+    "canonical_target": "C:/Users/Dhru/AppData/Local/ov/data/exts/v2/omni.kit.uiapp-9c47f1d908b37db2",
+    "physical_ancestor_boundary": "C:/Users/Dhru/AppData/Local/ov/data/exts/v2",
+    "required_reparse_tag": 2684354563,
+    "directories": [
+      "PACKAGE-LICENSES",
+      "config"
+    ],
+    "files": [
+      {
+        "path": "config/extension.toml",
+        "bytes": 396,
+        "sha256": [
+          "e8444ee912e55db313e8cdfa80b541bc13cbf28c26ada6a72e095b1c212b4131"
+        ]
+      },
+      {
+        "path": "config/extension.gen.toml",
+        "bytes": 378,
+        "sha256": [
+          "1698ffa59ce3e89cef447b29d43fe6ecc1fdcd62e1f57c80e5fa8cfbf6f65618",
+          "49d0c63ec1f2e30a4a39f2a2fde3f4263c56e1ae8610f3f4248c826acbeaff2f"
+        ]
+      },
+      {
+        "path": "PACKAGE-LICENSES/omni.kit.uiapp-LICENSE.md",
+        "bytes": 418,
+        "sha256": [
+          "413b0035da9b36b6a6bd28bd9c4e9c999a94b9dde31d149631ebd45f0c25513b"
+        ]
+      }
+    ],
+    "archive_url": "https://d4i3qtqj3r0z5.cloudfront.net/omni.kit.uiapp-9c47f1d908b37db2.zip",
+    "registry_metadata_sha256": "176a34f49d475c6dcc01e0ce06dd5101199277d71c65593bd7f06b69d915ae33",
+    "pin_scope": "Current installed supplemental dependency, not historical whole-archive proof; both links may be absent. Present entries must be exact Windows mount-point directory junctions; ordinary copies and all other reparse entries rejected."
+  },
+  "narrowing": "Unlike the optional plain-copy path mentioned in the research proposal, Root authorizes only the documented observed directory-junction mechanism; copied directories at either special entry fail closed.",
+  "invariants": "Pinned root/ancestors/marker and all unknown reparse entries remain strict. No-follow traversal, exact target and three-file inventory/hash/size checks, ancestor/nested reparse rejection, identity recheck; no new app lock/version, registry/profile/vendor/source/settings/scientific changes. Original214 graph and4959 kernel members unchanged. Owner-approved metadata QA predicate retained exactly.",
+  "test_names": [
+    "test_profile_accepts_only_pinned_uiapp_registry_junctions",
+    "test_profile_registry_junction_tampering_fails_closed"
+  ]
+}

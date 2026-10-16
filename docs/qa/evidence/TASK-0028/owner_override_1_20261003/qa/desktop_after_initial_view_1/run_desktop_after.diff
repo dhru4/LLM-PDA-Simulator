@@ -1,0 +1,51 @@
+--- D:\ov\LLM-PDA-Simulator\docs\qa\evidence\TASK-0028\qa_repair_3\acceptance\run_desktop_smoke_owner_r8.py
++++ run_desktop_after.py
+@@ -50,12 +50,21 @@
+     return rows
+ 
+ def main():
+-    tier1_path=HERE/'tier1_profile1_summary.json'
++    tier1_path=HERE.parent/'candidate_initial_view_acceptance_1/tier1_initial_view_pin1_summary.json'
+     tier1=json.loads(tier1_path.read_text(encoding='utf-8'))
+     assert tier1['status']=='PASS' and tier1['gate_result']=='PRE_QA_READY'
+-    assert tier1['gate_required_count']==141
+-    assert tier1['expected_anchor_digest']=='2b68f69478feae079d3f774b4f4e9fb1317bfdf03cf0f7cf44bde87b57b510d0'
++    assert tier1['gate_required_count']==151
++    assert tier1['expected_anchor_digest']=='c202882adeec130ad6b02f6e88067199b8dd1846884281a9156be2d8146068aa'
+     assert tier1['source_checkpoint_matches'] is True
++    if len(sys.argv)!=2:raise RuntimeError('Fresh Root readiness path must be supplied by dispatch')
++    root_gate_path=Path(sys.argv[1])
++    root_gate=json.loads(root_gate_path.read_text(encoding='utf-8-sig'))
++    assert root_gate['result']=='PRE_QA_READY' and len(root_gate['evidence'])==151 and not root_gate['failed_required_ids']
++    assert root_gate['approved_anchor_digest']=='c202882adeec130ad6b02f6e88067199b8dd1846884281a9156be2d8146068aa'
++    anchor=Path('C:/Users/Dhru/.codex/visualizations/2026/10/02/01a0fe81-3c1c-7192-8a7f-863a0f2324f3/xr-task-03-initial-view-pin1-preqa-anchor.json')
++    anchor_digest=hashlib.sha256(json.dumps(json.loads(anchor.read_text(encoding='utf-8-sig')),sort_keys=True,separators=(',',':'),ensure_ascii=False).encode('utf-8')).hexdigest()
++    assert anchor_digest=='c202882adeec130ad6b02f6e88067199b8dd1846884281a9156be2d8146068aa'
++    root_gate_sha256=hashlib.sha256(root_gate_path.read_bytes()).hexdigest()
+     tier1_sha256=hashlib.sha256(tier1_path.read_bytes()).hexdigest()
+     run=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')+'-'+uuid.uuid4().hex
+     out=HERE/'desktop_smoke'/run;out.mkdir(parents=True)
+@@ -83,13 +92,19 @@
+         write(out/'wrapper.json',wrapper)
+         print(json.dumps({'run':run,'pid':proc.pid,'out':str(out)}),flush=True)
+         start=time.monotonic();last_inventory=0;observed=set()
++        before_identities={(r['ProcessId'],r['CreationDate'],r['ExecutablePath']) for r in before}
+         while proc.poll() is None and time.monotonic()-start<240:
+             if time.monotonic()-last_inventory>2:
+-                rows=inventory();owned={proc.pid}
+-                for _ in range(4):owned.update(r['ProcessId'] for r in rows if r['ParentProcessId'] in owned)
+-                for r in rows:
++                rows=inventory();owned_rows=[r for r in rows if r['ProcessId']==proc.pid and r['Name'].lower()=='kit.exe' and (r['ProcessId'],r['CreationDate'],r['ExecutablePath']) not in before_identities]
++                from datetime import datetime as birth_parser
++                for _ in range(4):
++                    for r in rows:
++                        identity=(r['ProcessId'],r['CreationDate'],r['ExecutablePath'])
++                        if identity in before_identities or any(r is q for q in owned_rows):continue
++                        if any(r['ParentProcessId']==parent['ProcessId'] and birth_parser.fromisoformat(r['CreationDate'])>=birth_parser.fromisoformat(parent['CreationDate']) for parent in owned_rows):owned_rows.append(r)
++                for r in owned_rows:
+                     identity=(r['ProcessId'],r['CreationDate'])
+-                    if r['ProcessId'] in owned and identity not in observed:
++                    if identity not in observed:
+                         wrapper['process_history'].append(r);observed.add(identity)
+                 write(out/'wrapper.json',wrapper);last_inventory=time.monotonic()
+             evidence_path=out/'native_evidence.json'

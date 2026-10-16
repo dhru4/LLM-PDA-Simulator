@@ -1,0 +1,28 @@
+--- prior_setup
++++ setup_resumption_1
+@@ -158,17 +158,18 @@
+             next_sample=now+0.5
+             if (OUT/'profile_selection_complete.json').exists():
+                 STATE['root_profile_ack']=json.loads((OUT/'profile_selection_complete.json').read_text());save();break
+-        STATE['active_end_elapsed']=time.monotonic()-activation;save()
+-        check('bounded_active50',STATE['active_end_elapsed']<=50,STATE['active_end_elapsed'])
+-        check('root_device_selection_acknowledged', 'root_profile_ack' in STATE,STATE.get('root_profile_ack'))
++        STATE['active_end_elapsed']=time.monotonic()-activation
++        if STATE['active_end_elapsed']>50:raise AssertionError('bounded_active50')
++        if 'root_profile_ack' not in STATE:raise AssertionError('root_device_selection_acknowledged')
+     except Exception as exc:
+-        exit_code=1;STATE['status']='FAIL_DIAGNOSTIC';STATE['exceptions'].append({'phase':'runtime','type':type(exc).__name__,'message':str(exc),'traceback':traceback.format_exc()});save()
+-        carb.log_error('TASK0028_META_VISIBLE_DIAGNOSTIC_FAILURE '+traceback.format_exc())
++        exit_code=1;STATE['status']='FAIL_DIAGNOSTIC';STATE['exceptions'].append({'phase':'runtime','type':type(exc).__name__,'message':str(exc),'traceback':traceback.format_exc()})
++        # Request native disable before expensive evidence serialization on error.
+     finally:
+         if owner is not None:
+             try:
+-                STATE['native_disable_request']={'utc':utc(),'monotonic':time.monotonic()};save()
+-                pending=owner.stop_viewing('QA bounded visible-output diagnostic end')
++                STATE['native_disable_request']={'utc':utc(),'monotonic':time.monotonic()}
++                pending=owner.stop_viewing('QA bounded profile-selection setup end')
++                save()
+                 if pending is not None:await asyncio.wait_for(asyncio.shield(pending),timeout=30)
+                 cleanup_read('native_inactive',core.is_xr_enabled,lambda value:value is False)
+             except Exception as exc:cleanup_record('ordinary_native_stop',{'type':type(exc).__name__,'message':str(exc)},False)

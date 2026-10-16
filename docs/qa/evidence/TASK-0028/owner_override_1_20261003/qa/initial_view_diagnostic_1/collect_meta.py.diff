@@ -1,0 +1,10 @@
+--- reviewed/collect_meta.py
++++ initial_view/collect_meta.py
+@@ -48,7 +48,6 @@
+         prefix=['--runtime-addr',selected,'--format','json','--timeout','3']
+         command('meta_runtime_info',prefix+['runtime','info'])
+         command('meta_runtime_status',prefix+['runtime','status'])
+-        command('meta_layer_list',prefix+['layer','list'])
+         command('meta_record',prefix+['record','--output',str(out/'meta_compositor.mp4'),'--duration','10','--fps','30'],15)
+         save()
+     except Exception as exc:

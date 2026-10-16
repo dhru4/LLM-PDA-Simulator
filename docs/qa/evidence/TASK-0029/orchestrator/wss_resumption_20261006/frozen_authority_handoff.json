@@ -1,0 +1,84 @@
+{
+  "anchor_path": "C:/Users/Dhru/.codex/visualizations/2026/10/07/01a11432-1596-7fc2-a2e5-e6fe562ebbaa/task29-wss-r3-preqa-anchor.json",
+  "expected_canonical_sha256": "959119aa784dc14c087897a7deb53febea12ace532cf93ae80ea407e6d2d384f",
+  "obligation_digest": "5c714d5ac4a5fd1818d57377e85f94923fb0c78daf5c5c39cf14604e93909184",
+  "obligations": 64,
+  "source_commit": "d46d3e423fb54dc0b7797fe568b2e9f3a7eabcdb",
+  "research_design_sha256": "021bd51cd26cf85509f50df4bfaca2bfd8b09b050d11b135eb5743dcda55f12b",
+  "new_files": [
+    "app_exts/llmpda.xr.gateway/config/extension.toml",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/__init__.py",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/protocol.py",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/session.py",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/host.py",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/dispatcher.py",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/wss.py",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/extension.py",
+    "clients/xr_gateway/protocol.js",
+    "clients/xr_gateway/wss_transport.js",
+    "clients/xr_gateway/tests/gateway.test.mjs",
+    "tools/launch_xr_gateway.py",
+    "tools/create_xr_gateway_credentials.ps1",
+    "docs/XR_PROTOCOL_GATEWAY.md"
+  ],
+  "test_names": {
+    "protocol": [
+      "test_exact_envelope_and_payload_shapes",
+      "test_utf8_duplicate_keys_unknown_fields_nonfinite_and_bool_int_rejected",
+      "test_wire_payload_depth_and_catalog_boundaries",
+      "test_versions_types_commands_and_path_code_gaze_injection_rejected"
+    ],
+    "session": [
+      "test_authenticated_hello_deadline_permissions_and_second_client",
+      "test_request_correlation_sequences_replay_and_expiry",
+      "test_reconnect_uses_new_session_without_resending_mutations"
+    ],
+    "host": [
+      "test_existing_service_only_no_parallel_manager_or_logger",
+      "test_selection_resolves_only_host_approved_bundles",
+      "test_start_requires_current_preparation_mode_context_and_permissions",
+      "test_host_observes_local_reset_reprepare_artifact_and_stage_changes",
+      "test_authoritative_receipts_and_redacted_errors"
+    ],
+    "dispatcher": [
+      "test_queue_rate_ttl_and_update_work_bounds",
+      "test_revision_rechecked_at_dispatch_and_reset_invalidates_pending"
+    ],
+    "wss": [
+      "test_pre_tls_slots_bound_pending_handshakes",
+      "test_tls_required_origin_path_headers_and_subprotocol",
+      "test_huge_frame_header_rejected_before_payload_allocation",
+      "test_fragments_binary_compression_slowloris_and_flood_rejected",
+      "test_verified_tls_roundtrip_and_no_secret_logging"
+    ],
+    "lifecycle": [
+      "test_shutdown_reenable_and_partial_startup_release",
+      "test_service_owner_not_shutdown_and_desktop_remains_usable"
+    ]
+  },
+  "protected_paths": [
+    "AGENTS.md",
+    "PROJECT_RULES.md",
+    "docs/XR_WEBXR_GOVERNANCE.md",
+    "scenes",
+    "apps",
+    "tools/qa/qa_harness.py",
+    "tools/launch_simulator.py",
+    "tools/launch_meta_xr_simulator.py",
+    "tools/launch_kit1103.py",
+    "app_exts/llmpda.xr.meta_simulator",
+    "tests/test_meta_xr_simulator.py",
+    "docs/XR_META_SIMULATOR.md",
+    "docs/qa/evidence/TASK-0028",
+    "docs/tasks/completed/TASK-0028-xr-task-03-meta-xr-simulator.md",
+    "extension/llm_pda.simulator/llm_pda_simulator/study_service.py",
+    "extension/llm_pda.simulator/llm_pda_simulator/platform_runtime.py",
+    "extension/llm_pda.simulator/llm_pda_simulator/scenario_manager.py",
+    "extension/llm_pda.simulator/llm_pda_simulator/condition_model.py",
+    "extension/llm_pda.simulator/llm_pda_simulator/scenario_model.py",
+    "extension/llm_pda.simulator/llm_pda_simulator/ego_controller.py",
+    "extension/llm_pda.simulator/llm_pda_simulator/traffic_provider.py",
+    "extension/llm_pda.simulator/llm_pda_simulator/perception.py",
+    "extension/llm_pda.simulator/llm_pda_simulator/experiment_logger.py"
+  ]
+}

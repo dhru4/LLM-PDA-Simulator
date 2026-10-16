@@ -1,0 +1,208 @@
+--- reentry_v1/browser_steps.md
++++ reentry_diagnostic_v2/browser_steps.md
+@@ -2,7 +2,7 @@
+ 
+ This phase diagnoses the existing re-entry boundary only. It does not prove that a completed-state-specific failure is repaired. No trial, selection, PREPARE, START, RESET, ABORT, scientific-world command, forced loss, warning/audio/quality replay or native Meta test is allowed.
+ 
+-1. Independently verify frozen files, current source54, both supplied external canonical anchors, Gate28 and eligible prior checkpoints. Run accepted installed inventory before credentials. Launch only with Root's exact admission and unused output path. Preserve all existing bounds.
++1. Independently verify frozen files, current source54, both supplied external canonical anchors, Gate29 and eligible prior checkpoints. Run accepted installed inventory before credentials. Launch only with Root's exact admission and unused output path. Preserve all existing bounds.
+ 2. Prepare the managed Chrome handle and read-only `tab.dev.logs` capability before the actual attempt. Query only fixed prefixes `XRView failure ` and `XRControl outcome ` at info level, limit64 per call. Persist only collector-validated finite fields, never URL, raw other console messages, network/auth data or input values. An empty result proves only no retained matching record.
+ 3. Native/package/default-TLS admission precedes Root's fresh manual enrollment handoff. Wait for genuine fresh Done and observe redirect. Navigate ordinary `/participant/?dev=iwer` before Connect. Capture a baseline finite console receipt and native `snapshot/connected` boundary.
+ 4. Click ordinary Connect once; collect console after settlement. Click Enter XR once; collect console immediately after settlement and at the first observed failure. Require actual decoded scene and panel for generation1, record safe UI/native state. If entry fails, stop without retry.
+@@ -12,3 +12,5 @@
+ 8. Normal pagehide, exact stop marker, bounded native cleanup and independent parent finalization. Identity mismatch remains an error and cannot authorize a kill; later absence is not guard success. Exact-match ephemeral credentials only; persistent TLS and owner processes unchanged. Seal scope, cleanup, source/history and raw-profile facts, no full Task7 PASS.
+ 
+ Console acquisition: import only the reviewed local `console_capture.mjs` into the managed CUA runtime using the previously supported Node filesystem/module facility; call `collectDiagnostics(tab, explicitCurrentOut, uniqueLabel)`. The module uses the documented tab API only, performs no page JavaScript or browser mutation. All output paths are explicit; writes are exclusive. Qualify the API with a baseline call before first Connect. Console capture is bounded to 12 calls and 64 records per prefix per call; each safe line ≤512 UTF-8 bytes.
++
++Additive sdk_factory record: exactly kind/error_code with RENDERER_INIT or OTHER. Preserve the legacy five-field record independently. No raw error strings/getters or behavioral repair claim.
+--- reentry_v1/console_capture.mjs
++++ reentry_diagnostic_v2/console_capture.mjs
+@@ -21,7 +21,7 @@
+   let calls=0;
+   return async function collectDiagnostics(tab,out,label){
+     if(typeof tab?.dev?.logs!=='function')throw new Error('documented_console_API_unavailable');
+-    if(typeof out!=='string'||!out.endsWith('/qa_cycle_18_reentry_v1')||!/^[a-z0-9_]{1,48}$/.test(label))throw new Error('explicit_output_required');
++    if(typeof out!=='string'||!out.endsWith('/qa_cycle_18_reentry_diagnostic_v2')||!/^[a-z0-9_]{1,48}$/.test(label))throw new Error('explicit_output_required');
+     if(calls>=12)throw new Error('console_call_bound');calls++;
+     const started=new Date().toISOString(),records=[];let rejected=0;
+     for(const filter of prefixes){
+--- reentry_v1/current_profile.json
++++ reentry_diagnostic_v2/current_profile.json
+@@ -1,5 +1,5 @@
+ {
+-  "raw_sha256": "d7e2cacd26c94bbbf46b9e8a126f382762030664b0dd2297e90d2632c67eb927",
++  "raw_sha256": "712ef701b5c64968c6a3f4dd400a5875b8ebc63b5a8eb9462702cde307583f77",
+   "settings": {
+     "/app/hydra/renderSettings/saveUsdAttributes": {
+       "present": false,
+--- reentry_v1/diagnostic_schema.mjs
++++ reentry_diagnostic_v2/diagnostic_schema.mjs
+@@ -1,4 +1,4 @@
+-// Evidence-only copy of pinned app.js finite schema; return instead of console output. No production import or browser state access.
++// Exact production sink extraction; only name and output-return adapted for QA sanitization.
+ export function finiteSchema(enabled){
+   if(enabled!==true)return undefined;
+   const names=new Set(['NotSupportedError','SecurityError','NotAllowedError','InvalidStateError','OperationError','TypeError','Error','OTHER']);
+@@ -8,6 +8,7 @@
+   const legacy=['stage','error_name','session_created','sdk_factory_present','cleanup_error_name'];
+   const events=['event','trigger','error_present','error_name','code','reason_code','sdk_state','stream_started','session_created','cleanup','cleanup_error_name'];
+   const control=['kind','phase','event','code','close_code','version','elapsed_ms','connected','status_reason','ready','catalog_count'];
++  const factory=['kind','error_code'];
+   const controlCodes=new Set(['OTHER','invalid','unauthorized','unavailable','expired','replay','busy','limit','stale','not_ready','rejected','internal','unknown_selection','invalid_state','load_failed','cancelled','audit_unavailable','audit_failed']);
+   const controlReasons=new Set(['none','unavailable','no_selection','invalid_state','not_prepared','stale','not_ready','unauthorized']);
+   let controlCount=0;
+@@ -16,7 +17,7 @@
+   return record=>{
+     try{
+       if(!record||typeof record!=='object')return;
+-      const keys=Reflect.ownKeys(record),shape=keys.includes('kind')?control:keys.length===legacy.length?legacy:events;
++      const keys=Reflect.ownKeys(record),shape=keys.includes('kind')?(keys.length===factory.length?factory:control):keys.length===legacy.length?legacy:events;
+       if(keys.length!==shape.length||keys.some(key=>!shape.includes(key)))return;
+       const safe=Object.create(null);
+       for(const key of shape){
+@@ -24,7 +25,9 @@
+         if(!descriptor||!Object.hasOwn(descriptor,'value'))return; // Never invoke source getters or toJSON.
+         safe[key]=descriptor.value;
+       }
+-      if(shape===control){
++      if(shape===factory){
++        if(safe.kind!=='sdk_factory'||!['RENDERER_INIT','OTHER'].includes(safe.error_code))return;
++      }else if(shape===control){
+         if(safe.kind!=='control'||!['socket','hello','status','catalog'].includes(safe.phase)||
+           !['open','result','server_rejected','request_timeout','connect_timeout','validation_failed','socket_error','socket_close','local_rejected'].includes(safe.event)||
+           (safe.code!==null&&!controlCodes.has(safe.code))||
+@@ -60,3 +63,4 @@
+     }catch{} // Optional evidence, including a failing console, has no application authority.
+   };
+ }
++
+--- reentry_v1/recipe.json
++++ reentry_diagnostic_v2/recipe.json
+@@ -1,9 +1,9 @@
+ {
+-  "schema": "task32_reentry_v1",
++  "schema": "task32_reentry_diagnostic_v2",
+   "status": "FROZEN_PENDING_ROOT_RUNTIME_ADMISSION",
+   "regular_production_count": 17,
+-  "source_checkpoint_sha256": "a51163da293fae7847bfefaacd70412c87d21327eaab9e970eecdc031e407c80",
+-  "gate_sha256": "ea3f003b3b042c2ba7fd6f42b74fe694fe46b7b56d936e0978d3b456a5b537b3",
++  "source_checkpoint_sha256": "b4a843fb18f1b9a5a177da7e214fb6ea7831f210eef08a3434bd0e6582fc1fb8",
++  "gate_sha256": "8ba50ded9738abe069fac6ec213db31777d25eaefc7712d9fb57d2b7c3fa1d61",
+   "original_anchor_expected": "5ba451b66c3a12edc94310dfafd8e1762fdef9147c81763c88b83a66d52c783a",
+   "warning_anchor_expected": "62563f71765e1433688ecac19ad1194f1518b3636ceafe7be2ea860514f9ae18",
+   "static_pins": {
+@@ -62,21 +62,21 @@
+     "app_exts/llmpda.xr.participant/llmpda_xr_participant/media.py": "aeddf38f94326291125e0f13d81b4684543212829999196dc36f9c98bee65ac6",
+     "app_exts/llmpda.xr.participant/llmpda_xr_participant/warning_view.py": "cb279edc46807da82f7acf84469ccda1730d53115668f95ed8fd592940635782",
+     "clients/xr_participant/README.md": "f3b4e3bf2e79108cfdc34b7e3b58aaebbb8a98679f3b5b8e52fbab5387fb7448",
+-    "clients/xr_participant/app.js": "c77a25d8297ef67c5161c5ac2e5334ea5329dc60b92e64ffe087bb27a23c6bc9",
++    "clients/xr_participant/app.js": "926b01f50c6634c75c7b9ce6585999252d7d61a12d0701eee65eb68fa1730cfe",
+     "clients/xr_participant/copy.js": "eb17473079d70a3717114d1aba565d6bf1948e3373accea8de329fcff4a11529",
+     "clients/xr_participant/dependencies.json": "4ad5ef84c5aaf8dd68beb47893ebdc311a2743083560ec5340e5b61c2e50ebe7",
+     "clients/xr_participant/enroll.html": "7bb7e9aaddcd1f6ebbdeb66a1b793d576e8a5ed26ea2c2fc947defff429fd7a1",
+     "clients/xr_participant/enroll.js": "64736572fee0bfe7925f41b87d74ed425c01b3af5367ea4b14a4d6a053a78a4d",
+     "clients/xr_participant/index.html": "b387cecfa9e3d49eefd10cbe041a684886bbd9912ac001d5b8488a6f9b65d6bf",
+     "clients/xr_participant/interaction.js": "8907fa1698e4ffce41e41e0d36dad5d9c1e999dc46e05185de303cb1f810579c",
+-    "clients/xr_participant/media.js": "7f9b6bf130a46f32e8d3065c47766f670acb193dbcc7f5b58b62c19189102e0c",
++    "clients/xr_participant/media.js": "fccb2e16a96bab448783ef30bbadf4a80a58b81257c8143f748dd51f3f1393c5",
+     "clients/xr_participant/package.json": "ecce5ef6e4d928a4bc136a54ffafaa0524ae403a330fbf7ef7b0e4509444cd6a",
+     "clients/xr_participant/panel.js": "9df715a530d86f975d2ca05394b0d0bc39494ed2d527c179b41307ab8655bd0e",
+     "clients/xr_participant/style.css": "6e739f310fa9b4ca190061f540463ff446ee909256f1dbba37ae202dc7c4403c",
+-    "clients/xr_participant/tests/app.test.mjs": "98a06cb457d7ab3a5eb54c679dd55b94eccafaab624b85a11cc4e7907683f471",
++    "clients/xr_participant/tests/app.test.mjs": "c7ac0291e23ba48afed571a4fa8396143a7d7fc5fd6fb9713c878e513ce9cf7d",
+     "clients/xr_participant/tests/input.test.mjs": "56dbfc6b45447bae2c5a062d1a2ca8ccfe184d1fd778f4a88a688aeb69ae3c2b",
+-    "clients/xr_participant/tests/media.test.mjs": "b726adc8e9eba96ab91d68cd896d66381731498b46cb09e41535e4e8716ba7a3",
+-    "clients/xr_participant/tests/security.test.mjs": "0725c27d239dd5e7fb1737c3cc502a73bc3cce960f075bffc16c9cf9796334f8",
++    "clients/xr_participant/tests/media.test.mjs": "e70a1dce72427fe146c268954ff5b7055f2b49d0fc5f8a5926fd10148e7eaaca",
++    "clients/xr_participant/tests/security.test.mjs": "e65d6a952948a0a71352d7f1d17a9632faa2c5eec4a70ceafd69d08b84732393",
+     "clients/xr_participant/vendor/CLOUDXR-LICENSE": "c9592d8b912aff245b537e873f8dc839dc7375ece762e7129bd39dced88712d3",
+     "clients/xr_participant/vendor/IWER-LICENSE": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+     "clients/xr_participant/vendor/cloudxr-package.json": "fd31d53905ad3e2201fecc65d3b13b9f088963d58d94ee7bb2b03e1536c73740",
+@@ -87,15 +87,18 @@
+     "extension/llm_pda.simulator/llm_pda_simulator/hmi.py": "c3b81a286a7e7f5b5277182681edd97d9dc09095a0d7e76317862aa8c16720da",
+     "extension/llm_pda.simulator/llm_pda_simulator/scenario_editor.py": "70c380f2c17139c0e2c60900cd02362822213541493a30aea3476ebaff349b2e",
+     "tests/test_xr_interface_audit.py": "0ba50c2f9034b37327663ef39db8185b71224abfe214840a816aef8958bc6e52",
+-    "tests/test_xr_interface_composition.py": "35d9c58f1290005e03eb1853b42376ae3e0bdc5b4222724b52b45b4aaf930b05",
++    "tests/test_xr_interface_composition.py": "c0f865c1a93a137d20403567ccfbd642b551a9181cb05a76d6342151af0e7121",
+     "tests/test_xr_interface_launch.py": "6a6537186403e4622fd5ec37725cae5a0e8a986c0a87258b330d4c3b48523ff5",
+     "tests/test_xr_interface_preparation.py": "d597e92e7968e2f46c26483ed1855a2c34ab12bf8ea2551d0556e64805e9e025",
+     "tests/test_xr_interface_protocol.py": "40f1c829291d493a675b1c4bf6658dbf91fe599ebffe9aefe019efe907759fe4",
+     "tests/test_xr_interface_web_host.py": "e04c51de972ecd368e4bc9199916f35df8f7b575ce433c4dac2b189125c18e9e",
+-    "tests/test_xr_warning_view.py": "16f3eb2cd44edb11fb2b3b6815ecf3203e11e4ee461d57f9e179525ce6cbf7c8"
++    "tests/test_xr_warning_view.py": "16f3eb2cd44edb11fb2b3b6815ecf3203e11e4ee461d57f9e179525ce6cbf7c8",
++    "docs/qa/evidence/TASK-0032/implementation/repair_17/sdk_factory_diagnostic/checkpoint-after.json": "b4a843fb18f1b9a5a177da7e214fb6ea7831f210eef08a3434bd0e6582fc1fb8",
++    "docs/qa/evidence/TASK-0032/orchestrator/reentry_diagnostic_hash_expectation_approval_20261011.json": "a163c6d2e139ba3d537952d34f8dd5f0d8a16c44aa8897abfb305e15de8bb3f6",
++    "docs/qa/evidence/TASK-0032/orchestrator/pre_qa_29_reentry_diagnostic_ready.json": "8ba50ded9738abe069fac6ec213db31777d25eaefc7712d9fb57d2b7c3fa1d61"
+   },
+   "profile_facts": {
+-    "raw_sha256": "d7e2cacd26c94bbbf46b9e8a126f382762030664b0dd2297e90d2632c67eb927",
++    "raw_sha256": "712ef701b5c64968c6a3f4dd400a5875b8ebc63b5a8eb9462702cde307583f77",
+     "settings": {
+       "/app/hydra/renderSettings/saveUsdAttributes": {
+         "present": false,
+@@ -131,7 +134,7 @@
+     "publication.py",
+     "native_observer.py"
+   ],
+-  "proposed_output": "docs/qa/evidence/TASK-0032/qa_cycle_18_reentry_v1",
++  "proposed_output": "docs/qa/evidence/TASK-0032/qa_cycle_18_reentry_diagnostic_v2",
+   "manual_enrollment": "Root proof transfer/manual current Done only, once native79/native17/TLS ready. No secret automation.",
+   "bounds": {
+     "grant_s": 900,
+@@ -158,12 +161,10 @@
+   "source_edits": false,
+   "security_proof": "Current exact offline T32-056/077\u2013082 and named security tests kept offline; actual browser manual enrollment/TLS/Connect/media and safe served headers observed live, no raw authentication capture. Final union reconciles provenance honestly.",
+   "reused": [
+-    "QA17 warning/media/quality checkpoint",
+-    "QA14 narrow renewal mapping",
+-    "N1v4",
+-    "N2A",
+-    "N2B PRE/POST",
+-    "native Meta text/audio + bounded container owner decision"
++    "T32-project",
++    "T32-usd",
++    "T32-build",
++    "T32-warning-helper16"
+   ],
+   "overall_pass": false,
+   "phases": {
+@@ -176,5 +177,15 @@
+     "console_calls": 12,
+     "records_per_prefix_call": 64,
+     "safe_line_bytes": 512
+-  }
++  },
++  "gate_path": "orchestrator/pre_qa_29_reentry_diagnostic_ready.json",
++  "approved_source_delta": {
++    "clients/xr_participant/app.js": "926b01f50c6634c75c7b9ce6585999252d7d61a12d0701eee65eb68fa1730cfe",
++    "clients/xr_participant/media.js": "fccb2e16a96bab448783ef30bbadf4a80a58b81257c8143f748dd51f3f1393c5",
++    "clients/xr_participant/tests/app.test.mjs": "c7ac0291e23ba48afed571a4fa8396143a7d7fc5fd6fb9713c878e513ce9cf7d",
++    "clients/xr_participant/tests/media.test.mjs": "e70a1dce72427fe146c268954ff5b7055f2b49d0fc5f8a5926fd10148e7eaaca",
++    "clients/xr_participant/tests/security.test.mjs": "e65d6a952948a0a71352d7f1d17a9632faa2c5eec4a70ceafd69d08b84732393",
++    "tests/test_xr_interface_composition.py": "c0f865c1a93a137d20403567ccfbd642b551a9181cb05a76d6342151af0e7121"
++  },
++  "diagnostic_only": true
+ }
+--- reentry_v1/supervisor.py
++++ reentry_diagnostic_v2/supervisor.py
+@@ -4,7 +4,7 @@
+ HERE=pathlib.Path(__file__).resolve().parent;N=HERE.parent;ROOT=N.parents[4];E=N.parent
+ sys.path.insert(0,str(ROOT));sys.path.insert(0,str(N));sys.path.insert(0,str(E/"qa_cycle_17"));sys.path.insert(0,str(HERE))
+ from cleanup_steps import run_steps, require_same_identity
+-import source_expectations_v17 as o
++import source_expectations_diag as o
+ from publication import publish
+ from preflight import profile_snapshot,FailureDeadline,read_completion
+ from tools import launch_xr_interface as launcher,launch_kit1103
+--- reentry_v1/test_console_capture.mjs
++++ reentry_diagnostic_v2/test_console_capture.mjs
+@@ -8,4 +8,8 @@
+ test('bounded control record survives without grant',()=>{const r={kind:'control',phase:'hello',event:'result',code:null,close_code:null,version:4,elapsed_ms:40,connected:true,status_reason:null,ready:null,catalog_count:null};assert.deepEqual(sanitize(entry(r,'XRControl outcome ')).record,r);assert.equal(sanitize(entry({...r,elapsed_ms:15001},'XRControl outcome ')),null);});
+ test('loss event exact schema and consistent cleanup required',()=>{const r={event:'loss_cleanup',trigger:'sdk_stream_stopped',error_present:false,error_name:null,code:3237093890,reason_code:null,sdk_state:'Initialized',stream_started:false,session_created:true,cleanup:'complete',cleanup_error_name:null};assert.deepEqual(sanitize(entry(r)).record,r);assert.equal(sanitize(entry({...r,cleanup_error_name:'Error'})),null);});
+ test('collector fails before calls for missing capability or stale output',async()=>{let calls=0;const tab={dev:{logs:async()=>{calls++;return[];}}};await assert.rejects(createCollector()({},'x','before'));await assert.rejects(createCollector()(tab,'old_out','before'));assert.equal(calls,0);});
+-test('collector queries only both fixed safe prefixes and rejects oversized results before writing',async()=>{const seen=[];const tab={dev:{logs:async options=>{seen.push(options);return Array(65).fill(entry(legacy));}}};await assert.rejects(createCollector()(tab,'D:/fixture/qa_cycle_18_reentry_v1','before'));assert.deepEqual(seen,[{filter:'XRView failure ',levels:['info'],limit:64}]);});
++test('collector queries only both fixed safe prefixes and rejects oversized results before writing',async()=>{const seen=[];const tab={dev:{logs:async options=>{seen.push(options);return Array(65).fill(entry(legacy));}}};await assert.rejects(createCollector()(tab,'D:/fixture/qa_cycle_18_reentry_diagnostic_v2','before'));assert.deepEqual(seen,[{filter:'XRView failure ',levels:['info'],limit:64}]);});
++
++test('factory record accepts exactly finite two-field schema under XRView prefix',()=>{for(const code of ['RENDERER_INIT','OTHER']){const r={kind:'sdk_factory',error_code:code};assert.deepEqual(sanitize(entry(r)).record,r);assert.equal(sanitize(entry(r,'XRControl outcome ')),null);}});
++test('factory unknown code, extra field, missing field and wrong kind fail closed',()=>{for(const r of [{kind:'sdk_factory',error_code:'Error'},{kind:'sdk_factory',error_code:'OTHER',message:'private'},{kind:'sdk_factory'},{kind:'other',error_code:'OTHER'}])assert.equal(sanitize(entry(r)),null);});
++test('factory sink never invokes accessor or toJSON and disabled sink stays absent',async()=>{const {finiteSchema}=await import('./diagnostic_schema.mjs');let reads=0;const r={kind:'sdk_factory'};Object.defineProperty(r,'error_code',{enumerable:true,get(){reads++;throw Error('never');}});assert.equal(finiteSchema(true)(r),undefined);assert.equal(reads,0);assert.equal(finiteSchema(false),undefined);assert.equal(finiteSchema(true)({kind:'sdk_factory',error_code:'OTHER',toJSON(){reads++;}}),undefined);assert.equal(reads,0);});

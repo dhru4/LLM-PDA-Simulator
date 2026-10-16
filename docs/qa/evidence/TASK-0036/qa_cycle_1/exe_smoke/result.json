@@ -1,0 +1,89 @@
+{
+  "run": "task36_cycle1_exe_smoke",
+  "started_at": 1792038746.6594396,
+  "checks": [
+    {
+      "name": "tier1_pass",
+      "passed": true,
+      "at": 1792038746.6664717,
+      "details": null
+    },
+    {
+      "name": "candidate_exe_hash",
+      "passed": true,
+      "at": 1792038746.6759732,
+      "details": null
+    },
+    {
+      "name": "initial_owned_state_clear",
+      "passed": true,
+      "at": 1792038746.678973,
+      "details": null
+    },
+    {
+      "name": "native_ready",
+      "passed": true,
+      "at": 1792038781.3801496,
+      "details": {
+        "connected": false,
+        "failed": false,
+        "gateway_ready": true,
+        "media_ready": true,
+        "observed_at": 1792038781.252963,
+        "pid": 3808,
+        "run_id": "7287e50bcbebe2596d8ed71cff1bd9ed",
+        "service_ready": true,
+        "service_state": "EMPTY",
+        "stage_ready": true,
+        "timeline_playing": false
+      }
+    },
+    {
+      "name": "native_paused_no_autostart",
+      "passed": true,
+      "at": 1792038781.3806639,
+      "details": null
+    },
+    {
+      "name": "bounded_normal_stop",
+      "passed": false,
+      "at": 1792039381.4006853,
+      "details": null
+    }
+  ],
+  "diagnostic_path": "C:\\Users\\Dhru\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\LLMPDA\\XR-Task8\\qa-task36-smoke-1792038746678973000.json",
+  "bootstrap_pid": 4636,
+  "run_id": "7287e50bcbebe2596d8ed71cff1bd9ed",
+  "kit_pid": 3808,
+  "ready_status": {
+    "connected": false,
+    "failed": false,
+    "gateway_ready": true,
+    "media_ready": true,
+    "observed_at": 1792038781.252963,
+    "pid": 3808,
+    "run_id": "7287e50bcbebe2596d8ed71cff1bd9ed",
+    "service_ready": true,
+    "service_state": "EMPTY",
+    "stage_ready": true,
+    "timeline_playing": false
+  },
+  "listeners_ready": [
+    {
+      "port": 49100,
+      "pid": 3808
+    },
+    {
+      "port": 19443,
+      "pid": 3808
+    },
+    {
+      "port": 19444,
+      "pid": 3564
+    }
+  ],
+  "passed": false,
+  "failure": "bounded_normal_stop",
+  "traceback": "Traceback (most recent call last):\n  File \"D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0036\\qa_cycle_1\\exe_smoke.py\", line 52, in <module>\n    else:check('bounded_normal_stop',False)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0036\\qa_cycle_1\\exe_smoke.py\", line 15, in check\n    if not value:raise AssertionError(label)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: bounded_normal_stop\n",
+  "finished_at": 1792039381.4226036
+}

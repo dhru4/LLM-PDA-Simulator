@@ -1,0 +1,11 @@
+# Authority and limits
+
+`orchestrator/qa_scope_r1.md`, native paragraph: “starts from EMPTY without panel actions/preseed and borrows the sole editor-owned service”. XR paragraph requires “readiness/confirm/cancel/EXIT/loss/reconnect/repeated cleanup behavior and no autoSTART”. It does not require PREPARED/running/COMPLETE state for every loss case.
+
+Approved `research/design-r1.md` line49 names public `request_disable_profile()` and requires unavailable view/no trial restart on native loss; native profile inactivity/render completion/natural exit are actual evidence, not the disable request. Its view ownership never owns timeline start/stop. Current owner explicitly defers reconnect and asks only remaining checks. Root approved the narrow EMPTY/stopped mapping, not state equivalence with running or COMPLETE.
+
+This run can prove native-profile-loss handling in a live EMPTY browser view: truthful loss, transient input disposal, no world/audited command/autoSTART, owned cleanup. It cannot prove network failure, headset loss, running-loss ABORT, profile recovery, aborted or COMPLETE re-entry, or multiple media generations. Those are neither silently substituted nor new tests.
+
+Reuse unchanged prior proofs: warning/readability/expiry/reset, native Meta left-eye text and Windows playback initiation (not acoustic output), desktop/protocol/reset, WSS sentinel/stage/managed ownership, PRE/POST audit fault/quarantine, held-input cancellation/modal Cancel, ordinary selected/stale renewal, completed local EXIT, and latest durable running EXIT/ABORT. Scope-specific dependencies and original evidence hashes remain in their machine checkpoints. New final confidence is reconciliation/resource cleanup, not another happy-path test battery. The old re-entry FAIL remains immutable and owner-deferred; overall Task7 approval is not asserted.
+
+Minimal delta from frozen reentry_v1: retain supervisor and setup/cleanup verbatim; replace snapshot-only action allowlist with exactly three ordered actions and one prior-reviewed public profile-disable seam; pure stopped-state/journal invariants; explicit new console output suffix; current safe profile declaration and recipe/steps. No production, runtime thresholds, inputs, scientific commands or renderer changes.

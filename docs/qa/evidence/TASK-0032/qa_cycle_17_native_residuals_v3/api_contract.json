@@ -1,0 +1,28 @@
+{
+  "files": {
+    "extension/llm_pda.simulator/llm_pda_simulator/scenario_model.py": "7ceb15fdae166c3ed463419d7ff6c602a481b7a0a7a7f7f388f6f04ea0c4077d",
+    "extension/llm_pda.simulator/llm_pda_simulator/scenario_manager.py": "da6b5f8711ebecad0521ce18002491c89ac75d78fcb146d0ba2c5ccb36c847dc",
+    "docs/qa/evidence/TASK-0030/qa_cycle_2/run_native_feature.py": "eb6ee29db8c5c0c269d719ee8a4e853c05c98d5ecf290cf1effea1116157860f"
+  },
+  "finding": "Empty scenario dict is normalized with existing defaults before validation. apply_scenario normalizes at line463 then validates467; target_lane outside LANES is rejected by validate_scenario line398 before traffic.apply. Existing immutable Task30 fixture uses copied scenario ego.target_lane PRIVATE_ERROR_CANARY; propose that exact invalid-lane strategy for a nonexecuting rejection case.",
+  "observed": {
+    "outcome": "selected",
+    "host_revision": 3,
+    "status": {
+      "running": false,
+      "ready": false,
+      "scenarioLoaded": true,
+      "completed": false,
+      "startAllowed": false,
+      "connected": true,
+      "aborted": false,
+      "resetAllowed": true,
+      "prepareAllowed": true,
+      "preparing": false,
+      "selected_id": "invalid",
+      "reason": "stale"
+    }
+  },
+  "classification": "TEST_ERROR",
+  "production_change": false
+}

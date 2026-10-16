@@ -1,0 +1,575 @@
+--- repair-base/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/extension.py
++++ repair-3/app_exts/llmpda.xr.gateway/llmpda_xr_gateway/extension.py
+@@ -11,6 +11,7 @@
+ from .participant import validate_catalog
+ from .session import Sessions
+ from .wss import WssServer
++from llm_pda_simulator.xr_command_audit import xr_audit_owner_store
+ 
+ _active = None
+ 
+@@ -46,9 +47,16 @@
+ 
+ class GatewayOwner:
+     """Injectable local lifecycle owner; only update() may observe the simulator."""
+-    def __init__(self, config, accessor, subscribe, *, server_factory=WssServer, audit_factory=None):
++    def __init__(self, config, accessor, subscribe, *, server_factory=WssServer, audit_factory=None,
++                 ownership_store=None):
+         self.subscription = self.server = None
+         self.closed = False
++        self.dispatcher = self.journal = None
++        self._claim = None
++        self._cleanup_failed = False
++        self.ownership_store = ownership_store if ownership_store is not None else xr_audit_owner_store()
++        if self.ownership_store.status().busy:
++            raise ProtocolError("busy")
+         version = profile(config.get("protocol_version", 1))
+         self.host = Host(accessor, protocol_version=version)
+         self.catalog = tuple(Bundle.from_local(x) for x in config["catalog"])
+@@ -58,14 +66,19 @@
+         self.sessions = Sessions(config["grant"], config["client_id"], self.permissions, protocol_version=version)
+         # Convert the absolute private-config deadline to this process's monotonic clock.
+         self.sessions.born -= max(0, 900 - (config["grant_expires_at"] - time.time()))
+-        self.journal = None
+-        if version == 3:
+-            if audit_factory is None:
+-                from llm_pda_simulator.study_service import StudyService
+-                audit_factory = StudyService.open_xr_command_audit
+-            self.journal = audit_factory()
+-        self.dispatcher = Dispatcher(self.host, self.sessions, journal=self.journal)
+         try:
++            if version == 3:
++                self._claim = self.ownership_store.claim(self)
++                if audit_factory is None:
++                    from llm_pda_simulator.study_service import StudyService
++                    audit_factory = StudyService.open_xr_command_audit
++                try:
++                    self.journal = audit_factory()
++                except Exception:
++                    # A failed factory cannot prove it returned all its resources.
++                    self._cleanup_failed = True
++                    raise
++            self.dispatcher = Dispatcher(self.host, self.sessions, journal=self.journal)
+             self.server = server_factory(self.dispatcher, protocol_version=version, **{name: config[name] for name in
+                 ("address", "port", "authority", "origins", "certificate", "private_key", "lan_approved")})
+             self.server.start()
+@@ -97,11 +110,14 @@
+ 
+     def shutdown(self):
+         self.closed = True
+-        subscription, self.subscription = self.subscription, None
+-        if subscription is not None:
+-            subscription.unsubscribe()
+-        failure = False
+-        if self.dispatcher.lifecycle is not None:
++        failure = self._cleanup_failed
++        try:
++            if self.subscription is not None:
++                self.subscription.unsubscribe()
++                self.subscription = None
++        except Exception:
++            failure = True
++        if self.dispatcher is not None and self.dispatcher.lifecycle is not None:
+             with self.dispatcher.lock: self.dispatcher.lifecycle.stopping = True
+         try:
+             if self.server is not None: self.server.shutdown()
+@@ -109,7 +125,23 @@
+             failure = True
+         finally:
+             self.sessions.close()
+-            if self.dispatcher.shutdown_audit(5) != "clean": failure = True
++            try:
++                if self.dispatcher is not None:
++                    if self.dispatcher.shutdown_audit(5) != "clean": failure = True
++                elif self.journal is not None:
++                    if self.journal.close(5) != "clean": failure = True
++                if self.journal is not None:
++                    status = self.journal.status()
++                    if status["failed"] or status["writer_alive"] or status["pending_tickets"]:
++                        failure = True
++            except Exception:
++                failure = True
++        if self._claim is not None:
++            if self.ownership_store.complete(self, self._claim, clean=not failure):
++                self._claim = None
++            else:
++                failure = True
++        self._cleanup_failed = failure
+         if failure: raise ProtocolError("busy")
+ 
+ 
+@@ -125,6 +157,8 @@
+         if not private_path:
+             return
+         try:
++            if xr_audit_owner_store().status().busy:
++                raise ProtocolError("busy")
+             import omni.kit.app
+             from llm_pda_simulator.extension import get_existing_study_service
+             marker = os.environ.get("LLMPDA_XR_CONTROL_VERSION")
+@@ -142,6 +176,8 @@
+                                       lambda callback: stream.create_subscription_to_pop(callback, name="llmpda.xr.gateway"))
+             _active = self.owner
+             config.clear()
++        except ProtocolError as exc:
++            self.failure_code = "busy" if exc.code == "busy" else "unavailable"
+         except Exception:
+             self.failure_code = "unavailable"
+ 
+--- repair-base/extension/llm_pda.simulator/llm_pda_simulator/xr_command_audit.py
++++ repair-3/extension/llm_pda.simulator/llm_pda_simulator/xr_command_audit.py
+@@ -198,3 +198,178 @@
+ def open_command_audit(software_version):
+     from .paths import DIAGNOSTIC_DIR
+     return CommandAudit(DIAGNOSTIC_DIR / "xr_control", software_version=software_version)
++
++
++# The Carbonite database outlives ordinary extension-folder Python eviction.
++# This leaf is transient, never a profile default or a participant/wire value.
++XR_AUDIT_OWNERSHIP_KEY = "/exts/llmpda.xr.gateway/internal/auditOwnership"
++_OWNERSHIP_MARKER = re.compile(r"xr-audit-v1:([0-9a-f]{32}):(active|quarantined)\Z")
++
++
++class _SettingsSdkAbsent(Exception):
++    pass
++
++
++def _native_ownership_settings():
++    try:
++        import carb.settings
++    except ModuleNotFoundError as exc:
++        if exc.name in {"carb", "carb.settings"}:
++            raise _SettingsSdkAbsent() from None
++        raise
++    return carb.settings.get_settings()
++
++
++@dataclass(frozen=True)
++class XrAuditOwnerStatus:
++    """Local operational metadata only; owner is never serialized or sent."""
++    busy: bool
++    disposition: str
++    owner: object = None
++    claim: str = None
++    marker: str = None
++    sdk_absent: bool = False
++
++
++@dataclass
++class _OwnerClaim:
++    owner: object
++    token: str
++    disposition: str = "active"
++
++
++class XrAuditOwnership:
++    """One owner-context resource slot; no adoption, reset or forced release.
++
++    Native operations use the public settings interface. Tests explicitly inject
++    an isolated settings store; they must never clear a production quarantine.
++    """
++    def __init__(self, settings_factory=_native_ownership_settings):
++        self._settings_factory = settings_factory
++        self._context = threading.get_ident()
++        self._slot = None
++        self._native_seen = False
++
++    @classmethod
++    def for_tests(cls, settings):
++        return cls(lambda: settings)
++
++    def _check_context(self):
++        if threading.get_ident() != self._context:
++            raise AuditUnavailable()
++
++    def _settings(self):
++        self._check_context()
++        try:
++            settings = self._settings_factory()
++        except _SettingsSdkAbsent:
++            raise
++        except Exception:
++            self._native_seen = True
++            raise
++        self._native_seen = True
++        if settings is None:
++            raise AuditUnavailable()
++        return settings
++
++    @staticmethod
++    def _marker(slot, disposition=None):
++        return "xr-audit-v1:" + slot.token + ":" + (disposition or slot.disposition)
++
++    def status(self):
++        self._check_context()
++        slot = self._slot
++        try:
++            value = self._settings().get(XR_AUDIT_OWNERSHIP_KEY)
++        except _SettingsSdkAbsent:
++            return XrAuditOwnerStatus(bool(slot) or self._native_seen,
++                                      slot.disposition if slot else "unavailable",
++                                      slot.owner if slot else None, slot.token if slot else None,
++                                      sdk_absent=not self._native_seen)
++        except Exception:
++            return XrAuditOwnerStatus(True, slot.disposition if slot else "unknown",
++                                      slot.owner if slot else None, slot.token if slot else None)
++        valid = (type(value) is str and len(value) <= 128 and
++                 _OWNERSHIP_MARKER.fullmatch(value) is not None)
++        # Exact ASCII grammar also proves the UTF-8 bound without encoding
++        # arbitrary malformed values (which may contain lone surrogates).
++        if slot is not None:
++            disposition = slot.disposition if slot.disposition == "quarantined" or value == self._marker(slot) else "unknown"
++            return XrAuditOwnerStatus(True, disposition, slot.owner, slot.token, value if valid else None)
++        if value is None:
++            return XrAuditOwnerStatus(False, "free")
++        return XrAuditOwnerStatus(True, "orphaned" if valid else "unknown", marker=value if valid else None)
++
++    def claim(self, owner):
++        self._check_context()
++        state = self.status()
++        if state.busy:
++            raise AuditBusy()
++        if state.disposition != "free" or owner is None:
++            raise AuditUnavailable()
++        settings = self._settings()
++        slot = _OwnerClaim(owner, uuid.uuid4().hex)
++        # Retain even a failed write/readback: it may have reached the database.
++        self._slot = slot
++        try:
++            settings.set_default_string(XR_AUDIT_OWNERSHIP_KEY, self._marker(slot))
++            if settings.get(XR_AUDIT_OWNERSHIP_KEY) != self._marker(slot):
++                raise AuditUnavailable()
++        except Exception:
++            self.quarantine(owner, slot.token)
++            raise AuditUnavailable() from None
++        return slot.token
++
++    def quarantine(self, owner, token):
++        self._check_context()
++        slot = self._slot
++        if slot is None or slot.owner is not owner or slot.token != token:
++            return False
++        slot.disposition = "quarantined"
++        try:
++            settings = self._settings()
++            # Re-anchor after an unconfirmed deletion; never replace an unknown
++            # or another claimant's value. Any present value blocks admission.
++            settings.set_default_string(XR_AUDIT_OWNERSHIP_KEY, self._marker(slot))
++            if settings.get(XR_AUDIT_OWNERSHIP_KEY) == self._marker(slot, "active"):
++                settings.set_string(XR_AUDIT_OWNERSHIP_KEY, self._marker(slot))
++        except Exception:
++            pass  # The local quarantine and any existing marker remain blocking.
++        return True
++
++    def complete(self, owner, token, *, clean):
++        self._check_context()
++        slot = self._slot
++        if slot is None or slot.owner is not owner or slot.token != token:
++            return False
++        if clean is not True or slot.disposition != "active":
++            self.quarantine(owner, token)
++            return False
++        try:
++            settings = self._settings()
++            if settings.get(XR_AUDIT_OWNERSHIP_KEY) != self._marker(slot):
++                raise AuditUnavailable()
++            settings.destroy_item(XR_AUDIT_OWNERSHIP_KEY)
++            if settings.get(XR_AUDIT_OWNERSHIP_KEY) is not None:
++                raise AuditUnavailable()
++        except Exception:
++            self.quarantine(owner, token)
++            return False
++        self._slot = None
++        return True
++
++
++# Preserve the bounded slot during importlib.reload. Fresh import after core
++# eviction starts a new table, whose status rejects any orphaned app marker.
++try:
++    _XR_AUDIT_OWNER_STORE
++except NameError:
++    _XR_AUDIT_OWNER_STORE = XrAuditOwnership()
++
++
++def xr_audit_owner_store():
++    return _XR_AUDIT_OWNER_STORE
++
++
++def xr_audit_owner_status():
++    return _XR_AUDIT_OWNER_STORE.status()
+--- repair-base/docs/XR_LIFECYCLE_CONTROLS.md
++++ repair-3/docs/XR_LIFECYCLE_CONTROLS.md
+@@ -16,6 +16,10 @@
+ 
+ Each successful OS durability acknowledgement means write, flush and fsync returned successfully. It does not guarantee immunity to storage hardware or power failure. An unmatched intent or failed outcome requires operator review and does not prove zero world execution. Existing files are never reopened, truncated or replayed. A clean explicit gateway restart creates a fresh random journal; a surviving writer or incomplete admitted record retains failed ownership and blocks replacement.
+ 
++V3 claims a single core operational resource slot before creating its journal, listener or subscription. The public transient Carbonite settings leaf `/exts/llmpda.xr.gateway/internal/auditOwnership` anchors this claim across ordinary gateway and core Python-module eviction. Its only values are `xr-audit-v1:<32-lowercase-hex>:active` or `xr-audit-v1:<32-lowercase-hex>:quarantined` (at most128 UTF-8 bytes). This is never a profile default, persistent setting, client input or wire field. A present malformed or orphaned marker blocks every gateway profile; a lost core table never adopts or deletes it. Local `xr_audit_owner_status()` exposes the retained owner, claim and disposition for developer inspection.
++
++Only the identical unquarantined owner may remove that exact leaf after proven complete clean drain and confirmed absence. Failed startup cleanup, failed audit/tickets/records, surviving workers or failed settings operations retain quarantine; later thread termination does not authorize reopening. Review the incomplete operational journal and restart the whole application/settings system to recover. No force-clear API or cross-process quarantine guarantee is provided. Native v3 requires the public settings interface; interface acquisition/read/write/delete failure fails closed. Cold SDK-free offline v1/v2 composition retains its audit-free compatibility only without a prior native interface or retained claim; it is not a native plugin-unload recovery path.
++
+ Receive time is sampled immediately after TLS recv returns the chunk completing the permitted text frame, before JSON/session/queue processing. Complete frames in one chunk may share a sample; a partial frame uses its final chunk. server_monotonic_ns has an undefined local origin; server_utc_unix_ns is adjustable wall time. Both are validated decimal strings of 1â€“20 digits to avoid JavaScript integer loss. Browser timestamps are neither substituted nor persisted. No headset clock synchronization, source capture time, network latency or physical onset accuracy is claimed.
+ 
+ Bounds: 32 outstanding normal work slots with two reserved lifecycle denial slots, at most 34 retained admitted attempts, eight total writer input/completion tickets, one writer, 1024 attempts per journal, 1024 UTF-8 bytes per record and 4 MiB per file. Overflow closes the offending connection. Once reserved denial capacity is exhausted, later bytes have redacted counters and no per-command durability promise. Fully admitted provenance survives queue invalidation/disconnect/stage loss; preauth malformed/fragmented/binary/oversize bytes never become arbitrary audit payloads.
+@@ -23,3 +27,5 @@
+ Shutdown stops admission and releases the post-update subscription, then uses the existing five-second WSS stop bound. The owner captures one authoritative observation and drains retained cancellations/frozen executed outcomes and closes the audit writer within an additional five seconds without lifecycle calls or further Kit updates. A blocked OS I/O operation cannot safely be forcibly cancelled: surviving writers/incomplete drains are failures, not zero-resource success. Borrowed service/world ownership is never shut down by the gateway.
+ 
+ Offline tests use `CommandAudit.for_tests` for explicit bounded directory/open/fsync/name/limit injection; production factories use the fixed diagnostic directory and normal OS operations. These tests do not constitute native Omniverse or headset qualification. Run the four repository commands and all three JavaScript suites. The existing TLS suite requires the public pinned websockets12 package; set XR_GATEWAY_WEBSOCKETS_PATH to its installed directory where needed. Independent native QA remains required.
++
++Ownership tests use `XrAuditOwnership.for_tests(settings)` with an isolated public-ISettings-shaped store and pass it explicitly as `GatewayOwner(..., ownership_store=store)`. Each irreversible fault has a separate store/process; tests never clear a production claim. Native production composition always uses `xr_audit_owner_store()` and its public Carbonite anchor.
+--- repair-base/tests/test_xr_lifecycle_session_cleanup.py
++++ repair-3/tests/test_xr_lifecycle_session_cleanup.py
+@@ -1,5 +1,6 @@
+ import contextlib
+ import io
++import importlib.util
+ import json
+ import os
+ from pathlib import Path
+@@ -15,6 +16,36 @@
+ from _bootstrap import import_pure
+ 
+ 
++class OwnershipSettings:
++    """Isolated public-ISettings-shaped store; never touches native settings."""
++    def __init__(self):
++        self.value = None
++        self.fail = None
++        self.calls = []
++
++    def operation(self, name, key):
++        assert key == audit.XR_AUDIT_OWNERSHIP_KEY
++        self.calls.append(name)
++        if self.fail == name:
++            raise OSError("synthetic settings failure")
++
++    def get(self, key):
++        self.operation("get", key)
++        return self.value
++
++    def set_default_string(self, key, value):
++        self.operation("default", key)
++        if self.value is None: self.value = value
++
++    def set_string(self, key, value):
++        self.operation("set", key)
++        self.value = value
++
++    def destroy_item(self, key):
++        self.operation("destroy", key)
++        self.value = None
++
++
+ class LifecycleCleanupTests(unittest.TestCase):
+     def test_closing_receipt_and_outcome_drain_before_rotation(self):
+         control=FsyncControl(block=3)
+@@ -51,6 +82,136 @@
+         with self.assertRaises(p.ProtocolError): send(d,g2,sid2)
+         d.host.stage=object(); d.update(); self.assertTrue(d.lifecycle.failed)
+         self.assertEqual(s.mutations,["select"]); self.assertEqual(d.shutdown_audit(.1),"failed")
++        from test_xr_gateway_lifecycle import extension_module, Server, Subscription, LifecycleTests
++        config=dict(LifecycleTests().config(),protocol_version=3)
++        # Every irreversible failure uses its own store. A second constructor,
++        # even from a fresh gateway module or legacy profile, creates nothing.
++        for failure in ("header", "dispatcher", "factory", "subscription", "ticket"):
++            settings=OwnershipSettings(); store=audit.XrAuditOwnership.for_tests(settings)
++            module=extension_module(); journals=[]
++            with tempfile.TemporaryDirectory() as directory:
++                def factory():
++                    if failure=="factory": raise OSError("synthetic constructor failure")
++                    journal=audit.CommandAudit.for_tests(directory,fsync=FsyncControl(fail=1) if failure=="header" else os.fsync)
++                    journals.append(journal); self.addCleanup(journal.close)
++                    wait(lambda:journal.status()["ready"] or journal.status()["failed"])
++                    if failure=="ticket":
++                        from test_xr_command_audit import record
++                        journal.submit(record(journal))
++                    return journal
++                class BrokenSubscription:
++                    def unsubscribe(self): raise OSError("synthetic unsubscribe failure")
++                class Collision(Server):
++                    def start(self): raise OSError("synthetic bind collision")
++                if failure=="dispatcher":
++                    with patch.object(module,"Dispatcher",side_effect=RuntimeError("synthetic dispatcher construction")):
++                        with self.assertRaises(p.ProtocolError):
++                            module.GatewayOwner(config,lambda:(None,None),lambda _:Subscription(),
++                                                ownership_store=store,server_factory=Server,audit_factory=factory)
++                    self.assertFalse(store.status().busy)
++                    self.assertFalse(journals[0].status()["writer_alive"])
++                    continue
++                if failure in {"subscription","ticket"}:
++                    owner=module.GatewayOwner(config,lambda:(None,None),lambda _:BrokenSubscription() if failure=="subscription" else Subscription(),
++                                              ownership_store=store,server_factory=Server,audit_factory=factory)
++                    with self.assertRaises(p.ProtocolError): owner.shutdown()
++                else:
++                    with self.assertRaises(p.ProtocolError):
++                        module.GatewayOwner(config,lambda:(None,None),lambda _:Subscription(),
++                                            ownership_store=store,server_factory=Collision,audit_factory=factory)
++                    owner=store.status().owner
++                self.assertIsNotNone(owner); self.assertTrue(owner.closed)
++                self.assertEqual(store.status().disposition,"quarantined")
++                claim=store.status().claim; marker=settings.value
++                with self.assertRaises(p.ProtocolError): owner.shutdown()
++                self.assertEqual(store.status().claim,claim); self.assertEqual(settings.value,marker)
++                fresh=extension_module()
++                for version in (1,2,3):
++                    with patch.object(fresh,"WssServer") as server, patch.object(audit.CommandAudit,"for_tests") as writer:
++                        with self.assertRaises(p.ProtocolError):
++                            fresh.GatewayOwner(dict(config,protocol_version=version),lambda:(None,None),lambda _:self.fail("subscription replaced"),
++                                               ownership_store=store,server_factory=server,audit_factory=writer)
++                        server.assert_not_called(); writer.assert_not_called()
++                # Startup's current module consults the shared public seam
++                # before even asking Kit for its post-update stream.
++                with patch.object(fresh,"xr_audit_owner_store",return_value=store), \
++                     patch.dict(os.environ,{"LLMPDA_XR_GATEWAY_CONFIG":"unused"}):
++                    ext=fresh.GatewayExtension(); ext.on_startup("fresh")
++                    self.assertEqual(ext.failure_code,"busy"); self.assertIsNone(ext.owner)
++                self.assertTrue(all(not j.status()["writer_alive"] for j in journals))
++
++        # Exact owner/token, owner context, malformed/orphaned and every public
++        # store failure are fail-closed; no wrong claimant can delete a marker.
++        settings=OwnershipSettings(); store=audit.XrAuditOwnership.for_tests(settings)
++        owner=object(); claim=store.claim(owner); original=settings.value
++        self.assertFalse(store.complete(object(),claim,clean=True))
++        self.assertFalse(store.complete(owner,"f"*32,clean=True)); self.assertEqual(settings.value,original)
++        errors=[]
++        def other_context():
++            try: store.complete(owner,claim,clean=True)
++            except audit.AuditUnavailable: errors.append("blocked")
++        thread=threading.Thread(target=other_context); thread.start(); thread.join(1)
++        self.assertEqual(errors,["blocked"]); self.assertEqual(settings.value,original)
++        self.assertTrue(store.complete(owner,claim,clean=True)); self.assertIsNone(settings.value)
++        for bad in (False,{},"", "x"*129,"xr-audit-v1:"+"a"*32+":active\n", "\ud800",original):
++            settings=OwnershipSettings(); settings.value=bad
++            store=audit.XrAuditOwnership.for_tests(settings)
++            self.assertTrue(store.status().busy)
++            with self.assertRaises(audit.AuditBusy): store.claim(object())
++            self.assertNotIn("default",settings.calls); self.assertEqual(settings.value,bad)
++        for failed_operation in ("get","default","set","destroy"):
++            settings=OwnershipSettings(); store=audit.XrAuditOwnership.for_tests(settings); owner=object()
++            if failed_operation in {"set","destroy"}:
++                token=store.claim(owner); settings.fail=failed_operation
++                self.assertFalse(store.complete(owner,token,clean=failed_operation=="destroy"))
++                self.assertTrue(store.status().busy); self.assertIsNotNone(settings.value)
++                settings.fail=None
++                self.assertFalse(store.complete(owner,token,clean=True))
++            else:
++                settings.fail=failed_operation
++                with self.assertRaises((audit.AuditBusy,audit.AuditUnavailable)): store.claim(owner)
++                self.assertTrue(store.status().busy)
++        # A changed readback cannot be adopted or released by the old owner.
++        settings=OwnershipSettings(); store=audit.XrAuditOwnership.for_tests(settings)
++        owner=object(); token=store.claim(owner); settings.value="xr-audit-v1:"+"f"*32+":active"
++        self.assertFalse(store.complete(owner,token,clean=True)); self.assertTrue(settings.value.endswith(":active"))
++        class UnconfirmedClaim(OwnershipSettings):
++            def set_default_string(self,key,value):
++                self.operation("default",key)
++                self.value="xr-audit-v1:"+"f"*32+":active"
++        settings=UnconfirmedClaim(); store=audit.XrAuditOwnership.for_tests(settings)
++        with self.assertRaises(audit.AuditUnavailable): store.claim(object())
++        self.assertTrue(store.status().busy); self.assertNotIn("destroy",settings.calls)
++        class UnconfirmedDelete(OwnershipSettings):
++            def destroy_item(self,key):
++                super().destroy_item(key)
++                self.fail="get"
++        settings=UnconfirmedDelete(); store=audit.XrAuditOwnership.for_tests(settings)
++        owner=object(); token=store.claim(owner)
++        self.assertFalse(store.complete(owner,token,clean=True))
++        self.assertTrue(settings.value.endswith(":quarantined"))
++        settings.fail=None
++        self.assertFalse(store.complete(owner,token,clean=True))
++
++        # Execute core code in isolated module instances against the same
++        # external store: same-module reload retains identity; eviction refuses
++        # the orphan marker. No production singleton is patched or cleared.
++        settings=OwnershipSettings(); carb=ModuleType("carb"); native=ModuleType("carb.settings")
++        carb.settings=native; native.get_settings=lambda:settings
++        path=Path(audit.__file__); name="llm_pda_simulator._ownership_test"
++        spec=importlib.util.spec_from_file_location(name,path)
++        first=importlib.util.module_from_spec(spec)
++        with patch.dict(sys.modules,{name:first,"carb":carb,"carb.settings":native}):
++            spec.loader.exec_module(first); store=first.xr_audit_owner_store()
++            owner=object(); token=store.claim(owner); store.quarantine(owner,token)
++            spec.loader.exec_module(first)
++            self.assertIs(first.xr_audit_owner_store(),store)
++            self.assertIs(first.xr_audit_owner_status().owner,owner)
++            second=importlib.util.module_from_spec(spec)
++            with patch.dict(sys.modules,{name:second}): spec.loader.exec_module(second)
++            self.assertEqual(second.xr_audit_owner_status().disposition,"orphaned")
++            with self.assertRaises(second.AuditBusy): second.xr_audit_owner_store().claim(object())
++            self.assertEqual(settings.value,store.status().marker)
+ 
+     def test_static_public_logging_factory_needs_no_second_service_or_desktop_writer(self):
+         service=import_pure("study_service").StudyService
+@@ -72,10 +233,61 @@
+             journal=audit.CommandAudit.for_tests(directory); self.addCleanup(journal.close)
+             wait(lambda:journal.status()["ready"]); subscription=Subscription()
+             with patch.object(service,"open_xr_command_audit",return_value=journal) as factory:
+-                owner=module.GatewayOwner(dict(config,protocol_version=3),lambda:(None,None),lambda _:subscription,server_factory=Server)
++                owner=module.GatewayOwner(dict(config,protocol_version=3),lambda:(None,None),lambda _:subscription,server_factory=Server,
++                                          ownership_store=audit.XrAuditOwnership.for_tests(OwnershipSettings()))
+                 factory.assert_called_once_with(); owner.update()
+                 self.assertIs(owner.journal,journal); owner.shutdown()
+                 self.assertEqual(subscription.count,1); self.assertFalse(journal.status()["writer_alive"])
++        # V3 always requires the native store, even when an audit/server factory
++        # is injected. Only truly SDK-absent cold legacy operation is compatible.
++        with patch.dict(sys.modules,{"carb":None,"carb.settings":None}):
++            cold=audit.XrAuditOwnership()
++            self.assertTrue(cold.status().sdk_absent)
++            with patch.object(service,"open_xr_command_audit") as writer:
++                with self.assertRaises(p.ProtocolError):
++                    module.GatewayOwner(dict(config,protocol_version=3),lambda:(None,None),lambda _:self.fail("subscription"),
++                                        server_factory=lambda *a,**k:self.fail("server"))
++                writer.assert_not_called()
++                for version in (1,2):
++                    owner=module.GatewayOwner(dict(config,protocol_version=version),lambda:(None,None),lambda _:Subscription(),
++                                              ownership_store=cold,server_factory=Server)
++                    owner.shutdown()
++                writer.assert_not_called()
++        carb=ModuleType("carb"); native=ModuleType("carb.settings"); carb.settings=native
++        native.get_settings=lambda:None
++        with patch.dict(sys.modules,{"carb":carb,"carb.settings":native}):
++            unavailable=audit.XrAuditOwnership()
++            self.assertTrue(unavailable.status().busy); self.assertFalse(unavailable.status().sdk_absent)
++            for version in (1,2,3):
++                with self.assertRaises(p.ProtocolError):
++                    module.GatewayOwner(dict(config,protocol_version=version),lambda:(None,None),lambda _:self.fail("subscription"),
++                                        ownership_store=unavailable,server_factory=lambda *a,**k:self.fail("server"),
++                                        audit_factory=lambda:self.fail("journal"))
++        with patch.dict(sys.modules,{"carb":None,"carb.settings":None}):
++            self.assertTrue(unavailable.status().busy); self.assertFalse(unavailable.status().sdk_absent)
++        def acquisition_error(): raise RuntimeError("synthetic acquisition error")
++        native.get_settings=acquisition_error
++        with patch.dict(sys.modules,{"carb":carb,"carb.settings":native}):
++            unavailable=audit.XrAuditOwnership()
++            self.assertTrue(unavailable.status().busy); self.assertFalse(unavailable.status().sdk_absent)
++        settings=OwnershipSettings(); store=audit.XrAuditOwnership.for_tests(settings)
++        with tempfile.TemporaryDirectory() as directory:
++            claims=[]
++            for _ in range(3):
++                fresh=extension_module(); subscription=Subscription()
++                def factory():
++                    self.assertTrue(store.status().busy)
++                    self.assertEqual(store.status().disposition,"active")
++                    journal=audit.CommandAudit.for_tests(directory); self.addCleanup(journal.close)
++                    wait(lambda:journal.status()["ready"]); return journal
++                owner=fresh.GatewayOwner(dict(config,protocol_version=3),lambda:(None,None),lambda _:subscription,
++                                         ownership_store=store,server_factory=Server,audit_factory=factory)
++                claims.append(store.status().claim)
++                self.assertIs(store.status().owner,owner)
++                owner.shutdown(); owner.shutdown()
++                self.assertEqual(subscription.count,1); self.assertFalse(store.status().busy)
++                self.assertIsNone(settings.value); self.assertEqual(Server.active,0)
++            self.assertEqual(len(set(claims)),3)
+         from tools import launch_xr_lifecycle
+         with tempfile.TemporaryDirectory() as directory,patch.object(launch_xr_lifecycle.gateway,"main",return_value=0) as launch:
+             path=Path(directory)/"config.json"
+@@ -117,8 +329,9 @@
+                 journal=audit.CommandAudit.for_tests(Path(directory)/"journals")
+                 journals.append(journal); self.addCleanup(journal.close)
+                 return journal
++            store=audit.XrAuditOwnership.for_tests(OwnershipSettings())
+             def make_owner(config,accessor,subscribe):
+-                return real_owner(config,accessor,subscribe,server_factory=Server,audit_factory=open_audit)
++                return real_owner(config,accessor,subscribe,server_factory=Server,audit_factory=open_audit,ownership_store=store)
+             cases=[(None,1,True),(None,2,True),(None,3,False),("3",3,True),("3",1,False),("3",2,False),("2",2,False),("",3,False)]
+             for value,version,accepted in cases:
+                 path.write_text(json.dumps(dict(base,protocol_version=version)))

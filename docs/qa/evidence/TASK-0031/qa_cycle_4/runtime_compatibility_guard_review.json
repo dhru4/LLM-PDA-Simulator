@@ -1,0 +1,409 @@
+{
+  "result": "PRELAUNCH_GUARDS_PASS",
+  "authority_path": "docs/qa/evidence/TASK-0031/orchestrator/owner_qa4_20261007/runtime_compatibility_decision.json",
+  "authority_sha256": "c9dfae7b63cb4c170b8142a49bf504c5885d3929094c41187c130deb8cf2de10",
+  "installed_public_source_sha256": {
+    "D:\\ov\\kit-app-template-llmpda-1103\\_build\\windows-x86_64\\release\\extscache\\omni.kit.viewport.ready-1.0.9+00c488ae\\omni\\kit\\viewport\\ready\\viewport_ready.py": "0af218b6639f21b30a45cd71277240e858bb6270d8f415166c903be41dca664d",
+    "D:\\ov\\kit-app-template-llmpda-1103\\_build\\windows-x86_64\\release\\extscache\\omni.kit.viewport.ready-1.0.9+00c488ae\\omni\\kit\\viewport\\ready\\extension.py": "9c3aa178d92bafe28cfac58b520439fd802506e8f91056e0995575af0bacf7f9",
+    "D:\\ov\\kit-app-template-llmpda-1103\\_build\\windows-x86_64\\release\\extscache\\omni.kit.viewport.ready-1.0.9+00c488ae\\config\\extension.toml": "53b78280208c59ae03311811f88721cbbfb8f6b12ddc4ddb9ab8a30a44d22dda"
+  },
+  "functional_assessment": "Installed source independently read: count is a previous-run UI denominator and cleanup output; actual NEW_FRAME/frame-handle readiness is separate. Exact one-leaf drift is compatible only under this QA4 decision, not raw equality or general exclusion.",
+  "raw_comparisons": [
+    {
+      "check_id": "xr6_native_smoke",
+      "run": "smoke_b991e50433024201becd0f0a7fca7d7d",
+      "historical_point": "before",
+      "raw_profile_before": {
+        "bytes": 112288,
+        "sha256": "eb0d36bee10abc8733ee046ca2cdcdc8736f3a51328bc508de8b5e8641004383"
+      },
+      "raw_profile_current": {
+        "sha256": "6d448a337dbc12a82f72a562dfa42369f9e7bde1d14e87142a294f5c4cf4d086",
+        "bytes": 112288
+      },
+      "changed_settings": [
+        {
+          "file": "D:\\ov\\kit-app-template-llmpda-1103\\_profiles\\task3-1103\\data\\Kit\\llmpda.sim.xr\\0.1\\user.config.json",
+          "key": "/persistent/exts/omni.kit.viewport.ready/shader_count",
+          "before_digest": "2cfc8ccbd7c0b17615323b41e815651ff2ae9ffae45a4599c0499b98ff940429",
+          "current_digest": "27e1615212f3c6ea846ed6c412df1361ce97f006ee20bb5aa2483a3b61d5cadd"
+        }
+      ],
+      "identical_other_runtime_files": 13,
+      "key_sets_equal": true,
+      "numeric_nonnegative_integer_counter": true
+    },
+    {
+      "check_id": "xr6_native_smoke",
+      "run": "smoke_b991e50433024201becd0f0a7fca7d7d",
+      "historical_point": "after",
+      "raw_profile_before": {
+        "bytes": 112288,
+        "sha256": "bbd1e82e9154452744d51fde6ed45b3f8676f19fb89b7ca0de48732254eb8f78"
+      },
+      "raw_profile_current": {
+        "sha256": "6d448a337dbc12a82f72a562dfa42369f9e7bde1d14e87142a294f5c4cf4d086",
+        "bytes": 112288
+      },
+      "changed_settings": [
+        {
+          "file": "D:\\ov\\kit-app-template-llmpda-1103\\_profiles\\task3-1103\\data\\Kit\\llmpda.sim.xr\\0.1\\user.config.json",
+          "key": "/persistent/exts/omni.kit.viewport.ready/shader_count",
+          "before_digest": "af180e4359fc6179dc953abdcbdcaf7c146b53e1bee2b335e50dead11ccefa07",
+          "current_digest": "27e1615212f3c6ea846ed6c412df1361ce97f006ee20bb5aa2483a3b61d5cadd"
+        }
+      ],
+      "identical_other_runtime_files": 13,
+      "key_sets_equal": true,
+      "numeric_nonnegative_integer_counter": true
+    },
+    {
+      "check_id": "xr6_native_feature",
+      "run": "feature_29098bbd2cbd42d9b66573c209ed9225",
+      "historical_point": "before",
+      "raw_profile_before": {
+        "bytes": 112288,
+        "sha256": "bbd1e82e9154452744d51fde6ed45b3f8676f19fb89b7ca0de48732254eb8f78"
+      },
+      "raw_profile_current": {
+        "sha256": "6d448a337dbc12a82f72a562dfa42369f9e7bde1d14e87142a294f5c4cf4d086",
+        "bytes": 112288
+      },
+      "changed_settings": [
+        {
+          "file": "D:\\ov\\kit-app-template-llmpda-1103\\_profiles\\task3-1103\\data\\Kit\\llmpda.sim.xr\\0.1\\user.config.json",
+          "key": "/persistent/exts/omni.kit.viewport.ready/shader_count",
+          "before_digest": "af180e4359fc6179dc953abdcbdcaf7c146b53e1bee2b335e50dead11ccefa07",
+          "current_digest": "27e1615212f3c6ea846ed6c412df1361ce97f006ee20bb5aa2483a3b61d5cadd"
+        }
+      ],
+      "identical_other_runtime_files": 13,
+      "key_sets_equal": true,
+      "numeric_nonnegative_integer_counter": true
+    },
+    {
+      "check_id": "xr6_native_feature",
+      "run": "feature_29098bbd2cbd42d9b66573c209ed9225",
+      "historical_point": "after",
+      "raw_profile_before": {
+        "bytes": 112288,
+        "sha256": "2d3d502b924c85dbb27019b8ee1139b5c3b2f754be8a2003088c79519e01075c"
+      },
+      "raw_profile_current": {
+        "sha256": "6d448a337dbc12a82f72a562dfa42369f9e7bde1d14e87142a294f5c4cf4d086",
+        "bytes": 112288
+      },
+      "changed_settings": [
+        {
+          "file": "D:\\ov\\kit-app-template-llmpda-1103\\_profiles\\task3-1103\\data\\Kit\\llmpda.sim.xr\\0.1\\user.config.json",
+          "key": "/persistent/exts/omni.kit.viewport.ready/shader_count",
+          "before_digest": "33512007840ced1bb0aab68f47cb5f702abd494a15f26bcbe26a1e47af03d841",
+          "current_digest": "27e1615212f3c6ea846ed6c412df1361ce97f006ee20bb5aa2483a3b61d5cadd"
+        }
+      ],
+      "identical_other_runtime_files": 13,
+      "key_sets_equal": true,
+      "numeric_nonnegative_integer_counter": true
+    },
+    {
+      "check_id": "xr6_native_security",
+      "run": "adversarial_3fe423b787b64167bbcbf33e77a78c33",
+      "historical_point": "before",
+      "raw_profile_before": {
+        "bytes": 112288,
+        "sha256": "c3deb3ca9f0d83846d867199535e67c13ad3db0ecbd2452c788af7ebfec53afa"
+      },
+      "raw_profile_current": {
+        "sha256": "6d448a337dbc12a82f72a562dfa42369f9e7bde1d14e87142a294f5c4cf4d086",
+        "bytes": 112288
+      },
+      "changed_settings": [
+        {
+          "file": "D:\\ov\\kit-app-template-llmpda-1103\\_profiles\\task3-1103\\data\\Kit\\llmpda.sim.xr\\0.1\\user.config.json",
+          "key": "/persistent/exts/omni.kit.viewport.ready/shader_count",
+          "before_digest": "09895de0407bcb0386733daa14bdb5dfa544505530c634334a05a60f161b71fc",
+          "current_digest": "27e1615212f3c6ea846ed6c412df1361ce97f006ee20bb5aa2483a3b61d5cadd"
+        }
+      ],
+      "identical_other_runtime_files": 13,
+      "key_sets_equal": true,
+      "numeric_nonnegative_integer_counter": true
+    },
+    {
+      "check_id": "xr6_native_security",
+      "run": "adversarial_3fe423b787b64167bbcbf33e77a78c33",
+      "historical_point": "after",
+      "raw_profile_before": {
+        "bytes": 112288,
+        "sha256": "bbd1e82e9154452744d51fde6ed45b3f8676f19fb89b7ca0de48732254eb8f78"
+      },
+      "raw_profile_current": {
+        "sha256": "6d448a337dbc12a82f72a562dfa42369f9e7bde1d14e87142a294f5c4cf4d086",
+        "bytes": 112288
+      },
+      "changed_settings": [
+        {
+          "file": "D:\\ov\\kit-app-template-llmpda-1103\\_profiles\\task3-1103\\data\\Kit\\llmpda.sim.xr\\0.1\\user.config.json",
+          "key": "/persistent/exts/omni.kit.viewport.ready/shader_count",
+          "before_digest": "af180e4359fc6179dc953abdcbdcaf7c146b53e1bee2b335e50dead11ccefa07",
+          "current_digest": "27e1615212f3c6ea846ed6c412df1361ce97f006ee20bb5aa2483a3b61d5cadd"
+        }
+      ],
+      "identical_other_runtime_files": 13,
+      "key_sets_equal": true,
+      "numeric_nonnegative_integer_counter": true
+    },
+    {
+      "check_id": "xr6_audit_fault_pre",
+      "run": "fault_pre_466e5e6809f04e6f961e99956ebe9ed7",
+      "historical_point": "before",
+      "raw_profile_before": {
+        "bytes": 112288,
+        "sha256": "2d3d502b924c85dbb27019b8ee1139b5c3b2f754be8a2003088c79519e01075c"
+      },
+      "raw_profile_current": {
+        "sha256": "6d448a337dbc12a82f72a562dfa42369f9e7bde1d14e87142a294f5c4cf4d086",
+        "bytes": 112288
+      },
+      "changed_settings": [
+        {
+          "file": "D:\\ov\\kit-app-template-llmpda-1103\\_profiles\\task3-1103\\data\\Kit\\llmpda.sim.xr\\0.1\\user.config.json",
+          "key": "/persistent/exts/omni.kit.viewport.ready/shader_count",
+          "before_digest": "33512007840ced1bb0aab68f47cb5f702abd494a15f26bcbe26a1e47af03d841",
+          "current_digest": "27e1615212f3c6ea846ed6c412df1361ce97f006ee20bb5aa2483a3b61d5cadd"
+        }
+      ],
+      "identical_other_runtime_files": 13,
+      "key_sets_equal": true,
+      "numeric_nonnegative_integer_counter": true
+    },
+    {
+      "check_id": "xr6_audit_fault_pre",
+      "run": "fault_pre_466e5e6809f04e6f961e99956ebe9ed7",
+      "historical_point": "after",
+      "raw_profile_before": {
+        "bytes": 112288,
+        "sha256": "81e1cc65352e3ff13626091c6ddc0a7da1e3624e01acf482a7848b52ed705c42"
+      },
+      "raw_profile_current": {
+        "sha256": "6d448a337dbc12a82f72a562dfa42369f9e7bde1d14e87142a294f5c4cf4d086",
+        "bytes": 112288
+      },
+      "changed_settings": [
+        {
+          "file": "D:\\ov\\kit-app-template-llmpda-1103\\_profiles\\task3-1103\\data\\Kit\\llmpda.sim.xr\\0.1\\user.config.json",
+          "key": "/persistent/exts/omni.kit.viewport.ready/shader_count",
+          "before_digest": "a0d177b4967a6d99f4ff117defe1c0d23d4e78ca4630febcb948ee9e4520eff3",
+          "current_digest": "27e1615212f3c6ea846ed6c412df1361ce97f006ee20bb5aa2483a3b61d5cadd"
+        }
+      ],
+      "identical_other_runtime_files": 13,
+      "key_sets_equal": true,
+      "numeric_nonnegative_integer_counter": true
+    },
+    {
+      "check_id": "xr6_audit_fault_pre",
+      "run": "startup_fault_9ac8cdd947dd4d4d815bb8fdb06201bb",
+      "historical_point": "before",
+      "raw_profile_before": {
+        "bytes": 112288,
+        "sha256": "81e1cc65352e3ff13626091c6ddc0a7da1e3624e01acf482a7848b52ed705c42"
+      },
+      "raw_profile_current": {
+        "sha256": "6d448a337dbc12a82f72a562dfa42369f9e7bde1d14e87142a294f5c4cf4d086",
+        "bytes": 112288
+      },
+      "changed_settings": [
+        {
+          "file": "D:\\ov\\kit-app-template-llmpda-1103\\_profiles\\task3-1103\\data\\Kit\\llmpda.sim.xr\\0.1\\user.config.json",
+          "key": "/persistent/exts/omni.kit.viewport.ready/shader_count",
+          "before_digest": "a0d177b4967a6d99f4ff117defe1c0d23d4e78ca4630febcb948ee9e4520eff3",
+          "current_digest": "27e1615212f3c6ea846ed6c412df1361ce97f006ee20bb5aa2483a3b61d5cadd"
+        }
+      ],
+      "identical_other_runtime_files": 13,
+      "key_sets_equal": true,
+      "numeric_nonnegative_integer_counter": true
+    },
+    {
+      "check_id": "xr6_audit_fault_pre",
+      "run": "startup_fault_9ac8cdd947dd4d4d815bb8fdb06201bb",
+      "historical_point": "after",
+      "raw_profile_before": {
+        "bytes": 112288,
+        "sha256": "e0cc65e0f770b44d611782d8035066957e0fc49c47b4946314ca393d10b9abcb"
+      },
+      "raw_profile_current": {
+        "sha256": "6d448a337dbc12a82f72a562dfa42369f9e7bde1d14e87142a294f5c4cf4d086",
+        "bytes": 112288
+      },
+      "changed_settings": [
+        {
+          "file": "D:\\ov\\kit-app-template-llmpda-1103\\_profiles\\task3-1103\\data\\Kit\\llmpda.sim.xr\\0.1\\user.config.json",
+          "key": "/persistent/exts/omni.kit.viewport.ready/shader_count",
+          "before_digest": "09895de0407bcb0386733daa14bdb5dfa544505530c634334a05a60f161b71fc",
+          "current_digest": "27e1615212f3c6ea846ed6c412df1361ce97f006ee20bb5aa2483a3b61d5cadd"
+        }
+      ],
+      "identical_other_runtime_files": 13,
+      "key_sets_equal": true,
+      "numeric_nonnegative_integer_counter": true
+    },
+    {
+      "check_id": "xr6_audit_fault_post",
+      "run": "fault_post_3e8ef0558dce46408c3fd5655d94f29b",
+      "historical_point": "before",
+      "raw_profile_before": {
+        "bytes": 112288,
+        "sha256": "e0cc65e0f770b44d611782d8035066957e0fc49c47b4946314ca393d10b9abcb"
+      },
+      "raw_profile_current": {
+        "sha256": "6d448a337dbc12a82f72a562dfa42369f9e7bde1d14e87142a294f5c4cf4d086",
+        "bytes": 112288
+      },
+      "changed_settings": [
+        {
+          "file": "D:\\ov\\kit-app-template-llmpda-1103\\_profiles\\task3-1103\\data\\Kit\\llmpda.sim.xr\\0.1\\user.config.json",
+          "key": "/persistent/exts/omni.kit.viewport.ready/shader_count",
+          "before_digest": "09895de0407bcb0386733daa14bdb5dfa544505530c634334a05a60f161b71fc",
+          "current_digest": "27e1615212f3c6ea846ed6c412df1361ce97f006ee20bb5aa2483a3b61d5cadd"
+        }
+      ],
+      "identical_other_runtime_files": 13,
+      "key_sets_equal": true,
+      "numeric_nonnegative_integer_counter": true
+    },
+    {
+      "check_id": "xr6_audit_fault_post",
+      "run": "fault_post_3e8ef0558dce46408c3fd5655d94f29b",
+      "historical_point": "after",
+      "raw_profile_before": {
+        "bytes": 112288,
+        "sha256": "c3deb3ca9f0d83846d867199535e67c13ad3db0ecbd2452c788af7ebfec53afa"
+      },
+      "raw_profile_current": {
+        "sha256": "6d448a337dbc12a82f72a562dfa42369f9e7bde1d14e87142a294f5c4cf4d086",
+        "bytes": 112288
+      },
+      "changed_settings": [
+        {
+          "file": "D:\\ov\\kit-app-template-llmpda-1103\\_profiles\\task3-1103\\data\\Kit\\llmpda.sim.xr\\0.1\\user.config.json",
+          "key": "/persistent/exts/omni.kit.viewport.ready/shader_count",
+          "before_digest": "09895de0407bcb0386733daa14bdb5dfa544505530c634334a05a60f161b71fc",
+          "current_digest": "27e1615212f3c6ea846ed6c412df1361ce97f006ee20bb5aa2483a3b61d5cadd"
+        }
+      ],
+      "identical_other_runtime_files": 13,
+      "key_sets_equal": true,
+      "numeric_nonnegative_integer_counter": true
+    },
+    {
+      "check_id": "xr6_audit_bounds_cancellation",
+      "run": "bounds_16a5cd3fe43945b2ae5941adeadd92b9",
+      "historical_point": "before",
+      "raw_profile_before": {
+        "bytes": 112288,
+        "sha256": "bbd1e82e9154452744d51fde6ed45b3f8676f19fb89b7ca0de48732254eb8f78"
+      },
+      "raw_profile_current": {
+        "sha256": "6d448a337dbc12a82f72a562dfa42369f9e7bde1d14e87142a294f5c4cf4d086",
+        "bytes": 112288
+      },
+      "changed_settings": [
+        {
+          "file": "D:\\ov\\kit-app-template-llmpda-1103\\_profiles\\task3-1103\\data\\Kit\\llmpda.sim.xr\\0.1\\user.config.json",
+          "key": "/persistent/exts/omni.kit.viewport.ready/shader_count",
+          "before_digest": "af180e4359fc6179dc953abdcbdcaf7c146b53e1bee2b335e50dead11ccefa07",
+          "current_digest": "27e1615212f3c6ea846ed6c412df1361ce97f006ee20bb5aa2483a3b61d5cadd"
+        }
+      ],
+      "identical_other_runtime_files": 13,
+      "key_sets_equal": true,
+      "numeric_nonnegative_integer_counter": true
+    },
+    {
+      "check_id": "xr6_audit_bounds_cancellation",
+      "run": "bounds_16a5cd3fe43945b2ae5941adeadd92b9",
+      "historical_point": "after",
+      "raw_profile_before": {
+        "bytes": 112288,
+        "sha256": "e2f69b58ea11f41c2aea9848664ed00d89a21cd85f9174a46c7fedbda6979a73"
+      },
+      "raw_profile_current": {
+        "sha256": "6d448a337dbc12a82f72a562dfa42369f9e7bde1d14e87142a294f5c4cf4d086",
+        "bytes": 112288
+      },
+      "changed_settings": [
+        {
+          "file": "D:\\ov\\kit-app-template-llmpda-1103\\_profiles\\task3-1103\\data\\Kit\\llmpda.sim.xr\\0.1\\user.config.json",
+          "key": "/persistent/exts/omni.kit.viewport.ready/shader_count",
+          "before_digest": "d7cdaa5ca0582076c8e772cce739e32c5077cfd24f2ea33f04bb754594989a56",
+          "current_digest": "27e1615212f3c6ea846ed6c412df1361ce97f006ee20bb5aa2483a3b61d5cadd"
+        }
+      ],
+      "identical_other_runtime_files": 13,
+      "key_sets_equal": true,
+      "numeric_nonnegative_integer_counter": true
+    },
+    {
+      "check_id": "final_confidence_gate",
+      "run": "final_confidence_e03ee4f15b4447b08c25307ad8ef9fdf",
+      "historical_point": "before",
+      "raw_profile_before": {
+        "bytes": 112288,
+        "sha256": "e2f69b58ea11f41c2aea9848664ed00d89a21cd85f9174a46c7fedbda6979a73"
+      },
+      "raw_profile_current": {
+        "sha256": "6d448a337dbc12a82f72a562dfa42369f9e7bde1d14e87142a294f5c4cf4d086",
+        "bytes": 112288
+      },
+      "changed_settings": [
+        {
+          "file": "D:\\ov\\kit-app-template-llmpda-1103\\_profiles\\task3-1103\\data\\Kit\\llmpda.sim.xr\\0.1\\user.config.json",
+          "key": "/persistent/exts/omni.kit.viewport.ready/shader_count",
+          "before_digest": "d7cdaa5ca0582076c8e772cce739e32c5077cfd24f2ea33f04bb754594989a56",
+          "current_digest": "27e1615212f3c6ea846ed6c412df1361ce97f006ee20bb5aa2483a3b61d5cadd"
+        }
+      ],
+      "identical_other_runtime_files": 13,
+      "key_sets_equal": true,
+      "numeric_nonnegative_integer_counter": true
+    },
+    {
+      "check_id": "final_confidence_gate",
+      "run": "final_confidence_e03ee4f15b4447b08c25307ad8ef9fdf",
+      "historical_point": "after",
+      "raw_profile_before": {
+        "bytes": 112288,
+        "sha256": "8b672197ef85a3d195dbb71a84fe487c3af4b4d967ea77df8749f3804b8a0220"
+      },
+      "raw_profile_current": {
+        "sha256": "6d448a337dbc12a82f72a562dfa42369f9e7bde1d14e87142a294f5c4cf4d086",
+        "bytes": 112288
+      },
+      "changed_settings": [
+        {
+          "file": "D:\\ov\\kit-app-template-llmpda-1103\\_profiles\\task3-1103\\data\\Kit\\llmpda.sim.xr\\0.1\\user.config.json",
+          "key": "/persistent/exts/omni.kit.viewport.ready/shader_count",
+          "before_digest": "2cfc8ccbd7c0b17615323b41e815651ff2ae9ffae45a4599c0499b98ff940429",
+          "current_digest": "27e1615212f3c6ea846ed6c412df1361ce97f006ee20bb5aa2483a3b61d5cadd"
+        }
+      ],
+      "identical_other_runtime_files": 13,
+      "key_sets_equal": true,
+      "numeric_nonnegative_integer_counter": true
+    }
+  ],
+  "pending_native_guards": [
+    "fresh same-context scene/NEW_FRAME barrier",
+    "current same editor owner and authoritative available status",
+    "accepted full Kit receipt validation at ordinary launch"
+  ],
+  "no_claims": [
+    "startup UI equivalence",
+    "compilation performance equivalence",
+    "physical timing or clock accuracy equivalence",
+    "headset/media"
+  ],
+  "source21_history1291_unchanged": true
+}

@@ -1,0 +1,355 @@
+{
+  "assertion": "Native visual takeover warning must be visible in both streamed XR views",
+  "classification": "UNKNOWN",
+  "browser_observation_started_utc": "2026-10-09T17:19:06.707Z",
+  "screenshot_saved_utc": "2026-10-09T17:19:06.823305+00:00",
+  "screenshot_sha256": "b9cbeac2e54f5c1bc43bec67bcb30b17f9136ea63ec40338b874ab3870d89c1d",
+  "observed_image": "Native cockpit/highway and compact Running panels in BOTH views; TAKE OVER NOW warning not visible",
+  "native_before": {
+    "utc": 1791566346.5988414,
+    "runtime_state": "running",
+    "event_sequence": 2,
+    "trial_state": "MANUAL_DRIVING",
+    "time_s": 6.282298000000003,
+    "events_fired": [
+      "diagnostic_early_tor"
+    ],
+    "automation_active": false,
+    "ego_speed_mps": 0.41,
+    "hmi": {
+      "last_warning": {
+        "time_s": 3.0,
+        "source": "preparation",
+        "condition_id": "fixed_visual_only",
+        "presented": true,
+        "modalities": [
+          "visual_text"
+        ],
+        "message": "TAKE OVER NOW",
+        "message_text_rendered": true,
+        "approved_audio_playback_call_succeeded": null,
+        "selected_audio_sha256": null,
+        "intended_audio_components": null,
+        "audio_failure_category": null,
+        "backend_status": {
+          "visual_text": true
+        },
+        "warning_plan": {
+          "condition_id": "fixed_visual_only",
+          "created_utc": "2026-10-09T17:17:52.171+00:00",
+          "enabled": true,
+          "message": {
+            "enabled": true,
+            "text": "TAKE OVER NOW"
+          },
+          "modalities": {
+            "auditory_tone": {
+              "duration_ms": 500,
+              "enabled": false,
+              "frequency_hz": 1000.0,
+              "intensity": 1.0
+            },
+            "tactile": {
+              "duration_ms": 500,
+              "enabled": false,
+              "intensity": 1.0,
+              "pattern": "single"
+            },
+            "visual_text": {
+              "duration_s": 4.0,
+              "enabled": true
+            }
+          },
+          "provenance": {
+            "decision_provider": "fixed",
+            "delivery_source": "fixed",
+            "message_source": "fixed",
+            "personalize_delivery": false,
+            "personalize_message": false
+          },
+          "schema": "llm_pda_warning_plan_v1",
+          "simulation_time_s": 0.0,
+          "source": "preparation"
+        }
+      },
+      "history_count": 1,
+      "tactile_backend_connected": false,
+      "audio_last_error": null
+    },
+    "warning_visible": true,
+    "logger_active": true,
+    "xr_enabled": true,
+    "xr_display": true,
+    "media": {
+      "label": "sample",
+      "utc": 1791566346.5988414,
+      "status": {
+        "profile_owned": true,
+        "anchor_owned": true,
+        "stopping": false,
+        "failed": false,
+        "setting_count": 17,
+        "calibrations": 1
+      },
+      "diagnostics": {
+        "phase": "pose_validation",
+        "failure_phase": null,
+        "failure_reason": null,
+        "scene_admitted": true,
+        "cleanup_failed": false
+      },
+      "failure_details": {
+        "setting_ordinal": null,
+        "setting_operation": null,
+        "requested_type": null,
+        "observed_type": null,
+        "item_type": null,
+        "child_count": null,
+        "array_length": null,
+        "cleanup_phase": null,
+        "cleanup_restore_ordinal": null,
+        "cleanup_error_name": null
+      },
+      "runtime_path": "/xr/system/openxr/runtime",
+      "runtime": "cloudxr-webrtc"
+    }
+  },
+  "native_after": {
+    "utc": 1791566346.869347,
+    "runtime_state": "running",
+    "event_sequence": 2,
+    "trial_state": "MANUAL_DRIVING",
+    "time_s": 6.546802000000003,
+    "events_fired": [
+      "diagnostic_early_tor"
+    ],
+    "automation_active": false,
+    "ego_speed_mps": 0.29,
+    "hmi": {
+      "last_warning": {
+        "time_s": 3.0,
+        "source": "preparation",
+        "condition_id": "fixed_visual_only",
+        "presented": true,
+        "modalities": [
+          "visual_text"
+        ],
+        "message": "TAKE OVER NOW",
+        "message_text_rendered": true,
+        "approved_audio_playback_call_succeeded": null,
+        "selected_audio_sha256": null,
+        "intended_audio_components": null,
+        "audio_failure_category": null,
+        "backend_status": {
+          "visual_text": true
+        },
+        "warning_plan": {
+          "condition_id": "fixed_visual_only",
+          "created_utc": "2026-10-09T17:17:52.171+00:00",
+          "enabled": true,
+          "message": {
+            "enabled": true,
+            "text": "TAKE OVER NOW"
+          },
+          "modalities": {
+            "auditory_tone": {
+              "duration_ms": 500,
+              "enabled": false,
+              "frequency_hz": 1000.0,
+              "intensity": 1.0
+            },
+            "tactile": {
+              "duration_ms": 500,
+              "enabled": false,
+              "intensity": 1.0,
+              "pattern": "single"
+            },
+            "visual_text": {
+              "duration_s": 4.0,
+              "enabled": true
+            }
+          },
+          "provenance": {
+            "decision_provider": "fixed",
+            "delivery_source": "fixed",
+            "message_source": "fixed",
+            "personalize_delivery": false,
+            "personalize_message": false
+          },
+          "schema": "llm_pda_warning_plan_v1",
+          "simulation_time_s": 0.0,
+          "source": "preparation"
+        }
+      },
+      "history_count": 1,
+      "tactile_backend_connected": false,
+      "audio_last_error": null
+    },
+    "warning_visible": true,
+    "logger_active": true,
+    "xr_enabled": true,
+    "xr_display": true,
+    "media": {
+      "label": "sample",
+      "utc": 1791566346.869347,
+      "status": {
+        "profile_owned": true,
+        "anchor_owned": true,
+        "stopping": false,
+        "failed": false,
+        "setting_count": 17,
+        "calibrations": 1
+      },
+      "diagnostics": {
+        "phase": "pose_validation",
+        "failure_phase": null,
+        "failure_reason": null,
+        "scene_admitted": true,
+        "cleanup_failed": false
+      },
+      "failure_details": {
+        "setting_ordinal": null,
+        "setting_operation": null,
+        "requested_type": null,
+        "observed_type": null,
+        "item_type": null,
+        "child_count": null,
+        "array_length": null,
+        "cleanup_phase": null,
+        "cleanup_restore_ordinal": null,
+        "cleanup_error_name": null
+      },
+      "runtime_path": "/xr/system/openxr/runtime",
+      "runtime": "cloudxr-webrtc"
+    }
+  },
+  "first_visible_sample_utc": 1791566343.5492518,
+  "last_visible_sample_utc": 1791566347.116256,
+  "capture_interval_limit": "Observation call timestamp precedes screenshot save; exact screenshot acquisition/decoded frame presentation timestamp unavailable. No measured stream latency or root-cause claim.",
+  "pixel_observation": "Independent QA viewed exact saved running.jpg",
+  "gui_shape_admitted": {
+    "value_type": "dict",
+    "item_present": true,
+    "empty_dictionary_readback": true,
+    "item_dictionary": true,
+    "child_count": 0,
+    "array_length": 0,
+    "string_array_accessible": false
+  },
+  "last_native_completion": {
+    "utc": 1791566443.3387764,
+    "runtime_state": "running",
+    "event_sequence": 2,
+    "trial_state": "COMPLETE",
+    "time_s": 11.000283000000005,
+    "events_fired": [
+      "diagnostic_early_tor",
+      "diagnostic_end"
+    ],
+    "automation_active": false,
+    "ego_speed_mps": 0.12,
+    "hmi": {
+      "last_warning": {
+        "time_s": 3.0,
+        "source": "preparation",
+        "condition_id": "fixed_visual_only",
+        "presented": true,
+        "modalities": [
+          "visual_text"
+        ],
+        "message": "TAKE OVER NOW",
+        "message_text_rendered": true,
+        "approved_audio_playback_call_succeeded": null,
+        "selected_audio_sha256": null,
+        "intended_audio_components": null,
+        "audio_failure_category": null,
+        "backend_status": {
+          "visual_text": true
+        },
+        "warning_plan": {
+          "condition_id": "fixed_visual_only",
+          "created_utc": "2026-10-09T17:17:52.171+00:00",
+          "enabled": true,
+          "message": {
+            "enabled": true,
+            "text": "TAKE OVER NOW"
+          },
+          "modalities": {
+            "auditory_tone": {
+              "duration_ms": 500,
+              "enabled": false,
+              "frequency_hz": 1000.0,
+              "intensity": 1.0
+            },
+            "tactile": {
+              "duration_ms": 500,
+              "enabled": false,
+              "intensity": 1.0,
+              "pattern": "single"
+            },
+            "visual_text": {
+              "duration_s": 4.0,
+              "enabled": true
+            }
+          },
+          "provenance": {
+            "decision_provider": "fixed",
+            "delivery_source": "fixed",
+            "message_source": "fixed",
+            "personalize_delivery": false,
+            "personalize_message": false
+          },
+          "schema": "llm_pda_warning_plan_v1",
+          "simulation_time_s": 0.0,
+          "source": "preparation"
+        }
+      },
+      "history_count": 1,
+      "tactile_backend_connected": false,
+      "audio_last_error": null
+    },
+    "warning_visible": false,
+    "logger_active": false,
+    "xr_enabled": true,
+    "xr_display": true,
+    "media": {
+      "label": "sample",
+      "utc": 1791566443.3392842,
+      "status": {
+        "profile_owned": true,
+        "anchor_owned": true,
+        "stopping": false,
+        "failed": false,
+        "setting_count": 17,
+        "calibrations": 1
+      },
+      "diagnostics": {
+        "phase": "pose_validation",
+        "failure_phase": null,
+        "failure_reason": null,
+        "scene_admitted": true,
+        "cleanup_failed": false
+      },
+      "failure_details": {
+        "setting_ordinal": null,
+        "setting_operation": null,
+        "requested_type": null,
+        "observed_type": null,
+        "item_type": null,
+        "child_count": null,
+        "array_length": null,
+        "cleanup_phase": null,
+        "cleanup_restore_ordinal": null,
+        "cleanup_error_name": null
+      },
+      "runtime_path": "/xr/system/openxr/runtime",
+      "runtime": "cloudxr-webrtc"
+    }
+  },
+  "first_failure_stop": {
+    "utc": 1791566443.3966,
+    "grant_remaining_s": 197.94646286964417,
+    "first_failure": "streamed_native_HMI_visibility",
+    "browser_pagehide_done": true
+  }
+}

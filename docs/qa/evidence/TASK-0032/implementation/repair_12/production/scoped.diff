@@ -1,0 +1,204 @@
+--- app_exts/llmpda.xr.participant/llmpda_xr_participant/extension.py (before)
++++ app_exts/llmpda.xr.participant/llmpda_xr_participant/extension.py (after)
+@@ -6,6 +6,41 @@
+ from .media import MediaOwner,MANIFEST,PHASES,REASONS,FAILURE_FIELDS,SETTING_OPERATIONS,VALUE_TYPES,ITEM_TYPES,CLEANUP_PHASES,ERROR_NAMES
+ 
+ _active=None
++
++
++class _Ownership:
++    """Operational resources outlive Kit clearing the IExt instance dictionary."""
++    def __init__(self):
++        self.media=None;self.gateway=None;self.gateway_clean=False
++        self.stop_started=False;self.stop_task=None;self.completion=None;self.completed=False
++        self.failure_code=None;self.quarantined=False
++    def fail(self):
++        self.failure_code='unavailable';self.quarantined=True
++
++
++def _shutdown(record):
++    if record.stop_started:return
++    record.stop_started=True
++    try:
++        if record.gateway is not None:record.gateway.shutdown()
++        record.gateway_clean=True
++    except BaseException:record.fail()
++    if record.media is None:
++        record.fail();return
++    try:record.stop_task=record.media.stop()
++    except BaseException:record.fail();return
++    def finished(result):
++        global _active
++        if result is not record.stop_task or record.completed:return
++        record.completed=True
++        try:clean=not result.cancelled() and result.result() is True
++        except BaseException:clean=False
++        if clean and record.gateway_clean and not record.quarantined:
++            if _active is record:_active=None
++        else:record.fail()
++    record.completion=finished
++    try:record.stop_task.add_done_callback(finished)
++    except BaseException:record.fail()
+ 
+ 
+ def get_media_status():
+@@ -62,7 +97,7 @@
+ class ParticipantExtension(omni.ext.IExt):
+     def on_startup(self,ext_id):
+         global _active
+-        self.gateway=self.media=None;self.failure_code=None
++        self.gateway=self.media=None;self.failure_code=None;self._owner=None
+         path=os.environ.get('LLMPDA_XR_INTERFACE_CONFIG')
+         if not path:return
+         if _active is not None or os.environ.get('LLMPDA_XR_GATEWAY_CONFIG') or os.environ.get('LLMPDA_XR_CONTROL_VERSION'):
+@@ -83,28 +118,23 @@
+             context=omni.usd.get_context()
+             def opened():return context.get_stage_state()==omni.usd.StageState.OPENED
+             def current_stage():return context.get_stage() if opened() else None
+-            self.media=MediaOwner(XRCore.get_singleton(),XRSettings.get_singleton(),carb.settings.get_settings(),app,
++            record=_Ownership();self._owner=record;_active=record
++            record.media=MediaOwner(XRCore.get_singleton(),XRSettings.get_singleton(),carb.settings.get_settings(),app,
+                                   current_stage,load_scene_interface_manifest(MANIFEST),stage_opened=opened,
+                                   dictionary=carb.dictionary.get_dictionary(),item_types=carb.dictionary.ItemType)
++            self.media=record.media
+             def subscribe(callback):
++                media=record.media
+                 def update(event):
+-                    self.media.update();callback(event)
++                    media.update();callback(event)
+                 return app.get_post_update_event_stream().create_subscription_to_pop(update,name='llmpda.xr.participant')
+-            self.gateway=GatewayOwner(control,ensure_existing_study_service,subscribe)
+-            _active=self;control.clear();config.clear()
++            record.gateway=GatewayOwner(control,ensure_existing_study_service,subscribe)
++            self.gateway=record.gateway;control.clear();config.clear()
+         except Exception:
+             self.failure_code='unavailable'
+-            if self.media is not None:self.media.stop()
++            if self._owner is not None:self._owner.fail();_shutdown(self._owner)
+     def on_shutdown(self):
+-        global _active
+-        try:
+-            if self.gateway is not None:self.gateway.shutdown();self.gateway=None
+-        except Exception:self.failure_code='unavailable'
+-        if self.media is not None:
+-            task=self.media.stop()
+-            def finished(result):
+-                global _active
+-                if not result.cancelled() and result.result() and self.gateway is None and _active is self:_active=None
+-                else:self.failure_code='unavailable'
+-            task.add_done_callback(finished)
+-        elif _active is self:_active=None
++        record=self._owner
++        if record is not None:
++            _shutdown(record)
++            self.failure_code=record.failure_code
+--- tests/test_xr_interface_composition.py (before)
++++ tests/test_xr_interface_composition.py (after)
+@@ -93,6 +93,25 @@
+     def create():editor.manager=PreparationService();editor.manager_stage=stage[0];created.append(editor.manager)
+     editor._ensure_manager=create
+     return editor,stage,created
++
++
++def shutdown_fixture():
++    """Load actual composition; simulate only Kit's documented instance teardown."""
++    omni=ModuleType('omni');ext=ModuleType('omni.ext');ext.IExt=object;omni.ext=ext
++    with patch.dict(sys.modules,{'omni':omni,'omni.ext':ext}):
++        spec=importlib.util.spec_from_file_location('llmpda_xr_participant._shutdown_case',PARTICIPANT/'llmpda_xr_participant/extension.py')
++        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
++    future=asyncio.get_running_loop().create_future();calls=[]
++    class Media:
++        def stop(self):calls.append('media_stop');return future
++        def status(self):return dict(profile_owned=False,anchor_owned=False,stopping=True,failed=False,setting_count=0,calibrations=0)
++        def diagnostics(self):return dict(phase='stopping',failure_phase=None,failure_reason=None,scene_admitted=True,cleanup_failed=False)
++        def failure_details(self):return dict.fromkeys(participant_media.FAILURE_FIELDS)
++    class Gateway:
++        def shutdown(self):calls.append('gateway_shutdown')
++    record=module._Ownership();record.media=Media();record.gateway=Gateway();module._active=record
++    extension=module.ParticipantExtension();extension._owner=record;extension.media=record.media;extension.gateway=record.gateway
++    return SimpleNamespace(module=module,record=record,extension=extension,future=future,calls=calls)
+ 
+ 
+ class CompositionTests(unittest.IsolatedAsyncioTestCase):
+@@ -183,13 +202,16 @@
+                     with patch.object(owner.media,'status',return_value={**owner.media.facts,'setting_count':object()}):self.assertIsNone(module.get_media_status())
+                     count=len(constructed);duplicate=module.ParticipantExtension();duplicate.on_startup('test')
+                     self.assertEqual(duplicate.failure_code,'unavailable');self.assertEqual(len(constructed),count)
+-                    owner.on_shutdown();await asyncio.sleep(0);self.assertIsNone(module._active)
++                    retained_media=owner.media
++                    owner.on_shutdown();owner.__dict__.clear()
++                    subscriptions[-1].callback(None);self.assertGreater(retained_media.updates,0)
++                    await asyncio.sleep(0);self.assertIsNone(module._active)
+                     self.assertIsNone(module.get_media_status())
+                 self.assertTrue(all(x.closed for x in subscriptions));self.assertEqual(service.mutations,[])
+                 self.assertEqual(constructed,['media','gateway']*3)
+                 owner=module.ParticipantExtension();owner.on_startup('test');owner.media.stop_result=False;owner.media.facts['failed']=True
+                 owner.on_shutdown();self.assertTrue(module.get_media_status()['stopping']);await asyncio.sleep(0)
+-                self.assertIs(module._active,owner);self.assertTrue(module.get_media_status()['failed'])
++                self.assertIs(module._active,owner._owner);self.assertTrue(module.get_media_status()['failed'])
+                 self.assertTrue(all(x.closed for x in subscriptions));self.assertEqual(service.mutations,[])
+     async def test_media_view_only_anchor_and_owned_setting_cleanup(self):
+         identity=((1,0,0,0),(0,1,0,0),(0,0,1,0),(0,0,0,1))
+@@ -591,3 +613,62 @@
+         with patch.object(f.owner,'failure_details',side_effect=RuntimeError('SECRET')):self.assertIsNone(read())
+         self.assertEqual(len(f.owner.status()),6);self.assertEqual(len(f.owner.diagnostics()),5)
+         await f.owner.stop();scope['_active']=None;self.assertIsNone(read())
++
++    async def test_shutdown_completion_survives_kit_instance_dictionary_clear(self):
++        f=shutdown_fixture();f.extension.on_shutdown();f.extension.__dict__.clear()
++        self.assertEqual(f.extension.__dict__,{});self.assertIs(f.module._active,f.record)
++        self.assertEqual(f.calls,['gateway_shutdown','media_stop'])
++        self.assertEqual(len(f.module.get_media_status()),6);self.assertEqual(len(f.module.get_media_diagnostics()),5)
++        self.assertEqual(len(f.module.get_media_failure_details()),10)
++        f.future.set_result(True);await asyncio.sleep(0)
++        self.assertIsNone(f.module._active);self.assertEqual(f.extension.__dict__,{})
++        self.assertIsNone(f.module.get_media_status());self.assertIsNone(f.module.get_media_diagnostics());self.assertIsNone(f.module.get_media_failure_details())
++
++    async def test_shutdown_failure_cancel_exception_retains_stable_owner(self):
++        for outcome in ('false','truthy','cancel','exception','gateway','no_media','stop_exception'):
++            with self.subTest(outcome=outcome):
++                f=shutdown_fixture();media=f.record.media;gateway=f.record.gateway
++                if outcome=='gateway':gateway.shutdown=lambda:(_ for _ in ()).throw(RuntimeError('SECRET'))
++                if outcome=='no_media':f.record.media=None
++                if outcome=='stop_exception':media.stop=lambda:(_ for _ in ()).throw(RuntimeError('SECRET'))
++                f.extension.on_shutdown();f.extension.__dict__.clear()
++                if outcome=='cancel':f.future.cancel()
++                elif outcome=='exception':f.future.set_exception(RuntimeError('SECRET'))
++                elif outcome=='false':f.future.set_result(False)
++                elif outcome=='truthy':f.future.set_result(1)
++                else:f.future.set_result(True)
++                await asyncio.sleep(0)
++                self.assertIs(f.module._active,f.record);self.assertTrue(f.record.quarantined)
++                self.assertEqual(f.record.failure_code,'unavailable');self.assertIs(f.record.gateway,gateway)
++                self.assertIs(f.record.media,None if outcome=='no_media' else media)
++                self.assertEqual(f.extension.__dict__,{})
++                if outcome!='no_media':self.assertEqual(len(f.module.get_media_status()),6)
++                else:self.assertIsNone(f.module.get_media_status())
++                # A duplicate startup cannot replace a quarantined record or allocate resources.
++                with patch.dict('os.environ',{'LLMPDA_XR_INTERFACE_CONFIG':'external'},clear=True):
++                    duplicate=f.module.ParticipantExtension();duplicate.on_startup('test')
++                self.assertEqual(duplicate.failure_code,'unavailable');self.assertIsNone(duplicate.media);self.assertIs(f.module._active,f.record)
++
++    async def test_shutdown_completion_cannot_release_other_claimant(self):
++        f=shutdown_fixture();f.extension.on_shutdown();f.extension.__dict__.clear()
++        later=f.module._Ownership();f.module._active=later
++        f.future.set_result(True);await asyncio.sleep(0)
++        self.assertIs(f.module._active,later);self.assertTrue(f.record.completed)
++        f.record.completion(f.future);self.assertIs(f.module._active,later)
++        self.assertEqual(f.extension.__dict__,{})
++
++    async def test_shutdown_duplicate_completion_and_reenable_no_duplicate_resources(self):
++        f=shutdown_fixture();module=f.module;all_calls=[]
++        for index in range(3):
++            if index:
++                fresh=shutdown_fixture();f=fresh;f.module=module
++                module._active=f.record;f.extension=module.ParticipantExtension();f.extension._owner=f.record
++            f.extension.on_shutdown();f.extension.on_shutdown()
++            callback=f.record.completion;task=f.record.stop_task
++            self.assertEqual(f.calls,['gateway_shutdown','media_stop']);f.extension.__dict__.clear()
++            unrelated=asyncio.get_running_loop().create_future();unrelated.set_result(True)
++            callback(unrelated);self.assertIs(module._active,f.record);self.assertFalse(f.record.completed)
++            f.future.set_result(True);await asyncio.sleep(0)
++            self.assertIsNone(module._active);callback(task);self.assertIsNone(module._active)
++            self.assertEqual(f.extension.__dict__,{});all_calls.extend(f.calls)
++        self.assertEqual(all_calls,['gateway_shutdown','media_stop']*3)

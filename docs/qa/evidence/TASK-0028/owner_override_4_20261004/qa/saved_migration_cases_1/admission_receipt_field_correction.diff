@@ -1,0 +1,11 @@
+--- unused_preflight_wrapper
++++ actual_receipt_contract_wrapper
+@@ -92,7 +92,7 @@
+     assert root_gate['result']=='PRE_QA_READY' and len(root_gate['evidence'])==168 and not root_gate['failed_required_ids']
+     assert root_gate['approved_anchor_digest']==expected_digest
+     assert root_gate['candidate_obligation_digest']=='d60a3c6641fb51aaf3b2556815bbff34840ee1c11cb82fd4d457baa6048b7c47'
+-    assert root_gate['execution']['exit_code']==0
++    assert root_gate['execution']['actual_harness_execution'] is True
+     expected_root_gate=HERE.parent.parent/'orchestrator/pre_qa_desktop_routing_1.json'
+     assert root_gate_path.resolve()==expected_root_gate.resolve()
+     anchor=Path('C:/Users/Dhru/.codex/visualizations/2026/10/02/01a0fe81-3c1c-7192-8a7f-863a0f2324f3/xr-task-03-desktop-routing-override4-preqa-anchor.json')

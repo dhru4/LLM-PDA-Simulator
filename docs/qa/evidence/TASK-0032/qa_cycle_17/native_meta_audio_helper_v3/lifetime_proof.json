@@ -1,0 +1,12 @@
+{
+  "source": "D:\\ov\\kit-app-template-llmpda-1103\\_build\\windows-x86_64\\release\\kit\\kernel\\py\\omni\\ext\\_impl\\_internal.py",
+  "sha256": "d7496730ef7e6c09d55568f9dd46d025a414cc38bcf22e0bcb6b77cd947724b8",
+  "lines": [
+    260,
+    261,
+    266,
+    267
+  ],
+  "observed_public_lifetime": "Kit calls on_shutdown then explicitly clears extension __dict__. Old managed object get_status afterward is invalid QA observation. This additive proof postdates sealed attempt; no private API invocation.",
+  "prior_seal": "02cf38db9b53f9440c5151198dc013d2f59d6e350ce57b9466388dd5c0d8132f"
+}

@@ -1,0 +1,146 @@
+{
+  "verdict": "FAIL",
+  "exe_sha256": "48b231a085a3db59a855f0f7ee4921e10465de9e890a534588be79bb682a1136",
+  "task_id": "TASK-0035",
+  "qa_cycle": 2,
+  "repair_counter": "1/3",
+  "primary_classification": "UNKNOWN",
+  "failed_predicate": "render_target_failed",
+  "failed_scenario": "first repaired packaged launch native/render readiness before HTTPS/URL",
+  "expected": "actual original targeted rendered frames complete and native readiness becomes true before serving participant URL",
+  "observed": "sticky render_target_failed; approved stage opens; GUI stops and reports native error before readiness",
+  "failure_trace": {
+    "phase": "wait_native_render_ready",
+    "exception_type": "AssertionError",
+    "assertion": null,
+    "traceback": [
+      {
+        "basename": "native_one.py",
+        "function": "<module>",
+        "line": 61
+      }
+    ]
+  },
+  "native_pid": 19792,
+  "run_id": "e97ff3da874ccdef55b534fe87629ef2",
+  "passed_checks": {
+    "gate": "independent83 PRE_QA_READY/focused103",
+    "normal_commands": [
+      {
+        "check": "project",
+        "command": [
+          "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+          "tools/validate_project.py"
+        ],
+        "exit_code": 0,
+        "seconds": 0.15699481964111328,
+        "log_sha256": "9df5f655db1f1ccf84bc2a136689fa18db7a959f1c85970f4b331bb0eb6a96e8"
+      },
+      {
+        "check": "usd",
+        "command": [
+          "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+          "tools/validate_usd_paths.py",
+          "scenes/highway_v4_physics.usda"
+        ],
+        "exit_code": 0,
+        "seconds": 0.07445931434631348,
+        "log_sha256": "e275e487ee5747fc89b4bb51ba9769fd7fd5172e5c0216a71c1bdfaecf2774b1"
+      },
+      {
+        "check": "full",
+        "command": [
+          "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tests",
+          "-v"
+        ],
+        "exit_code": 0,
+        "seconds": 63.87461066246033,
+        "log_sha256": "2e4cb7dacb545e3ef65b078b05fef2a35060ffc3f243ef7957d6b0398b7ba79e"
+      },
+      {
+        "check": "extension",
+        "command": [
+          "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+          "tools/build_extension.py"
+        ],
+        "exit_code": 0,
+        "seconds": 0.5090007781982422,
+        "log_sha256": "3cf089eab871d8a3bc9547af9e30fa9c9d1fca7e74ccd5d5b20b3a12c7e1aea0"
+      }
+    ],
+    "package_source_artifact": true,
+    "pre_native_protected_files": 14731,
+    "pre_native_changed": [],
+    "approved_bootstrap_delta_before_preserved": true,
+    "public_helper_offline_qualification": "happy/empty catalog +8 negative cases PASS"
+  },
+  "actual_legacy_recovery": {
+    "old_run_byte_identical": true,
+    "archive_exact_and_retained": true,
+    "prior_archives_unchanged": true,
+    "performed_by_rebuilt_EXE_not_QA": true,
+    "direct_new_v2_identity_live_checkpoint": "NOT_EXECUTED before readiness failure"
+  },
+  "automatic_failure_cleanup": {
+    "seconds": 2.8067054748535156,
+    "diagnostic_phases": [
+      "stop_requested",
+      "participant_disabled",
+      "drain_pending",
+      "original_resources_drained",
+      "stage_closed_quit"
+    ],
+    "final_public_facts": {
+      "acceptor_alive": false,
+      "audit_busy": false,
+      "diagnostic_observed": false,
+      "failure_details_observed": false,
+      "gateway_captured": true,
+      "gateway_closed": true,
+      "journal_failed": false,
+      "journal_present": true,
+      "listener_present": false,
+      "media_observed": false,
+      "native_active": false,
+      "ownership": "free",
+      "participant_enabled": false,
+      "participant_identity_match": true,
+      "pending_tickets": 0,
+      "server_present": true,
+      "stage_match": true,
+      "subscription_present": false,
+      "worker_count": 0,
+      "writer_alive": false
+    },
+    "owned_state": {
+      "kit_alive": false,
+      "launcher_alive": false,
+      "run_retained": false,
+      "lease_retained": false,
+      "listeners": []
+    },
+    "sentinel_alive": true,
+    "not_normal_connected_cleanup_claim": true
+  },
+  "scene_sha256": "22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266",
+  "CA_key_templates_unchanged": true,
+  "secret_scan_matches": [],
+  "not_executed": [
+    "fresh native trusted HTTPS/assets and authenticated public flow",
+    "GUI connected EMPTY acceptance",
+    "normal connected close",
+    "second fresh launch",
+    "physical Quest/EnterXR/stereo"
+  ],
+  "limitations": [
+    "exact underlying targeted-frame exception/identity check unknown; do not infer GPU or API cause from render-thread log",
+    "prior r2 assertion and drain cause remain UNKNOWN",
+    "global preservation14731 was independently checked before native; root directed no additional checks before final report",
+    "no product repairs, preclear, forcedkill, Git, network/profile/trust/timeout/scientific/trial/Task7 changes"
+  ]
+}

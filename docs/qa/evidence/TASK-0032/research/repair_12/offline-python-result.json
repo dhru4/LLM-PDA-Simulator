@@ -1,0 +1,49 @@
+{
+  "synthetic_only": true,
+  "native_or_browser_launched": false,
+  "control": [
+    {
+      "case": "normal",
+      "response_types": [
+        "result",
+        "result",
+        "result"
+      ],
+      "terminal_request": "catalog",
+      "terminal_code": null,
+      "session_retained": true,
+      "mutations": []
+    },
+    {
+      "case": "status_expired",
+      "response_types": [
+        "result",
+        "error"
+      ],
+      "terminal_request": "status",
+      "terminal_code": "expired",
+      "session_retained": true,
+      "mutations": []
+    },
+    {
+      "case": "catalog_expired",
+      "response_types": [
+        "result",
+        "result",
+        "error"
+      ],
+      "terminal_request": "catalog",
+      "terminal_code": "expired",
+      "session_retained": true,
+      "mutations": []
+    }
+  ],
+  "shutdown": {
+    "instance_cleared": true,
+    "task_result": true,
+    "exception_names": [
+      "AttributeError"
+    ],
+    "guard_retained": true
+  }
+}

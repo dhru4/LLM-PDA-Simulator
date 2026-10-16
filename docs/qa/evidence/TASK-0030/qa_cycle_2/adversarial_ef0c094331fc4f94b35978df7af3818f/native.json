@@ -1,0 +1,803 @@
+{
+  "checks": [
+    {
+      "name": "scene_open",
+      "passed": true,
+      "observed": null,
+      "time": 1791352441.7646353
+    },
+    {
+      "name": "same_authority",
+      "passed": true,
+      "observed": null,
+      "time": 1791352450.0021567
+    },
+    {
+      "name": "sentinel_live_before",
+      "passed": true,
+      "observed": null,
+      "time": 1791352450.2057414
+    },
+    {
+      "name": "two_pre_tls_slots_observed",
+      "passed": true,
+      "observed": 2,
+      "time": 1791352499.2160108
+    },
+    {
+      "name": "busy_ttl_bounded",
+      "passed": true,
+      "observed": {
+        "peak": 1
+      },
+      "time": 1791352503.0701437
+    },
+    {
+      "name": "busy_queue_bounded",
+      "passed": true,
+      "observed": {
+        "peak": 32
+      },
+      "time": 1791352506.5124836
+    },
+    {
+      "name": "full_input_queue_observed",
+      "passed": true,
+      "observed": 32,
+      "time": 1791352506.5175805
+    },
+    {
+      "name": "forbidden_network_never_dispatched",
+      "passed": true,
+      "observed": 1,
+      "time": 1791352506.5338478
+    },
+    {
+      "name": "sentinel_live_after",
+      "passed": true,
+      "observed": 2,
+      "time": 1791352506.5626545
+    },
+    {
+      "name": "all_raw_denials_no_business_mutation",
+      "passed": true,
+      "observed": "RuntimeStatus(state=<RuntimeState.EMPTY: 'empty'>, epoch=0, event_sequence=0, plan_digest=None, runtime_mode=None, manager_attached=True, closed=False)",
+      "time": 1791352506.5697222
+    },
+    {
+      "name": "native_resource_bounds",
+      "passed": true,
+      "observed": {
+        "max_workers": 2,
+        "max_incoming": 32,
+        "max_outgoing": 1
+      },
+      "time": 1791352506.5768566
+    },
+    {
+      "name": "old_gateway_released",
+      "passed": true,
+      "observed": {
+        "seconds": 0.6089999999967404
+      },
+      "time": 1791352507.2129545
+    },
+    {
+      "name": "desktop_service_survives",
+      "passed": true,
+      "observed": null,
+      "time": 1791352507.222117
+    },
+    {
+      "name": "one_reenabled_owner",
+      "passed": true,
+      "observed": null,
+      "time": 1791352507.306692
+    },
+    {
+      "name": "old_gateway_released",
+      "passed": true,
+      "observed": {
+        "seconds": 0.625
+      },
+      "time": 1791352508.6001804
+    },
+    {
+      "name": "desktop_service_survives",
+      "passed": true,
+      "observed": null,
+      "time": 1791352508.6113808
+    },
+    {
+      "name": "one_reenabled_owner",
+      "passed": true,
+      "observed": null,
+      "time": 1791352508.6948032
+    },
+    {
+      "name": "local_warning_ready",
+      "passed": true,
+      "observed": null,
+      "time": 1791352509.3820398
+    },
+    {
+      "name": "active_warning_before_reset",
+      "passed": true,
+      "observed": {
+        "state": "TOR",
+        "time_s": 3.0004029999999995,
+        "scenario_name": "TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S",
+        "automation_active": false,
+        "runtime_mode": "VALIDATION",
+        "ego_authority_source": "keyboard-manual",
+        "ego_authority_epoch": 1,
+        "ego_speed_mps": 1.54,
+        "ego_lane": "center",
+        "front_gap_m": null,
+        "front_ttc_s": null,
+        "last_event": "event:diagnostic_early_tor:tor",
+        "events_fired": [
+          "diagnostic_early_tor"
+        ],
+        "participant_id": "QA30_PRIVATE_d30797d8406b",
+        "session_id": "smoke",
+        "condition_id": "fixed_visual_only",
+        "condition_label": "Fixed visual warning",
+        "decision_provider": "fixed",
+        "trial_number": 1,
+        "logger": {
+          "active": true,
+          "sample_count": 109,
+          "csv_path": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA30_PRIVATE_d30797d8406b\\smoke\\trial_001_fixed_visual_only_TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S.csv",
+          "last_saved_csv": null,
+          "last_saved_events": null,
+          "tor_time_s": 3.0,
+          "first_driver_input_time_s": null
+        },
+        "hmi": {
+          "last_warning": {
+            "time_s": 3.0,
+            "source": "preparation",
+            "condition_id": "fixed_visual_only",
+            "presented": true,
+            "modalities": [
+              "visual_text"
+            ],
+            "message": "TAKE OVER NOW",
+            "message_text_rendered": true,
+            "approved_audio_playback_call_succeeded": null,
+            "selected_audio_sha256": null,
+            "intended_audio_components": null,
+            "audio_failure_category": null,
+            "backend_status": {
+              "visual_text": true
+            },
+            "warning_plan": {
+              "condition_id": "fixed_visual_only",
+              "created_utc": "2026-10-07T05:55:09.354+00:00",
+              "enabled": true,
+              "message": {
+                "enabled": true,
+                "text": "TAKE OVER NOW"
+              },
+              "modalities": {
+                "auditory_tone": {
+                  "duration_ms": 500,
+                  "enabled": false,
+                  "frequency_hz": 1000.0,
+                  "intensity": 1.0
+                },
+                "tactile": {
+                  "duration_ms": 500,
+                  "enabled": false,
+                  "intensity": 1.0,
+                  "pattern": "single"
+                },
+                "visual_text": {
+                  "duration_s": 4.0,
+                  "enabled": true
+                }
+              },
+              "provenance": {
+                "decision_provider": "fixed",
+                "delivery_source": "fixed",
+                "message_source": "fixed",
+                "personalize_delivery": false,
+                "personalize_message": false
+              },
+              "schema": "llm_pda_warning_plan_v1",
+              "simulation_time_s": 0.0,
+              "source": "preparation"
+            }
+          },
+          "history_count": 1,
+          "tactile_backend_connected": false,
+          "audio_last_error": null
+        },
+        "condition": {
+          "active_condition": {
+            "schema": "llm_pda_condition_v1",
+            "software_version": "0.8.0",
+            "condition_id": "fixed_visual_only",
+            "label": "Fixed visual warning",
+            "description": "Example visual-only condition.",
+            "factors": {
+              "delivery": "visual",
+              "message": "fixed"
+            },
+            "extensions": {},
+            "decision": {
+              "provider_id": "fixed",
+              "personalize_delivery": false,
+              "personalize_message": false
+            },
+            "warning": {
+              "enabled": true,
+              "message": {
+                "enabled": true,
+                "text": "TAKE OVER NOW"
+              },
+              "modalities": {
+                "visual_text": {
+                  "enabled": true,
+                  "duration_s": 4.0
+                },
+                "auditory_tone": {
+                  "enabled": false,
+                  "frequency_hz": 1000.0,
+                  "duration_ms": 500,
+                  "intensity": 1.0
+                },
+                "tactile": {
+                  "enabled": false,
+                  "intensity": 1.0,
+                  "duration_ms": 500,
+                  "pattern": "single"
+                }
+              }
+            }
+          },
+          "available_provider_ids": [
+            "fixed"
+          ],
+          "last_warning_plan": null
+        }
+      },
+      "time": 1791352512.7964473
+    },
+    {
+      "name": "assert_reset_deterministic",
+      "passed": true,
+      "observed": {
+        "state": "READY",
+        "time_s": 0.0,
+        "scenario_name": "TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S",
+        "automation_active": false,
+        "runtime_mode": "VALIDATION",
+        "ego_authority_source": null,
+        "ego_authority_epoch": 2,
+        "ego_speed_mps": null,
+        "ego_lane": null,
+        "front_gap_m": null,
+        "front_ttc_s": null,
+        "last_event": "trial_reset",
+        "events_fired": [],
+        "participant_id": "QA30_PRIVATE_d30797d8406b",
+        "session_id": "smoke",
+        "condition_id": "fixed_visual_only",
+        "condition_label": "Fixed visual warning",
+        "decision_provider": "fixed",
+        "trial_number": 1,
+        "logger": {
+          "active": false,
+          "sample_count": 123,
+          "csv_path": null,
+          "last_saved_csv": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA30_PRIVATE_d30797d8406b\\smoke\\trial_001_fixed_visual_only_TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S.csv",
+          "last_saved_events": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA30_PRIVATE_d30797d8406b\\smoke\\trial_001_fixed_visual_only_TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S_events.json",
+          "tor_time_s": 3.0,
+          "first_driver_input_time_s": null
+        },
+        "hmi": {
+          "last_warning": null,
+          "history_count": 0,
+          "tactile_backend_connected": false,
+          "audio_last_error": null
+        },
+        "condition": {
+          "active_condition": {
+            "schema": "llm_pda_condition_v1",
+            "software_version": "0.8.0",
+            "condition_id": "fixed_visual_only",
+            "label": "Fixed visual warning",
+            "description": "Example visual-only condition.",
+            "factors": {
+              "delivery": "visual",
+              "message": "fixed"
+            },
+            "extensions": {},
+            "decision": {
+              "provider_id": "fixed",
+              "personalize_delivery": false,
+              "personalize_message": false
+            },
+            "warning": {
+              "enabled": true,
+              "message": {
+                "enabled": true,
+                "text": "TAKE OVER NOW"
+              },
+              "modalities": {
+                "visual_text": {
+                  "enabled": true,
+                  "duration_s": 4.0
+                },
+                "auditory_tone": {
+                  "enabled": false,
+                  "frequency_hz": 1000.0,
+                  "duration_ms": 500,
+                  "intensity": 1.0
+                },
+                "tactile": {
+                  "enabled": false,
+                  "intensity": 1.0,
+                  "duration_ms": 500,
+                  "pattern": "single"
+                }
+              }
+            }
+          },
+          "available_provider_ids": [
+            "fixed"
+          ],
+          "last_warning_plan": null
+        }
+      },
+      "time": 1791352513.554851
+    },
+    {
+      "name": "old_gateway_released",
+      "passed": true,
+      "observed": {
+        "seconds": 0.625
+      },
+      "time": 1791352514.5393963
+    },
+    {
+      "name": "desktop_service_survives",
+      "passed": true,
+      "observed": null,
+      "time": 1791352514.5976624
+    },
+    {
+      "name": "one_reenabled_owner",
+      "passed": true,
+      "observed": null,
+      "time": 1791352514.731395
+    },
+    {
+      "name": "prior_generations_all_released",
+      "passed": true,
+      "observed": null,
+      "time": 1791352514.7908037
+    },
+    {
+      "name": "local_warning_ready",
+      "passed": true,
+      "observed": null,
+      "time": 1791352515.5317488
+    },
+    {
+      "name": "saved_traffic_event_executed",
+      "passed": true,
+      "observed": {
+        "state": "HAZARD",
+        "time_s": 8.025448,
+        "scenario_name": "m8_condition_demo",
+        "automation_active": true,
+        "runtime_mode": "VALIDATION",
+        "ego_authority_source": "automation",
+        "ego_authority_epoch": 3,
+        "ego_speed_mps": 3.14,
+        "ego_lane": "center",
+        "front_gap_m": 95.96,
+        "front_ttc_s": 716.05,
+        "last_event": "event:lead_brake:traffic_speed_change",
+        "events_fired": [
+          "lead_brake"
+        ],
+        "participant_id": "QA30_PRIVATE_d30797d8406b",
+        "session_id": "smoke",
+        "condition_id": "no_warning_control",
+        "condition_label": "No warning control",
+        "decision_provider": "fixed",
+        "trial_number": 1,
+        "logger": {
+          "active": true,
+          "sample_count": 257,
+          "csv_path": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA30_PRIVATE_d30797d8406b\\smoke\\trial_001_no_warning_control_m8_condition_demo.csv",
+          "last_saved_csv": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA30_PRIVATE_d30797d8406b\\smoke\\trial_001_fixed_visual_only_TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S.csv",
+          "last_saved_events": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA30_PRIVATE_d30797d8406b\\smoke\\trial_001_fixed_visual_only_TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S_events.json",
+          "tor_time_s": null,
+          "first_driver_input_time_s": null
+        },
+        "hmi": {
+          "last_warning": null,
+          "history_count": 0,
+          "tactile_backend_connected": false,
+          "audio_last_error": null
+        },
+        "condition": {
+          "active_condition": {
+            "schema": "llm_pda_condition_v1",
+            "software_version": "0.8.0",
+            "condition_id": "no_warning_control",
+            "label": "No warning control",
+            "description": "TOR still changes the vehicle state, but no HMI warning is presented.",
+            "factors": {
+              "warning": "none"
+            },
+            "extensions": {},
+            "decision": {
+              "provider_id": "fixed",
+              "personalize_delivery": false,
+              "personalize_message": false
+            },
+            "warning": {
+              "enabled": false,
+              "message": {
+                "enabled": true,
+                "text": "TAKE OVER NOW"
+              },
+              "modalities": {
+                "visual_text": {
+                  "enabled": false,
+                  "duration_s": 4.0
+                },
+                "auditory_tone": {
+                  "enabled": false,
+                  "frequency_hz": 1000.0,
+                  "duration_ms": 500,
+                  "intensity": 1.0
+                },
+                "tactile": {
+                  "enabled": false,
+                  "intensity": 1.0,
+                  "duration_ms": 500,
+                  "pattern": "single"
+                }
+              }
+            }
+          },
+          "available_provider_ids": [
+            "fixed"
+          ],
+          "last_warning_plan": null
+        }
+      },
+      "time": 1791352526.6619973
+    },
+    {
+      "name": "local_reset_session_rotated",
+      "passed": true,
+      "observed": "RuntimeStatus(state=<RuntimeState.ARMED: 'armed'>, epoch=2, event_sequence=6, plan_digest=None, runtime_mode=<RuntimeMode.VALIDATION: 'VALIDATION'>, manager_attached=True, closed=False)",
+      "time": 1791352527.3964815
+    },
+    {
+      "name": "old_gateway_released",
+      "passed": true,
+      "observed": {
+        "seconds": 0.625
+      },
+      "time": 1791352528.3616092
+    },
+    {
+      "name": "desktop_service_survives",
+      "passed": true,
+      "observed": null,
+      "time": 1791352528.4390268
+    },
+    {
+      "name": "one_reenabled_owner",
+      "passed": true,
+      "observed": null,
+      "time": 1791352528.5916054
+    },
+    {
+      "name": "prior_generations_all_released",
+      "passed": true,
+      "observed": null,
+      "time": 1791352528.668391
+    },
+    {
+      "name": "local_warning_ready",
+      "passed": true,
+      "observed": null,
+      "time": 1791352529.4466705
+    },
+    {
+      "name": "authoritative_abort",
+      "passed": true,
+      "observed": {
+        "state": "ABORTED",
+        "time_s": 0.45483999999999997,
+        "scenario_name": "m8_condition_demo",
+        "automation_active": false,
+        "runtime_mode": "VALIDATION",
+        "ego_authority_source": "keyboard-manual",
+        "ego_authority_epoch": 5,
+        "ego_speed_mps": 0.15,
+        "ego_lane": "center",
+        "front_gap_m": 44.52,
+        "front_ttc_s": null,
+        "last_event": "researcher_abort",
+        "events_fired": [],
+        "participant_id": "QA30_PRIVATE_d30797d8406b",
+        "session_id": "smoke",
+        "condition_id": "no_warning_control",
+        "condition_label": "No warning control",
+        "decision_provider": "fixed",
+        "trial_number": 1,
+        "logger": {
+          "active": false,
+          "sample_count": 16,
+          "csv_path": null,
+          "last_saved_csv": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA30_PRIVATE_d30797d8406b\\smoke\\trial_001_no_warning_control_m8_condition_demo_run02.csv",
+          "last_saved_events": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA30_PRIVATE_d30797d8406b\\smoke\\trial_001_no_warning_control_m8_condition_demo_run02_events.json",
+          "tor_time_s": null,
+          "first_driver_input_time_s": null
+        },
+        "hmi": {
+          "last_warning": null,
+          "history_count": 0,
+          "tactile_backend_connected": false,
+          "audio_last_error": null
+        },
+        "condition": {
+          "active_condition": {
+            "schema": "llm_pda_condition_v1",
+            "software_version": "0.8.0",
+            "condition_id": "no_warning_control",
+            "label": "No warning control",
+            "description": "TOR still changes the vehicle state, but no HMI warning is presented.",
+            "factors": {
+              "warning": "none"
+            },
+            "extensions": {},
+            "decision": {
+              "provider_id": "fixed",
+              "personalize_delivery": false,
+              "personalize_message": false
+            },
+            "warning": {
+              "enabled": false,
+              "message": {
+                "enabled": true,
+                "text": "TAKE OVER NOW"
+              },
+              "modalities": {
+                "visual_text": {
+                  "enabled": false,
+                  "duration_s": 4.0
+                },
+                "auditory_tone": {
+                  "enabled": false,
+                  "frequency_hz": 1000.0,
+                  "duration_ms": 500,
+                  "intensity": 1.0
+                },
+                "tactile": {
+                  "enabled": false,
+                  "intensity": 1.0,
+                  "duration_ms": 500,
+                  "pattern": "single"
+                }
+              }
+            }
+          },
+          "available_provider_ids": [
+            "fixed"
+          ],
+          "last_warning_plan": null
+        }
+      },
+      "time": 1791352530.5006223
+    },
+    {
+      "name": "old_gateway_released",
+      "passed": true,
+      "observed": {
+        "seconds": 0.625
+      },
+      "time": 1791352531.5165932
+    },
+    {
+      "name": "desktop_service_survives",
+      "passed": true,
+      "observed": null,
+      "time": 1791352531.6116235
+    },
+    {
+      "name": "one_reenabled_owner",
+      "passed": true,
+      "observed": null,
+      "time": 1791352531.776549
+    },
+    {
+      "name": "prior_generations_all_released",
+      "passed": true,
+      "observed": null,
+      "time": 1791352531.8746097
+    },
+    {
+      "name": "local_reprepare_accepted",
+      "passed": true,
+      "observed": null,
+      "time": 1791352532.6324067
+    },
+    {
+      "name": "local_reprepare_session_rotated",
+      "passed": true,
+      "observed": null,
+      "time": 1791352532.7714663
+    },
+    {
+      "name": "stage_loss_closed_session",
+      "passed": true,
+      "observed": null,
+      "time": 1791352533.3233073
+    },
+    {
+      "name": "stage_loss_service_closed",
+      "passed": true,
+      "observed": null,
+      "time": 1791352533.4213698
+    },
+    {
+      "name": "stage_reopen",
+      "passed": true,
+      "observed": null,
+      "time": 1791352533.717227
+    },
+    {
+      "name": "replacement_is_editor_owned",
+      "passed": true,
+      "observed": null,
+      "time": 1791352534.1092725
+    },
+    {
+      "name": "local_warning_ready",
+      "passed": true,
+      "observed": null,
+      "time": 1791352534.881099
+    },
+    {
+      "name": "confidence_deterministic",
+      "passed": true,
+      "observed": {
+        "state": "READY",
+        "time_s": 0.0,
+        "scenario_name": "TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S",
+        "automation_active": false,
+        "runtime_mode": "VALIDATION",
+        "ego_authority_source": null,
+        "ego_authority_epoch": 2,
+        "ego_speed_mps": null,
+        "ego_lane": null,
+        "front_gap_m": null,
+        "front_ttc_s": null,
+        "last_event": "trial_reset",
+        "events_fired": [],
+        "participant_id": "QA30_PRIVATE_d30797d8406b",
+        "session_id": "smoke",
+        "condition_id": "no_warning_control",
+        "condition_label": "No warning control",
+        "decision_provider": "fixed",
+        "trial_number": 1,
+        "logger": {
+          "active": false,
+          "sample_count": 33,
+          "csv_path": null,
+          "last_saved_csv": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA30_PRIVATE_d30797d8406b\\smoke\\trial_001_no_warning_control_TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S.csv",
+          "last_saved_events": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA30_PRIVATE_d30797d8406b\\smoke\\trial_001_no_warning_control_TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S_events.json",
+          "tor_time_s": null,
+          "first_driver_input_time_s": null
+        },
+        "hmi": {
+          "last_warning": null,
+          "history_count": 0,
+          "tactile_backend_connected": false,
+          "audio_last_error": null
+        },
+        "condition": {
+          "active_condition": {
+            "schema": "llm_pda_condition_v1",
+            "software_version": "0.8.0",
+            "condition_id": "no_warning_control",
+            "label": "No warning control",
+            "description": "TOR still changes the vehicle state, but no HMI warning is presented.",
+            "factors": {
+              "warning": "none"
+            },
+            "extensions": {},
+            "decision": {
+              "provider_id": "fixed",
+              "personalize_delivery": false,
+              "personalize_message": false
+            },
+            "warning": {
+              "enabled": false,
+              "message": {
+                "enabled": true,
+                "text": "TAKE OVER NOW"
+              },
+              "modalities": {
+                "visual_text": {
+                  "enabled": false,
+                  "duration_s": 4.0
+                },
+                "auditory_tone": {
+                  "enabled": false,
+                  "frequency_hz": 1000.0,
+                  "duration_ms": 500,
+                  "intensity": 1.0
+                },
+                "tactile": {
+                  "enabled": false,
+                  "intensity": 1.0,
+                  "duration_ms": 500,
+                  "pattern": "single"
+                }
+              }
+            }
+          },
+          "available_provider_ids": [
+            "fixed"
+          ],
+          "last_warning_plan": null
+        }
+      },
+      "time": 1791352536.5323265
+    },
+    {
+      "name": "final_same_owner",
+      "passed": true,
+      "observed": null,
+      "time": 1791352536.653207
+    },
+    {
+      "name": "adversarial_client_complete",
+      "passed": true,
+      "observed": {
+        "exit": 0
+      },
+      "time": 1791352536.8157969
+    },
+    {
+      "name": "final_gateway_shutdown",
+      "passed": true,
+      "observed": null,
+      "time": 1791352536.9336355
+    },
+    {
+      "name": "stage_closed",
+      "passed": true,
+      "observed": null,
+      "time": 1791352537.4841044
+    }
+  ],
+  "stats": {
+    "max_workers": 2,
+    "max_incoming": 32,
+    "max_outgoing": 1
+  },
+  "sentinel": [
+    {
+      "at": 1791352450.1822953,
+      "kind": "sentinel_received"
+    },
+    {
+      "at": 1791352506.5419567,
+      "kind": "sentinel_received"
+    }
+  ]
+}

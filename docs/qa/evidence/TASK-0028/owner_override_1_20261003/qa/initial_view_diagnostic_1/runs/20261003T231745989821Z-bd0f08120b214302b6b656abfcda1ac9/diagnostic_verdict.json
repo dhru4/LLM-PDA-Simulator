@@ -1,0 +1,86 @@
+{
+  "signed_by": "Independent Omniverse QA Agent",
+  "utc": "2026-10-03T23:23:33.289108+00:00",
+  "run_id": "20261003T231745989821Z-bd0f08120b214302b6b656abfcda1ac9",
+  "diagnostic_verdict": "FAIL",
+  "classification": "ENVIRONMENT_ERROR",
+  "scope": "One owner-approved controlled initial-view diagnostic, not repaired-candidate acceptance or final override verdict",
+  "first_failing_obligation": "actual_Meta_compositor_or_frontend_scene_delivery",
+  "expected": "Actual native two-eye scene plus correlated Meta scene delivery; strict source and clean shutdown",
+  "observed": "Native view initialization/color and cleanup PASS. Public Meta recorder exit1 unsupported by selected runtime; no MP4. Fifteen contemporaneous frontend trees remain ready-screen; occluded screenshot is not scene proof.",
+  "native_initial_view_and_color": "PASS",
+  "Meta_scene_delivery": "NOT_PROVEN",
+  "original_candidate_acceptance": "NOT_EXECUTED: QA1 plus possible candidate1 cannot certify candidate once-only initial calibration",
+  "QA_attempts": 1,
+  "candidate_calibration_count_observed": 1,
+  "native_control_order_verified": {
+    "requested": -1,
+    "own_raw": -1,
+    "own_type": "int",
+    "candidate_raw": 0,
+    "candidate_type": "int",
+    "verified": true
+  },
+  "configured_refresh_hz": 90.0,
+  "native_display_recovered_before_candidate_calibration": true,
+  "native_eye_capture_scene_review": {
+    "size_left": [
+      1680,
+      1760
+    ],
+    "size_right": [
+      1680,
+      1760
+    ],
+    "RGB_equal": false,
+    "different_pixel_count": 1560628,
+    "total_pixels": 2956800,
+    "difference_bbox": [
+      0,
+      0,
+      1680,
+      1760
+    ],
+    "mean_absolute_RGB_difference": [
+      0.8328466585497836,
+      0.8401988636363636,
+      0.8334138257575757
+    ],
+    "eye_attribution": "Two distinct public hmdLeft/hmdRight scheduled color captures. Native log has actual left/right pose translations30.030/29.970 at23:18:32Z. Pixel differences establish different rasters, not calibrated disparity or Meta frontend delivery.",
+    "visual_review": "QA independently viewed both images: existing cockpit windshield frame/mirror, highway road/lane markings, three traffic vehicles and roadside trees; no black frame.",
+    "files": [
+      {
+        "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_1_20261003\\qa\\initial_view_diagnostic_1\\runs\\20261003T231745989821Z-bd0f08120b214302b6b656abfcda1ac9\\hmdLeft.png",
+        "sha256": "7051a35e6834023b6b3f81ac8cecc943ddcb93e40b6e6cac7e31504e3f7b6876"
+      },
+      {
+        "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_1_20261003\\qa\\initial_view_diagnostic_1\\runs\\20261003T231745989821Z-bd0f08120b214302b6b656abfcda1ac9\\hmdRight.png",
+        "sha256": "31d6b163645a75aedae213ab5c03928bee0541b398bc8d29189d220dec61cdb5"
+      }
+    ]
+  },
+  "Meta_record_exit": 1,
+  "Meta_record_stderr": "Error: this XR Simulator runtime does not support native MP4 recording\n",
+  "Meta_compositor_MP4": "NOT_CREATED",
+  "native_source_cleanup": "PASS",
+  "native_process_exit_code": 0,
+  "owned_identities": 31,
+  "owned_absence_quit_elapsed_seconds": 7.875,
+  "owner_meta_preserved": true,
+  "forced_cleanup": false,
+  "preservation": {
+    "protected": 1273,
+    "prior": 230,
+    "candidate": 8,
+    "Task3_history": 787,
+    "all_match": true
+  },
+  "limitations": [
+    "Exact candidate callback3-to-0 NOT_CAPTURED; public disabled/singletonNone observed separately",
+    "Only first postcall physical-to-virtual matrix captured; two subsequent postcall matrix fields NOT_CAPTURED because inherited three-boundary cap was exhausted (QA collection gap, cost0)",
+    "Runtime endpoint association is sole endpoint/time/session correlation; public info exposes no exact Kit PID/birth binding",
+    "Eye rasters/pose attribution are genuine; calibrated stereoscopic disparity and Meta frontend delivery are not established",
+    "Head movement/ego isolation/driver carry/full scientific baseline/desktop-after/edges NOT_EXECUTED"
+  ],
+  "route_recommendation": "Research review of supported initial-view-before-display lifecycle correction; separately resolve actual selected Meta runtime compositor/frontend capability. No production edit or additional run authorized by this report."
+}

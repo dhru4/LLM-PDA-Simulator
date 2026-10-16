@@ -1,0 +1,49 @@
+{
+  "signed_by": "Independent Omniverse QA /root/qa",
+  "status": "PASS_SCOPED_NORMAL_PHYSX_WRITEBACK",
+  "before_sha256": "47b7c26b71981d4996bc34878067058e374eb87620c439ac7561a47d88ca9578",
+  "after_sha256": "0ac405a8a9e7b7721239799c16e5b8520f786d1c778af3f10087a03ef45f74c4",
+  "diff_sha256": "ff603f428b771282ceaf6a2cae6fbda496b58494da8587db349b999062a3aad3",
+  "changed_lines": [
+    "-            vector3f physics:angularVelocity = (0, 0, 0)",
+    "+            vector3f physics:angularVelocity = (-0.020682493, 3.7829992e-9, -0.000043941902)",
+    "-            vector3f physics:velocity = (0, 0, 0)",
+    "+            vector3f physics:velocity = (-0.005368294, -0.03491823, 12.361877)",
+    "-            quatf xformOp:orient = (1, 0, 0, 0)",
+    "+            quatf xformOp:orient = (1, 0.000064220316, -0.00021753772, -3.6486824e-8)",
+    "-            float3 xformOp:translate = (0, 60, 0)",
+    "+            float3 xformOp:translate = (-0.11140735, 96.74285, 150.32764)",
+    "-                quatf xformOp:orient = (1, 0, 0, 0)",
+    "+                quatf xformOp:orient = (0.71882534, -0.69519067, -0.00015633655, -0.00015126647)",
+    "-                float3 xformOp:translate = (90, -60, 136.5)",
+    "+                float3 xformOp:translate = (89.94056, -59.992744, 136.53137)",
+    "-                quatf xformOp:orient = (1, 0, 0, 0)",
+    "+                quatf xformOp:orient = (0.7593438, -0.6506896, -0.00016515308, -0.00014158787)",
+    "-                float3 xformOp:translate = (-90, -60, 136.5)",
+    "+                float3 xformOp:translate = (-90.05935, -59.99273, 136.45306)",
+    "-                quatf xformOp:orient = (1, 0, 0, 0)",
+    "+                quatf xformOp:orient = (-0.45580888, 0.89007765, 0.0000991107, 0.0001936485)",
+    "-                float3 xformOp:translate = (90, -60, -136.5)",
+    "+                float3 xformOp:translate = (90.05933, -59.99325, -136.46849)",
+    "-                quatf xformOp:orient = (1, 0, 0, 0)",
+    "+                quatf xformOp:orient = (-0.45556414, 0.89020294, 0.00009905747, 0.00019367573)",
+    "-                float3 xformOp:translate = (-90, -60, -136.5)",
+    "+                float3 xformOp:translate = (-89.940575, -59.993237, -136.5468)"
+  ],
+  "review": "Only ego velocity/angularVelocity, ego pose and four declared wheel poses change during the existing real PhysX trial. All other authored source text is exact. Camera local, authored ISO100/composed100, root/edit identity remain exact. No source disk write. The actual values and prim context were independently reviewed; attribution is documented normal PhysX USD writeback, not a claim of numeric cross-version trajectory equivalence or a captured per-write stack.",
+  "public_physx": {
+    "path": "D:\\ov\\kit-app-template-llmpda-1103\\_build\\windows-x86_64\\release\\extscache\\omni.physx-110.3.2+110.3.0.wx64.r.cp312.u7f4\\docs\\index.rst",
+    "sha256": "23706840addab759578e36f98bc7bee55041ce6f9613ffb25d3072190f581559",
+    "lines": "12-14",
+    "excerpt": [
+      "The omni.physx extension provides a connection between USD physics content and the NVIDIA PhysX simulation engine. Physics content in USD is defined through two USD schemas: UsdPhysics which implements the standard USD physics extension schema, and PhysXSchema, which extends it with PhysX specific features.",
+      "",
+      "The omni.physx plugin is responsible for parsing the USD stage, running the PhysX simulation, and writing the results back to the USD stage."
+    ]
+  },
+  "prior_same_schema_writer_review": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_3_20261003\\qa\\moving_ego_acceptance_4\\runs\\20261004T052806332839Z-aedf1b58d2f140dd8cd5b88af62127e0\\independent_review\\signed_source_writer_review.json",
+  "limitations": [
+    "No freshly initialized PhysX observation is invented from the optional reader label.",
+    "Diagnostic per-trial RESET was not reached after the QA context assertion; current unchanged-production twelve-case reset proofs are reused."
+  ]
+}

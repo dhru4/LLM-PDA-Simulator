@@ -1,0 +1,4310 @@
+{
+  "run_id": "20261003T055821050308Z-5fff2eeaf49b40e48ced93cfbd390cda",
+  "status": "FAIL",
+  "checks": [
+    {
+      "name": "candidate_exact_source",
+      "passed": true,
+      "observed": "llmpda.xr.meta_simulator-0.1.0",
+      "utc": "2026-10-03T05:58:27.003127+00:00"
+    },
+    {
+      "name": "three_idle_candidate_callbacks",
+      "passed": true,
+      "observed": {
+        "viewing": false,
+        "stopping": false,
+        "shutdown": false,
+        "cleanup_error": null,
+        "calibration_count": 0,
+        "driver_path": null,
+        "subscription_count": 3,
+        "owned_anchor": false,
+        "owned_profile": false,
+        "owned_settings": {},
+        "status": "idle"
+      },
+      "utc": "2026-10-03T05:58:27.008237+00:00"
+    },
+    {
+      "name": "protected_task2_not_enabled",
+      "passed": true,
+      "observed": null,
+      "utc": "2026-10-03T05:58:27.012497+00:00"
+    },
+    {
+      "name": "native_inactive_before",
+      "passed": true,
+      "observed": false,
+      "utc": "2026-10-03T05:58:27.017303+00:00"
+    },
+    {
+      "name": "protected_eco_mode_true",
+      "passed": true,
+      "observed": {
+        "/rtx/ecoMode/enabled": {
+          "value": true,
+          "type": "bool"
+        },
+        "/app/renderer/skipWhileMinimized": {
+          "value": true,
+          "type": "bool"
+        },
+        "/app/window/minimized": {
+          "value": null,
+          "type": "NoneType"
+        }
+      },
+      "utc": "2026-10-03T05:58:27.022974+00:00"
+    },
+    {
+      "name": "source_stage_open",
+      "passed": true,
+      "observed": [
+        true,
+        ""
+      ],
+      "utc": "2026-10-03T05:58:27.433348+00:00"
+    },
+    {
+      "name": "paused_source_before",
+      "passed": true,
+      "observed": {
+        "label": "just_before_activation",
+        "utc": "2026-10-03T05:58:27.698483+00:00",
+        "source_serializations": {
+          "D:\\ov\\LLM-PDA-Simulator\\scenes\\highway_v4_physics.usda": "2ca7aae65e103ce7dd6f5fc0a5835e6c4ae099c1c34e7e94351e7070addaa573"
+        },
+        "edit_target": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+        "root": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+        "authored_transforms": {
+          "/World/WizardVehicle1/Vehicle": "( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 60, 0, 1) )",
+          "/World/WizardVehicle1/Vehicle/DriverCamera": "( (-1, 0, -1.2246467991473532e-16, 0), (0, 1, 0, 0), (1.2246467991473532e-16, 0, -1, 0), (30, 122, -64, 1) )"
+        },
+        "timeline_playing": false
+      },
+      "utc": "2026-10-03T05:58:27.704100+00:00"
+    },
+    {
+      "name": "startup_persistence_false_bool",
+      "passed": true,
+      "observed": {
+        "status": "EXECUTED",
+        "value": false,
+        "type": "bool"
+      },
+      "utc": "2026-10-03T05:58:27.892924+00:00"
+    },
+    {
+      "name": "independent_nineteen_safe_unique_locations",
+      "passed": true,
+      "observed": {
+        "phase": "before",
+        "profile_construction": "NOT_EXECUTED",
+        "persistence": {
+          "status": "EXECUTED",
+          "value": false,
+          "type": "bool"
+        },
+        "fixed_scale_value": {
+          "status": "EXECUTED",
+          "value": null,
+          "type": "NoneType"
+        },
+        "tokens": [
+          {
+            "key": "runtime",
+            "token": "persistent/system/openxr/runtime",
+            "allowed_locations": [
+              "/xr/system/openxr/runtime"
+            ],
+            "actual": {
+              "status": "EXECUTED",
+              "value": "system",
+              "type": "str"
+            },
+            "default": {
+              "status": "EXECUTED",
+              "value": "system",
+              "type": "str"
+            },
+            "location": {
+              "status": "EXECUTED",
+              "value": "/xr/system/openxr/runtime",
+              "type": "str"
+            },
+            "default_location": {
+              "status": "EXECUTED",
+              "value": "/defaults/xr/system/openxr/runtime",
+              "type": "str"
+            },
+            "location_allowed_exactly": true,
+            "raw_carb": {
+              "/defaults/xr/system/openxr/runtime": {
+                "status": "EXECUTED",
+                "value": "system",
+                "type": "str"
+              },
+              "/xr/system/openxr/runtime": {
+                "status": "EXECUTED",
+                "value": "system",
+                "type": "str"
+              }
+            }
+          },
+          {
+            "key": "system/display",
+            "token": [
+              "profile/persistent/system/display",
+              "vr"
+            ],
+            "allowed_locations": [
+              "/xr/profile/vr/system/display",
+              "/xr/system/display"
+            ],
+            "actual": {
+              "status": "EXECUTED",
+              "value": "OpenXR",
+              "type": "str"
+            },
+            "default": {
+              "status": "EXECUTED",
+              "value": "OpenXR",
+              "type": "str"
+            },
+            "location": {
+              "status": "EXECUTED",
+              "value": "/xr/system/display",
+              "type": "str"
+            },
+            "default_location": {
+              "status": "EXECUTED",
+              "value": "/defaults/xr/system/display",
+              "type": "str"
+            },
+            "location_allowed_exactly": true,
+            "raw_carb": {
+              "/defaults/xr/system/display": {
+                "status": "EXECUTED",
+                "value": "OpenXR",
+                "type": "str"
+              },
+              "/xr/system/display": {
+                "status": "EXECUTED",
+                "value": "OpenXR",
+                "type": "str"
+              }
+            }
+          },
+          {
+            "key": "alphaBlend/mode",
+            "token": [
+              "profile/persistent/alphaBlend/mode",
+              "vr"
+            ],
+            "allowed_locations": [
+              "/xr/alphaBlend/mode",
+              "/xr/profile/vr/alphaBlend/mode"
+            ],
+            "actual": {
+              "status": "EXECUTED",
+              "value": "opaque",
+              "type": "str"
+            },
+            "default": {
+              "status": "EXECUTED",
+              "value": "opaque",
+              "type": "str"
+            },
+            "location": {
+              "status": "EXECUTED",
+              "value": "/xr/profile/vr/alphaBlend/mode",
+              "type": "str"
+            },
+            "default_location": {
+              "status": "EXECUTED",
+              "value": "/defaults/xr/profile/vr/alphaBlend/mode",
+              "type": "str"
+            },
+            "location_allowed_exactly": true,
+            "raw_carb": {
+              "/defaults/xr/profile/vr/alphaBlend/mode": {
+                "status": "EXECUTED",
+                "value": "opaque",
+                "type": "str"
+              },
+              "/xr/profile/vr/alphaBlend/mode": {
+                "status": "EXECUTED",
+                "value": "opaque",
+                "type": "str"
+              }
+            }
+          },
+          {
+            "key": "enableNavigationControls",
+            "token": [
+              "profile/persistent/enableNavigationControls",
+              "vr"
+            ],
+            "allowed_locations": [
+              "/xr/enableNavigationControls",
+              "/xr/profile/vr/enableNavigationControls"
+            ],
+            "actual": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "default": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "location": {
+              "status": "EXECUTED",
+              "value": "/xr/enableNavigationControls",
+              "type": "str"
+            },
+            "default_location": {
+              "status": "EXECUTED",
+              "value": "/defaults/xr/enableNavigationControls",
+              "type": "str"
+            },
+            "location_allowed_exactly": true,
+            "raw_carb": {
+              "/defaults/xr/enableNavigationControls": {
+                "status": "EXECUTED",
+                "value": true,
+                "type": "bool"
+              },
+              "/xr/enableNavigationControls": {
+                "status": "EXECUTED",
+                "value": true,
+                "type": "bool"
+              }
+            }
+          },
+          {
+            "key": "adjustForUserHeight",
+            "token": [
+              "profile/persistent/adjustForUserHeight",
+              "vr"
+            ],
+            "allowed_locations": [
+              "/xr/adjustForUserHeight",
+              "/xr/profile/vr/adjustForUserHeight"
+            ],
+            "actual": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "default": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "location": {
+              "status": "EXECUTED",
+              "value": "/xr/profile/vr/adjustForUserHeight",
+              "type": "str"
+            },
+            "default_location": {
+              "status": "EXECUTED",
+              "value": "/defaults/xr/profile/vr/adjustForUserHeight",
+              "type": "str"
+            },
+            "location_allowed_exactly": true,
+            "raw_carb": {
+              "/defaults/xr/profile/vr/adjustForUserHeight": {
+                "status": "EXECUTED",
+                "value": true,
+                "type": "bool"
+              },
+              "/xr/profile/vr/adjustForUserHeight": {
+                "status": "EXECUTED",
+                "value": true,
+                "type": "bool"
+              }
+            }
+          },
+          {
+            "key": "controllers/visible",
+            "token": [
+              "profile/persistent/controllers/visible",
+              "vr"
+            ],
+            "allowed_locations": [
+              "/xr/controllers/visible",
+              "/xr/profile/vr/controllers/visible"
+            ],
+            "actual": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "default": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "location": {
+              "status": "EXECUTED",
+              "value": "/xr/controllers/visible",
+              "type": "str"
+            },
+            "default_location": {
+              "status": "EXECUTED",
+              "value": "/defaults/xr/controllers/visible",
+              "type": "str"
+            },
+            "location_allowed_exactly": true,
+            "raw_carb": {
+              "/defaults/xr/controllers/visible": {
+                "status": "EXECUTED",
+                "value": true,
+                "type": "bool"
+              },
+              "/xr/controllers/visible": {
+                "status": "EXECUTED",
+                "value": true,
+                "type": "bool"
+              }
+            }
+          },
+          {
+            "key": "tooltips/visible",
+            "token": [
+              "profile/persistent/tooltips/visible",
+              "vr"
+            ],
+            "allowed_locations": [
+              "/xr/profile/vr/tooltips/visible",
+              "/xr/tooltips/visible"
+            ],
+            "actual": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "default": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "location": {
+              "status": "EXECUTED",
+              "value": "/xr/profile/vr/tooltips/visible",
+              "type": "str"
+            },
+            "default_location": {
+              "status": "EXECUTED",
+              "value": "/defaults/xr/profile/vr/tooltips/visible",
+              "type": "str"
+            },
+            "location_allowed_exactly": true,
+            "raw_carb": {
+              "/defaults/xr/profile/vr/tooltips/visible": {
+                "status": "EXECUTED",
+                "value": true,
+                "type": "bool"
+              },
+              "/xr/profile/vr/tooltips/visible": {
+                "status": "EXECUTED",
+                "value": true,
+                "type": "bool"
+              }
+            }
+          },
+          {
+            "key": "gui/layers",
+            "token": [
+              "profile/gui/layers",
+              "vr"
+            ],
+            "allowed_locations": [
+              "/xr/gui/layers",
+              "/xr/profile/vr/gui/layers"
+            ],
+            "actual": {
+              "status": "EXECUTED",
+              "value": [
+                "controllers",
+                "tooltips"
+              ],
+              "type": "list"
+            },
+            "default": {
+              "status": "EXECUTED",
+              "value": [
+                "controllers",
+                "tooltips"
+              ],
+              "type": "list"
+            },
+            "location": {
+              "status": "EXECUTED",
+              "value": "/xr/profile/vr/gui/layers",
+              "type": "str"
+            },
+            "default_location": {
+              "status": "EXECUTED",
+              "value": "/defaults/xr/profile/vr/gui/layers",
+              "type": "str"
+            },
+            "location_allowed_exactly": true,
+            "raw_carb": {
+              "/defaults/xr/profile/vr/gui/layers": {
+                "status": "EXECUTED",
+                "value": [
+                  "controllers",
+                  "tooltips"
+                ],
+                "type": "list"
+              },
+              "/xr/profile/vr/gui/layers": {
+                "status": "EXECUTED",
+                "value": [
+                  "controllers",
+                  "tooltips"
+                ],
+                "type": "list"
+              }
+            }
+          },
+          {
+            "key": "tools/layout",
+            "token": [
+              "profile/persistent/tools/layout",
+              "vr"
+            ],
+            "allowed_locations": [
+              "/xr/profile/vr/tools/layout",
+              "/xr/tools/layout"
+            ],
+            "actual": {
+              "status": "EXECUTED",
+              "value": "vr",
+              "type": "str"
+            },
+            "default": {
+              "status": "EXECUTED",
+              "value": "vr",
+              "type": "str"
+            },
+            "location": {
+              "status": "EXECUTED",
+              "value": "/xr/profile/vr/tools/layout",
+              "type": "str"
+            },
+            "default_location": {
+              "status": "EXECUTED",
+              "value": "/defaults/xr/profile/vr/tools/layout",
+              "type": "str"
+            },
+            "location_allowed_exactly": true,
+            "raw_carb": {
+              "/defaults/xr/profile/vr/tools/layout": {
+                "status": "EXECUTED",
+                "value": "vr",
+                "type": "str"
+              },
+              "/xr/profile/vr/tools/layout": {
+                "status": "EXECUTED",
+                "value": "vr",
+                "type": "str"
+              }
+            }
+          },
+          {
+            "key": "scale/factor",
+            "token": [
+              "profile/persistent/scale/factor",
+              "vr"
+            ],
+            "allowed_locations": [
+              "/xr/profile/vr/scale/factor",
+              "/xr/scale/factor"
+            ],
+            "actual": {
+              "status": "EXECUTED",
+              "value": 1.0,
+              "type": "float"
+            },
+            "default": {
+              "status": "EXECUTED",
+              "value": 1.0,
+              "type": "float"
+            },
+            "location": {
+              "status": "EXECUTED",
+              "value": "/xr/scale/factor",
+              "type": "str"
+            },
+            "default_location": {
+              "status": "EXECUTED",
+              "value": "/defaults/xr/scale/factor",
+              "type": "str"
+            },
+            "location_allowed_exactly": true,
+            "raw_carb": {
+              "/defaults/xr/scale/factor": {
+                "status": "EXECUTED",
+                "value": 1.0,
+                "type": "float"
+              },
+              "/xr/scale/factor": {
+                "status": "EXECUTED",
+                "value": 1.0,
+                "type": "float"
+              }
+            }
+          },
+          {
+            "key": "scale/relative",
+            "token": [
+              "profile/persistent/scale/relative",
+              "vr"
+            ],
+            "allowed_locations": [
+              "/xr/profile/vr/scale/relative",
+              "/xr/scale/relative"
+            ],
+            "actual": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "default": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "location": {
+              "status": "EXECUTED",
+              "value": "/xr/scale/relative",
+              "type": "str"
+            },
+            "default_location": {
+              "status": "EXECUTED",
+              "value": "/defaults/xr/scale/relative",
+              "type": "str"
+            },
+            "location_allowed_exactly": true,
+            "raw_carb": {
+              "/defaults/xr/scale/relative": {
+                "status": "EXECUTED",
+                "value": true,
+                "type": "bool"
+              },
+              "/xr/scale/relative": {
+                "status": "EXECUTED",
+                "value": true,
+                "type": "bool"
+              }
+            }
+          },
+          {
+            "key": "device/requestQuadviewMode",
+            "token": [
+              "profile/persistent/device/requestQuadviewMode",
+              "vr"
+            ],
+            "allowed_locations": [
+              "/xr/device/requestQuadviewMode",
+              "/xr/profile/vr/device/requestQuadviewMode"
+            ],
+            "actual": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "default": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "location": {
+              "status": "EXECUTED",
+              "value": "/xr/profile/vr/device/requestQuadviewMode",
+              "type": "str"
+            },
+            "default_location": {
+              "status": "EXECUTED",
+              "value": "/defaults/xr/profile/vr/device/requestQuadviewMode",
+              "type": "str"
+            },
+            "location_allowed_exactly": true,
+            "raw_carb": {
+              "/defaults/xr/profile/vr/device/requestQuadviewMode": {
+                "status": "EXECUTED",
+                "value": true,
+                "type": "bool"
+              },
+              "/xr/profile/vr/device/requestQuadviewMode": {
+                "status": "EXECUTED",
+                "value": true,
+                "type": "bool"
+              }
+            }
+          },
+          {
+            "key": "device/requestARBlendMode",
+            "token": [
+              "profile/persistent/device/requestARBlendMode",
+              "vr"
+            ],
+            "allowed_locations": [
+              "/xr/device/requestARBlendMode",
+              "/xr/profile/vr/device/requestARBlendMode"
+            ],
+            "actual": {
+              "status": "EXECUTED",
+              "value": false,
+              "type": "bool"
+            },
+            "default": {
+              "status": "EXECUTED",
+              "value": false,
+              "type": "bool"
+            },
+            "location": {
+              "status": "EXECUTED",
+              "value": "/xr/profile/vr/device/requestARBlendMode",
+              "type": "str"
+            },
+            "default_location": {
+              "status": "EXECUTED",
+              "value": "/defaults/xr/profile/vr/device/requestARBlendMode",
+              "type": "str"
+            },
+            "location_allowed_exactly": true,
+            "raw_carb": {
+              "/defaults/xr/profile/vr/device/requestARBlendMode": {
+                "status": "EXECUTED",
+                "value": false,
+                "type": "bool"
+              },
+              "/xr/profile/vr/device/requestARBlendMode": {
+                "status": "EXECUTED",
+                "value": false,
+                "type": "bool"
+              }
+            }
+          },
+          {
+            "key": "device/requestTabletMode",
+            "token": [
+              "profile/persistent/device/requestTabletMode",
+              "vr"
+            ],
+            "allowed_locations": [
+              "/xr/device/requestTabletMode",
+              "/xr/profile/vr/device/requestTabletMode"
+            ],
+            "actual": {
+              "status": "EXECUTED",
+              "value": false,
+              "type": "bool"
+            },
+            "default": {
+              "status": "EXECUTED",
+              "value": false,
+              "type": "bool"
+            },
+            "location": {
+              "status": "EXECUTED",
+              "value": "/xr/profile/vr/device/requestTabletMode",
+              "type": "str"
+            },
+            "default_location": {
+              "status": "EXECUTED",
+              "value": "/defaults/xr/profile/vr/device/requestTabletMode",
+              "type": "str"
+            },
+            "location_allowed_exactly": true,
+            "raw_carb": {
+              "/defaults/xr/profile/vr/device/requestTabletMode": {
+                "status": "EXECUTED",
+                "value": false,
+                "type": "bool"
+              },
+              "/xr/profile/vr/device/requestTabletMode": {
+                "status": "EXECUTED",
+                "value": false,
+                "type": "bool"
+              }
+            }
+          },
+          {
+            "key": "matteObject/overrideStage",
+            "token": [
+              "profile/persistent/matteObject/overrideStage",
+              "vr"
+            ],
+            "allowed_locations": [
+              "/xr/matteObject/overrideStage",
+              "/xr/profile/vr/matteObject/overrideStage"
+            ],
+            "actual": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "default": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "location": {
+              "status": "EXECUTED",
+              "value": "/xr/matteObject/overrideStage",
+              "type": "str"
+            },
+            "default_location": {
+              "status": "EXECUTED",
+              "value": "/defaults/xr/matteObject/overrideStage",
+              "type": "str"
+            },
+            "location_allowed_exactly": true,
+            "raw_carb": {
+              "/defaults/xr/matteObject/overrideStage": {
+                "status": "EXECUTED",
+                "value": true,
+                "type": "bool"
+              },
+              "/xr/matteObject/overrideStage": {
+                "status": "EXECUTED",
+                "value": true,
+                "type": "bool"
+              }
+            }
+          },
+          {
+            "key": "alphaBlend/overrideStage",
+            "token": [
+              "profile/persistent/alphaBlend/overrideStage",
+              "vr"
+            ],
+            "allowed_locations": [
+              "/xr/alphaBlend/overrideStage",
+              "/xr/profile/vr/alphaBlend/overrideStage"
+            ],
+            "actual": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "default": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "location": {
+              "status": "EXECUTED",
+              "value": "/xr/alphaBlend/overrideStage",
+              "type": "str"
+            },
+            "default_location": {
+              "status": "EXECUTED",
+              "value": "/defaults/xr/alphaBlend/overrideStage",
+              "type": "str"
+            },
+            "location_allowed_exactly": true,
+            "raw_carb": {
+              "/defaults/xr/alphaBlend/overrideStage": {
+                "status": "EXECUTED",
+                "value": true,
+                "type": "bool"
+              },
+              "/xr/alphaBlend/overrideStage": {
+                "status": "EXECUTED",
+                "value": true,
+                "type": "bool"
+              }
+            }
+          },
+          {
+            "key": "alphaBlend/translucencyAsOpacityOverride",
+            "token": [
+              "profile/persistent/alphaBlend/translucencyAsOpacityOverride",
+              "vr"
+            ],
+            "allowed_locations": [
+              "/xr/alphaBlend/translucencyAsOpacityOverride",
+              "/xr/profile/vr/alphaBlend/translucencyAsOpacityOverride"
+            ],
+            "actual": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "default": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "location": {
+              "status": "EXECUTED",
+              "value": "/xr/alphaBlend/translucencyAsOpacityOverride",
+              "type": "str"
+            },
+            "default_location": {
+              "status": "EXECUTED",
+              "value": "/defaults/xr/alphaBlend/translucencyAsOpacityOverride",
+              "type": "str"
+            },
+            "location_allowed_exactly": true,
+            "raw_carb": {
+              "/defaults/xr/alphaBlend/translucencyAsOpacityOverride": {
+                "status": "EXECUTED",
+                "value": true,
+                "type": "bool"
+              },
+              "/xr/alphaBlend/translucencyAsOpacityOverride": {
+                "status": "EXECUTED",
+                "value": true,
+                "type": "bool"
+              }
+            }
+          }
+        ],
+        "mapping_errors": [],
+        "resolved_targets": [
+          "/xr/alphaBlend/overrideStage",
+          "/xr/alphaBlend/translucencyAsOpacityOverride",
+          "/xr/controllers/visible",
+          "/xr/enableNavigationControls",
+          "/xr/matteObject/overrideStage",
+          "/xr/persistence/enabled",
+          "/xr/profile/vr/adjustForUserHeight",
+          "/xr/profile/vr/alphaBlend/mode",
+          "/xr/profile/vr/device/requestARBlendMode",
+          "/xr/profile/vr/device/requestQuadviewMode",
+          "/xr/profile/vr/device/requestTabletMode",
+          "/xr/profile/vr/gui/layers",
+          "/xr/profile/vr/scale/value",
+          "/xr/profile/vr/tools/layout",
+          "/xr/profile/vr/tooltips/visible",
+          "/xr/scale/factor",
+          "/xr/scale/relative",
+          "/xr/system/display",
+          "/xr/system/openxr/runtime"
+        ],
+        "unique_nineteen_targets": true,
+        "raw_prior_or_current": {
+          "/xr/alphaBlend/overrideStage": {
+            "status": "EXECUTED",
+            "value": true,
+            "type": "bool"
+          },
+          "/xr/alphaBlend/translucencyAsOpacityOverride": {
+            "status": "EXECUTED",
+            "value": true,
+            "type": "bool"
+          },
+          "/xr/controllers/visible": {
+            "status": "EXECUTED",
+            "value": true,
+            "type": "bool"
+          },
+          "/xr/enableNavigationControls": {
+            "status": "EXECUTED",
+            "value": true,
+            "type": "bool"
+          },
+          "/xr/matteObject/overrideStage": {
+            "status": "EXECUTED",
+            "value": true,
+            "type": "bool"
+          },
+          "/xr/persistence/enabled": {
+            "status": "EXECUTED",
+            "value": false,
+            "type": "bool"
+          },
+          "/xr/profile/vr/adjustForUserHeight": {
+            "status": "EXECUTED",
+            "value": true,
+            "type": "bool"
+          },
+          "/xr/profile/vr/alphaBlend/mode": {
+            "status": "EXECUTED",
+            "value": "opaque",
+            "type": "str"
+          },
+          "/xr/profile/vr/device/requestARBlendMode": {
+            "status": "EXECUTED",
+            "value": false,
+            "type": "bool"
+          },
+          "/xr/profile/vr/device/requestQuadviewMode": {
+            "status": "EXECUTED",
+            "value": true,
+            "type": "bool"
+          },
+          "/xr/profile/vr/device/requestTabletMode": {
+            "status": "EXECUTED",
+            "value": false,
+            "type": "bool"
+          },
+          "/xr/profile/vr/gui/layers": {
+            "status": "EXECUTED",
+            "value": [
+              "controllers",
+              "tooltips"
+            ],
+            "type": "list"
+          },
+          "/xr/profile/vr/scale/value": {
+            "status": "EXECUTED",
+            "value": null,
+            "type": "NoneType"
+          },
+          "/xr/profile/vr/tools/layout": {
+            "status": "EXECUTED",
+            "value": "vr",
+            "type": "str"
+          },
+          "/xr/profile/vr/tooltips/visible": {
+            "status": "EXECUTED",
+            "value": true,
+            "type": "bool"
+          },
+          "/xr/scale/factor": {
+            "status": "EXECUTED",
+            "value": 1.0,
+            "type": "float"
+          },
+          "/xr/scale/relative": {
+            "status": "EXECUTED",
+            "value": true,
+            "type": "bool"
+          },
+          "/xr/system/display": {
+            "status": "EXECUTED",
+            "value": "OpenXR",
+            "type": "str"
+          },
+          "/xr/system/openxr/runtime": {
+            "status": "EXECUTED",
+            "value": "system",
+            "type": "str"
+          }
+        }
+      },
+      "utc": "2026-10-03T05:58:28.051443+00:00"
+    },
+    {
+      "name": "native_configured_safety_readbacks",
+      "passed": true,
+      "observed": {
+        "phase": "synchronous_after",
+        "profile_construction": "NOT_EXECUTED",
+        "persistence": {
+          "status": "EXECUTED",
+          "value": false,
+          "type": "bool"
+        },
+        "fixed_scale_value": {
+          "status": "EXECUTED",
+          "value": 1.0,
+          "type": "float"
+        },
+        "tokens": [
+          {
+            "key": "runtime",
+            "token": "persistent/system/openxr/runtime",
+            "allowed_locations": [
+              "/xr/system/openxr/runtime"
+            ],
+            "actual": {
+              "status": "EXECUTED",
+              "value": "system",
+              "type": "str"
+            },
+            "default": {
+              "status": "EXECUTED",
+              "value": "system",
+              "type": "str"
+            },
+            "location": {
+              "status": "EXECUTED",
+              "value": "/xr/system/openxr/runtime",
+              "type": "str"
+            },
+            "default_location": {
+              "status": "EXECUTED",
+              "value": "/defaults/xr/system/openxr/runtime",
+              "type": "str"
+            },
+            "location_allowed_exactly": true,
+            "raw_carb": {
+              "/defaults/xr/system/openxr/runtime": {
+                "status": "EXECUTED",
+                "value": "system",
+                "type": "str"
+              },
+              "/xr/system/openxr/runtime": {
+                "status": "EXECUTED",
+                "value": "system",
+                "type": "str"
+              }
+            }
+          },
+          {
+            "key": "system/display",
+            "token": [
+              "profile/persistent/system/display",
+              "vr"
+            ],
+            "allowed_locations": [
+              "/xr/profile/vr/system/display",
+              "/xr/system/display"
+            ],
+            "actual": {
+              "status": "EXECUTED",
+              "value": "OpenXR",
+              "type": "str"
+            },
+            "default": {
+              "status": "EXECUTED",
+              "value": "OpenXR",
+              "type": "str"
+            },
+            "location": {
+              "status": "EXECUTED",
+              "value": "/xr/system/display",
+              "type": "str"
+            },
+            "default_location": {
+              "status": "EXECUTED",
+              "value": "/defaults/xr/system/display",
+              "type": "str"
+            },
+            "location_allowed_exactly": true,
+            "raw_carb": {
+              "/defaults/xr/system/display": {
+                "status": "EXECUTED",
+                "value": "OpenXR",
+                "type": "str"
+              },
+              "/xr/system/display": {
+                "status": "EXECUTED",
+                "value": "OpenXR",
+                "type": "str"
+              }
+            }
+          },
+          {
+            "key": "alphaBlend/mode",
+            "token": [
+              "profile/persistent/alphaBlend/mode",
+              "vr"
+            ],
+            "allowed_locations": [
+              "/xr/alphaBlend/mode",
+              "/xr/profile/vr/alphaBlend/mode"
+            ],
+            "actual": {
+              "status": "EXECUTED",
+              "value": "opaque",
+              "type": "str"
+            },
+            "default": {
+              "status": "EXECUTED",
+              "value": "opaque",
+              "type": "str"
+            },
+            "location": {
+              "status": "EXECUTED",
+              "value": "/xr/profile/vr/alphaBlend/mode",
+              "type": "str"
+            },
+            "default_location": {
+              "status": "EXECUTED",
+              "value": "/defaults/xr/profile/vr/alphaBlend/mode",
+              "type": "str"
+            },
+            "location_allowed_exactly": true,
+            "raw_carb": {
+              "/defaults/xr/profile/vr/alphaBlend/mode": {
+                "status": "EXECUTED",
+                "value": "opaque",
+                "type": "str"
+              },
+              "/xr/profile/vr/alphaBlend/mode": {
+                "status": "EXECUTED",
+                "value": "opaque",
+                "type": "str"
+              }
+            }
+          },
+          {
+            "key": "enableNavigationControls",
+            "token": [
+              "profile/persistent/enableNavigationControls",
+              "vr"
+            ],
+            "allowed_locations": [
+              "/xr/enableNavigationControls",
+              "/xr/profile/vr/enableNavigationControls"
+            ],
+            "actual": {
+              "status": "EXECUTED",
+              "value": false,
+              "type": "bool"
+            },
+            "default": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "location": {
+              "status": "EXECUTED",
+              "value": "/xr/enableNavigationControls",
+              "type": "str"
+            },
+            "default_location": {
+              "status": "EXECUTED",
+              "value": "/defaults/xr/enableNavigationControls",
+              "type": "str"
+            },
+            "location_allowed_exactly": true,
+            "raw_carb": {
+              "/defaults/xr/enableNavigationControls": {
+                "status": "EXECUTED",
+                "value": true,
+                "type": "bool"
+              },
+              "/xr/enableNavigationControls": {
+                "status": "EXECUTED",
+                "value": false,
+                "type": "bool"
+              }
+            }
+          },
+          {
+            "key": "adjustForUserHeight",
+            "token": [
+              "profile/persistent/adjustForUserHeight",
+              "vr"
+            ],
+            "allowed_locations": [
+              "/xr/adjustForUserHeight",
+              "/xr/profile/vr/adjustForUserHeight"
+            ],
+            "actual": {
+              "status": "EXECUTED",
+              "value": false,
+              "type": "bool"
+            },
+            "default": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "location": {
+              "status": "EXECUTED",
+              "value": "/xr/profile/vr/adjustForUserHeight",
+              "type": "str"
+            },
+            "default_location": {
+              "status": "EXECUTED",
+              "value": "/defaults/xr/profile/vr/adjustForUserHeight",
+              "type": "str"
+            },
+            "location_allowed_exactly": true,
+            "raw_carb": {
+              "/defaults/xr/profile/vr/adjustForUserHeight": {
+                "status": "EXECUTED",
+                "value": true,
+                "type": "bool"
+              },
+              "/xr/profile/vr/adjustForUserHeight": {
+                "status": "EXECUTED",
+                "value": false,
+                "type": "bool"
+              }
+            }
+          },
+          {
+            "key": "controllers/visible",
+            "token": [
+              "profile/persistent/controllers/visible",
+              "vr"
+            ],
+            "allowed_locations": [
+              "/xr/controllers/visible",
+              "/xr/profile/vr/controllers/visible"
+            ],
+            "actual": {
+              "status": "EXECUTED",
+              "value": false,
+              "type": "bool"
+            },
+            "default": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "location": {
+              "status": "EXECUTED",
+              "value": "/xr/controllers/visible",
+              "type": "str"
+            },
+            "default_location": {
+              "status": "EXECUTED",
+              "value": "/defaults/xr/controllers/visible",
+              "type": "str"
+            },
+            "location_allowed_exactly": true,
+            "raw_carb": {
+              "/defaults/xr/controllers/visible": {
+                "status": "EXECUTED",
+                "value": true,
+                "type": "bool"
+              },
+              "/xr/controllers/visible": {
+                "status": "EXECUTED",
+                "value": false,
+                "type": "bool"
+              }
+            }
+          },
+          {
+            "key": "tooltips/visible",
+            "token": [
+              "profile/persistent/tooltips/visible",
+              "vr"
+            ],
+            "allowed_locations": [
+              "/xr/profile/vr/tooltips/visible",
+              "/xr/tooltips/visible"
+            ],
+            "actual": {
+              "status": "EXECUTED",
+              "value": false,
+              "type": "bool"
+            },
+            "default": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "location": {
+              "status": "EXECUTED",
+              "value": "/xr/profile/vr/tooltips/visible",
+              "type": "str"
+            },
+            "default_location": {
+              "status": "EXECUTED",
+              "value": "/defaults/xr/profile/vr/tooltips/visible",
+              "type": "str"
+            },
+            "location_allowed_exactly": true,
+            "raw_carb": {
+              "/defaults/xr/profile/vr/tooltips/visible": {
+                "status": "EXECUTED",
+                "value": true,
+                "type": "bool"
+              },
+              "/xr/profile/vr/tooltips/visible": {
+                "status": "EXECUTED",
+                "value": false,
+                "type": "bool"
+              }
+            }
+          },
+          {
+            "key": "gui/layers",
+            "token": [
+              "profile/gui/layers",
+              "vr"
+            ],
+            "allowed_locations": [
+              "/xr/gui/layers",
+              "/xr/profile/vr/gui/layers"
+            ],
+            "actual": {
+              "status": "EXECUTED",
+              "value": [
+                "controllers",
+                "tooltips"
+              ],
+              "type": "list"
+            },
+            "default": {
+              "status": "EXECUTED",
+              "value": [
+                "controllers",
+                "tooltips"
+              ],
+              "type": "list"
+            },
+            "location": {
+              "status": "EXECUTED",
+              "value": "/xr/profile/vr/gui/layers",
+              "type": "str"
+            },
+            "default_location": {
+              "status": "EXECUTED",
+              "value": "/defaults/xr/profile/vr/gui/layers",
+              "type": "str"
+            },
+            "location_allowed_exactly": true,
+            "raw_carb": {
+              "/defaults/xr/profile/vr/gui/layers": {
+                "status": "EXECUTED",
+                "value": [
+                  "controllers",
+                  "tooltips"
+                ],
+                "type": "list"
+              },
+              "/xr/profile/vr/gui/layers": {
+                "status": "EXECUTED",
+                "value": [
+                  "controllers",
+                  "tooltips"
+                ],
+                "type": "list"
+              }
+            }
+          },
+          {
+            "key": "tools/layout",
+            "token": [
+              "profile/persistent/tools/layout",
+              "vr"
+            ],
+            "allowed_locations": [
+              "/xr/profile/vr/tools/layout",
+              "/xr/tools/layout"
+            ],
+            "actual": {
+              "status": "EXECUTED",
+              "value": "",
+              "type": "str"
+            },
+            "default": {
+              "status": "EXECUTED",
+              "value": "vr",
+              "type": "str"
+            },
+            "location": {
+              "status": "EXECUTED",
+              "value": "/xr/profile/vr/tools/layout",
+              "type": "str"
+            },
+            "default_location": {
+              "status": "EXECUTED",
+              "value": "/defaults/xr/profile/vr/tools/layout",
+              "type": "str"
+            },
+            "location_allowed_exactly": true,
+            "raw_carb": {
+              "/defaults/xr/profile/vr/tools/layout": {
+                "status": "EXECUTED",
+                "value": "vr",
+                "type": "str"
+              },
+              "/xr/profile/vr/tools/layout": {
+                "status": "EXECUTED",
+                "value": "",
+                "type": "str"
+              }
+            }
+          },
+          {
+            "key": "scale/factor",
+            "token": [
+              "profile/persistent/scale/factor",
+              "vr"
+            ],
+            "allowed_locations": [
+              "/xr/profile/vr/scale/factor",
+              "/xr/scale/factor"
+            ],
+            "actual": {
+              "status": "EXECUTED",
+              "value": 1.0,
+              "type": "float"
+            },
+            "default": {
+              "status": "EXECUTED",
+              "value": 1.0,
+              "type": "float"
+            },
+            "location": {
+              "status": "EXECUTED",
+              "value": "/xr/scale/factor",
+              "type": "str"
+            },
+            "default_location": {
+              "status": "EXECUTED",
+              "value": "/defaults/xr/scale/factor",
+              "type": "str"
+            },
+            "location_allowed_exactly": true,
+            "raw_carb": {
+              "/defaults/xr/scale/factor": {
+                "status": "EXECUTED",
+                "value": 1.0,
+                "type": "float"
+              },
+              "/xr/scale/factor": {
+                "status": "EXECUTED",
+                "value": 1.0,
+                "type": "float"
+              }
+            }
+          },
+          {
+            "key": "scale/relative",
+            "token": [
+              "profile/persistent/scale/relative",
+              "vr"
+            ],
+            "allowed_locations": [
+              "/xr/profile/vr/scale/relative",
+              "/xr/scale/relative"
+            ],
+            "actual": {
+              "status": "EXECUTED",
+              "value": false,
+              "type": "bool"
+            },
+            "default": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "location": {
+              "status": "EXECUTED",
+              "value": "/xr/scale/relative",
+              "type": "str"
+            },
+            "default_location": {
+              "status": "EXECUTED",
+              "value": "/defaults/xr/scale/relative",
+              "type": "str"
+            },
+            "location_allowed_exactly": true,
+            "raw_carb": {
+              "/defaults/xr/scale/relative": {
+                "status": "EXECUTED",
+                "value": true,
+                "type": "bool"
+              },
+              "/xr/scale/relative": {
+                "status": "EXECUTED",
+                "value": false,
+                "type": "bool"
+              }
+            }
+          },
+          {
+            "key": "device/requestQuadviewMode",
+            "token": [
+              "profile/persistent/device/requestQuadviewMode",
+              "vr"
+            ],
+            "allowed_locations": [
+              "/xr/device/requestQuadviewMode",
+              "/xr/profile/vr/device/requestQuadviewMode"
+            ],
+            "actual": {
+              "status": "EXECUTED",
+              "value": false,
+              "type": "bool"
+            },
+            "default": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "location": {
+              "status": "EXECUTED",
+              "value": "/xr/profile/vr/device/requestQuadviewMode",
+              "type": "str"
+            },
+            "default_location": {
+              "status": "EXECUTED",
+              "value": "/defaults/xr/profile/vr/device/requestQuadviewMode",
+              "type": "str"
+            },
+            "location_allowed_exactly": true,
+            "raw_carb": {
+              "/defaults/xr/profile/vr/device/requestQuadviewMode": {
+                "status": "EXECUTED",
+                "value": true,
+                "type": "bool"
+              },
+              "/xr/profile/vr/device/requestQuadviewMode": {
+                "status": "EXECUTED",
+                "value": false,
+                "type": "bool"
+              }
+            }
+          },
+          {
+            "key": "device/requestARBlendMode",
+            "token": [
+              "profile/persistent/device/requestARBlendMode",
+              "vr"
+            ],
+            "allowed_locations": [
+              "/xr/device/requestARBlendMode",
+              "/xr/profile/vr/device/requestARBlendMode"
+            ],
+            "actual": {
+              "status": "EXECUTED",
+              "value": false,
+              "type": "bool"
+            },
+            "default": {
+              "status": "EXECUTED",
+              "value": false,
+              "type": "bool"
+            },
+            "location": {
+              "status": "EXECUTED",
+              "value": "/xr/profile/vr/device/requestARBlendMode",
+              "type": "str"
+            },
+            "default_location": {
+              "status": "EXECUTED",
+              "value": "/defaults/xr/profile/vr/device/requestARBlendMode",
+              "type": "str"
+            },
+            "location_allowed_exactly": true,
+            "raw_carb": {
+              "/defaults/xr/profile/vr/device/requestARBlendMode": {
+                "status": "EXECUTED",
+                "value": false,
+                "type": "bool"
+              },
+              "/xr/profile/vr/device/requestARBlendMode": {
+                "status": "EXECUTED",
+                "value": false,
+                "type": "bool"
+              }
+            }
+          },
+          {
+            "key": "device/requestTabletMode",
+            "token": [
+              "profile/persistent/device/requestTabletMode",
+              "vr"
+            ],
+            "allowed_locations": [
+              "/xr/device/requestTabletMode",
+              "/xr/profile/vr/device/requestTabletMode"
+            ],
+            "actual": {
+              "status": "EXECUTED",
+              "value": false,
+              "type": "bool"
+            },
+            "default": {
+              "status": "EXECUTED",
+              "value": false,
+              "type": "bool"
+            },
+            "location": {
+              "status": "EXECUTED",
+              "value": "/xr/profile/vr/device/requestTabletMode",
+              "type": "str"
+            },
+            "default_location": {
+              "status": "EXECUTED",
+              "value": "/defaults/xr/profile/vr/device/requestTabletMode",
+              "type": "str"
+            },
+            "location_allowed_exactly": true,
+            "raw_carb": {
+              "/defaults/xr/profile/vr/device/requestTabletMode": {
+                "status": "EXECUTED",
+                "value": false,
+                "type": "bool"
+              },
+              "/xr/profile/vr/device/requestTabletMode": {
+                "status": "EXECUTED",
+                "value": false,
+                "type": "bool"
+              }
+            }
+          },
+          {
+            "key": "matteObject/overrideStage",
+            "token": [
+              "profile/persistent/matteObject/overrideStage",
+              "vr"
+            ],
+            "allowed_locations": [
+              "/xr/matteObject/overrideStage",
+              "/xr/profile/vr/matteObject/overrideStage"
+            ],
+            "actual": {
+              "status": "EXECUTED",
+              "value": false,
+              "type": "bool"
+            },
+            "default": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "location": {
+              "status": "EXECUTED",
+              "value": "/xr/matteObject/overrideStage",
+              "type": "str"
+            },
+            "default_location": {
+              "status": "EXECUTED",
+              "value": "/defaults/xr/matteObject/overrideStage",
+              "type": "str"
+            },
+            "location_allowed_exactly": true,
+            "raw_carb": {
+              "/defaults/xr/matteObject/overrideStage": {
+                "status": "EXECUTED",
+                "value": true,
+                "type": "bool"
+              },
+              "/xr/matteObject/overrideStage": {
+                "status": "EXECUTED",
+                "value": false,
+                "type": "bool"
+              }
+            }
+          },
+          {
+            "key": "alphaBlend/overrideStage",
+            "token": [
+              "profile/persistent/alphaBlend/overrideStage",
+              "vr"
+            ],
+            "allowed_locations": [
+              "/xr/alphaBlend/overrideStage",
+              "/xr/profile/vr/alphaBlend/overrideStage"
+            ],
+            "actual": {
+              "status": "EXECUTED",
+              "value": false,
+              "type": "bool"
+            },
+            "default": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "location": {
+              "status": "EXECUTED",
+              "value": "/xr/alphaBlend/overrideStage",
+              "type": "str"
+            },
+            "default_location": {
+              "status": "EXECUTED",
+              "value": "/defaults/xr/alphaBlend/overrideStage",
+              "type": "str"
+            },
+            "location_allowed_exactly": true,
+            "raw_carb": {
+              "/defaults/xr/alphaBlend/overrideStage": {
+                "status": "EXECUTED",
+                "value": true,
+                "type": "bool"
+              },
+              "/xr/alphaBlend/overrideStage": {
+                "status": "EXECUTED",
+                "value": false,
+                "type": "bool"
+              }
+            }
+          },
+          {
+            "key": "alphaBlend/translucencyAsOpacityOverride",
+            "token": [
+              "profile/persistent/alphaBlend/translucencyAsOpacityOverride",
+              "vr"
+            ],
+            "allowed_locations": [
+              "/xr/alphaBlend/translucencyAsOpacityOverride",
+              "/xr/profile/vr/alphaBlend/translucencyAsOpacityOverride"
+            ],
+            "actual": {
+              "status": "EXECUTED",
+              "value": false,
+              "type": "bool"
+            },
+            "default": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "location": {
+              "status": "EXECUTED",
+              "value": "/xr/alphaBlend/translucencyAsOpacityOverride",
+              "type": "str"
+            },
+            "default_location": {
+              "status": "EXECUTED",
+              "value": "/defaults/xr/alphaBlend/translucencyAsOpacityOverride",
+              "type": "str"
+            },
+            "location_allowed_exactly": true,
+            "raw_carb": {
+              "/defaults/xr/alphaBlend/translucencyAsOpacityOverride": {
+                "status": "EXECUTED",
+                "value": true,
+                "type": "bool"
+              },
+              "/xr/alphaBlend/translucencyAsOpacityOverride": {
+                "status": "EXECUTED",
+                "value": false,
+                "type": "bool"
+              }
+            }
+          }
+        ],
+        "mapping_errors": [],
+        "resolved_targets": [
+          "/xr/alphaBlend/overrideStage",
+          "/xr/alphaBlend/translucencyAsOpacityOverride",
+          "/xr/controllers/visible",
+          "/xr/enableNavigationControls",
+          "/xr/matteObject/overrideStage",
+          "/xr/persistence/enabled",
+          "/xr/profile/vr/adjustForUserHeight",
+          "/xr/profile/vr/alphaBlend/mode",
+          "/xr/profile/vr/device/requestARBlendMode",
+          "/xr/profile/vr/device/requestQuadviewMode",
+          "/xr/profile/vr/device/requestTabletMode",
+          "/xr/profile/vr/gui/layers",
+          "/xr/profile/vr/scale/value",
+          "/xr/profile/vr/tools/layout",
+          "/xr/profile/vr/tooltips/visible",
+          "/xr/scale/factor",
+          "/xr/scale/relative",
+          "/xr/system/display",
+          "/xr/system/openxr/runtime"
+        ],
+        "unique_nineteen_targets": true,
+        "raw_prior_or_current": {
+          "/xr/alphaBlend/overrideStage": {
+            "status": "EXECUTED",
+            "value": false,
+            "type": "bool"
+          },
+          "/xr/alphaBlend/translucencyAsOpacityOverride": {
+            "status": "EXECUTED",
+            "value": false,
+            "type": "bool"
+          },
+          "/xr/controllers/visible": {
+            "status": "EXECUTED",
+            "value": false,
+            "type": "bool"
+          },
+          "/xr/enableNavigationControls": {
+            "status": "EXECUTED",
+            "value": false,
+            "type": "bool"
+          },
+          "/xr/matteObject/overrideStage": {
+            "status": "EXECUTED",
+            "value": false,
+            "type": "bool"
+          },
+          "/xr/persistence/enabled": {
+            "status": "EXECUTED",
+            "value": false,
+            "type": "bool"
+          },
+          "/xr/profile/vr/adjustForUserHeight": {
+            "status": "EXECUTED",
+            "value": false,
+            "type": "bool"
+          },
+          "/xr/profile/vr/alphaBlend/mode": {
+            "status": "EXECUTED",
+            "value": "opaque",
+            "type": "str"
+          },
+          "/xr/profile/vr/device/requestARBlendMode": {
+            "status": "EXECUTED",
+            "value": false,
+            "type": "bool"
+          },
+          "/xr/profile/vr/device/requestQuadviewMode": {
+            "status": "EXECUTED",
+            "value": false,
+            "type": "bool"
+          },
+          "/xr/profile/vr/device/requestTabletMode": {
+            "status": "EXECUTED",
+            "value": false,
+            "type": "bool"
+          },
+          "/xr/profile/vr/gui/layers": {
+            "status": "EXECUTED",
+            "value": [
+              "controllers",
+              "tooltips"
+            ],
+            "type": "list"
+          },
+          "/xr/profile/vr/scale/value": {
+            "status": "EXECUTED",
+            "value": 1.0,
+            "type": "float"
+          },
+          "/xr/profile/vr/tools/layout": {
+            "status": "EXECUTED",
+            "value": "",
+            "type": "str"
+          },
+          "/xr/profile/vr/tooltips/visible": {
+            "status": "EXECUTED",
+            "value": false,
+            "type": "bool"
+          },
+          "/xr/scale/factor": {
+            "status": "EXECUTED",
+            "value": 1.0,
+            "type": "float"
+          },
+          "/xr/scale/relative": {
+            "status": "EXECUTED",
+            "value": false,
+            "type": "bool"
+          },
+          "/xr/system/display": {
+            "status": "EXECUTED",
+            "value": "OpenXR",
+            "type": "str"
+          },
+          "/xr/system/openxr/runtime": {
+            "status": "EXECUTED",
+            "value": "system",
+            "type": "str"
+          }
+        }
+      },
+      "utc": "2026-10-03T05:58:29.466206+00:00"
+    },
+    {
+      "name": "exact_nineteen_actual_owned_locations",
+      "passed": true,
+      "observed": {
+        "/xr/persistence/enabled": false,
+        "/xr/system/openxr/runtime": "system",
+        "/xr/system/display": "OpenXR",
+        "/xr/profile/vr/alphaBlend/mode": "opaque",
+        "/xr/enableNavigationControls": false,
+        "/xr/profile/vr/adjustForUserHeight": false,
+        "/xr/controllers/visible": false,
+        "/xr/profile/vr/tooltips/visible": false,
+        "/xr/profile/vr/gui/layers": null,
+        "/xr/profile/vr/tools/layout": "",
+        "/xr/profile/vr/scale/value": 1.0,
+        "/xr/scale/factor": 1.0,
+        "/xr/scale/relative": false,
+        "/xr/profile/vr/device/requestQuadviewMode": false,
+        "/xr/profile/vr/device/requestARBlendMode": false,
+        "/xr/profile/vr/device/requestTabletMode": false,
+        "/xr/matteObject/overrideStage": false,
+        "/xr/alphaBlend/overrideStage": false,
+        "/xr/alphaBlend/translucencyAsOpacityOverride": false
+      },
+      "utc": "2026-10-03T05:58:30.379034+00:00"
+    },
+    {
+      "name": "owned_snapshots_match_exact_post_set_readback",
+      "passed": true,
+      "observed": [
+        {
+          "path": "/xr/persistence/enabled",
+          "actual": false,
+          "actual_type": "bool",
+          "owned": false,
+          "owned_type": "bool",
+          "matches": true,
+          "utc": "2026-10-03T05:58:28.782396+00:00"
+        },
+        {
+          "path": "/xr/system/openxr/runtime",
+          "actual": "system",
+          "actual_type": "str",
+          "owned": "system",
+          "owned_type": "str",
+          "matches": true,
+          "utc": "2026-10-03T05:58:28.782396+00:00"
+        },
+        {
+          "path": "/xr/system/display",
+          "actual": "OpenXR",
+          "actual_type": "str",
+          "owned": "OpenXR",
+          "owned_type": "str",
+          "matches": true,
+          "utc": "2026-10-03T05:58:28.782396+00:00"
+        },
+        {
+          "path": "/xr/profile/vr/alphaBlend/mode",
+          "actual": "opaque",
+          "actual_type": "str",
+          "owned": "opaque",
+          "owned_type": "str",
+          "matches": true,
+          "utc": "2026-10-03T05:58:28.782895+00:00"
+        },
+        {
+          "path": "/xr/enableNavigationControls",
+          "actual": false,
+          "actual_type": "bool",
+          "owned": false,
+          "owned_type": "bool",
+          "matches": true,
+          "utc": "2026-10-03T05:58:28.782895+00:00"
+        },
+        {
+          "path": "/xr/profile/vr/adjustForUserHeight",
+          "actual": false,
+          "actual_type": "bool",
+          "owned": false,
+          "owned_type": "bool",
+          "matches": true,
+          "utc": "2026-10-03T05:58:28.782895+00:00"
+        },
+        {
+          "path": "/xr/controllers/visible",
+          "actual": false,
+          "actual_type": "bool",
+          "owned": false,
+          "owned_type": "bool",
+          "matches": true,
+          "utc": "2026-10-03T05:58:28.782895+00:00"
+        },
+        {
+          "path": "/xr/profile/vr/tooltips/visible",
+          "actual": false,
+          "actual_type": "bool",
+          "owned": false,
+          "owned_type": "bool",
+          "matches": true,
+          "utc": "2026-10-03T05:58:28.782895+00:00"
+        },
+        {
+          "path": "/xr/profile/vr/gui/layers",
+          "actual": null,
+          "actual_type": "NoneType",
+          "owned": null,
+          "owned_type": "NoneType",
+          "matches": true,
+          "utc": "2026-10-03T05:58:28.782895+00:00"
+        },
+        {
+          "path": "/xr/profile/vr/tools/layout",
+          "actual": "",
+          "actual_type": "str",
+          "owned": "",
+          "owned_type": "str",
+          "matches": true,
+          "utc": "2026-10-03T05:58:28.782895+00:00"
+        },
+        {
+          "path": "/xr/profile/vr/scale/value",
+          "actual": 1.0,
+          "actual_type": "float",
+          "owned": 1.0,
+          "owned_type": "float",
+          "matches": true,
+          "utc": "2026-10-03T05:58:28.783396+00:00"
+        },
+        {
+          "path": "/xr/scale/factor",
+          "actual": 1.0,
+          "actual_type": "float",
+          "owned": 1.0,
+          "owned_type": "float",
+          "matches": true,
+          "utc": "2026-10-03T05:58:28.783396+00:00"
+        },
+        {
+          "path": "/xr/scale/relative",
+          "actual": false,
+          "actual_type": "bool",
+          "owned": false,
+          "owned_type": "bool",
+          "matches": true,
+          "utc": "2026-10-03T05:58:28.783396+00:00"
+        },
+        {
+          "path": "/xr/profile/vr/device/requestQuadviewMode",
+          "actual": false,
+          "actual_type": "bool",
+          "owned": false,
+          "owned_type": "bool",
+          "matches": true,
+          "utc": "2026-10-03T05:58:28.783396+00:00"
+        },
+        {
+          "path": "/xr/profile/vr/device/requestARBlendMode",
+          "actual": false,
+          "actual_type": "bool",
+          "owned": false,
+          "owned_type": "bool",
+          "matches": true,
+          "utc": "2026-10-03T05:58:28.783396+00:00"
+        },
+        {
+          "path": "/xr/profile/vr/device/requestTabletMode",
+          "actual": false,
+          "actual_type": "bool",
+          "owned": false,
+          "owned_type": "bool",
+          "matches": true,
+          "utc": "2026-10-03T05:58:28.783396+00:00"
+        },
+        {
+          "path": "/xr/matteObject/overrideStage",
+          "actual": false,
+          "actual_type": "bool",
+          "owned": false,
+          "owned_type": "bool",
+          "matches": true,
+          "utc": "2026-10-03T05:58:28.783896+00:00"
+        },
+        {
+          "path": "/xr/alphaBlend/overrideStage",
+          "actual": false,
+          "actual_type": "bool",
+          "owned": false,
+          "owned_type": "bool",
+          "matches": true,
+          "utc": "2026-10-03T05:58:28.783896+00:00"
+        },
+        {
+          "path": "/xr/alphaBlend/translucencyAsOpacityOverride",
+          "actual": false,
+          "actual_type": "bool",
+          "owned": false,
+          "owned_type": "bool",
+          "matches": true,
+          "utc": "2026-10-03T05:58:28.783896+00:00"
+        }
+      ],
+      "utc": "2026-10-03T05:58:31.301878+00:00"
+    },
+    {
+      "name": "explicit_activation_accepted",
+      "passed": true,
+      "observed": true,
+      "utc": "2026-10-03T05:58:32.243684+00:00"
+    },
+    {
+      "name": "source_immutable_active_0",
+      "passed": false,
+      "observed": {
+        "label": "active_0",
+        "utc": "2026-10-03T05:58:38.356345+00:00",
+        "source_serializations": {
+          "D:\\ov\\LLM-PDA-Simulator\\scenes\\highway_v4_physics.usda": "0d3fa1388e08fdd76521bc260e7cd75a725d827b757f9001d05ba395c1902b1d"
+        },
+        "edit_target": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+        "root": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+        "authored_transforms": {
+          "/World/WizardVehicle1/Vehicle": "( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 60, 0, 1) )",
+          "/World/WizardVehicle1/Vehicle/DriverCamera": "( (-1, 0, -1.2246467991473532e-16, 0), (0, 1, 0, 0), (1.2246467991473532e-16, 0, -1, 0), (30, 122, -64, 1) )"
+        },
+        "timeline_playing": false
+      },
+      "utc": "2026-10-03T05:58:38.613220+00:00"
+    },
+    {
+      "name": "source_immutable_after_disable_request",
+      "passed": false,
+      "observed": {
+        "label": "after_disable_request",
+        "utc": "2026-10-03T05:58:40.015122+00:00",
+        "source_serializations": {
+          "D:\\ov\\LLM-PDA-Simulator\\scenes\\highway_v4_physics.usda": "0d3fa1388e08fdd76521bc260e7cd75a725d827b757f9001d05ba395c1902b1d"
+        },
+        "edit_target": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+        "root": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+        "authored_transforms": {
+          "/World/WizardVehicle1/Vehicle": "( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 60, 0, 1) )",
+          "/World/WizardVehicle1/Vehicle/DriverCamera": "( (-1, 0, -1.2246467991473532e-16, 0), (0, 1, 0, 0), (1.2246467991473532e-16, 0, -1, 0), (30, 122, -64, 1) )"
+        },
+        "timeline_playing": false
+      },
+      "utc": "2026-10-03T05:58:40.276770+00:00"
+    }
+  ],
+  "samples": [],
+  "exceptions": [
+    {
+      "phase": "runtime",
+      "type": "AssertionError",
+      "message": "source_immutable_active_0",
+      "traceback": "Traceback (most recent call last):\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0028/qa_repair_1/acceptance/meta_smoke_probe.py\", line 182, in run\n    same_source(before,snap,before_texts,texts)\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0028/qa_repair_1/acceptance/meta_smoke_probe.py\", line 88, in same_source\n    check('source_immutable_'+current['label'],same,current)\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0028/qa_repair_1/acceptance/meta_smoke_probe.py\", line 59, in check\n    if not value: raise AssertionError(name)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: source_immutable_active_0\n",
+      "utc": "2026-10-03T05:58:39.312571+00:00"
+    },
+    {
+      "phase": "cleanup",
+      "type": "AssertionError",
+      "message": "source_immutable_after_disable_request",
+      "traceback": "Traceback (most recent call last):\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0028/qa_repair_1/acceptance/meta_smoke_probe.py\", line 214, in run\n    same_source(before,snap,before_texts,texts)\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0028/qa_repair_1/acceptance/meta_smoke_probe.py\", line 88, in same_source\n    check('source_immutable_'+current['label'],same,current)\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0028/qa_repair_1/acceptance/meta_smoke_probe.py\", line 59, in check\n    if not value: raise AssertionError(name)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: source_immutable_after_disable_request\n",
+      "utc": "2026-10-03T05:58:40.944796+00:00"
+    }
+  ],
+  "capture_requests": [],
+  "protected_runtime_settings": {
+    "/rtx/ecoMode/enabled": {
+      "value": true,
+      "type": "bool"
+    },
+    "/app/renderer/skipWhileMinimized": {
+      "value": true,
+      "type": "bool"
+    },
+    "/app/window/minimized": {
+      "value": null,
+      "type": "NoneType"
+    }
+  },
+  "resolution_snapshots": [
+    {
+      "phase": "before",
+      "profile_construction": "NOT_EXECUTED",
+      "persistence": {
+        "status": "EXECUTED",
+        "value": false,
+        "type": "bool"
+      },
+      "fixed_scale_value": {
+        "status": "EXECUTED",
+        "value": null,
+        "type": "NoneType"
+      },
+      "tokens": [
+        {
+          "key": "runtime",
+          "token": "persistent/system/openxr/runtime",
+          "allowed_locations": [
+            "/xr/system/openxr/runtime"
+          ],
+          "actual": {
+            "status": "EXECUTED",
+            "value": "system",
+            "type": "str"
+          },
+          "default": {
+            "status": "EXECUTED",
+            "value": "system",
+            "type": "str"
+          },
+          "location": {
+            "status": "EXECUTED",
+            "value": "/xr/system/openxr/runtime",
+            "type": "str"
+          },
+          "default_location": {
+            "status": "EXECUTED",
+            "value": "/defaults/xr/system/openxr/runtime",
+            "type": "str"
+          },
+          "location_allowed_exactly": true,
+          "raw_carb": {
+            "/defaults/xr/system/openxr/runtime": {
+              "status": "EXECUTED",
+              "value": "system",
+              "type": "str"
+            },
+            "/xr/system/openxr/runtime": {
+              "status": "EXECUTED",
+              "value": "system",
+              "type": "str"
+            }
+          }
+        },
+        {
+          "key": "system/display",
+          "token": [
+            "profile/persistent/system/display",
+            "vr"
+          ],
+          "allowed_locations": [
+            "/xr/profile/vr/system/display",
+            "/xr/system/display"
+          ],
+          "actual": {
+            "status": "EXECUTED",
+            "value": "OpenXR",
+            "type": "str"
+          },
+          "default": {
+            "status": "EXECUTED",
+            "value": "OpenXR",
+            "type": "str"
+          },
+          "location": {
+            "status": "EXECUTED",
+            "value": "/xr/system/display",
+            "type": "str"
+          },
+          "default_location": {
+            "status": "EXECUTED",
+            "value": "/defaults/xr/system/display",
+            "type": "str"
+          },
+          "location_allowed_exactly": true,
+          "raw_carb": {
+            "/defaults/xr/system/display": {
+              "status": "EXECUTED",
+              "value": "OpenXR",
+              "type": "str"
+            },
+            "/xr/system/display": {
+              "status": "EXECUTED",
+              "value": "OpenXR",
+              "type": "str"
+            }
+          }
+        },
+        {
+          "key": "alphaBlend/mode",
+          "token": [
+            "profile/persistent/alphaBlend/mode",
+            "vr"
+          ],
+          "allowed_locations": [
+            "/xr/alphaBlend/mode",
+            "/xr/profile/vr/alphaBlend/mode"
+          ],
+          "actual": {
+            "status": "EXECUTED",
+            "value": "opaque",
+            "type": "str"
+          },
+          "default": {
+            "status": "EXECUTED",
+            "value": "opaque",
+            "type": "str"
+          },
+          "location": {
+            "status": "EXECUTED",
+            "value": "/xr/profile/vr/alphaBlend/mode",
+            "type": "str"
+          },
+          "default_location": {
+            "status": "EXECUTED",
+            "value": "/defaults/xr/profile/vr/alphaBlend/mode",
+            "type": "str"
+          },
+          "location_allowed_exactly": true,
+          "raw_carb": {
+            "/defaults/xr/profile/vr/alphaBlend/mode": {
+              "status": "EXECUTED",
+              "value": "opaque",
+              "type": "str"
+            },
+            "/xr/profile/vr/alphaBlend/mode": {
+              "status": "EXECUTED",
+              "value": "opaque",
+              "type": "str"
+            }
+          }
+        },
+        {
+          "key": "enableNavigationControls",
+          "token": [
+            "profile/persistent/enableNavigationControls",
+            "vr"
+          ],
+          "allowed_locations": [
+            "/xr/enableNavigationControls",
+            "/xr/profile/vr/enableNavigationControls"
+          ],
+          "actual": {
+            "status": "EXECUTED",
+            "value": true,
+            "type": "bool"
+          },
+          "default": {
+            "status": "EXECUTED",
+            "value": true,
+            "type": "bool"
+          },
+          "location": {
+            "status": "EXECUTED",
+            "value": "/xr/enableNavigationControls",
+            "type": "str"
+          },
+          "default_location": {
+            "status": "EXECUTED",
+            "value": "/defaults/xr/enableNavigationControls",
+            "type": "str"
+          },
+          "location_allowed_exactly": true,
+          "raw_carb": {
+            "/defaults/xr/enableNavigationControls": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "/xr/enableNavigationControls": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            }
+          }
+        },
+        {
+          "key": "adjustForUserHeight",
+          "token": [
+            "profile/persistent/adjustForUserHeight",
+            "vr"
+          ],
+          "allowed_locations": [
+            "/xr/adjustForUserHeight",
+            "/xr/profile/vr/adjustForUserHeight"
+          ],
+          "actual": {
+            "status": "EXECUTED",
+            "value": true,
+            "type": "bool"
+          },
+          "default": {
+            "status": "EXECUTED",
+            "value": true,
+            "type": "bool"
+          },
+          "location": {
+            "status": "EXECUTED",
+            "value": "/xr/profile/vr/adjustForUserHeight",
+            "type": "str"
+          },
+          "default_location": {
+            "status": "EXECUTED",
+            "value": "/defaults/xr/profile/vr/adjustForUserHeight",
+            "type": "str"
+          },
+          "location_allowed_exactly": true,
+          "raw_carb": {
+            "/defaults/xr/profile/vr/adjustForUserHeight": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "/xr/profile/vr/adjustForUserHeight": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            }
+          }
+        },
+        {
+          "key": "controllers/visible",
+          "token": [
+            "profile/persistent/controllers/visible",
+            "vr"
+          ],
+          "allowed_locations": [
+            "/xr/controllers/visible",
+            "/xr/profile/vr/controllers/visible"
+          ],
+          "actual": {
+            "status": "EXECUTED",
+            "value": true,
+            "type": "bool"
+          },
+          "default": {
+            "status": "EXECUTED",
+            "value": true,
+            "type": "bool"
+          },
+          "location": {
+            "status": "EXECUTED",
+            "value": "/xr/controllers/visible",
+            "type": "str"
+          },
+          "default_location": {
+            "status": "EXECUTED",
+            "value": "/defaults/xr/controllers/visible",
+            "type": "str"
+          },
+          "location_allowed_exactly": true,
+          "raw_carb": {
+            "/defaults/xr/controllers/visible": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "/xr/controllers/visible": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            }
+          }
+        },
+        {
+          "key": "tooltips/visible",
+          "token": [
+            "profile/persistent/tooltips/visible",
+            "vr"
+          ],
+          "allowed_locations": [
+            "/xr/profile/vr/tooltips/visible",
+            "/xr/tooltips/visible"
+          ],
+          "actual": {
+            "status": "EXECUTED",
+            "value": true,
+            "type": "bool"
+          },
+          "default": {
+            "status": "EXECUTED",
+            "value": true,
+            "type": "bool"
+          },
+          "location": {
+            "status": "EXECUTED",
+            "value": "/xr/profile/vr/tooltips/visible",
+            "type": "str"
+          },
+          "default_location": {
+            "status": "EXECUTED",
+            "value": "/defaults/xr/profile/vr/tooltips/visible",
+            "type": "str"
+          },
+          "location_allowed_exactly": true,
+          "raw_carb": {
+            "/defaults/xr/profile/vr/tooltips/visible": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "/xr/profile/vr/tooltips/visible": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            }
+          }
+        },
+        {
+          "key": "gui/layers",
+          "token": [
+            "profile/gui/layers",
+            "vr"
+          ],
+          "allowed_locations": [
+            "/xr/gui/layers",
+            "/xr/profile/vr/gui/layers"
+          ],
+          "actual": {
+            "status": "EXECUTED",
+            "value": [
+              "controllers",
+              "tooltips"
+            ],
+            "type": "list"
+          },
+          "default": {
+            "status": "EXECUTED",
+            "value": [
+              "controllers",
+              "tooltips"
+            ],
+            "type": "list"
+          },
+          "location": {
+            "status": "EXECUTED",
+            "value": "/xr/profile/vr/gui/layers",
+            "type": "str"
+          },
+          "default_location": {
+            "status": "EXECUTED",
+            "value": "/defaults/xr/profile/vr/gui/layers",
+            "type": "str"
+          },
+          "location_allowed_exactly": true,
+          "raw_carb": {
+            "/defaults/xr/profile/vr/gui/layers": {
+              "status": "EXECUTED",
+              "value": [
+                "controllers",
+                "tooltips"
+              ],
+              "type": "list"
+            },
+            "/xr/profile/vr/gui/layers": {
+              "status": "EXECUTED",
+              "value": [
+                "controllers",
+                "tooltips"
+              ],
+              "type": "list"
+            }
+          }
+        },
+        {
+          "key": "tools/layout",
+          "token": [
+            "profile/persistent/tools/layout",
+            "vr"
+          ],
+          "allowed_locations": [
+            "/xr/profile/vr/tools/layout",
+            "/xr/tools/layout"
+          ],
+          "actual": {
+            "status": "EXECUTED",
+            "value": "vr",
+            "type": "str"
+          },
+          "default": {
+            "status": "EXECUTED",
+            "value": "vr",
+            "type": "str"
+          },
+          "location": {
+            "status": "EXECUTED",
+            "value": "/xr/profile/vr/tools/layout",
+            "type": "str"
+          },
+          "default_location": {
+            "status": "EXECUTED",
+            "value": "/defaults/xr/profile/vr/tools/layout",
+            "type": "str"
+          },
+          "location_allowed_exactly": true,
+          "raw_carb": {
+            "/defaults/xr/profile/vr/tools/layout": {
+              "status": "EXECUTED",
+              "value": "vr",
+              "type": "str"
+            },
+            "/xr/profile/vr/tools/layout": {
+              "status": "EXECUTED",
+              "value": "vr",
+              "type": "str"
+            }
+          }
+        },
+        {
+          "key": "scale/factor",
+          "token": [
+            "profile/persistent/scale/factor",
+            "vr"
+          ],
+          "allowed_locations": [
+            "/xr/profile/vr/scale/factor",
+            "/xr/scale/factor"
+          ],
+          "actual": {
+            "status": "EXECUTED",
+            "value": 1.0,
+            "type": "float"
+          },
+          "default": {
+            "status": "EXECUTED",
+            "value": 1.0,
+            "type": "float"
+          },
+          "location": {
+            "status": "EXECUTED",
+            "value": "/xr/scale/factor",
+            "type": "str"
+          },
+          "default_location": {
+            "status": "EXECUTED",
+            "value": "/defaults/xr/scale/factor",
+            "type": "str"
+          },
+          "location_allowed_exactly": true,
+          "raw_carb": {
+            "/defaults/xr/scale/factor": {
+              "status": "EXECUTED",
+              "value": 1.0,
+              "type": "float"
+            },
+            "/xr/scale/factor": {
+              "status": "EXECUTED",
+              "value": 1.0,
+              "type": "float"
+            }
+          }
+        },
+        {
+          "key": "scale/relative",
+          "token": [
+            "profile/persistent/scale/relative",
+            "vr"
+          ],
+          "allowed_locations": [
+            "/xr/profile/vr/scale/relative",
+            "/xr/scale/relative"
+          ],
+          "actual": {
+            "status": "EXECUTED",
+            "value": true,
+            "type": "bool"
+          },
+          "default": {
+            "status": "EXECUTED",
+            "value": true,
+            "type": "bool"
+          },
+          "location": {
+            "status": "EXECUTED",
+            "value": "/xr/scale/relative",
+            "type": "str"
+          },
+          "default_location": {
+            "status": "EXECUTED",
+            "value": "/defaults/xr/scale/relative",
+            "type": "str"
+          },
+          "location_allowed_exactly": true,
+          "raw_carb": {
+            "/defaults/xr/scale/relative": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "/xr/scale/relative": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            }
+          }
+        },
+        {
+          "key": "device/requestQuadviewMode",
+          "token": [
+            "profile/persistent/device/requestQuadviewMode",
+            "vr"
+          ],
+          "allowed_locations": [
+            "/xr/device/requestQuadviewMode",
+            "/xr/profile/vr/device/requestQuadviewMode"
+          ],
+          "actual": {
+            "status": "EXECUTED",
+            "value": true,
+            "type": "bool"
+          },
+          "default": {
+            "status": "EXECUTED",
+            "value": true,
+            "type": "bool"
+          },
+          "location": {
+            "status": "EXECUTED",
+            "value": "/xr/profile/vr/device/requestQuadviewMode",
+            "type": "str"
+          },
+          "default_location": {
+            "status": "EXECUTED",
+            "value": "/defaults/xr/profile/vr/device/requestQuadviewMode",
+            "type": "str"
+          },
+          "location_allowed_exactly": true,
+          "raw_carb": {
+            "/defaults/xr/profile/vr/device/requestQuadviewMode": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "/xr/profile/vr/device/requestQuadviewMode": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            }
+          }
+        },
+        {
+          "key": "device/requestARBlendMode",
+          "token": [
+            "profile/persistent/device/requestARBlendMode",
+            "vr"
+          ],
+          "allowed_locations": [
+            "/xr/device/requestARBlendMode",
+            "/xr/profile/vr/device/requestARBlendMode"
+          ],
+          "actual": {
+            "status": "EXECUTED",
+            "value": false,
+            "type": "bool"
+          },
+          "default": {
+            "status": "EXECUTED",
+            "value": false,
+            "type": "bool"
+          },
+          "location": {
+            "status": "EXECUTED",
+            "value": "/xr/profile/vr/device/requestARBlendMode",
+            "type": "str"
+          },
+          "default_location": {
+            "status": "EXECUTED",
+            "value": "/defaults/xr/profile/vr/device/requestARBlendMode",
+            "type": "str"
+          },
+          "location_allowed_exactly": true,
+          "raw_carb": {
+            "/defaults/xr/profile/vr/device/requestARBlendMode": {
+              "status": "EXECUTED",
+              "value": false,
+              "type": "bool"
+            },
+            "/xr/profile/vr/device/requestARBlendMode": {
+              "status": "EXECUTED",
+              "value": false,
+              "type": "bool"
+            }
+          }
+        },
+        {
+          "key": "device/requestTabletMode",
+          "token": [
+            "profile/persistent/device/requestTabletMode",
+            "vr"
+          ],
+          "allowed_locations": [
+            "/xr/device/requestTabletMode",
+            "/xr/profile/vr/device/requestTabletMode"
+          ],
+          "actual": {
+            "status": "EXECUTED",
+            "value": false,
+            "type": "bool"
+          },
+          "default": {
+            "status": "EXECUTED",
+            "value": false,
+            "type": "bool"
+          },
+          "location": {
+            "status": "EXECUTED",
+            "value": "/xr/profile/vr/device/requestTabletMode",
+            "type": "str"
+          },
+          "default_location": {
+            "status": "EXECUTED",
+            "value": "/defaults/xr/profile/vr/device/requestTabletMode",
+            "type": "str"
+          },
+          "location_allowed_exactly": true,
+          "raw_carb": {
+            "/defaults/xr/profile/vr/device/requestTabletMode": {
+              "status": "EXECUTED",
+              "value": false,
+              "type": "bool"
+            },
+            "/xr/profile/vr/device/requestTabletMode": {
+              "status": "EXECUTED",
+              "value": false,
+              "type": "bool"
+            }
+          }
+        },
+        {
+          "key": "matteObject/overrideStage",
+          "token": [
+            "profile/persistent/matteObject/overrideStage",
+            "vr"
+          ],
+          "allowed_locations": [
+            "/xr/matteObject/overrideStage",
+            "/xr/profile/vr/matteObject/overrideStage"
+          ],
+          "actual": {
+            "status": "EXECUTED",
+            "value": true,
+            "type": "bool"
+          },
+          "default": {
+            "status": "EXECUTED",
+            "value": true,
+            "type": "bool"
+          },
+          "location": {
+            "status": "EXECUTED",
+            "value": "/xr/matteObject/overrideStage",
+            "type": "str"
+          },
+          "default_location": {
+            "status": "EXECUTED",
+            "value": "/defaults/xr/matteObject/overrideStage",
+            "type": "str"
+          },
+          "location_allowed_exactly": true,
+          "raw_carb": {
+            "/defaults/xr/matteObject/overrideStage": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "/xr/matteObject/overrideStage": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            }
+          }
+        },
+        {
+          "key": "alphaBlend/overrideStage",
+          "token": [
+            "profile/persistent/alphaBlend/overrideStage",
+            "vr"
+          ],
+          "allowed_locations": [
+            "/xr/alphaBlend/overrideStage",
+            "/xr/profile/vr/alphaBlend/overrideStage"
+          ],
+          "actual": {
+            "status": "EXECUTED",
+            "value": true,
+            "type": "bool"
+          },
+          "default": {
+            "status": "EXECUTED",
+            "value": true,
+            "type": "bool"
+          },
+          "location": {
+            "status": "EXECUTED",
+            "value": "/xr/alphaBlend/overrideStage",
+            "type": "str"
+          },
+          "default_location": {
+            "status": "EXECUTED",
+            "value": "/defaults/xr/alphaBlend/overrideStage",
+            "type": "str"
+          },
+          "location_allowed_exactly": true,
+          "raw_carb": {
+            "/defaults/xr/alphaBlend/overrideStage": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "/xr/alphaBlend/overrideStage": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            }
+          }
+        },
+        {
+          "key": "alphaBlend/translucencyAsOpacityOverride",
+          "token": [
+            "profile/persistent/alphaBlend/translucencyAsOpacityOverride",
+            "vr"
+          ],
+          "allowed_locations": [
+            "/xr/alphaBlend/translucencyAsOpacityOverride",
+            "/xr/profile/vr/alphaBlend/translucencyAsOpacityOverride"
+          ],
+          "actual": {
+            "status": "EXECUTED",
+            "value": true,
+            "type": "bool"
+          },
+          "default": {
+            "status": "EXECUTED",
+            "value": true,
+            "type": "bool"
+          },
+          "location": {
+            "status": "EXECUTED",
+            "value": "/xr/alphaBlend/translucencyAsOpacityOverride",
+            "type": "str"
+          },
+          "default_location": {
+            "status": "EXECUTED",
+            "value": "/defaults/xr/alphaBlend/translucencyAsOpacityOverride",
+            "type": "str"
+          },
+          "location_allowed_exactly": true,
+          "raw_carb": {
+            "/defaults/xr/alphaBlend/translucencyAsOpacityOverride": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "/xr/alphaBlend/translucencyAsOpacityOverride": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            }
+          }
+        }
+      ],
+      "mapping_errors": [],
+      "resolved_targets": [
+        "/xr/alphaBlend/overrideStage",
+        "/xr/alphaBlend/translucencyAsOpacityOverride",
+        "/xr/controllers/visible",
+        "/xr/enableNavigationControls",
+        "/xr/matteObject/overrideStage",
+        "/xr/persistence/enabled",
+        "/xr/profile/vr/adjustForUserHeight",
+        "/xr/profile/vr/alphaBlend/mode",
+        "/xr/profile/vr/device/requestARBlendMode",
+        "/xr/profile/vr/device/requestQuadviewMode",
+        "/xr/profile/vr/device/requestTabletMode",
+        "/xr/profile/vr/gui/layers",
+        "/xr/profile/vr/scale/value",
+        "/xr/profile/vr/tools/layout",
+        "/xr/profile/vr/tooltips/visible",
+        "/xr/scale/factor",
+        "/xr/scale/relative",
+        "/xr/system/display",
+        "/xr/system/openxr/runtime"
+      ],
+      "unique_nineteen_targets": true,
+      "raw_prior_or_current": {
+        "/xr/alphaBlend/overrideStage": {
+          "status": "EXECUTED",
+          "value": true,
+          "type": "bool"
+        },
+        "/xr/alphaBlend/translucencyAsOpacityOverride": {
+          "status": "EXECUTED",
+          "value": true,
+          "type": "bool"
+        },
+        "/xr/controllers/visible": {
+          "status": "EXECUTED",
+          "value": true,
+          "type": "bool"
+        },
+        "/xr/enableNavigationControls": {
+          "status": "EXECUTED",
+          "value": true,
+          "type": "bool"
+        },
+        "/xr/matteObject/overrideStage": {
+          "status": "EXECUTED",
+          "value": true,
+          "type": "bool"
+        },
+        "/xr/persistence/enabled": {
+          "status": "EXECUTED",
+          "value": false,
+          "type": "bool"
+        },
+        "/xr/profile/vr/adjustForUserHeight": {
+          "status": "EXECUTED",
+          "value": true,
+          "type": "bool"
+        },
+        "/xr/profile/vr/alphaBlend/mode": {
+          "status": "EXECUTED",
+          "value": "opaque",
+          "type": "str"
+        },
+        "/xr/profile/vr/device/requestARBlendMode": {
+          "status": "EXECUTED",
+          "value": false,
+          "type": "bool"
+        },
+        "/xr/profile/vr/device/requestQuadviewMode": {
+          "status": "EXECUTED",
+          "value": true,
+          "type": "bool"
+        },
+        "/xr/profile/vr/device/requestTabletMode": {
+          "status": "EXECUTED",
+          "value": false,
+          "type": "bool"
+        },
+        "/xr/profile/vr/gui/layers": {
+          "status": "EXECUTED",
+          "value": [
+            "controllers",
+            "tooltips"
+          ],
+          "type": "list"
+        },
+        "/xr/profile/vr/scale/value": {
+          "status": "EXECUTED",
+          "value": null,
+          "type": "NoneType"
+        },
+        "/xr/profile/vr/tools/layout": {
+          "status": "EXECUTED",
+          "value": "vr",
+          "type": "str"
+        },
+        "/xr/profile/vr/tooltips/visible": {
+          "status": "EXECUTED",
+          "value": true,
+          "type": "bool"
+        },
+        "/xr/scale/factor": {
+          "status": "EXECUTED",
+          "value": 1.0,
+          "type": "float"
+        },
+        "/xr/scale/relative": {
+          "status": "EXECUTED",
+          "value": true,
+          "type": "bool"
+        },
+        "/xr/system/display": {
+          "status": "EXECUTED",
+          "value": "OpenXR",
+          "type": "str"
+        },
+        "/xr/system/openxr/runtime": {
+          "status": "EXECUTED",
+          "value": "system",
+          "type": "str"
+        }
+      }
+    },
+    {
+      "phase": "synchronous_after",
+      "profile_construction": "NOT_EXECUTED",
+      "persistence": {
+        "status": "EXECUTED",
+        "value": false,
+        "type": "bool"
+      },
+      "fixed_scale_value": {
+        "status": "EXECUTED",
+        "value": 1.0,
+        "type": "float"
+      },
+      "tokens": [
+        {
+          "key": "runtime",
+          "token": "persistent/system/openxr/runtime",
+          "allowed_locations": [
+            "/xr/system/openxr/runtime"
+          ],
+          "actual": {
+            "status": "EXECUTED",
+            "value": "system",
+            "type": "str"
+          },
+          "default": {
+            "status": "EXECUTED",
+            "value": "system",
+            "type": "str"
+          },
+          "location": {
+            "status": "EXECUTED",
+            "value": "/xr/system/openxr/runtime",
+            "type": "str"
+          },
+          "default_location": {
+            "status": "EXECUTED",
+            "value": "/defaults/xr/system/openxr/runtime",
+            "type": "str"
+          },
+          "location_allowed_exactly": true,
+          "raw_carb": {
+            "/defaults/xr/system/openxr/runtime": {
+              "status": "EXECUTED",
+              "value": "system",
+              "type": "str"
+            },
+            "/xr/system/openxr/runtime": {
+              "status": "EXECUTED",
+              "value": "system",
+              "type": "str"
+            }
+          }
+        },
+        {
+          "key": "system/display",
+          "token": [
+            "profile/persistent/system/display",
+            "vr"
+          ],
+          "allowed_locations": [
+            "/xr/profile/vr/system/display",
+            "/xr/system/display"
+          ],
+          "actual": {
+            "status": "EXECUTED",
+            "value": "OpenXR",
+            "type": "str"
+          },
+          "default": {
+            "status": "EXECUTED",
+            "value": "OpenXR",
+            "type": "str"
+          },
+          "location": {
+            "status": "EXECUTED",
+            "value": "/xr/system/display",
+            "type": "str"
+          },
+          "default_location": {
+            "status": "EXECUTED",
+            "value": "/defaults/xr/system/display",
+            "type": "str"
+          },
+          "location_allowed_exactly": true,
+          "raw_carb": {
+            "/defaults/xr/system/display": {
+              "status": "EXECUTED",
+              "value": "OpenXR",
+              "type": "str"
+            },
+            "/xr/system/display": {
+              "status": "EXECUTED",
+              "value": "OpenXR",
+              "type": "str"
+            }
+          }
+        },
+        {
+          "key": "alphaBlend/mode",
+          "token": [
+            "profile/persistent/alphaBlend/mode",
+            "vr"
+          ],
+          "allowed_locations": [
+            "/xr/alphaBlend/mode",
+            "/xr/profile/vr/alphaBlend/mode"
+          ],
+          "actual": {
+            "status": "EXECUTED",
+            "value": "opaque",
+            "type": "str"
+          },
+          "default": {
+            "status": "EXECUTED",
+            "value": "opaque",
+            "type": "str"
+          },
+          "location": {
+            "status": "EXECUTED",
+            "value": "/xr/profile/vr/alphaBlend/mode",
+            "type": "str"
+          },
+          "default_location": {
+            "status": "EXECUTED",
+            "value": "/defaults/xr/profile/vr/alphaBlend/mode",
+            "type": "str"
+          },
+          "location_allowed_exactly": true,
+          "raw_carb": {
+            "/defaults/xr/profile/vr/alphaBlend/mode": {
+              "status": "EXECUTED",
+              "value": "opaque",
+              "type": "str"
+            },
+            "/xr/profile/vr/alphaBlend/mode": {
+              "status": "EXECUTED",
+              "value": "opaque",
+              "type": "str"
+            }
+          }
+        },
+        {
+          "key": "enableNavigationControls",
+          "token": [
+            "profile/persistent/enableNavigationControls",
+            "vr"
+          ],
+          "allowed_locations": [
+            "/xr/enableNavigationControls",
+            "/xr/profile/vr/enableNavigationControls"
+          ],
+          "actual": {
+            "status": "EXECUTED",
+            "value": false,
+            "type": "bool"
+          },
+          "default": {
+            "status": "EXECUTED",
+            "value": true,
+            "type": "bool"
+          },
+          "location": {
+            "status": "EXECUTED",
+            "value": "/xr/enableNavigationControls",
+            "type": "str"
+          },
+          "default_location": {
+            "status": "EXECUTED",
+            "value": "/defaults/xr/enableNavigationControls",
+            "type": "str"
+          },
+          "location_allowed_exactly": true,
+          "raw_carb": {
+            "/defaults/xr/enableNavigationControls": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "/xr/enableNavigationControls": {
+              "status": "EXECUTED",
+              "value": false,
+              "type": "bool"
+            }
+          }
+        },
+        {
+          "key": "adjustForUserHeight",
+          "token": [
+            "profile/persistent/adjustForUserHeight",
+            "vr"
+          ],
+          "allowed_locations": [
+            "/xr/adjustForUserHeight",
+            "/xr/profile/vr/adjustForUserHeight"
+          ],
+          "actual": {
+            "status": "EXECUTED",
+            "value": false,
+            "type": "bool"
+          },
+          "default": {
+            "status": "EXECUTED",
+            "value": true,
+            "type": "bool"
+          },
+          "location": {
+            "status": "EXECUTED",
+            "value": "/xr/profile/vr/adjustForUserHeight",
+            "type": "str"
+          },
+          "default_location": {
+            "status": "EXECUTED",
+            "value": "/defaults/xr/profile/vr/adjustForUserHeight",
+            "type": "str"
+          },
+          "location_allowed_exactly": true,
+          "raw_carb": {
+            "/defaults/xr/profile/vr/adjustForUserHeight": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "/xr/profile/vr/adjustForUserHeight": {
+              "status": "EXECUTED",
+              "value": false,
+              "type": "bool"
+            }
+          }
+        },
+        {
+          "key": "controllers/visible",
+          "token": [
+            "profile/persistent/controllers/visible",
+            "vr"
+          ],
+          "allowed_locations": [
+            "/xr/controllers/visible",
+            "/xr/profile/vr/controllers/visible"
+          ],
+          "actual": {
+            "status": "EXECUTED",
+            "value": false,
+            "type": "bool"
+          },
+          "default": {
+            "status": "EXECUTED",
+            "value": true,
+            "type": "bool"
+          },
+          "location": {
+            "status": "EXECUTED",
+            "value": "/xr/controllers/visible",
+            "type": "str"
+          },
+          "default_location": {
+            "status": "EXECUTED",
+            "value": "/defaults/xr/controllers/visible",
+            "type": "str"
+          },
+          "location_allowed_exactly": true,
+          "raw_carb": {
+            "/defaults/xr/controllers/visible": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "/xr/controllers/visible": {
+              "status": "EXECUTED",
+              "value": false,
+              "type": "bool"
+            }
+          }
+        },
+        {
+          "key": "tooltips/visible",
+          "token": [
+            "profile/persistent/tooltips/visible",
+            "vr"
+          ],
+          "allowed_locations": [
+            "/xr/profile/vr/tooltips/visible",
+            "/xr/tooltips/visible"
+          ],
+          "actual": {
+            "status": "EXECUTED",
+            "value": false,
+            "type": "bool"
+          },
+          "default": {
+            "status": "EXECUTED",
+            "value": true,
+            "type": "bool"
+          },
+          "location": {
+            "status": "EXECUTED",
+            "value": "/xr/profile/vr/tooltips/visible",
+            "type": "str"
+          },
+          "default_location": {
+            "status": "EXECUTED",
+            "value": "/defaults/xr/profile/vr/tooltips/visible",
+            "type": "str"
+          },
+          "location_allowed_exactly": true,
+          "raw_carb": {
+            "/defaults/xr/profile/vr/tooltips/visible": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "/xr/profile/vr/tooltips/visible": {
+              "status": "EXECUTED",
+              "value": false,
+              "type": "bool"
+            }
+          }
+        },
+        {
+          "key": "gui/layers",
+          "token": [
+            "profile/gui/layers",
+            "vr"
+          ],
+          "allowed_locations": [
+            "/xr/gui/layers",
+            "/xr/profile/vr/gui/layers"
+          ],
+          "actual": {
+            "status": "EXECUTED",
+            "value": [
+              "controllers",
+              "tooltips"
+            ],
+            "type": "list"
+          },
+          "default": {
+            "status": "EXECUTED",
+            "value": [
+              "controllers",
+              "tooltips"
+            ],
+            "type": "list"
+          },
+          "location": {
+            "status": "EXECUTED",
+            "value": "/xr/profile/vr/gui/layers",
+            "type": "str"
+          },
+          "default_location": {
+            "status": "EXECUTED",
+            "value": "/defaults/xr/profile/vr/gui/layers",
+            "type": "str"
+          },
+          "location_allowed_exactly": true,
+          "raw_carb": {
+            "/defaults/xr/profile/vr/gui/layers": {
+              "status": "EXECUTED",
+              "value": [
+                "controllers",
+                "tooltips"
+              ],
+              "type": "list"
+            },
+            "/xr/profile/vr/gui/layers": {
+              "status": "EXECUTED",
+              "value": [
+                "controllers",
+                "tooltips"
+              ],
+              "type": "list"
+            }
+          }
+        },
+        {
+          "key": "tools/layout",
+          "token": [
+            "profile/persistent/tools/layout",
+            "vr"
+          ],
+          "allowed_locations": [
+            "/xr/profile/vr/tools/layout",
+            "/xr/tools/layout"
+          ],
+          "actual": {
+            "status": "EXECUTED",
+            "value": "",
+            "type": "str"
+          },
+          "default": {
+            "status": "EXECUTED",
+            "value": "vr",
+            "type": "str"
+          },
+          "location": {
+            "status": "EXECUTED",
+            "value": "/xr/profile/vr/tools/layout",
+            "type": "str"
+          },
+          "default_location": {
+            "status": "EXECUTED",
+            "value": "/defaults/xr/profile/vr/tools/layout",
+            "type": "str"
+          },
+          "location_allowed_exactly": true,
+          "raw_carb": {
+            "/defaults/xr/profile/vr/tools/layout": {
+              "status": "EXECUTED",
+              "value": "vr",
+              "type": "str"
+            },
+            "/xr/profile/vr/tools/layout": {
+              "status": "EXECUTED",
+              "value": "",
+              "type": "str"
+            }
+          }
+        },
+        {
+          "key": "scale/factor",
+          "token": [
+            "profile/persistent/scale/factor",
+            "vr"
+          ],
+          "allowed_locations": [
+            "/xr/profile/vr/scale/factor",
+            "/xr/scale/factor"
+          ],
+          "actual": {
+            "status": "EXECUTED",
+            "value": 1.0,
+            "type": "float"
+          },
+          "default": {
+            "status": "EXECUTED",
+            "value": 1.0,
+            "type": "float"
+          },
+          "location": {
+            "status": "EXECUTED",
+            "value": "/xr/scale/factor",
+            "type": "str"
+          },
+          "default_location": {
+            "status": "EXECUTED",
+            "value": "/defaults/xr/scale/factor",
+            "type": "str"
+          },
+          "location_allowed_exactly": true,
+          "raw_carb": {
+            "/defaults/xr/scale/factor": {
+              "status": "EXECUTED",
+              "value": 1.0,
+              "type": "float"
+            },
+            "/xr/scale/factor": {
+              "status": "EXECUTED",
+              "value": 1.0,
+              "type": "float"
+            }
+          }
+        },
+        {
+          "key": "scale/relative",
+          "token": [
+            "profile/persistent/scale/relative",
+            "vr"
+          ],
+          "allowed_locations": [
+            "/xr/profile/vr/scale/relative",
+            "/xr/scale/relative"
+          ],
+          "actual": {
+            "status": "EXECUTED",
+            "value": false,
+            "type": "bool"
+          },
+          "default": {
+            "status": "EXECUTED",
+            "value": true,
+            "type": "bool"
+          },
+          "location": {
+            "status": "EXECUTED",
+            "value": "/xr/scale/relative",
+            "type": "str"
+          },
+          "default_location": {
+            "status": "EXECUTED",
+            "value": "/defaults/xr/scale/relative",
+            "type": "str"
+          },
+          "location_allowed_exactly": true,
+          "raw_carb": {
+            "/defaults/xr/scale/relative": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "/xr/scale/relative": {
+              "status": "EXECUTED",
+              "value": false,
+              "type": "bool"
+            }
+          }
+        },
+        {
+          "key": "device/requestQuadviewMode",
+          "token": [
+            "profile/persistent/device/requestQuadviewMode",
+            "vr"
+          ],
+          "allowed_locations": [
+            "/xr/device/requestQuadviewMode",
+            "/xr/profile/vr/device/requestQuadviewMode"
+          ],
+          "actual": {
+            "status": "EXECUTED",
+            "value": false,
+            "type": "bool"
+          },
+          "default": {
+            "status": "EXECUTED",
+            "value": true,
+            "type": "bool"
+          },
+          "location": {
+            "status": "EXECUTED",
+            "value": "/xr/profile/vr/device/requestQuadviewMode",
+            "type": "str"
+          },
+          "default_location": {
+            "status": "EXECUTED",
+            "value": "/defaults/xr/profile/vr/device/requestQuadviewMode",
+            "type": "str"
+          },
+          "location_allowed_exactly": true,
+          "raw_carb": {
+            "/defaults/xr/profile/vr/device/requestQuadviewMode": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "/xr/profile/vr/device/requestQuadviewMode": {
+              "status": "EXECUTED",
+              "value": false,
+              "type": "bool"
+            }
+          }
+        },
+        {
+          "key": "device/requestARBlendMode",
+          "token": [
+            "profile/persistent/device/requestARBlendMode",
+            "vr"
+          ],
+          "allowed_locations": [
+            "/xr/device/requestARBlendMode",
+            "/xr/profile/vr/device/requestARBlendMode"
+          ],
+          "actual": {
+            "status": "EXECUTED",
+            "value": false,
+            "type": "bool"
+          },
+          "default": {
+            "status": "EXECUTED",
+            "value": false,
+            "type": "bool"
+          },
+          "location": {
+            "status": "EXECUTED",
+            "value": "/xr/profile/vr/device/requestARBlendMode",
+            "type": "str"
+          },
+          "default_location": {
+            "status": "EXECUTED",
+            "value": "/defaults/xr/profile/vr/device/requestARBlendMode",
+            "type": "str"
+          },
+          "location_allowed_exactly": true,
+          "raw_carb": {
+            "/defaults/xr/profile/vr/device/requestARBlendMode": {
+              "status": "EXECUTED",
+              "value": false,
+              "type": "bool"
+            },
+            "/xr/profile/vr/device/requestARBlendMode": {
+              "status": "EXECUTED",
+              "value": false,
+              "type": "bool"
+            }
+          }
+        },
+        {
+          "key": "device/requestTabletMode",
+          "token": [
+            "profile/persistent/device/requestTabletMode",
+            "vr"
+          ],
+          "allowed_locations": [
+            "/xr/device/requestTabletMode",
+            "/xr/profile/vr/device/requestTabletMode"
+          ],
+          "actual": {
+            "status": "EXECUTED",
+            "value": false,
+            "type": "bool"
+          },
+          "default": {
+            "status": "EXECUTED",
+            "value": false,
+            "type": "bool"
+          },
+          "location": {
+            "status": "EXECUTED",
+            "value": "/xr/profile/vr/device/requestTabletMode",
+            "type": "str"
+          },
+          "default_location": {
+            "status": "EXECUTED",
+            "value": "/defaults/xr/profile/vr/device/requestTabletMode",
+            "type": "str"
+          },
+          "location_allowed_exactly": true,
+          "raw_carb": {
+            "/defaults/xr/profile/vr/device/requestTabletMode": {
+              "status": "EXECUTED",
+              "value": false,
+              "type": "bool"
+            },
+            "/xr/profile/vr/device/requestTabletMode": {
+              "status": "EXECUTED",
+              "value": false,
+              "type": "bool"
+            }
+          }
+        },
+        {
+          "key": "matteObject/overrideStage",
+          "token": [
+            "profile/persistent/matteObject/overrideStage",
+            "vr"
+          ],
+          "allowed_locations": [
+            "/xr/matteObject/overrideStage",
+            "/xr/profile/vr/matteObject/overrideStage"
+          ],
+          "actual": {
+            "status": "EXECUTED",
+            "value": false,
+            "type": "bool"
+          },
+          "default": {
+            "status": "EXECUTED",
+            "value": true,
+            "type": "bool"
+          },
+          "location": {
+            "status": "EXECUTED",
+            "value": "/xr/matteObject/overrideStage",
+            "type": "str"
+          },
+          "default_location": {
+            "status": "EXECUTED",
+            "value": "/defaults/xr/matteObject/overrideStage",
+            "type": "str"
+          },
+          "location_allowed_exactly": true,
+          "raw_carb": {
+            "/defaults/xr/matteObject/overrideStage": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "/xr/matteObject/overrideStage": {
+              "status": "EXECUTED",
+              "value": false,
+              "type": "bool"
+            }
+          }
+        },
+        {
+          "key": "alphaBlend/overrideStage",
+          "token": [
+            "profile/persistent/alphaBlend/overrideStage",
+            "vr"
+          ],
+          "allowed_locations": [
+            "/xr/alphaBlend/overrideStage",
+            "/xr/profile/vr/alphaBlend/overrideStage"
+          ],
+          "actual": {
+            "status": "EXECUTED",
+            "value": false,
+            "type": "bool"
+          },
+          "default": {
+            "status": "EXECUTED",
+            "value": true,
+            "type": "bool"
+          },
+          "location": {
+            "status": "EXECUTED",
+            "value": "/xr/alphaBlend/overrideStage",
+            "type": "str"
+          },
+          "default_location": {
+            "status": "EXECUTED",
+            "value": "/defaults/xr/alphaBlend/overrideStage",
+            "type": "str"
+          },
+          "location_allowed_exactly": true,
+          "raw_carb": {
+            "/defaults/xr/alphaBlend/overrideStage": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "/xr/alphaBlend/overrideStage": {
+              "status": "EXECUTED",
+              "value": false,
+              "type": "bool"
+            }
+          }
+        },
+        {
+          "key": "alphaBlend/translucencyAsOpacityOverride",
+          "token": [
+            "profile/persistent/alphaBlend/translucencyAsOpacityOverride",
+            "vr"
+          ],
+          "allowed_locations": [
+            "/xr/alphaBlend/translucencyAsOpacityOverride",
+            "/xr/profile/vr/alphaBlend/translucencyAsOpacityOverride"
+          ],
+          "actual": {
+            "status": "EXECUTED",
+            "value": false,
+            "type": "bool"
+          },
+          "default": {
+            "status": "EXECUTED",
+            "value": true,
+            "type": "bool"
+          },
+          "location": {
+            "status": "EXECUTED",
+            "value": "/xr/alphaBlend/translucencyAsOpacityOverride",
+            "type": "str"
+          },
+          "default_location": {
+            "status": "EXECUTED",
+            "value": "/defaults/xr/alphaBlend/translucencyAsOpacityOverride",
+            "type": "str"
+          },
+          "location_allowed_exactly": true,
+          "raw_carb": {
+            "/defaults/xr/alphaBlend/translucencyAsOpacityOverride": {
+              "status": "EXECUTED",
+              "value": true,
+              "type": "bool"
+            },
+            "/xr/alphaBlend/translucencyAsOpacityOverride": {
+              "status": "EXECUTED",
+              "value": false,
+              "type": "bool"
+            }
+          }
+        }
+      ],
+      "mapping_errors": [],
+      "resolved_targets": [
+        "/xr/alphaBlend/overrideStage",
+        "/xr/alphaBlend/translucencyAsOpacityOverride",
+        "/xr/controllers/visible",
+        "/xr/enableNavigationControls",
+        "/xr/matteObject/overrideStage",
+        "/xr/persistence/enabled",
+        "/xr/profile/vr/adjustForUserHeight",
+        "/xr/profile/vr/alphaBlend/mode",
+        "/xr/profile/vr/device/requestARBlendMode",
+        "/xr/profile/vr/device/requestQuadviewMode",
+        "/xr/profile/vr/device/requestTabletMode",
+        "/xr/profile/vr/gui/layers",
+        "/xr/profile/vr/scale/value",
+        "/xr/profile/vr/tools/layout",
+        "/xr/profile/vr/tooltips/visible",
+        "/xr/scale/factor",
+        "/xr/scale/relative",
+        "/xr/system/display",
+        "/xr/system/openxr/runtime"
+      ],
+      "unique_nineteen_targets": true,
+      "raw_prior_or_current": {
+        "/xr/alphaBlend/overrideStage": {
+          "status": "EXECUTED",
+          "value": false,
+          "type": "bool"
+        },
+        "/xr/alphaBlend/translucencyAsOpacityOverride": {
+          "status": "EXECUTED",
+          "value": false,
+          "type": "bool"
+        },
+        "/xr/controllers/visible": {
+          "status": "EXECUTED",
+          "value": false,
+          "type": "bool"
+        },
+        "/xr/enableNavigationControls": {
+          "status": "EXECUTED",
+          "value": false,
+          "type": "bool"
+        },
+        "/xr/matteObject/overrideStage": {
+          "status": "EXECUTED",
+          "value": false,
+          "type": "bool"
+        },
+        "/xr/persistence/enabled": {
+          "status": "EXECUTED",
+          "value": false,
+          "type": "bool"
+        },
+        "/xr/profile/vr/adjustForUserHeight": {
+          "status": "EXECUTED",
+          "value": false,
+          "type": "bool"
+        },
+        "/xr/profile/vr/alphaBlend/mode": {
+          "status": "EXECUTED",
+          "value": "opaque",
+          "type": "str"
+        },
+        "/xr/profile/vr/device/requestARBlendMode": {
+          "status": "EXECUTED",
+          "value": false,
+          "type": "bool"
+        },
+        "/xr/profile/vr/device/requestQuadviewMode": {
+          "status": "EXECUTED",
+          "value": false,
+          "type": "bool"
+        },
+        "/xr/profile/vr/device/requestTabletMode": {
+          "status": "EXECUTED",
+          "value": false,
+          "type": "bool"
+        },
+        "/xr/profile/vr/gui/layers": {
+          "status": "EXECUTED",
+          "value": [
+            "controllers",
+            "tooltips"
+          ],
+          "type": "list"
+        },
+        "/xr/profile/vr/scale/value": {
+          "status": "EXECUTED",
+          "value": 1.0,
+          "type": "float"
+        },
+        "/xr/profile/vr/tools/layout": {
+          "status": "EXECUTED",
+          "value": "",
+          "type": "str"
+        },
+        "/xr/profile/vr/tooltips/visible": {
+          "status": "EXECUTED",
+          "value": false,
+          "type": "bool"
+        },
+        "/xr/scale/factor": {
+          "status": "EXECUTED",
+          "value": 1.0,
+          "type": "float"
+        },
+        "/xr/scale/relative": {
+          "status": "EXECUTED",
+          "value": false,
+          "type": "bool"
+        },
+        "/xr/system/display": {
+          "status": "EXECUTED",
+          "value": "OpenXR",
+          "type": "str"
+        },
+        "/xr/system/openxr/runtime": {
+          "status": "EXECUTED",
+          "value": "system",
+          "type": "str"
+        }
+      }
+    }
+  ],
+  "settings_before": {
+    "/xr/alphaBlend/overrideStage": true,
+    "/xr/alphaBlend/translucencyAsOpacityOverride": true,
+    "/xr/controllers/visible": true,
+    "/xr/enableNavigationControls": true,
+    "/xr/matteObject/overrideStage": true,
+    "/xr/persistence/enabled": false,
+    "/xr/profile/vr/adjustForUserHeight": true,
+    "/xr/profile/vr/alphaBlend/mode": "opaque",
+    "/xr/profile/vr/device/requestARBlendMode": false,
+    "/xr/profile/vr/device/requestQuadviewMode": true,
+    "/xr/profile/vr/device/requestTabletMode": false,
+    "/xr/profile/vr/gui/layers": [
+      "controllers",
+      "tooltips"
+    ],
+    "/xr/profile/vr/scale/value": null,
+    "/xr/profile/vr/tools/layout": "vr",
+    "/xr/profile/vr/tooltips/visible": true,
+    "/xr/scale/factor": 1.0,
+    "/xr/scale/relative": true,
+    "/xr/system/display": "OpenXR",
+    "/xr/system/openxr/runtime": "system"
+  },
+  "native_before": {
+    "utc": "2026-10-03T05:58:28.366431+00:00",
+    "xr_enabled": false,
+    "display_enabled": false,
+    "viewport_enabled": false,
+    "profile": "",
+    "view_config": "none",
+    "blend_mode": "none",
+    "session_handle": 0,
+    "head": null,
+    "adapter": {
+      "viewing": false,
+      "stopping": false,
+      "shutdown": false,
+      "cleanup_error": null,
+      "calibration_count": 0,
+      "driver_path": null,
+      "subscription_count": 3,
+      "owned_anchor": false,
+      "owned_profile": false,
+      "owned_settings": {},
+      "status": "idle"
+    },
+    "resolved_vr": {
+      "system/display": {
+        "value": "OpenXR",
+        "type": "str"
+      },
+      "matteObject/overrideStage": {
+        "value": true,
+        "type": "bool"
+      },
+      "alphaBlend/overrideStage": {
+        "value": true,
+        "type": "bool"
+      },
+      "alphaBlend/translucencyAsOpacityOverride": {
+        "value": true,
+        "type": "bool"
+      },
+      "disableDisplayOutput": {
+        "value": false,
+        "type": "bool"
+      }
+    },
+    "resolved_runtime": "system",
+    "status": {
+      "status/message": "No XR system",
+      "status/error": null,
+      "status/renderResolution": null,
+      "status/outputResolution": null,
+      "status/fps": null
+    },
+    "runtime_env": "D:\\MetaXR\\meta_openxr_simulator.json",
+    "hub_env": "disabled"
+  },
+  "activation_request": {
+    "monotonic": 48650.296,
+    "utc": "2026-10-03T05:58:28.366431+00:00",
+    "bound_seconds": 50
+  },
+  "post_set_receipts": [
+    {
+      "path": "/xr/persistence/enabled",
+      "actual": false,
+      "actual_type": "bool",
+      "owned": false,
+      "owned_type": "bool",
+      "matches": true,
+      "utc": "2026-10-03T05:58:28.782396+00:00"
+    },
+    {
+      "path": "/xr/system/openxr/runtime",
+      "actual": "system",
+      "actual_type": "str",
+      "owned": "system",
+      "owned_type": "str",
+      "matches": true,
+      "utc": "2026-10-03T05:58:28.782396+00:00"
+    },
+    {
+      "path": "/xr/system/display",
+      "actual": "OpenXR",
+      "actual_type": "str",
+      "owned": "OpenXR",
+      "owned_type": "str",
+      "matches": true,
+      "utc": "2026-10-03T05:58:28.782396+00:00"
+    },
+    {
+      "path": "/xr/profile/vr/alphaBlend/mode",
+      "actual": "opaque",
+      "actual_type": "str",
+      "owned": "opaque",
+      "owned_type": "str",
+      "matches": true,
+      "utc": "2026-10-03T05:58:28.782895+00:00"
+    },
+    {
+      "path": "/xr/enableNavigationControls",
+      "actual": false,
+      "actual_type": "bool",
+      "owned": false,
+      "owned_type": "bool",
+      "matches": true,
+      "utc": "2026-10-03T05:58:28.782895+00:00"
+    },
+    {
+      "path": "/xr/profile/vr/adjustForUserHeight",
+      "actual": false,
+      "actual_type": "bool",
+      "owned": false,
+      "owned_type": "bool",
+      "matches": true,
+      "utc": "2026-10-03T05:58:28.782895+00:00"
+    },
+    {
+      "path": "/xr/controllers/visible",
+      "actual": false,
+      "actual_type": "bool",
+      "owned": false,
+      "owned_type": "bool",
+      "matches": true,
+      "utc": "2026-10-03T05:58:28.782895+00:00"
+    },
+    {
+      "path": "/xr/profile/vr/tooltips/visible",
+      "actual": false,
+      "actual_type": "bool",
+      "owned": false,
+      "owned_type": "bool",
+      "matches": true,
+      "utc": "2026-10-03T05:58:28.782895+00:00"
+    },
+    {
+      "path": "/xr/profile/vr/gui/layers",
+      "actual": null,
+      "actual_type": "NoneType",
+      "owned": null,
+      "owned_type": "NoneType",
+      "matches": true,
+      "utc": "2026-10-03T05:58:28.782895+00:00"
+    },
+    {
+      "path": "/xr/profile/vr/tools/layout",
+      "actual": "",
+      "actual_type": "str",
+      "owned": "",
+      "owned_type": "str",
+      "matches": true,
+      "utc": "2026-10-03T05:58:28.782895+00:00"
+    },
+    {
+      "path": "/xr/profile/vr/scale/value",
+      "actual": 1.0,
+      "actual_type": "float",
+      "owned": 1.0,
+      "owned_type": "float",
+      "matches": true,
+      "utc": "2026-10-03T05:58:28.783396+00:00"
+    },
+    {
+      "path": "/xr/scale/factor",
+      "actual": 1.0,
+      "actual_type": "float",
+      "owned": 1.0,
+      "owned_type": "float",
+      "matches": true,
+      "utc": "2026-10-03T05:58:28.783396+00:00"
+    },
+    {
+      "path": "/xr/scale/relative",
+      "actual": false,
+      "actual_type": "bool",
+      "owned": false,
+      "owned_type": "bool",
+      "matches": true,
+      "utc": "2026-10-03T05:58:28.783396+00:00"
+    },
+    {
+      "path": "/xr/profile/vr/device/requestQuadviewMode",
+      "actual": false,
+      "actual_type": "bool",
+      "owned": false,
+      "owned_type": "bool",
+      "matches": true,
+      "utc": "2026-10-03T05:58:28.783396+00:00"
+    },
+    {
+      "path": "/xr/profile/vr/device/requestARBlendMode",
+      "actual": false,
+      "actual_type": "bool",
+      "owned": false,
+      "owned_type": "bool",
+      "matches": true,
+      "utc": "2026-10-03T05:58:28.783396+00:00"
+    },
+    {
+      "path": "/xr/profile/vr/device/requestTabletMode",
+      "actual": false,
+      "actual_type": "bool",
+      "owned": false,
+      "owned_type": "bool",
+      "matches": true,
+      "utc": "2026-10-03T05:58:28.783396+00:00"
+    },
+    {
+      "path": "/xr/matteObject/overrideStage",
+      "actual": false,
+      "actual_type": "bool",
+      "owned": false,
+      "owned_type": "bool",
+      "matches": true,
+      "utc": "2026-10-03T05:58:28.783896+00:00"
+    },
+    {
+      "path": "/xr/alphaBlend/overrideStage",
+      "actual": false,
+      "actual_type": "bool",
+      "owned": false,
+      "owned_type": "bool",
+      "matches": true,
+      "utc": "2026-10-03T05:58:28.783896+00:00"
+    },
+    {
+      "path": "/xr/alphaBlend/translucencyAsOpacityOverride",
+      "actual": false,
+      "actual_type": "bool",
+      "owned": false,
+      "owned_type": "bool",
+      "matches": true,
+      "utc": "2026-10-03T05:58:28.783896+00:00"
+    }
+  ],
+  "immediate_owned_settings": {
+    "viewing": true,
+    "stopping": false,
+    "shutdown": false,
+    "cleanup_error": null,
+    "calibration_count": 0,
+    "driver_path": "/World/WizardVehicle1/Vehicle/DriverCamera",
+    "subscription_count": 3,
+    "owned_anchor": false,
+    "owned_profile": true,
+    "owned_settings": {
+      "/xr/persistence/enabled": false,
+      "/xr/system/openxr/runtime": "system",
+      "/xr/system/display": "OpenXR",
+      "/xr/profile/vr/alphaBlend/mode": "opaque",
+      "/xr/enableNavigationControls": false,
+      "/xr/profile/vr/adjustForUserHeight": false,
+      "/xr/controllers/visible": false,
+      "/xr/profile/vr/tooltips/visible": false,
+      "/xr/profile/vr/gui/layers": null,
+      "/xr/profile/vr/tools/layout": "",
+      "/xr/profile/vr/scale/value": 1.0,
+      "/xr/scale/factor": 1.0,
+      "/xr/scale/relative": false,
+      "/xr/profile/vr/device/requestQuadviewMode": false,
+      "/xr/profile/vr/device/requestARBlendMode": false,
+      "/xr/profile/vr/device/requestTabletMode": false,
+      "/xr/matteObject/overrideStage": false,
+      "/xr/alphaBlend/overrideStage": false,
+      "/xr/alphaBlend/translucencyAsOpacityOverride": false
+    },
+    "status": "viewing"
+  },
+  "post_enable_native_setting_changes": {
+    "/xr/profile/vr/gui/layers": {
+      "owned": null,
+      "actual": [
+        "controllers",
+        "tooltips"
+      ]
+    }
+  },
+  "settings_owned_actual": {
+    "/xr/persistence/enabled": false,
+    "/xr/system/openxr/runtime": "system",
+    "/xr/system/display": "OpenXR",
+    "/xr/profile/vr/alphaBlend/mode": "opaque",
+    "/xr/enableNavigationControls": false,
+    "/xr/profile/vr/adjustForUserHeight": false,
+    "/xr/controllers/visible": false,
+    "/xr/profile/vr/tooltips/visible": false,
+    "/xr/profile/vr/gui/layers": null,
+    "/xr/profile/vr/tools/layout": "",
+    "/xr/profile/vr/scale/value": 1.0,
+    "/xr/scale/factor": 1.0,
+    "/xr/scale/relative": false,
+    "/xr/profile/vr/device/requestQuadviewMode": false,
+    "/xr/profile/vr/device/requestARBlendMode": false,
+    "/xr/profile/vr/device/requestTabletMode": false,
+    "/xr/matteObject/overrideStage": false,
+    "/xr/alphaBlend/overrideStage": false,
+    "/xr/alphaBlend/translucencyAsOpacityOverride": false
+  },
+  "native_disable_request": {
+    "utc": "2026-10-03T05:58:39.989965+00:00",
+    "monotonic": 48661.921
+  },
+  "app_quit_request": {
+    "utc": "2026-10-03T05:58:40.945296+00:00",
+    "monotonic": 48662.875,
+    "exit_code": 1
+  },
+  "post_quit": {
+    "utc": "2026-10-03T05:58:41.617429+00:00",
+    "observed": true
+  },
+  "qa_release": {
+    "before": 2,
+    "after": 0,
+    "utc": "2026-10-03T05:58:45.796824+00:00"
+  }
+}

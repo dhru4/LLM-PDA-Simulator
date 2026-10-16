@@ -1,0 +1,25 @@
+{
+  "classification": "TEST_ERROR",
+  "prior_error": "Layer.Traverse target node has no Python SdfSpec from GetObjectAtPath",
+  "public_contracts": [
+    {
+      "url": "https://openusd.org/release/api/class_sdf_path.html",
+      "methods": [
+        "IsTargetPath",
+        "GetParentPath",
+        "GetTargetPath"
+      ],
+      "python_name_distinction": "C++ GetTargetPath exposed as targetPath Python property"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/PixarAnimationStudios/OpenUSD/v25.05/pxr/usd/sdf/wrapPath.cpp",
+      "lines": "248-251 targetPath;269 IsTargetPath;287 GetParentPath"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/PixarAnimationStudios/OpenUSD/v25.05/pxr/usd/sdf/pyListOp.h",
+      "lines": "75 public HasItem;80-107 list-op public Python properties and getters"
+    }
+  ],
+  "correction": "No silent skip: exact target-node path plus parent full connection/target opinion retained; missing unknown spec/parent/member remains error. Raw whole source serialization retained.",
+  "version_note": "Primary v25.05 Python binding evidence; actual installed call evidence required. No native call during preparation."
+}

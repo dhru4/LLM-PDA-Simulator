@@ -1,0 +1,152 @@
+{
+  "schema": "task32_N2_scope_preparation_v1",
+  "runtime_authorized": false,
+  "source_checkpoint": "a51163da293fae7847bfefaacd70412c87d21327eaab9e970eecdc031e407c80",
+  "gate": "Gate28 READY118 unchanged",
+  "scope_source": "orchestrator/qa_scope_r1.md; AC3/4/5/6 and remaining_gates_after_census R16/R19/R20-R24",
+  "offline": {
+    "checkpoint_sha256": "99f991acc38698029422e3502ea7e79ae5e42496a3a42bf63d87f2352b1977b9",
+    "log_sha256": "7cbb1f295ac365c9fe463c79834f577385ff62512acf296327d849baca9d449c",
+    "comparison": {
+      "result": "REUSE",
+      "reference": "80139a854fd118e8c2dd3da79bb65fec88cd5fe7c3377feabcffc66ef55b4419",
+      "current": "80139a854fd118e8c2dd3da79bb65fec88cd5fe7c3377feabcffc66ef55b4419"
+    },
+    "frozen_gate_cases": [
+      {
+        "requirement_id": "T32-065",
+        "named_test": "test_schema1_rejects_prepare_and_schema2_is_explicit",
+        "status": "PASS_REUSED",
+        "provenance": "Current exact offline unittest checkpoint/log only; not native Kit or browser acceptance"
+      },
+      {
+        "requirement_id": "T32-066",
+        "named_test": "test_prepare_intent_and_outcome_use_actual_receive_clocks",
+        "status": "PASS_REUSED",
+        "provenance": "Current exact offline unittest checkpoint/log only; not native Kit or browser acceptance"
+      },
+      {
+        "requirement_id": "T32-067",
+        "named_test": "test_prepare_admitted_denials_survive_disconnect_invalidation_shutdown",
+        "status": "PASS_REUSED",
+        "provenance": "Current exact offline unittest checkpoint/log only; not native Kit or browser acceptance"
+      },
+      {
+        "requirement_id": "T32-068",
+        "named_test": "test_prepare_prewrite_failure_has_zero_call",
+        "status": "PASS_REUSED",
+        "provenance": "Current exact offline unittest checkpoint/log only; not native Kit or browser acceptance"
+      },
+      {
+        "requirement_id": "T32-069",
+        "named_test": "test_prepare_postwrite_failure_preserves_actual_outcome_and_quarantine",
+        "status": "PASS_REUSED",
+        "provenance": "Current exact offline unittest checkpoint/log only; not native Kit or browser acceptance"
+      },
+      {
+        "requirement_id": "T32-070",
+        "named_test": "test_v4_registry_eviction_never_reopens_failed_owner",
+        "status": "PASS_REUSED",
+        "provenance": "Current exact offline unittest checkpoint/log only; not native Kit or browser acceptance"
+      },
+      {
+        "requirement_id": "T32-077",
+        "named_test": "test_enrollment_cookie_bootstrap_is_exact_origin_one_use_and_secret_safe",
+        "status": "PASS_REUSED",
+        "provenance": "Current exact offline unittest checkpoint/log only; not native Kit or browser acceptance"
+      },
+      {
+        "requirement_id": "T32-078",
+        "named_test": "test_unauthenticated_bootstrap_media_and_duplicate_connection_reject",
+        "status": "PASS_REUSED",
+        "provenance": "Current exact offline unittest checkpoint/log only; not native Kit or browser acceptance"
+      },
+      {
+        "requirement_id": "T32-079",
+        "named_test": "test_pre_tls_slots_deadlines_headers_and_body_are_bounded",
+        "status": "PASS_REUSED",
+        "provenance": "Current exact offline unittest checkpoint/log only; not native Kit or browser acceptance"
+      },
+      {
+        "requirement_id": "T32-080",
+        "named_test": "test_static_map_traversal_and_proxy_upstream_are_fixed",
+        "status": "PASS_REUSED",
+        "provenance": "Current exact offline unittest checkpoint/log only; not native Kit or browser acceptance"
+      },
+      {
+        "requirement_id": "T32-081",
+        "named_test": "test_media_declared_oversize_fragment_compression_and_backlog_reject",
+        "status": "PASS_REUSED",
+        "provenance": "Current exact offline unittest checkpoint/log only; not native Kit or browser acceptance"
+      },
+      {
+        "requirement_id": "T32-082",
+        "named_test": "test_proxy_close_and_shutdown_join_all_owned_workers",
+        "status": "PASS_REUSED",
+        "provenance": "Current exact offline unittest checkpoint/log only; not native Kit or browser acceptance"
+      }
+    ],
+    "additional_current_offline_names": [
+      "test_pre_tls_slots_bound_pending_handshakes",
+      "test_huge_frame_header_rejected_before_payload_allocation",
+      "test_fragments_binary_compression_slowloris_and_flood_rejected",
+      "test_verified_tls_roundtrip_and_no_secret_logging",
+      "test_writer_ticket_file_limits_and_close_failure_retains_ownership",
+      "test_receive_clocks_precede_queue_delay_and_ignore_browser_clock",
+      "test_authenticated_replay_permission_rate_and_session_denials_are_audited",
+      "test_pending_reset_abort_and_stage_invalidation_convert_to_cancelled",
+      "test_ttl_revision_and_disconnect_during_intent_never_execute",
+      "test_overload_reserves_denial_closes_and_preserves_admitted_records"
+    ],
+    "no_rerun": "517 Python includes these exact cases. Real TLS/IO offline tests retain their genuine transport provenance, but do not become native Kit evidence."
+  },
+  "prior_task_recipes_reference_only": [
+    "docs/qa/evidence/TASK-0031/qa_cycle_3/native_adversarial.py",
+    "docs/qa/evidence/TASK-0031/qa_cycle_3/adversarial_client.mjs",
+    "docs/qa/evidence/TASK-0031/qa_cycle_3/native_fault.py",
+    "docs/qa/evidence/TASK-0031/qa_cycle_3/native_startup_fault.py",
+    "docs/qa/evidence/TASK-0031/qa_cycle_3/native_bounds.py"
+  ],
+  "proposed_live_union": [
+    {
+      "phase": "N2A",
+      "rows": [
+        "R16",
+        "R19",
+        "R21",
+        "R22"
+      ],
+      "scientific_trials": 0,
+      "required_native_facts": "Live forbidden-event sentinel with explicit positive control and authenticated hostile command zero network dispatch/zero world mutation; production v4 remote permission/replay/expired/stale denials; real stage/service retirement invalidates session and leaves no automatic PREPARE/START; three ordinary managed ownership re-enable/reconnect/shutdown cycles with exact resources. Use actual public service only; no fabricated lifetime slots.",
+      "reuse_not_repeat": "Exhaustive parser/size/compression/slow-input/preTLS numerical boundary permutations already executed in current real-TLS offline suite. Retain those receipts, exercise only live delivery/isolation/resource facts here."
+    },
+    {
+      "phase": "N2B",
+      "rows": [
+        "R23",
+        "R24"
+      ],
+      "scientific_trials": 0,
+      "required_native_facts": "Admitted public CommandAudit.for_tests audit_factory seam: actual prewrite denial produces zero public preparation mutation; actual postwrite PREPARE outcome remains truthful with fatal latch. Verify safe closed admission, actual unchanged service after subsequent attempts, operational receive clocks and cancellation when pending; failed owner blocks actual managed re-enable and public core dependency replacement with current public store/marker facts. Separate bounded child processes for irreversible quarantine; never force-clear marker.",
+      "pending_recipe_decision": "Determine smallest number of isolated owners from existing guarded lifecycle source; successful PREPARE is sufficient actual v4 mutation where the obligation does not specifically require START. Do not claim START-specific fault behavior from PREPARE. No trial unless exact frozen criterion still requires it and Root reviews."
+    }
+  ],
+  "deferred_browser_R20": "Exact-origin one-use enrollment/browser cookie/privacy/actual browser negotiation and media proxy observations stay in later reviewed browser phase. No browser credential minting or automatic authentication in N2 preparation. Current offline host security test PASS is retained separately.",
+  "unexecuted": "All proposed live union facts remain NOT_EXECUTED until frozen helpers/inputs and Root runtime admission. No mutation, launch or new tests from this preparation.",
+  "tier_order": "Execute only after prerequisite native/feature acceptance is satisfied or Root-reviewed targeted checkpoint eligibility resolves each prerequisite; planning does not waive strict tiers.",
+  "no_replays": [
+    "warning readability",
+    "native audio playback witness",
+    "completed stereo quality/happyflow",
+    "long ordinary R11 renewal",
+    "renderer container diagnostics"
+  ],
+  "guardrails": "No production edits/private _active access/vendor changes/scientific log corruption/disk exhaustion/raw secrets. Exact public lifecycle, bounded operator-independent cleanup and source preservation required.",
+  "prior_recipe_hashes": {
+    "docs/qa/evidence/TASK-0031/qa_cycle_3/native_adversarial.py": "7bbe04c75d866962c914792a499842c1d3d258e2358978683c980d1517094d13",
+    "docs/qa/evidence/TASK-0031/qa_cycle_3/adversarial_client.mjs": "617140d1f2ab20c6a2138ab22200223c936f7d745db90d98b8dfaefbd8f6cb4f",
+    "docs/qa/evidence/TASK-0031/qa_cycle_3/native_fault.py": "afc276c2ea1d80402bf8ebbf5bacf317b3483b7a3528382dbe01df0e31805e87",
+    "docs/qa/evidence/TASK-0031/qa_cycle_3/native_startup_fault.py": "b16045c1e2b46bb95115e29f2b044c560af44c81d199145077ee06fb74d8f8ce",
+    "docs/qa/evidence/TASK-0031/qa_cycle_3/native_bounds.py": "a4db591736d6da65617b55f11c52b6f39c82d723e439fb7fa4bce7f91c74a312"
+  }
+}

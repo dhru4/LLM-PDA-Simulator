@@ -1,0 +1,139 @@
+{
+  "pass": true,
+  "result": {
+    "state": "COMPLETE",
+    "time_s": 11.001100999999991,
+    "scenario_name": "TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S",
+    "automation_active": false,
+    "runtime_mode": "VALIDATION",
+    "ego_authority_source": "keyboard-manual",
+    "ego_authority_epoch": 5,
+    "ego_speed_mps": 0.09,
+    "ego_lane": "center",
+    "front_gap_m": null,
+    "front_ttc_s": null,
+    "last_event": "event:diagnostic_end:end_trial",
+    "events_fired": [
+      "diagnostic_early_tor",
+      "diagnostic_end"
+    ],
+    "participant_id": "QA29_4c9e38dd0ec3",
+    "session_id": "smoke",
+    "condition_id": "no_warning_control",
+    "condition_label": "No warning control",
+    "decision_provider": "fixed",
+    "trial_number": 1,
+    "logger": {
+      "active": false,
+      "sample_count": 315,
+      "csv_path": null,
+      "last_saved_csv": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA29_4c9e38dd0ec3\\smoke\\trial_001_no_warning_control_TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S.csv",
+      "last_saved_events": "C:\\Users\\Dhru\\LLM_PDA_Simulator_Data\\experiments\\QA29_4c9e38dd0ec3\\smoke\\trial_001_no_warning_control_TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S_events.json",
+      "tor_time_s": 3.0,
+      "first_driver_input_time_s": null
+    },
+    "hmi": {
+      "last_warning": {
+        "time_s": 3.0,
+        "source": "preparation",
+        "condition_id": "no_warning_control",
+        "presented": false,
+        "modalities": [],
+        "message": "TAKE OVER NOW",
+        "message_text_rendered": false,
+        "approved_audio_playback_call_succeeded": null,
+        "selected_audio_sha256": null,
+        "intended_audio_components": null,
+        "audio_failure_category": null,
+        "backend_status": {},
+        "warning_plan": {
+          "condition_id": "no_warning_control",
+          "created_utc": "2026-10-07T04:14:46.009+00:00",
+          "enabled": false,
+          "message": {
+            "enabled": true,
+            "text": "TAKE OVER NOW"
+          },
+          "modalities": {
+            "auditory_tone": {
+              "duration_ms": 500,
+              "enabled": false,
+              "frequency_hz": 1000.0,
+              "intensity": 1.0
+            },
+            "tactile": {
+              "duration_ms": 500,
+              "enabled": false,
+              "intensity": 1.0,
+              "pattern": "single"
+            },
+            "visual_text": {
+              "duration_s": 4.0,
+              "enabled": false
+            }
+          },
+          "provenance": {
+            "decision_provider": "fixed",
+            "delivery_source": "fixed",
+            "message_source": "fixed",
+            "personalize_delivery": false,
+            "personalize_message": false
+          },
+          "schema": "llm_pda_warning_plan_v1",
+          "simulation_time_s": 0.0,
+          "source": "preparation"
+        }
+      },
+      "history_count": 1,
+      "tactile_backend_connected": false,
+      "audio_last_error": null
+    },
+    "condition": {
+      "active_condition": {
+        "schema": "llm_pda_condition_v1",
+        "software_version": "0.8.0",
+        "condition_id": "no_warning_control",
+        "label": "No warning control",
+        "description": "TOR still changes the vehicle state, but no HMI warning is presented.",
+        "factors": {
+          "warning": "none"
+        },
+        "extensions": {},
+        "decision": {
+          "provider_id": "fixed",
+          "personalize_delivery": false,
+          "personalize_message": false
+        },
+        "warning": {
+          "enabled": false,
+          "message": {
+            "enabled": true,
+            "text": "TAKE OVER NOW"
+          },
+          "modalities": {
+            "visual_text": {
+              "enabled": false,
+              "duration_s": 4.0
+            },
+            "auditory_tone": {
+              "enabled": false,
+              "frequency_hz": 1000.0,
+              "duration_ms": 500,
+              "intensity": 1.0
+            },
+            "tactile": {
+              "enabled": false,
+              "intensity": 1.0,
+              "duration_ms": 500,
+              "pattern": "single"
+            }
+          }
+        }
+      },
+      "available_provider_ids": [
+        "fixed"
+      ],
+      "last_warning_plan": null
+    }
+  }
+}

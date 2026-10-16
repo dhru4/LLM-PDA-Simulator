@@ -1,0 +1,108 @@
+--- before/app_exts/llmpda.xr.meta_simulator/llmpda_xr_meta_simulator/extension.py
++++ after/app_exts/llmpda.xr.meta_simulator/llmpda_xr_meta_simulator/extension.py
+@@ -30,7 +30,7 @@
+     "enableNavigationControls": False, "adjustForUserHeight": False,
+     "controllers/visible": False, "tooltips/visible": False,
+     "gui/layers": [], "tools/layout": "",
+-    "scale/value": 1.0, "scale/factor": 1.0, "scale/relative": False,
++    "scale/value": 1.0, "scale/factor": 1.0, "scale/relative": True,
+     "device/requestQuadviewMode": False, "device/requestARBlendMode": False,
+     "device/requestTabletMode": False,
+     **{key: False for key in OVERRIDE_KEYS},
+--- before/docs/XR_META_SIMULATOR.md
++++ after/docs/XR_META_SIMULATOR.md
+@@ -102,7 +102,15 @@
+ control writes. The verified GUI token is `(profile/gui/layers, vr)`; other
+ native VR tokens retain `(profile/persistent/<key>, vr)`. Original `scale/value`
+ remains the fixed raw `/xr/profile/vr/scale/value` without an invented native
+-token or consumption claim. Actual path/readback types are logged before enable,
++token or consumption claim. The existing scale controls request stage-relative
++1:1 viewing with
++`scale/relative=True`, `scale/factor=1.0` and raw `scale/value=1.0`. Source
++metres-per-unit remains unchanged at .01; project code does not multiply head
++poses or driver matrices. The same nineteen-setting ownership restores prior
++scale values after native disable and preserves externally changed values.
++Actual native scale readbacks and rendered metric translation gain require
++independent QA; this correction makes no untested rendering or shutdown claim.
++Actual path/readback types are logged before enable,
+ and teardown restores those exact owned paths rather than recomputing locations.
+ No public native setter fallback is used. This corrects the initial failure where
+ late persistence False and a transient Python prefix did not identify the
+--- before/tests/test_kit1103_migration.py
++++ after/tests/test_kit1103_migration.py
+@@ -205,7 +205,10 @@
+         # Owner override1 initial-view correction: preserve B3 history and pin current source.
+         historical_adapter = ROOT / 'docs/qa/evidence/TASK-0028/owner_override_1_20261003/orchestrator/before_initial_view/app_exts/llmpda.xr.meta_simulator/llmpda_xr_meta_simulator/extension.py'
+         self.assertEqual(sha(historical_adapter), self.authority['unchanged_adapter_sha256'])
+-        self.assertEqual(sha(meta_helpers.SOURCE), 'c10633ece83077f3c8034a6ebdb1695ff27668b9997771ac138f22f0e929d0ea')
++        # Owner additional cycle2: preserve prior adapter and pin the approved scale correction.
++        prior_scale_adapter = ROOT / 'docs/qa/evidence/TASK-0028/owner_override_2_20261003/before_source/app_exts/llmpda.xr.meta_simulator/llmpda_xr_meta_simulator/extension.py'
++        self.assertEqual(sha(prior_scale_adapter), 'c10633ece83077f3c8034a6ebdb1695ff27668b9997771ac138f22f0e929d0ea')
++        self.assertEqual(sha(meta_helpers.SOURCE), 'efd8e11834e93d19658be6a6b168ca483923af9e95a30b6bd492e8ec0dffdbc5')
+         checkpoint = ROOT / 'docs/qa/evidence/TASK-0028/implementation/kit1103_migration/phase_b/source_checkpoint.json'
+         self.assertEqual(sha(checkpoint), self.authority['prior_candidate_checkpoint_sha256'])
+         profiles = json.loads((ROOT / 'docs/qa/evidence/TASK-0028/implementation/kit1103_migration/phase_a3/before.json').read_text())['profiles']
+--- before/tests/test_meta_xr_simulator.py
++++ after/tests/test_meta_xr_simulator.py
+@@ -901,6 +901,61 @@
+         for layout in ("profile", "flat"):
+             asyncio.run(run(layout))
+ 
++    def test_metric_stage_relative_scale_and_restoration(self):
++        async def run(layout):
++            h = Harness(layout)
++            with h.loaded() as extension:
++                instance = extension.MetaSimulatorExtension(); instance.on_startup("metric scale")
++                relative_token = ("profile/persistent/scale/relative", "vr")
++                factor_token = ("profile/persistent/scale/factor", "vr")
++                relative_path = h.native_locations[relative_token]
++                factor_path = h.native_locations[factor_token]
++                value_path = "/xr/profile/vr/scale/value"
++                for prior_kind in ("present", "absent", "external"):
++                    h.updates = 0
++                    previous_values = {relative_path: prior_kind == "external",
++                                       factor_path: 2.75, value_path: 3.25}
++                    for path, value in previous_values.items():
++                        if prior_kind == "absent": h.settings.values.pop(path, None)
++                        else: h.settings.set(path, value)
++                    previous = copy.deepcopy(h.settings.values)
++                    order_start = len(h.order)
++                    h.activate_output(instance)
++                    # Expectations are independent of production VR_VALUES.
++                    self.assertIs(h.native_getter(relative_token), True)
++                    self.assertIs(type(h.native_getter(relative_token)), bool)
++                    self.assertEqual(h.native_getter(factor_token), 1.0)
++                    self.assertIs(type(h.native_getter(factor_token)), float)
++                    self.assertEqual(h.settings.get(value_path), 1.0)
++                    self.assertIs(type(h.settings.get(value_path)), float)
++                    self.assertEqual(len(instance.get_status()["owned_settings"]), 19)
++                    order = h.order[order_start:]
++                    for path in (relative_path, factor_path, value_path):
++                        self.assertLess(order.index("set:" + path), order.index("enable"))
++                    self.assertEqual(h.units, .01, "View scaling never changes source metres/unit")
++                    expected = copy.deepcopy(previous)
++                    if prior_kind == "external":
++                        intervening = {relative_path: False, factor_path: 4.25, value_path: 5.5}
++                        for path, value in intervening.items(): h.settings.set(path, value)
++                        expected.update(intervening)
++                    active = {p: copy.deepcopy(h.settings.get(p)) for p in (relative_path, factor_path, value_path)}
++                    h.pending_checks = [lambda: self.assertEqual(
++                        {p: h.settings.get(p) for p in active}, active,
++                        "Owned or external scale values must remain through pending native disable")]
++                    await instance.stop_viewing()
++                    h.pending_checks.clear()
++                    self.assertEqual(h.settings.values, expected,
++                                     "Restore exact prior values/absence while preserving external changes")
++                    self.assertEqual(instance.get_status()["owned_settings"], {})
++                    self.assertFalse(instance.get_status()["owned_anchor"])
++                self.assertEqual(len(h.core.teleports), 3, "Exactly one initial view per explicit activation")
++                self.assertEqual(instance.get_status()["calibration_count"], 3)
++                instance.on_shutdown()
++                self.assertIsNone(extension.get_active_instance())
++                self.assertTrue(all(s.releases == 1 for s in h.subscriptions))
++        for layout in ("profile", "flat"):
++            asyncio.run(run(layout))
++
+     def test_task2_entry_preservation(self):
+         authority_path = ROOT / "docs/qa/evidence/TASK-0028/orchestrator/preservation_authority.json"
+         authority = json.loads(authority_path.read_text(encoding="utf-8"))

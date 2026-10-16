@@ -1,0 +1,116 @@
+{
+  "verdict": "FAIL",
+  "classification": "UNKNOWN",
+  "first_failed_tier": 3,
+  "failure": "Native Kit process crashed during first ordinary browser XR entry before decoded cockpit or selection",
+  "native_exit_code": 3221225477,
+  "native_exit_hex": "0xC0000005",
+  "clean_natural_exit": false,
+  "supervisor_natural_flag_meaning": "process exited itself; not a clean shutdown claim",
+  "crash_onset_utc": "2026-10-11T01:15:51Z",
+  "fatal_stack_utc": "2026-10-11T01:15:54Z",
+  "stack_limit": "cloudxr.dll / NvStreamServer.dll / NvStreamBase.dll frames marked low-confidence by crash reporter; symbol does not identify root cause",
+  "grant_seconds_remaining_at_onset": 597.0114750862122,
+  "package_checks": 79,
+  "native_readiness_checks": 16,
+  "stored_samples": 467,
+  "last_stored_sample": {
+    "utc": 1791681344.6480594,
+    "runtime_state": "empty",
+    "event_sequence": 0,
+    "trial_state": "IDLE",
+    "time_s": 0.0,
+    "events_fired": [],
+    "automation_active": false,
+    "ego_speed_mps": null,
+    "hmi": {
+      "last_warning": null,
+      "history_count": 0,
+      "tactile_backend_connected": false,
+      "audio_last_error": null
+    },
+    "warning_visible": false,
+    "warning_source_visible": false,
+    "logger_active": false,
+    "xr_enabled": true,
+    "xr_display": false,
+    "media": {
+      "label": "sample",
+      "utc": 1791681344.6480594,
+      "status": {
+        "profile_owned": true,
+        "anchor_owned": false,
+        "stopping": false,
+        "failed": false,
+        "setting_count": 17,
+        "calibrations": 0
+      },
+      "diagnostics": {
+        "phase": "head_read",
+        "failure_phase": null,
+        "failure_reason": null,
+        "scene_admitted": true,
+        "cleanup_failed": false
+      },
+      "failure_details": {
+        "setting_ordinal": null,
+        "setting_operation": null,
+        "requested_type": null,
+        "observed_type": null,
+        "item_type": null,
+        "child_count": null,
+        "array_length": null,
+        "cleanup_phase": null,
+        "cleanup_restore_ordinal": null,
+        "cleanup_error_name": null
+      },
+      "warning_view": {
+        "owned": true,
+        "visible": false,
+        "failed": false
+      },
+      "runtime_path": "/xr/system/openxr/runtime",
+      "runtime": "cloudxr-webrtc"
+    }
+  },
+  "trial_commands": 0,
+  "trials": 0,
+  "read_only_IPC": "one snapshot published after crash; no acknowledgement, ten-second wait expired; no simulator mutation",
+  "browser": "Manual enrollment redirect + actual Connect/catalog + IWER local panels; black native background, then XR view lost feedback",
+  "proxy": {
+    "counters": {
+      "route_seen": 2,
+      "admitted": 2,
+      "origin_rejected": 0,
+      "auth_rejected": 0,
+      "query_rejected": 0,
+      "active_rejected": 0,
+      "dropped": 0
+    },
+    "attempts": [
+      {
+        "attempt": 1,
+        "phase": "closed",
+        "result": "ok",
+        "upstream_connected": true,
+        "upstream_status": 101,
+        "downstream_accepted": true
+      },
+      {
+        "attempt": 2,
+        "phase": "relay",
+        "result": "os_error",
+        "upstream_connected": true,
+        "upstream_status": 101,
+        "downstream_accepted": true
+      }
+    ]
+  },
+  "orderly_native_cleanup": "NOT_EXECUTED",
+  "external_cleanup": "HTTPS returned, exact owned processes/crash helpers/listeners absent, C credentials removed/D proof absent; no forced kill",
+  "remaining": "All B1 confirmation/EXIT/input loss/session reconnect/repeated browser generations/final native-profile loss remain NOT_EXECUTED; overall confidence blocked",
+  "production_defect_established": false,
+  "automatic_retry": false,
+  "full_task_pass": false,
+  "proposal": "Owner explicitly authorizes one unchanged frozen B1 restart after this seal and fresh Root profile-bound admission; no crash investigation. If the same crash recurs, stop and report a proposed plan without another retry."
+}

@@ -1,0 +1,12 @@
+{
+  "schema": "task3_meta_profile_entry_authority_v1",
+  "task_id": "TASK-0028",
+  "repair_cycle": 3,
+  "approval_reference": "2026-10-03-researcher-approved-kit1103-runtime-migration",
+  "parent_authority_sha256": "8f46e6a433aacae3cceef2adc234a0034a64356fd7bcc8a016953b8850ecd03c",
+  "additional_file": "tools/launch_meta_xr_simulator.py",
+  "additional_delta": "Actual migration launch only: invoke the new public migration prepare_profile helper after dry-run return and immediately before existing Popen; use pinned provenance. Legacy argv/environment/wait and original nine assertions unchanged.",
+  "rationale": "Meta owns its own Popen path, so read-only build_command cannot provision the task-owned portable profile on first actual Meta launch.",
+  "test_obligation": "Existing frozen test_portable_profile_identity_and_child_environment_isolation must also verify first actual Meta profile admission before Popen, dry-run zero mutation, and legacy path untouched.",
+  "profile_policy": "Same absent-or-exclusive-task-owned root, reparse rejection and no old-profile changes; no new setting or runtime scope."
+}

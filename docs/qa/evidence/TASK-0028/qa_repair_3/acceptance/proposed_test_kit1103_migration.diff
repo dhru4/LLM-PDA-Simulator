@@ -1,0 +1,68 @@
+--- a/tests/test_kit1103_migration.py
++++ b/tests/test_kit1103_migration.py
+@@ -33,6 +33,18 @@
+ 
+ def sha(path):
+     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
++
++
++UIAPP_GENERATED_LOGICAL = 'C:/Users/Dhru/AppData/Local/ov/data/Kit/llmpda.sim/0.1/exts/3/omni.kit.uiapp-0.0.0+00c488ae/config/extension.gen.toml'
++UIAPP_GENERATED_CANONICAL = 'C:/Users/Dhru/AppData/Local/ov/data/exts/v2/omni.kit.uiapp-9c47f1d908b37db2/config/extension.gen.toml'
++UIAPP_GENERATED_BASELINE_SHA = '1698ffa59ce3e89cef447b29d43fe6ecc1fdcd62e1f57c80e5fa8cfbf6f65618'
++UIAPP_GENERATED_ORDERONLY_SHA = '49d0c63ec1f2e30a4a39f2a2fde3f4263c56e1ae8610f3f4248c826acbeaff2f'
++
++def _generated_uiapp_preserved(logical, canonical, expected_sha, actual_sha, alias_reparse):
++    # Exact two preserved byte variants only. No semantic/global-cache exception.
++    return (logical == UIAPP_GENERATED_LOGICAL and canonical == UIAPP_GENERATED_CANONICAL
++            and expected_sha == UIAPP_GENERATED_BASELINE_SHA and alias_reparse is True
++            and actual_sha in (UIAPP_GENERATED_BASELINE_SHA, UIAPP_GENERATED_ORDERONLY_SHA))
+ 
+ class Kit1103MigrationTests(unittest.TestCase):
+     @classmethod
+@@ -188,7 +200,45 @@
+         profiles = json.loads((ROOT / 'docs/qa/evidence/TASK-0028/implementation/kit1103_migration/phase_a3/before.json').read_text())['profiles']
+         for row in profiles:
+             self.assertEqual(Path(row['path']).exists(), row['exists'])
+-            if row['sha256']: self.assertEqual(sha(row['path']), row['sha256'])
++            if row['sha256']:
++                path = Path(row['path'])
++                actual_sha = sha(path)
++                if path.absolute().as_posix() == UIAPP_GENERATED_LOGICAL:
++                    self.assertTrue(_generated_uiapp_preserved(
++                        path.absolute().as_posix(), path.resolve().as_posix(), row['sha256'], actual_sha,
++                        bool(getattr(path.parent.parent.lstat(), 'st_file_attributes', 0) & 0x400)), row['path'])
++                else:
++                    self.assertEqual(actual_sha, row['sha256'], row['path'])
++
++    def test_shared_uiapp_generated_metadata_exact_variants_fail_closed(self):
++        run = ROOT / 'docs/qa/evidence/TASK-0028/qa_repair_3/acceptance/desktop_smoke/20261003T205252614481Z-df960a199ff04880b6c0e0fbf2e13516'
++        baseline = (run / 'shared_generated_before.toml').read_bytes()
++        reordered = (run / 'shared_generated_after.toml').read_bytes()
++        digest = lambda value: hashlib.sha256(value).hexdigest()
++        self.assertEqual(digest(baseline), UIAPP_GENERATED_BASELINE_SHA)
++        self.assertEqual(digest(reordered), UIAPP_GENERATED_ORDERONLY_SHA)
++        base = [UIAPP_GENERATED_LOGICAL, UIAPP_GENERATED_CANONICAL, UIAPP_GENERATED_BASELINE_SHA,
++                UIAPP_GENERATED_BASELINE_SHA, True]
++        for variant in (baseline, reordered):
++            facts = list(base); facts[3] = digest(variant)
++            self.assertTrue(_generated_uiapp_preserved(*facts))
++        for index, value in ((0, UIAPP_GENERATED_LOGICAL + '.other'),
++                             (1, UIAPP_GENERATED_CANONICAL + '.other'),
++                             (2, '0' * 64), (3, '0' * 64), (4, False), (4, 1)):
++            facts = list(base); facts[index] = value
++            self.assertFalse(_generated_uiapp_preserved(*facts), (index, value))
++        mutations = {
++            'member_changed': baseline.replace(b'698af100', b'ffffffff'),
++            'member_removed': baseline.replace(b'            0 = "698af100"\r\n', b'').replace(b'            0 = "698af100"\n', b''),
++            'duplicate_member': baseline.replace(b'00c488ae', b'698af100'),
++            'archive_changed': baseline.replace(b'9c47f1d908b37db2.zip', b'ffffffffffffffff.zip'),
++            'other_field': baseline.replace(b'date = 1783848252', b'date = 1783848253'),
++            'unknown_metadata': baseline + b'\n[unknown]\nvalue = true\n',
++        }
++        for name, payload in mutations.items():
++            self.assertNotEqual(payload, baseline, name)
++            facts = list(base); facts[3] = digest(payload)
++            self.assertFalse(_generated_uiapp_preserved(*facts), name)
+ 
+     def test_routing_contract_startup_and_exact_readback(self):
+         self.assertEqual(self.receipt['routing_setting'], ROUTING)

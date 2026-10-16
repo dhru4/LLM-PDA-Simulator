@@ -1,0 +1,80 @@
+{
+  "version": 4,
+  "mode": "compat",
+  "verifiedTLS": true,
+  "browser": false,
+  "checks": [
+    "hello_version",
+    "safe_start_receipt"
+  ],
+  "responses": [
+    {
+      "command": "status",
+      "response": {
+        "outcome": "status",
+        "host_revision": 1,
+        "status": {
+          "running": false,
+          "startAllowed": false,
+          "aborted": false,
+          "scenarioLoaded": true,
+          "ready": false,
+          "completed": false,
+          "resetAllowed": true,
+          "connected": true,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": null,
+          "reason": "no_selection"
+        }
+      }
+    },
+    {
+      "command": "status",
+      "response": {
+        "outcome": "status",
+        "host_revision": 1,
+        "status": {
+          "running": false,
+          "startAllowed": false,
+          "aborted": false,
+          "scenarioLoaded": true,
+          "ready": false,
+          "completed": false,
+          "resetAllowed": true,
+          "connected": true,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": null,
+          "reason": "no_selection"
+        }
+      }
+    },
+    {
+      "command": "START",
+      "response": {
+        "command": "START",
+        "accepted": false,
+        "resulting_state": "READY",
+        "reason": "not_ready",
+        "audit": "durable",
+        "host_revision": 1,
+        "status": {
+          "running": false,
+          "startAllowed": false,
+          "aborted": false,
+          "scenarioLoaded": true,
+          "ready": false,
+          "completed": false,
+          "resetAllowed": true,
+          "connected": true,
+          "prepareAllowed": false,
+          "preparing": false,
+          "selected_id": null,
+          "reason": "no_selection"
+        }
+      }
+    }
+  ],
+  "pass": true
+}

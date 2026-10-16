@@ -1,0 +1,144 @@
+--- v2/native_lifetime.py
++++ v3/native_lifetime.py
+@@ -11,7 +11,7 @@
+ from pxr import Usd,UsdGeom
+ from usdrt import Usd as RtUsd,Sdf as RtSdf
+ from lifetime import OwnedControl,Budget
+-from census import census,empty_structural_roots
++from census import census,empty_structural_roots,no_prefetch_binding
+ OUT=Path(os.environ['TASK32_META_AUDIO_OUT']);ROOT=Path(os.environ['TASK32_META_AUDIO_ROOT'])
+ APP=omni.kit.app.get_app();STARTED=time.monotonic();checks=[];observations=[]
+ 
+@@ -118,11 +118,9 @@
+         for _ in range(3):await update()
+         # Named native binding prerequisite; public false overloads, no fallback.
+         try:
+-            binding_prim=RtUsd.Stage.Attach(stage_id).GetPrimAtPath(RtSdf.Path(system_path),False)
+-            check('native_no_prefetch_owned_prim_valid',bool(binding_prim))
+-            binding_children=binding_prim.GetChildren(False)
+-            binding_children=None;binding_prim=None
+-            check('native_no_prefetch_binding',True,{'GetPrimAtPath_false':True,'GetChildren_false':True})
++            binding=no_prefetch_binding(lambda p:RtUsd.Stage.Attach(stage_id).GetPrimAtPath(RtSdf.Path(p),False),namespace,system_path)
++            check('native_no_prefetch_lookup_binding',True,binding)
++            save('native_binding.json',binding)
+         except Exception as error:
+             save('native_binding_failure.json',{'error_name':type(error).__name__,'fallback_used':False})
+             raise
+@@ -148,11 +146,14 @@
+             dropped=snapshot('DROPPED_FINAL_BOUND',release_budget)
+         save('comparison.json',{'held':held,'dropped':dropped,'complete':dropped['usd']['complete'] and dropped['fabric']['complete'],
+             'empty_structural_bases_only':empty(dropped),'operations':control.operations,
++            'retained_type_counts':{backend:dropped[backend]['type_counts'] for backend in ('usd','fabric')},
++            'interpretation':'EMPTY_STRUCTURAL_BASES_ONLY' if empty(dropped) else 'UNKNOWN_RETAINED_OWNED_SUBTREE',
+             'scope':'owned base/system subtree only; no-prefetch; no original WarningView private operands or resource-wide claim'})
+         check('all_public_release_calls_succeeded',all(x['success'] for x in control.operations),control.operations)
+         check('final_dropped_census_complete',dropped['usd']['complete'] and dropped['fabric']['complete'],dropped)
+         check('dropped_wrapper_expired',not dropped['weak_view_alive'],dropped)
+         check('no_owned_drawable_remains',not any(n['drawable'] for backend in ('usd','fabric') for n in dropped[backend]['nodes']),dropped)
++        check('empty_structural_bases_only',empty(dropped),{'type_counts':{backend:dropped[backend]['type_counts'] for backend in ('usd','fabric')},'scope':'sampled owned subtree only; no resource-wide PASS'})
+         check('same_service_no_trial',get_existing_study_service()==(service,stage) and no_trial(service_facts(service)),service_facts(service))
+         check('root_unchanged_after_release',stage.GetRootLayer().ExportToString()==root_before)
+     except Exception:
+--- v2/census.py
++++ v3/census.py
+@@ -7,6 +7,20 @@
+ def owned(path,base):
+     return (type(path) is str and len(path)<=2048 and (path==base or path.startswith(base+'/'))
+         and all(part not in ('','.','..') for part in path.split('/')[1:]))
++
++
++def no_prefetch_binding(get_prim,base,system_path):
++    if not owned(system_path,base):raise ValueError('owned prefix')
++    receipt={'GetPrimAtPath_false':'PASS','roots':{},'GetChildren_false':'SKIPPED_NOT_NEEDED_ABSENT_ROOT','fallback_used':False}
++    for path in dict.fromkeys((base,system_path)):
++        prim=get_prim(path);present=bool(prim);receipt['roots'][path]={'present':present}
++        if present:
++            if str(prim.GetPath())!=path:raise ValueError('owned identity')
++            children=prim.GetChildren(False)
++            children=None
++            receipt['GetChildren_false']='PASS'
++        prim=None
++    return receipt
+ 
+ 
+ def census(get_prim,base,system_path,*,fabric=False,max_prims=128,max_depth=8):
+--- v2/test_census.py
++++ v3/test_census.py
+@@ -1,5 +1,5 @@
+ import unittest
+-from census import census,empty_structural_roots
++from census import census,empty_structural_roots,no_prefetch_binding
+ B='/LLMPDA_QA_RendererLifetime_fixture'
+ class Prim:
+     def __init__(self,path,kind='Xform',children=(),attrs=()):self.path=path;self.kind=kind;self.children=list(children);self.attrs=attrs;self.calls=[]
+@@ -10,6 +10,26 @@
+     def GetAllChildren(self):return self.children
+ 
+ class CensusTests(unittest.TestCase):
++    def test_absent_fabric_binding_is_not_failure_or_children_pass(self):
++        calls=[]
++        result=no_prefetch_binding(lambda p:calls.append(p),B,B+'/system')
++        self.assertEqual(calls,[B,B+'/system'])
++        self.assertEqual(result['GetChildren_false'],'SKIPPED_NOT_NEEDED_ABSENT_ROOT')
++        self.assertTrue(all(not x['present'] for x in result['roots'].values()))
++        self.assertTrue(empty_structural_roots(census(lambda p:None,B,B,fabric=True)))
++    def test_valid_root_exercises_false_binding_without_fallback(self):
++        root=Prim(B)
++        result=no_prefetch_binding(lambda p:root if p==B else None,B,B+'/system')
++        self.assertEqual(root.calls,[False]);self.assertEqual(result['GetChildren_false'],'PASS')
++        class Bad(Prim):
++            def GetChildren(self,prefetch):raise TypeError('binding')
++        with self.assertRaises(TypeError):no_prefetch_binding(lambda p:Bad(B),B,B)
++    def test_nondrawable_resources_are_not_empty_structural_bases(self):
++        for kind in ('Material','Shader','UnknownResource','Scope'):
++            child=Prim(B+'/retained',kind);root=Prim(B,children=[child])
++            result=census(lambda p:root,B,B)
++            self.assertTrue(result['complete']);self.assertFalse(any(n['drawable'] for n in result['nodes']))
++            self.assertFalse(empty_structural_roots(result));self.assertEqual(sum(result['type_counts'].values()),2)
+     def test_empty_structural_and_absent_roots(self):
+         root=Prim(B);self.assertTrue(empty_structural_roots(census(lambda p:root,B,B)))
+         self.assertTrue(empty_structural_roots(census(lambda p:None,B,B)))
+--- v2/recipe.json
++++ v3/recipe.json
+@@ -1,5 +1,5 @@
+ {
+-  "schema": "task32_native_renderer_census_v2",
++  "schema": "task32_native_renderer_census_v3",
+   "status": "FROZEN_PENDING_ROOT_RUNTIME_ADMISSION",
+   "created_utc": "2026-10-10",
+   "authority": "Consolidated QA17, regular production16 unchanged; owner QA-investigation exception. Root approved visible direct-control-only preparation, not runtime.",
+@@ -95,7 +95,7 @@
+       "--enable",
+       "omni.kit.scene_view.xr-1.0.4",
+       "--exec",
+-      "<FROZEN_CENSUS_V2>/bootstrap.py"
++      "<FROZEN_CENSUS_V3>/bootstrap.py"
+     ],
+     "child_only_env": {
+       "XR_RUNTIME_JSON": "D:/MetaXR/meta_openxr_simulator.json",
+@@ -117,7 +117,7 @@
+     "folder": "D:\\ov\\LLM-PDA-Simulator\\logs\\xr-task7-warning-runtime-qa15",
+     "peers": "Exact unchanged preflight.py PEERS plus accepted full application provenance validation"
+   },
+-  "proposed_output": "D:/ov/LLM-PDA-Simulator/docs/qa/evidence/TASK-0032/qa_cycle_17_native_renderer_census_v2",
++  "proposed_output": "D:/ov/LLM-PDA-Simulator/docs/qa/evidence/TASK-0032/qa_cycle_17_native_renderer_census_v3",
+   "gate": "Gate28 READY118 unchanged; original105 canonical5ba451b66c3a12edc94310dfafd8e1762fdef9147c81763c88b83a66d52c783a and visual13 canonical62563f71765e1433688ecac19ad1194f1518b3636ceafe7be2ea860514f9ae18 remain independently supplied",
+   "reuse": "Source54 unchanged; existing8 offline passes remain eligible subject exact runtime/dependency check at launch. Native profile differs; fresh setup required. Proven v5 natural COMPLETE/text/audio and browser warning are not replayed.",
+   "bounds": {
+@@ -155,13 +155,13 @@
+   "sequence": [
+     "Accepted pinned Meta launcher/provenance, exact renderer42/peers; participant/gateway/CloudXR disabled, XR initially inactive. Open unchanged stage, same-context two-frame barrier, existing service EMPTY/IDLE/source hidden.",
+     "Public Meta start/session/head valid enum bits/camera/context/units; construct one unique visible direct XRSceneView control on session layer; public frames establish actual own USD or fresh Fabric geometry and unchanged root. No pixel/readiness/audio claim.",
+-    "Named real binding prerequisite Stage.GetPrimAtPath(owned_system_path,False) and valid owned Prim.GetChildren(False), no fallback. One visible allocated baseline census, public release once, HELD and DROPPED census under shared30s/300updates; at most one final bounded settle census if not empty. Complete128uniqueprims perbackend across both roots/depth8; fail UNKNOWN on bounds/path/query errors.",
++    "Named real GetPrimAtPath(path,False) prerequisite records both owned root presence booleans; GetChildren(False) is exercised on valid owned roots only, otherwise SKIPPED_NOT_NEEDED_ABSENT_ROOT. No default-prefetch fallback. Visible allocated baseline, one release, HELD/DROPPED with complete128prim/depth8 census and shared30s/300updates unchanged.",
+     "Census only owned custom_base and system_path prefixes; USD GetAllChildren and fresh Fabric GetPrimAtPath(path,False)/GetChildren(False). Record base type/drawableattributes, finite typecounts and complete descendants, no attribute values/textures/URIs. Current/captured stage identity/root/weakref unchanged proof. No strong renderer aliases.",
+     "Independent final cleanup preserves failed acquisition: public Meta stop, final bounded census, live on_shutdown/status-zero, managed disable/global/core and stage close unsaved/natural exit. No base deletion, private access, guard relaxation or source edits."
+   ],
+-  "interpretation": "Complete non-drawable zero-descendant bases establish empty structural containers only at sampled boundaries, not intended retention/global resources/original claim safety. Retained owned drawables support only a scoped candidate requiring Root review before implementation. No-prefetch eliminates previous possible Fabric population observer effect.",
++  "interpretation": "Complete non-drawable zero-descendant bases establish empty structural containers only at sampled boundaries, not intended retention/global resources/original claim safety. Retained owned drawables support only a scoped candidate requiring Root review before implementation. No-prefetch eliminates previous possible Fabric population observer effect. Full sampled outcome requires comparison.empty_structural_bases_only, not merely no_owned_drawable. Any retained Material/Shader/OTHER or other nonempty subtree is recorded with type counts and UNKNOWN; no resource-wide PASS.",
+   "tests": {
+-    "focused_census_cases": 8,
++    "focused_census_cases": 11,
+     "log": "census_tests.log",
+     "native_binding_test": "NOT_EXECUTED until admitted child; no Python mock substitute",
+     "prior_owner_release_fixture7": "unchanged lifetime.py byte-exact; retained eligible",

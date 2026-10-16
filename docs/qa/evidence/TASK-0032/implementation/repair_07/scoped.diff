@@ -1,0 +1,119 @@
+--- tests/test_xr_interface_web_host.py (before)
++++ tests/test_xr_interface_web_host.py (after)
+@@ -1,7 +1,10 @@
+ """Verified loopback TLS and public Sans-I/O tests; no native/media claim."""
++import base64
++import hashlib
+ import http.client
+ import json
+ from pathlib import Path
++import re
+ import socket
+ import ssl
+ import struct
+@@ -9,6 +12,7 @@
+ import time
+ import unittest
+ from unittest.mock import patch
++from urllib.parse import urlsplit
+ import test_xr_gateway_wss as legacy
+ from tools import serve_xr_participant as web
+ 
+@@ -34,6 +38,34 @@
+     def enroll(self):
+         status,headers,_=self.request('/participant/enroll','POST',json.dumps({'proof':'P'*43}))
+         self.assertEqual(status,303);return headers['Set-Cookie'].split(';',1)[0]
++    def use_profile(self,development_enabled):
++        self.server.shutdown()
++        self.config=dict(self.config,development_enabled=development_enabled)
++        self.server=web.ParticipantServer(self.config,self.control)
++        self.server.start();self.addCleanup(self.server.shutdown)
++    def assert_security_headers(self,headers):
++        directives={}
++        for directive in headers['Content-Security-Policy'].split(';'):
++            name,*tokens=directive.split()
++            self.assertNotIn(name,directives,'Duplicate CSP directive')
++            directives[name]=tokens
++        expected={
++            'default-src':["'none'"], 'script-src':["'self'"], 'style-src':["'self'"],
++            'img-src':["'self'",'blob:'],
++            'connect-src':["'self'",'wss://'+self.control['authority'],'data:'],
++            'media-src':["'self'",'blob:'], 'worker-src':["'self'",'blob:'],
++            'frame-ancestors':["'none'"], 'base-uri':["'none'"], 'form-action':["'self'"]}
++        self.assertEqual(directives,expected)
++        for name,tokens in directives.items():
++            if name!='connect-src':self.assertNotIn('data:',tokens)
++            for forbidden in ('*',"'unsafe-inline'","'unsafe-eval'",'https:','wss:'):
++                self.assertNotIn(forbidden,tokens)
++        for name,value in {'Permissions-Policy':'xr-spatial-tracking=(self)',
++                           'X-Content-Type-Options':'nosniff','Cache-Control':'no-store',
++                           'Referrer-Policy':'no-referrer'}.items():
++            self.assertEqual(headers[name],value)
++        for secret in ('P'*43,'G'*43):self.assertNotIn(secret,repr(headers))
++        return directives
+     def media(self,cookie):
+         sock=self.tls.wrap_socket(socket.create_connection(('127.0.0.1',self.server.port),timeout=2),server_hostname='localhost');self.addCleanup(sock.close)
+         client=legacy.ClientProtocol(legacy.parse_uri('wss://localhost:8443/participant/media/sign_in'),origin=self.config['origin'],logger=legacy.quiet_logger())
+@@ -68,13 +100,44 @@
+         def cleanup():stop.set();listener.close();thread.join(4);self.assertFalse(thread.is_alive())
+         self.addCleanup(cleanup);return seen,errors
+     def test_enrollment_cookie_bootstrap_is_exact_origin_one_use_and_secret_safe(self):
+-        self.assertEqual(self.request('/participant/enroll','POST','{"proof":"'+('P'*43)+'"}',{'Origin':'https://wrong'})[0],403)
+-        cookie=self.enroll();self.assertEqual(self.request('/participant/enroll','POST',json.dumps({'proof':'P'*43}))[0],403)
+-        status,headers,body=self.request('/participant/bootstrap','POST','{}',{'Cookie':cookie});self.assertEqual(status,200)
+-        self.assertEqual(json.loads(body)['grant'],'G'*43);self.assertLessEqual(len(body),4096)
+-        self.assertEqual(headers['Cache-Control'],'no-store');self.assertNotIn('unsafe-inline',headers['Content-Security-Policy'])
+-        self.assertNotIn('G'*43,repr(headers));self.assertEqual(self.server.proof,'');self.assertNotIn(cookie.split('=')[1],repr(self.server.cookie_digest))
+-        self.assertEqual(self.request('/participant/bootstrap','POST','{}',{'Cookie':cookie,'Origin':'null'})[0],403)
++        for development_enabled in (False,True):
++            with self.subTest(development_enabled=development_enabled):
++                self.use_profile(development_enabled)
++                status,page_headers,_=self.request('/participant/');self.assertEqual(status,200)
++                self.assert_security_headers(page_headers)
++                self.assertEqual(self.request('/participant/enroll','POST','{"proof":"'+('P'*43)+'"}',{'Origin':'https://wrong'})[0],403)
++                status,enrollment_headers,_=self.request('/participant/enroll','POST',json.dumps({'proof':'P'*43}))
++                self.assertEqual(status,303);self.assert_security_headers(enrollment_headers)
++                cookie=enrollment_headers['Set-Cookie'].split(';',1)[0]
++                for attribute in ('Secure','HttpOnly','SameSite=Strict','Path=/participant'):
++                    self.assertIn(attribute,enrollment_headers['Set-Cookie'])
++                self.assertEqual(self.request('/participant/enroll','POST',json.dumps({'proof':'P'*43}))[0],403)
++                status,headers,body=self.request('/participant/bootstrap','POST','{}',{'Cookie':cookie});self.assertEqual(status,200)
++                self.assertEqual(json.loads(body)['grant'],'G'*43);self.assertLessEqual(len(body),4096)
++                self.assertEqual(json.loads(body)['development_enabled'],development_enabled)
++                self.assertEqual(headers['Cache-Control'],'no-store');self.assertNotIn('unsafe-inline',headers['Content-Security-Policy'])
++                self.assert_security_headers(headers)
++                self.assertEqual(headers['Content-Security-Policy'],page_headers['Content-Security-Policy'])
++                self.assertEqual(headers['Content-Security-Policy'],enrollment_headers['Content-Security-Policy'])
++                self.assertNotIn('G'*43,repr(headers));self.assertEqual(self.server.proof,'');self.assertNotIn(cookie.split('=')[1],repr(self.server.cookie_digest))
++                self.assertEqual(self.request('/participant/bootstrap','POST','{}',{'Cookie':cookie,'Origin':'null'})[0],403)
++    def test_csp_pinned_sdk_data_probe_is_local_and_other_directives_stay_closed(self):
++        # Verified TLS policy and immutable SDK bytes, not a browser fetch/decode substitute.
++        for development_enabled in (False,True):
++            with self.subTest(development_enabled=development_enabled):
++                self.use_profile(development_enabled)
++                cookie=self.enroll()
++                status,headers,sdk=self.request('/participant/xr_participant/vendor/cloudxr.js',headers={'Cookie':cookie})
++                self.assertEqual(status,200);self.assert_security_headers(headers)
++                self.assertEqual(hashlib.sha256(sdk).hexdigest(),'c8849de91ffa06abddc282f64d2b406f6e27b135ac567d473b6397d3634b1a7a')
++                probes=re.findall(rb'data:image/avif;base64,[A-Za-z0-9+/=]+',sdk)
++                self.assertEqual(len(probes),1)
++                probe=probes[0];self.assertEqual(len(probe),1343)
++                self.assertEqual(hashlib.sha256(probe).hexdigest(),'138c89cb6435e50728ccbd677bdb726557ec883c69060120239fe7de5c0ceef1')
++                parsed=urlsplit(probe.decode('ascii'))
++                self.assertEqual((parsed.scheme,parsed.netloc,parsed.query,parsed.fragment),('data','','',''))
++                mime,payload=parsed.path.split(',',1)
++                self.assertEqual(mime,'image/avif;base64');self.assertTrue(base64.b64decode(payload,validate=True))
+     def test_unauthenticated_bootstrap_media_and_duplicate_connection_reject(self):
+         self.assertEqual(self.request('/participant/bootstrap','POST','{}')[0],403)
+         self.assertEqual(self.request(web.MEDIA_PATH)[0],403)
+--- tools/serve_xr_participant.py (before)
++++ tools/serve_xr_participant.py (after)
+@@ -235,7 +235,7 @@
+             self._count("accepted")
+     def _headers(self):
+         endpoint="wss://"+self.control["authority"]
+-        return {"Content-Security-Policy":f"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self' {endpoint}; media-src 'self' blob:; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
++        return {"Content-Security-Policy":f"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self' {endpoint} data:; media-src 'self' blob:; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+                 "Permissions-Policy":'xr-spatial-tracking=(self)',"X-Content-Type-Options":"nosniff",
+                 "Cache-Control":"no-store","Referrer-Policy":"no-referrer"}
+     def respond(self,sock,status,body=b"",mime="text/plain",extra=None):

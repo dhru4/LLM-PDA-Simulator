@@ -1,0 +1,3110 @@
+{
+  "runtime": "v24.19.0",
+  "tlsVerification": true,
+  "browserOrHeadset": false,
+  "rows": [
+    {
+      "name": "hello",
+      "value": {
+        "version": 3,
+        "commands": [
+          "ABORT",
+          "RESET",
+          "START",
+          "catalog",
+          "select",
+          "status"
+        ],
+        "host_revision": 0
+      },
+      "time": 1791407341970
+    },
+    {
+      "name": "rejected_status",
+      "value": "unauthorized",
+      "time": 1791407342319
+    },
+    {
+      "name": "exact_no_service_denial",
+      "value": true,
+      "time": 1791407342319
+    },
+    {
+      "name": "rejected_START",
+      "value": {
+        "command": "START",
+        "accepted": false,
+        "resulting_state": "UNAVAILABLE",
+        "reason": "unauthorized",
+        "audit": "durable",
+        "host_revision": 0,
+        "status": {
+          "aborted": false,
+          "resetAllowed": false,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": false,
+          "ready": false,
+          "selected_id": null,
+          "reason": "unavailable"
+        }
+      },
+      "time": 1791407342549
+    },
+    {
+      "name": "local_bind",
+      "value": {
+        "pass": true,
+        "result": {
+          "runtime": "RuntimeStatus(state=<RuntimeState.EMPTY: 'empty'>, epoch=0, event_sequence=0, plan_digest=None, runtime_mode=None, manager_attached=True, closed=False)"
+        }
+      },
+      "time": 1791407342678
+    },
+    {
+      "name": "hello",
+      "value": {
+        "version": 3,
+        "commands": [
+          "ABORT",
+          "RESET",
+          "START",
+          "catalog",
+          "select",
+          "status"
+        ],
+        "host_revision": 1
+      },
+      "time": 1791407342954
+    },
+    {
+      "name": "status",
+      "value": {
+        "outcome": "status",
+        "host_revision": 1,
+        "status": {
+          "aborted": false,
+          "resetAllowed": false,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": false,
+          "ready": false,
+          "selected_id": null,
+          "reason": "invalid_state"
+        }
+      },
+      "time": 1791407343305
+    },
+    {
+      "name": "catalog",
+      "value": {
+        "entries": [
+          {
+            "id": "demo",
+            "label": "No warning control"
+          },
+          {
+            "id": "visual",
+            "label": "Fixed visual only diagnostic",
+            "description": "Example visual-only condition."
+          }
+        ],
+        "next_cursor": 2,
+        "host_revision": 1
+      },
+      "time": 1791407343537
+    },
+    {
+      "name": "catalog",
+      "value": {
+        "entries": [
+          {
+            "id": "control",
+            "label": "No warning diagnostic"
+          },
+          {
+            "id": "bad",
+            "label": "No warning control"
+          }
+        ],
+        "next_cursor": null,
+        "host_revision": 1
+      },
+      "time": 1791407343769
+    },
+    {
+      "name": "select",
+      "value": {
+        "outcome": "selected",
+        "host_revision": 3,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": null,
+          "reason": "stale"
+        }
+      },
+      "time": 1791407344002
+    },
+    {
+      "name": "local_mark",
+      "value": {
+        "pass": true,
+        "result": {
+          "sequence": 1
+        }
+      },
+      "time": 1791407344039
+    },
+    {
+      "name": "rejected_START",
+      "value": {
+        "command": "START",
+        "accepted": false,
+        "resulting_state": "READY",
+        "reason": "not_ready",
+        "audit": "durable",
+        "host_revision": 3,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": null,
+          "reason": "stale"
+        }
+      },
+      "time": 1791407344266
+    },
+    {
+      "name": "local_unchanged",
+      "value": {
+        "pass": true,
+        "result": {}
+      },
+      "time": 1791407344301
+    },
+    {
+      "name": "local_prepare",
+      "value": {
+        "pass": true,
+        "result": {
+          "runtime": "RuntimeStatus(state=<RuntimeState.ARMED: 'armed'>, epoch=0, event_sequence=1, plan_digest=None, runtime_mode=<RuntimeMode.VALIDATION: 'VALIDATION'>, manager_attached=True, closed=False)",
+          "identity_populated": true
+        }
+      },
+      "time": 1791407344363
+    },
+    {
+      "name": "status",
+      "value": {
+        "outcome": "status",
+        "host_revision": 4,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": true,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": true,
+          "selected_id": "demo",
+          "reason": "none"
+        }
+      },
+      "time": 1791407344589
+    },
+    {
+      "name": "local_mark",
+      "value": {
+        "pass": true,
+        "result": {
+          "sequence": 1
+        }
+      },
+      "time": 1791407344625
+    },
+    {
+      "name": "rejected_select",
+      "value": "unknown_selection",
+      "time": 1791407344853
+    },
+    {
+      "name": "status",
+      "value": {
+        "outcome": "status",
+        "host_revision": 4,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": true,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": true,
+          "selected_id": "demo",
+          "reason": "none"
+        }
+      },
+      "time": 1791407345080
+    },
+    {
+      "name": "local_unchanged",
+      "value": {
+        "pass": true,
+        "result": {}
+      },
+      "time": 1791407345116
+    },
+    {
+      "name": "local_mark",
+      "value": {
+        "pass": true,
+        "result": {
+          "sequence": 1
+        }
+      },
+      "time": 1791407345162
+    },
+    {
+      "name": "rejected_select",
+      "value": "invalid",
+      "time": 1791407345286
+    },
+    {
+      "name": "local_unchanged",
+      "value": {
+        "pass": true,
+        "result": {}
+      },
+      "time": 1791407345331
+    },
+    {
+      "name": "local_mark",
+      "value": {
+        "pass": true,
+        "result": {
+          "sequence": 1
+        }
+      },
+      "time": 1791407345362
+    },
+    {
+      "name": "select",
+      "value": {
+        "outcome": "selected",
+        "host_revision": 6,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": "demo",
+          "reason": "not_prepared"
+        }
+      },
+      "time": 1791407345591
+    },
+    {
+      "name": "local_repeat_once",
+      "value": {
+        "pass": true,
+        "result": {}
+      },
+      "time": 1791407345624
+    },
+    {
+      "name": "rejected_select",
+      "value": "stale",
+      "time": 1791407345850
+    },
+    {
+      "name": "local_mark",
+      "value": {
+        "pass": true,
+        "result": {
+          "sequence": 2
+        }
+      },
+      "time": 1791407345887
+    },
+    {
+      "name": "rejected_START",
+      "value": {
+        "command": "START",
+        "accepted": false,
+        "resulting_state": "READY",
+        "reason": "not_ready",
+        "audit": "durable",
+        "host_revision": 6,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": "demo",
+          "reason": "not_prepared"
+        }
+      },
+      "time": 1791407346113
+    },
+    {
+      "name": "local_unchanged",
+      "value": {
+        "pass": true,
+        "result": {}
+      },
+      "time": 1791407346150
+    },
+    {
+      "name": "local_prepare",
+      "value": {
+        "pass": true,
+        "result": {
+          "runtime": "RuntimeStatus(state=<RuntimeState.ARMED: 'armed'>, epoch=0, event_sequence=2, plan_digest=None, runtime_mode=<RuntimeMode.VALIDATION: 'VALIDATION'>, manager_attached=True, closed=False)",
+          "identity_populated": true
+        }
+      },
+      "time": 1791407346211
+    },
+    {
+      "name": "status",
+      "value": {
+        "outcome": "status",
+        "host_revision": 7,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": true,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": true,
+          "selected_id": "demo",
+          "reason": "none"
+        }
+      },
+      "time": 1791407346437
+    },
+    {
+      "name": "rejected_select",
+      "value": "load_failed",
+      "time": 1791407346666
+    },
+    {
+      "name": "status",
+      "value": {
+        "outcome": "status",
+        "host_revision": 9,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": null,
+          "reason": "no_selection"
+        }
+      },
+      "time": 1791407346899
+    },
+    {
+      "name": "local_load_failed",
+      "value": {
+        "pass": true,
+        "result": {}
+      },
+      "time": 1791407346934
+    },
+    {
+      "name": "select",
+      "value": {
+        "outcome": "selected",
+        "host_revision": 11,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": "visual",
+          "reason": "not_prepared"
+        }
+      },
+      "time": 1791407347159
+    },
+    {
+      "name": "local_prepare",
+      "value": {
+        "pass": true,
+        "result": {
+          "runtime": "RuntimeStatus(state=<RuntimeState.ARMED: 'armed'>, epoch=0, event_sequence=3, plan_digest=None, runtime_mode=<RuntimeMode.VALIDATION: 'VALIDATION'>, manager_attached=True, closed=False)",
+          "identity_populated": true
+        }
+      },
+      "time": 1791407347291
+    },
+    {
+      "name": "rejected_START",
+      "value": {
+        "command": "START",
+        "accepted": false,
+        "resulting_state": "READY",
+        "reason": "stale",
+        "audit": "durable",
+        "host_revision": 12,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": true,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": true,
+          "selected_id": "visual",
+          "reason": "none"
+        }
+      },
+      "time": 1791407347516
+    },
+    {
+      "name": "status",
+      "value": {
+        "outcome": "status",
+        "host_revision": 12,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": true,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": true,
+          "selected_id": "visual",
+          "reason": "none"
+        }
+      },
+      "time": 1791407347747
+    },
+    {
+      "name": "START",
+      "value": {
+        "command": "START",
+        "accepted": true,
+        "resulting_state": "RUNNING",
+        "reason": "none",
+        "audit": "durable",
+        "host_revision": 14,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": true,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": "visual",
+          "reason": "invalid_state"
+        }
+      },
+      "time": 1791407348080
+    },
+    {
+      "name": "local_mark",
+      "value": {
+        "pass": true,
+        "result": {
+          "sequence": 4
+        }
+      },
+      "time": 1791407348122
+    },
+    {
+      "name": "rejected_select",
+      "value": "invalid_state",
+      "time": 1791407348347
+    },
+    {
+      "name": "local_unchanged",
+      "value": {
+        "pass": true,
+        "result": {}
+      },
+      "time": 1791407348384
+    },
+    {
+      "name": "local_baseline",
+      "value": {
+        "pass": true,
+        "result": {
+          "runtime": "RuntimeStatus(state=<RuntimeState.RUNNING: 'running'>, epoch=0, event_sequence=4, plan_digest=None, runtime_mode=<RuntimeMode.VALIDATION: 'VALIDATION'>, manager_attached=True, closed=False)",
+          "trial": "COMPLETE"
+        }
+      },
+      "time": 1791407361285
+    },
+    {
+      "name": "status",
+      "value": {
+        "outcome": "status",
+        "host_revision": 17,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": true,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": "visual",
+          "reason": "invalid_state"
+        }
+      },
+      "time": 1791407361511
+    },
+    {
+      "name": "rejected_select",
+      "value": "invalid_state",
+      "time": 1791407361744
+    },
+    {
+      "name": "rejected_START",
+      "value": {
+        "command": "START",
+        "accepted": false,
+        "resulting_state": "COMPLETED",
+        "reason": "not_ready",
+        "audit": "durable",
+        "host_revision": 17,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": true,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": "visual",
+          "reason": "invalid_state"
+        }
+      },
+      "time": 1791407361973
+    },
+    {
+      "name": "RESET",
+      "value": {
+        "command": "RESET",
+        "accepted": true,
+        "resulting_state": "READY",
+        "reason": "none",
+        "audit": "durable",
+        "host_revision": 19,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": null,
+          "reason": "no_selection"
+        }
+      },
+      "time": 1791407362212
+    },
+    {
+      "name": "local_check_reset",
+      "value": {
+        "pass": true,
+        "result": {}
+      },
+      "time": 1791407362442
+    },
+    {
+      "name": "hello",
+      "value": {
+        "version": 3,
+        "commands": [
+          "ABORT",
+          "RESET",
+          "START",
+          "catalog",
+          "select",
+          "status"
+        ],
+        "host_revision": 19
+      },
+      "time": 1791407362722
+    },
+    {
+      "name": "select",
+      "value": {
+        "outcome": "selected",
+        "host_revision": 21,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": "control",
+          "reason": "not_prepared"
+        }
+      },
+      "time": 1791407362977
+    },
+    {
+      "name": "local_prepare",
+      "value": {
+        "pass": true,
+        "result": {
+          "runtime": "RuntimeStatus(state=<RuntimeState.ARMED: 'armed'>, epoch=1, event_sequence=6, plan_digest=None, runtime_mode=<RuntimeMode.VALIDATION: 'VALIDATION'>, manager_attached=True, closed=False)",
+          "identity_populated": true
+        }
+      },
+      "time": 1791407363105
+    },
+    {
+      "name": "rejected_START",
+      "value": {
+        "command": "START",
+        "accepted": false,
+        "resulting_state": "READY",
+        "reason": "stale",
+        "audit": "durable",
+        "host_revision": 22,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": true,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": true,
+          "selected_id": "control",
+          "reason": "none"
+        }
+      },
+      "time": 1791407363331
+    },
+    {
+      "name": "status",
+      "value": {
+        "outcome": "status",
+        "host_revision": 22,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": true,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": true,
+          "selected_id": "control",
+          "reason": "none"
+        }
+      },
+      "time": 1791407363565
+    },
+    {
+      "name": "START",
+      "value": {
+        "command": "START",
+        "accepted": true,
+        "resulting_state": "RUNNING",
+        "reason": "none",
+        "audit": "durable",
+        "host_revision": 24,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": true,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": "control",
+          "reason": "invalid_state"
+        }
+      },
+      "time": 1791407363796
+    },
+    {
+      "name": "local_mark",
+      "value": {
+        "pass": true,
+        "result": {
+          "sequence": 7
+        }
+      },
+      "time": 1791407363830
+    },
+    {
+      "name": "rejected_select",
+      "value": "invalid_state",
+      "time": 1791407364057
+    },
+    {
+      "name": "local_unchanged",
+      "value": {
+        "pass": true,
+        "result": {}
+      },
+      "time": 1791407364186
+    },
+    {
+      "name": "local_baseline",
+      "value": {
+        "pass": true,
+        "result": {
+          "runtime": "RuntimeStatus(state=<RuntimeState.RUNNING: 'running'>, epoch=1, event_sequence=7, plan_digest=None, runtime_mode=<RuntimeMode.VALIDATION: 'VALIDATION'>, manager_attached=True, closed=False)",
+          "trial": "COMPLETE"
+        }
+      },
+      "time": 1791407377580
+    },
+    {
+      "name": "status",
+      "value": {
+        "outcome": "status",
+        "host_revision": 27,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": true,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": "control",
+          "reason": "invalid_state"
+        }
+      },
+      "time": 1791407377805
+    },
+    {
+      "name": "rejected_select",
+      "value": "invalid_state",
+      "time": 1791407378037
+    },
+    {
+      "name": "rejected_START",
+      "value": {
+        "command": "START",
+        "accepted": false,
+        "resulting_state": "COMPLETED",
+        "reason": "not_ready",
+        "audit": "durable",
+        "host_revision": 27,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": true,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": "control",
+          "reason": "invalid_state"
+        }
+      },
+      "time": 1791407378269
+    },
+    {
+      "name": "RESET",
+      "value": {
+        "command": "RESET",
+        "accepted": true,
+        "resulting_state": "READY",
+        "reason": "none",
+        "audit": "durable",
+        "host_revision": 29,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": null,
+          "reason": "no_selection"
+        }
+      },
+      "time": 1791407378502
+    },
+    {
+      "name": "local_check_reset",
+      "value": {
+        "pass": true,
+        "result": {}
+      },
+      "time": 1791407378841
+    },
+    {
+      "name": "hello",
+      "value": {
+        "version": 3,
+        "commands": [
+          "ABORT",
+          "RESET",
+          "START",
+          "catalog",
+          "select",
+          "status"
+        ],
+        "host_revision": 29
+      },
+      "time": 1791407379122
+    },
+    {
+      "name": "select",
+      "value": {
+        "outcome": "selected",
+        "host_revision": 31,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": "demo",
+          "reason": "not_prepared"
+        }
+      },
+      "time": 1791407379484
+    },
+    {
+      "name": "local_prepare",
+      "value": {
+        "pass": true,
+        "result": {
+          "runtime": "RuntimeStatus(state=<RuntimeState.ARMED: 'armed'>, epoch=2, event_sequence=9, plan_digest=None, runtime_mode=<RuntimeMode.VALIDATION: 'VALIDATION'>, manager_attached=True, closed=False)",
+          "identity_populated": true
+        }
+      },
+      "time": 1791407379701
+    },
+    {
+      "name": "status",
+      "value": {
+        "outcome": "status",
+        "host_revision": 32,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": true,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": true,
+          "selected_id": "demo",
+          "reason": "none"
+        }
+      },
+      "time": 1791407379929
+    },
+    {
+      "name": "START",
+      "value": {
+        "command": "START",
+        "accepted": true,
+        "resulting_state": "RUNNING",
+        "reason": "none",
+        "audit": "durable",
+        "host_revision": 34,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": true,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": "demo",
+          "reason": "invalid_state"
+        }
+      },
+      "time": 1791407380160
+    },
+    {
+      "name": "local_running",
+      "value": {
+        "pass": true,
+        "result": {}
+      },
+      "time": 1791407380597
+    },
+    {
+      "name": "ABORT",
+      "value": {
+        "command": "ABORT",
+        "accepted": true,
+        "resulting_state": "ABORTED",
+        "reason": "none",
+        "audit": "durable",
+        "host_revision": 36,
+        "status": {
+          "aborted": true,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": null,
+          "reason": "invalid_state"
+        }
+      },
+      "time": 1791407380972
+    },
+    {
+      "name": "local_check_abort",
+      "value": {
+        "pass": true,
+        "result": {}
+      },
+      "time": 1791407381319
+    },
+    {
+      "name": "hello",
+      "value": {
+        "version": 3,
+        "commands": [
+          "ABORT",
+          "RESET",
+          "START",
+          "catalog",
+          "select",
+          "status"
+        ],
+        "host_revision": 36
+      },
+      "time": 1791407381595
+    },
+    {
+      "name": "status",
+      "value": {
+        "outcome": "status",
+        "host_revision": 36,
+        "status": {
+          "aborted": true,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": null,
+          "reason": "invalid_state"
+        }
+      },
+      "time": 1791407381846
+    },
+    {
+      "name": "select",
+      "value": {
+        "outcome": "selected",
+        "host_revision": 38,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": "demo",
+          "reason": "not_prepared"
+        }
+      },
+      "time": 1791407382073
+    },
+    {
+      "name": "local_prepare",
+      "value": {
+        "pass": true,
+        "result": {
+          "runtime": "RuntimeStatus(state=<RuntimeState.ARMED: 'armed'>, epoch=2, event_sequence=12, plan_digest=None, runtime_mode=<RuntimeMode.VALIDATION: 'VALIDATION'>, manager_attached=True, closed=False)",
+          "identity_populated": true
+        }
+      },
+      "time": 1791407382288
+    },
+    {
+      "name": "status",
+      "value": {
+        "outcome": "status",
+        "host_revision": 39,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": true,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": true,
+          "selected_id": "demo",
+          "reason": "none"
+        }
+      },
+      "time": 1791407382514
+    },
+    {
+      "name": "local_different_context",
+      "value": {
+        "pass": true,
+        "result": {}
+      },
+      "time": 1791407382733
+    },
+    {
+      "name": "rejected_START",
+      "value": {
+        "command": "START",
+        "accepted": false,
+        "resulting_state": "READY",
+        "reason": "stale",
+        "audit": "durable",
+        "host_revision": 40,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": null,
+          "reason": "stale"
+        }
+      },
+      "time": 1791407382959
+    },
+    {
+      "name": "status",
+      "value": {
+        "outcome": "status",
+        "host_revision": 40,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": null,
+          "reason": "stale"
+        }
+      },
+      "time": 1791407383193
+    },
+    {
+      "name": "rejected_START",
+      "value": {
+        "command": "START",
+        "accepted": false,
+        "resulting_state": "READY",
+        "reason": "not_ready",
+        "audit": "durable",
+        "host_revision": 40,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": null,
+          "reason": "stale"
+        }
+      },
+      "time": 1791407383423
+    },
+    {
+      "name": "select",
+      "value": {
+        "outcome": "selected",
+        "host_revision": 42,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": null,
+          "reason": "stale"
+        }
+      },
+      "time": 1791407383653
+    },
+    {
+      "name": "local_prepare",
+      "value": {
+        "pass": true,
+        "result": {
+          "runtime": "RuntimeStatus(state=<RuntimeState.ARMED: 'armed'>, epoch=2, event_sequence=13, plan_digest=None, runtime_mode=<RuntimeMode.VALIDATION: 'VALIDATION'>, manager_attached=True, closed=False)",
+          "identity_populated": true
+        }
+      },
+      "time": 1791407383874
+    },
+    {
+      "name": "status",
+      "value": {
+        "outcome": "status",
+        "host_revision": 43,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": true,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": true,
+          "selected_id": "demo",
+          "reason": "none"
+        }
+      },
+      "time": 1791407384099
+    },
+    {
+      "name": "local_live_mode",
+      "value": {
+        "pass": true,
+        "result": {}
+      },
+      "time": 1791407384320
+    },
+    {
+      "name": "hello",
+      "value": {
+        "version": 3,
+        "commands": [
+          "ABORT",
+          "RESET",
+          "START",
+          "catalog",
+          "select",
+          "status"
+        ],
+        "host_revision": 44
+      },
+      "time": 1791407384596
+    },
+    {
+      "name": "status",
+      "value": {
+        "outcome": "status",
+        "host_revision": 44,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": null,
+          "reason": "no_selection"
+        }
+      },
+      "time": 1791407384948
+    },
+    {
+      "name": "rejected_START",
+      "value": {
+        "command": "START",
+        "accepted": false,
+        "resulting_state": "READY",
+        "reason": "not_ready",
+        "audit": "durable",
+        "host_revision": 44,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": null,
+          "reason": "no_selection"
+        }
+      },
+      "time": 1791407385179
+    },
+    {
+      "name": "local_permissions_restrict",
+      "value": {
+        "pass": true,
+        "result": {}
+      },
+      "time": 1791407386780
+    },
+    {
+      "name": "hello",
+      "value": {
+        "version": 3,
+        "commands": [
+          "ABORT",
+          "RESET",
+          "catalog",
+          "select",
+          "status"
+        ],
+        "host_revision": 1
+      },
+      "time": 1791407387065
+    },
+    {
+      "name": "status",
+      "value": {
+        "outcome": "status",
+        "host_revision": 1,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": null,
+          "reason": "no_selection"
+        }
+      },
+      "time": 1791407387424
+    },
+    {
+      "name": "select",
+      "value": {
+        "outcome": "selected",
+        "host_revision": 3,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": "demo",
+          "reason": "not_prepared"
+        }
+      },
+      "time": 1791407387654
+    },
+    {
+      "name": "local_prepare",
+      "value": {
+        "pass": true,
+        "result": {
+          "runtime": "RuntimeStatus(state=<RuntimeState.ARMED: 'armed'>, epoch=2, event_sequence=14, plan_digest=None, runtime_mode=<RuntimeMode.VALIDATION: 'VALIDATION'>, manager_attached=True, closed=False)",
+          "identity_populated": true
+        }
+      },
+      "time": 1791407387875
+    },
+    {
+      "name": "status",
+      "value": {
+        "outcome": "status",
+        "host_revision": 4,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": true,
+          "selected_id": "demo",
+          "reason": "unauthorized"
+        }
+      },
+      "time": 1791407388106
+    },
+    {
+      "name": "rejected_START",
+      "value": "unauthorized",
+      "time": 1791407388229
+    },
+    {
+      "name": "local_permissions_restore",
+      "value": {
+        "pass": true,
+        "result": {}
+      },
+      "time": 1791407389950
+    },
+    {
+      "name": "hello",
+      "value": {
+        "version": 3,
+        "commands": [
+          "ABORT",
+          "RESET",
+          "START",
+          "catalog",
+          "select",
+          "status"
+        ],
+        "host_revision": 1
+      },
+      "time": 1791407390226
+    },
+    {
+      "name": "status",
+      "value": {
+        "outcome": "status",
+        "host_revision": 1,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": null,
+          "reason": "no_selection"
+        }
+      },
+      "time": 1791407390480
+    },
+    {
+      "name": "select",
+      "value": {
+        "outcome": "selected",
+        "host_revision": 3,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": "demo",
+          "reason": "not_prepared"
+        }
+      },
+      "time": 1791407390718
+    },
+    {
+      "name": "local_prepare",
+      "value": {
+        "pass": true,
+        "result": {
+          "runtime": "RuntimeStatus(state=<RuntimeState.ARMED: 'armed'>, epoch=2, event_sequence=15, plan_digest=None, runtime_mode=<RuntimeMode.VALIDATION: 'VALIDATION'>, manager_attached=True, closed=False)",
+          "identity_populated": true
+        }
+      },
+      "time": 1791407390967
+    },
+    {
+      "name": "status",
+      "value": {
+        "outcome": "status",
+        "host_revision": 4,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": true,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": true,
+          "selected_id": "demo",
+          "reason": "none"
+        }
+      },
+      "time": 1791407391194
+    },
+    {
+      "name": "local_local_reprepare",
+      "value": {
+        "pass": true,
+        "result": {}
+      },
+      "time": 1791407391626
+    },
+    {
+      "name": "hello",
+      "value": {
+        "version": 3,
+        "commands": [
+          "ABORT",
+          "RESET",
+          "START",
+          "catalog",
+          "select",
+          "status"
+        ],
+        "host_revision": 5
+      },
+      "time": 1791407391902
+    },
+    {
+      "name": "status",
+      "value": {
+        "outcome": "status",
+        "host_revision": 5,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": null,
+          "reason": "no_selection"
+        }
+      },
+      "time": 1791407392255
+    },
+    {
+      "name": "PASS",
+      "value": true,
+      "time": 1791407392255
+    }
+  ],
+  "wire": [
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "1cd2f935e7e5a5d9f6223a4e967ccaea",
+      "request_id": "afee650ec76defd42cef7aa3ec846190",
+      "sequence": 1,
+      "payload": {
+        "version": 3,
+        "commands": [
+          "ABORT",
+          "RESET",
+          "START",
+          "catalog",
+          "select",
+          "status"
+        ],
+        "host_revision": 0
+      }
+    },
+    {
+      "version": 3,
+      "type": "error",
+      "client_id": "xr-client",
+      "session_id": "1cd2f935e7e5a5d9f6223a4e967ccaea",
+      "request_id": "1d12148bae88cf6d2df57cfc10659832",
+      "sequence": 2,
+      "payload": {
+        "code": "unauthorized",
+        "host_revision": 0,
+        "status": {
+          "aborted": false,
+          "resetAllowed": false,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": false,
+          "ready": false,
+          "selected_id": null,
+          "reason": "unavailable"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "1cd2f935e7e5a5d9f6223a4e967ccaea",
+      "request_id": "67bff69e8412536c00024d41003b0bfc",
+      "sequence": 3,
+      "payload": {
+        "command": "START",
+        "accepted": false,
+        "resulting_state": "UNAVAILABLE",
+        "reason": "unauthorized",
+        "audit": "durable",
+        "host_revision": 0,
+        "status": {
+          "aborted": false,
+          "resetAllowed": false,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": false,
+          "ready": false,
+          "selected_id": null,
+          "reason": "unavailable"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "e96c338d97aade0ee28b7420699fc6d8",
+      "request_id": "462776a0268eb7c02993483d0580527e",
+      "sequence": 1,
+      "payload": {
+        "version": 3,
+        "commands": [
+          "ABORT",
+          "RESET",
+          "START",
+          "catalog",
+          "select",
+          "status"
+        ],
+        "host_revision": 1
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "e96c338d97aade0ee28b7420699fc6d8",
+      "request_id": "5a6ebe023d0261c557b2d29d39d5d07c",
+      "sequence": 2,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 1,
+        "status": {
+          "aborted": false,
+          "resetAllowed": false,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": false,
+          "ready": false,
+          "selected_id": null,
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "e96c338d97aade0ee28b7420699fc6d8",
+      "request_id": "9214df7eeb80be429e49690ce54f920d",
+      "sequence": 3,
+      "payload": {
+        "entries": [
+          {
+            "id": "demo",
+            "label": "No warning control"
+          },
+          {
+            "id": "visual",
+            "label": "Fixed visual only diagnostic",
+            "description": "Example visual-only condition."
+          }
+        ],
+        "next_cursor": 2,
+        "host_revision": 1
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "e96c338d97aade0ee28b7420699fc6d8",
+      "request_id": "36f7fb3fedd726d9648bd81d9a150625",
+      "sequence": 4,
+      "payload": {
+        "entries": [
+          {
+            "id": "control",
+            "label": "No warning diagnostic"
+          },
+          {
+            "id": "bad",
+            "label": "No warning control"
+          }
+        ],
+        "next_cursor": null,
+        "host_revision": 1
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "e96c338d97aade0ee28b7420699fc6d8",
+      "request_id": "ac33a8200c2689bacf5d2ba93f455c29",
+      "sequence": 5,
+      "payload": {
+        "outcome": "selected",
+        "host_revision": 3,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": null,
+          "reason": "stale"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "e96c338d97aade0ee28b7420699fc6d8",
+      "request_id": "2aaedcab0b1c51f8922177110693be0f",
+      "sequence": 6,
+      "payload": {
+        "command": "START",
+        "accepted": false,
+        "resulting_state": "READY",
+        "reason": "not_ready",
+        "audit": "durable",
+        "host_revision": 3,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": null,
+          "reason": "stale"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "e96c338d97aade0ee28b7420699fc6d8",
+      "request_id": "17e8486c989fbf236b24594c15a8d780",
+      "sequence": 7,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 4,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": true,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": true,
+          "selected_id": "demo",
+          "reason": "none"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "error",
+      "client_id": "xr-client",
+      "session_id": "e96c338d97aade0ee28b7420699fc6d8",
+      "request_id": "d85f1279027afe6e58cdd8f0e26989ae",
+      "sequence": 8,
+      "payload": {
+        "code": "unknown_selection",
+        "host_revision": 4,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": true,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": true,
+          "selected_id": "demo",
+          "reason": "none"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "e96c338d97aade0ee28b7420699fc6d8",
+      "request_id": "33ff6156c69547decf4a60b9224b6d6e",
+      "sequence": 9,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 4,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": true,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": true,
+          "selected_id": "demo",
+          "reason": "none"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "e96c338d97aade0ee28b7420699fc6d8",
+      "request_id": "0ac52583257a766ac8d123c86f8d5d1c",
+      "sequence": 10,
+      "payload": {
+        "outcome": "selected",
+        "host_revision": 6,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": "demo",
+          "reason": "not_prepared"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "error",
+      "client_id": "xr-client",
+      "session_id": "e96c338d97aade0ee28b7420699fc6d8",
+      "request_id": "17ba1553817f093ad4235da6eefae05e",
+      "sequence": 11,
+      "payload": {
+        "code": "stale",
+        "host_revision": 6,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": "demo",
+          "reason": "not_prepared"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "e96c338d97aade0ee28b7420699fc6d8",
+      "request_id": "9bf13abf157d5168e3d7dbe50956f56d",
+      "sequence": 12,
+      "payload": {
+        "command": "START",
+        "accepted": false,
+        "resulting_state": "READY",
+        "reason": "not_ready",
+        "audit": "durable",
+        "host_revision": 6,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": "demo",
+          "reason": "not_prepared"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "e96c338d97aade0ee28b7420699fc6d8",
+      "request_id": "17fe32bfcf2ea3b18bd42ca46fdb5497",
+      "sequence": 13,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 7,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": true,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": true,
+          "selected_id": "demo",
+          "reason": "none"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "error",
+      "client_id": "xr-client",
+      "session_id": "e96c338d97aade0ee28b7420699fc6d8",
+      "request_id": "b7e8addcdd6961f8ff32bbbb2198021c",
+      "sequence": 14,
+      "payload": {
+        "code": "load_failed",
+        "host_revision": 7,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": true,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": true,
+          "selected_id": "demo",
+          "reason": "none"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "e96c338d97aade0ee28b7420699fc6d8",
+      "request_id": "cf022167fffc01311b8ed7ecb496b87c",
+      "sequence": 15,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 9,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": null,
+          "reason": "no_selection"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "e96c338d97aade0ee28b7420699fc6d8",
+      "request_id": "02ef09d59bbfb6ad87c458a100d6a981",
+      "sequence": 16,
+      "payload": {
+        "outcome": "selected",
+        "host_revision": 11,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": "visual",
+          "reason": "not_prepared"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "e96c338d97aade0ee28b7420699fc6d8",
+      "request_id": "a5fcbfb3ebe4ad3e43ba44bc164bc1f2",
+      "sequence": 17,
+      "payload": {
+        "command": "START",
+        "accepted": false,
+        "resulting_state": "READY",
+        "reason": "stale",
+        "audit": "durable",
+        "host_revision": 12,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": true,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": true,
+          "selected_id": "visual",
+          "reason": "none"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "e96c338d97aade0ee28b7420699fc6d8",
+      "request_id": "073180a2b058ef5f643b6db7e568c605",
+      "sequence": 18,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 12,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": true,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": true,
+          "selected_id": "visual",
+          "reason": "none"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "e96c338d97aade0ee28b7420699fc6d8",
+      "request_id": "56eaec08aee59eb046d17fb8ea3f4f21",
+      "sequence": 19,
+      "payload": {
+        "command": "START",
+        "accepted": true,
+        "resulting_state": "RUNNING",
+        "reason": "none",
+        "audit": "durable",
+        "host_revision": 14,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": true,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": "visual",
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "error",
+      "client_id": "xr-client",
+      "session_id": "e96c338d97aade0ee28b7420699fc6d8",
+      "request_id": "6fa7a3ee819075910b9e98b46c62542c",
+      "sequence": 20,
+      "payload": {
+        "code": "invalid_state",
+        "host_revision": 14,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": true,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": "visual",
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "e96c338d97aade0ee28b7420699fc6d8",
+      "request_id": "57e29e9f79f8e94b84cf7582afd91e9a",
+      "sequence": 21,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 17,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": true,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": "visual",
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "error",
+      "client_id": "xr-client",
+      "session_id": "e96c338d97aade0ee28b7420699fc6d8",
+      "request_id": "74651538256886ebe038419e7decf035",
+      "sequence": 22,
+      "payload": {
+        "code": "invalid_state",
+        "host_revision": 17,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": true,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": "visual",
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "e96c338d97aade0ee28b7420699fc6d8",
+      "request_id": "4335110daea3e48bed2b2e693a99a035",
+      "sequence": 23,
+      "payload": {
+        "command": "START",
+        "accepted": false,
+        "resulting_state": "COMPLETED",
+        "reason": "not_ready",
+        "audit": "durable",
+        "host_revision": 17,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": true,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": "visual",
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "e96c338d97aade0ee28b7420699fc6d8",
+      "request_id": "4736ef9e803ababc2a1d98b8bb996298",
+      "sequence": 24,
+      "payload": {
+        "command": "RESET",
+        "accepted": true,
+        "resulting_state": "READY",
+        "reason": "none",
+        "audit": "durable",
+        "host_revision": 19,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": null,
+          "reason": "no_selection"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "fe87347fb2b5f7e5cf41926de1e2d41d",
+      "request_id": "a27d209e3c91ae1acaf04c7aa8ca3609",
+      "sequence": 1,
+      "payload": {
+        "version": 3,
+        "commands": [
+          "ABORT",
+          "RESET",
+          "START",
+          "catalog",
+          "select",
+          "status"
+        ],
+        "host_revision": 19
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "fe87347fb2b5f7e5cf41926de1e2d41d",
+      "request_id": "24a2c0f5c223ab726f2bdf44f82a194b",
+      "sequence": 2,
+      "payload": {
+        "outcome": "selected",
+        "host_revision": 21,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": "control",
+          "reason": "not_prepared"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "fe87347fb2b5f7e5cf41926de1e2d41d",
+      "request_id": "90878a437dbf2ec42bed1d469cf4f97e",
+      "sequence": 3,
+      "payload": {
+        "command": "START",
+        "accepted": false,
+        "resulting_state": "READY",
+        "reason": "stale",
+        "audit": "durable",
+        "host_revision": 22,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": true,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": true,
+          "selected_id": "control",
+          "reason": "none"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "fe87347fb2b5f7e5cf41926de1e2d41d",
+      "request_id": "3a25ba538a3df5e640ae6441ba56021e",
+      "sequence": 4,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 22,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": true,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": true,
+          "selected_id": "control",
+          "reason": "none"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "fe87347fb2b5f7e5cf41926de1e2d41d",
+      "request_id": "e2cd3b360fb1b739819e6a118ab9d522",
+      "sequence": 5,
+      "payload": {
+        "command": "START",
+        "accepted": true,
+        "resulting_state": "RUNNING",
+        "reason": "none",
+        "audit": "durable",
+        "host_revision": 24,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": true,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": "control",
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "error",
+      "client_id": "xr-client",
+      "session_id": "fe87347fb2b5f7e5cf41926de1e2d41d",
+      "request_id": "a8b69854bdf6fa329634c19e8faaba7c",
+      "sequence": 6,
+      "payload": {
+        "code": "invalid_state",
+        "host_revision": 24,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": true,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": "control",
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "fe87347fb2b5f7e5cf41926de1e2d41d",
+      "request_id": "efcf588348a16460f9a7916c8ecba9f2",
+      "sequence": 7,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 27,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": true,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": "control",
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "error",
+      "client_id": "xr-client",
+      "session_id": "fe87347fb2b5f7e5cf41926de1e2d41d",
+      "request_id": "905f4110c0901095c8f63d2baaa9e465",
+      "sequence": 8,
+      "payload": {
+        "code": "invalid_state",
+        "host_revision": 27,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": true,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": "control",
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "fe87347fb2b5f7e5cf41926de1e2d41d",
+      "request_id": "3455cd440a81a9db21b2b52c1e56faa2",
+      "sequence": 9,
+      "payload": {
+        "command": "START",
+        "accepted": false,
+        "resulting_state": "COMPLETED",
+        "reason": "not_ready",
+        "audit": "durable",
+        "host_revision": 27,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": true,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": "control",
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "fe87347fb2b5f7e5cf41926de1e2d41d",
+      "request_id": "bce6020e9a643d770bcab61558c7ad9e",
+      "sequence": 10,
+      "payload": {
+        "command": "RESET",
+        "accepted": true,
+        "resulting_state": "READY",
+        "reason": "none",
+        "audit": "durable",
+        "host_revision": 29,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": null,
+          "reason": "no_selection"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "7b26d9321deb82b64f685047c5e78dcf",
+      "request_id": "045d3d8fef0f2732bab68ee33eb5cbe6",
+      "sequence": 1,
+      "payload": {
+        "version": 3,
+        "commands": [
+          "ABORT",
+          "RESET",
+          "START",
+          "catalog",
+          "select",
+          "status"
+        ],
+        "host_revision": 29
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "7b26d9321deb82b64f685047c5e78dcf",
+      "request_id": "a83f60f146dd49d2655b66a5c13a8024",
+      "sequence": 2,
+      "payload": {
+        "outcome": "selected",
+        "host_revision": 31,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": "demo",
+          "reason": "not_prepared"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "7b26d9321deb82b64f685047c5e78dcf",
+      "request_id": "7c633a5773286da23c2d48ef486b6cb0",
+      "sequence": 3,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 32,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": true,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": true,
+          "selected_id": "demo",
+          "reason": "none"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "7b26d9321deb82b64f685047c5e78dcf",
+      "request_id": "4d51c009842f44ce4686fb2419c46cd4",
+      "sequence": 4,
+      "payload": {
+        "command": "START",
+        "accepted": true,
+        "resulting_state": "RUNNING",
+        "reason": "none",
+        "audit": "durable",
+        "host_revision": 34,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": true,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": "demo",
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "7b26d9321deb82b64f685047c5e78dcf",
+      "request_id": "ef982166aa98b4cca8ff870cd87880d7",
+      "sequence": 5,
+      "payload": {
+        "command": "ABORT",
+        "accepted": true,
+        "resulting_state": "ABORTED",
+        "reason": "none",
+        "audit": "durable",
+        "host_revision": 36,
+        "status": {
+          "aborted": true,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": null,
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "939640506c35eaf65dc58e07c6b4f37b",
+      "request_id": "da205e35a5f025715d847d604f079aee",
+      "sequence": 1,
+      "payload": {
+        "version": 3,
+        "commands": [
+          "ABORT",
+          "RESET",
+          "START",
+          "catalog",
+          "select",
+          "status"
+        ],
+        "host_revision": 36
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "939640506c35eaf65dc58e07c6b4f37b",
+      "request_id": "759efee2e736a7d5d0b4e3df873639f2",
+      "sequence": 2,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 36,
+        "status": {
+          "aborted": true,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": null,
+          "reason": "invalid_state"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "939640506c35eaf65dc58e07c6b4f37b",
+      "request_id": "1693e2102ad34b4abef6ce88d4d01c1f",
+      "sequence": 3,
+      "payload": {
+        "outcome": "selected",
+        "host_revision": 38,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": "demo",
+          "reason": "not_prepared"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "939640506c35eaf65dc58e07c6b4f37b",
+      "request_id": "baf6f0fe85f2bd8ad7e4b9905e26b7a6",
+      "sequence": 4,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 39,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": true,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": true,
+          "selected_id": "demo",
+          "reason": "none"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "939640506c35eaf65dc58e07c6b4f37b",
+      "request_id": "60c5659128fa391308dc142375dd3683",
+      "sequence": 5,
+      "payload": {
+        "command": "START",
+        "accepted": false,
+        "resulting_state": "READY",
+        "reason": "stale",
+        "audit": "durable",
+        "host_revision": 40,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": null,
+          "reason": "stale"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "939640506c35eaf65dc58e07c6b4f37b",
+      "request_id": "77f6f3ecedf24cf7b4c1e1f8435edd8b",
+      "sequence": 6,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 40,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": null,
+          "reason": "stale"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "939640506c35eaf65dc58e07c6b4f37b",
+      "request_id": "5db3bb199ee811c0228f148ee849cf18",
+      "sequence": 7,
+      "payload": {
+        "command": "START",
+        "accepted": false,
+        "resulting_state": "READY",
+        "reason": "not_ready",
+        "audit": "durable",
+        "host_revision": 40,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": null,
+          "reason": "stale"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "939640506c35eaf65dc58e07c6b4f37b",
+      "request_id": "8f0fc22819de6665936569b941eae0b4",
+      "sequence": 8,
+      "payload": {
+        "outcome": "selected",
+        "host_revision": 42,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": null,
+          "reason": "stale"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "939640506c35eaf65dc58e07c6b4f37b",
+      "request_id": "c96dfed95045c107735f3d76edd53ef4",
+      "sequence": 9,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 43,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": true,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": true,
+          "selected_id": "demo",
+          "reason": "none"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "990e63cb82133fe1adec3f244820a9d8",
+      "request_id": "2f8a23ace4ef342eeb62e28a4de08689",
+      "sequence": 1,
+      "payload": {
+        "version": 3,
+        "commands": [
+          "ABORT",
+          "RESET",
+          "START",
+          "catalog",
+          "select",
+          "status"
+        ],
+        "host_revision": 44
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "990e63cb82133fe1adec3f244820a9d8",
+      "request_id": "ebc0b2054b2bc29e241a01ec2a677e17",
+      "sequence": 2,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 44,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": null,
+          "reason": "no_selection"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "990e63cb82133fe1adec3f244820a9d8",
+      "request_id": "b3b4e5367f069454232d18b5042d2469",
+      "sequence": 3,
+      "payload": {
+        "command": "START",
+        "accepted": false,
+        "resulting_state": "READY",
+        "reason": "not_ready",
+        "audit": "durable",
+        "host_revision": 44,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": null,
+          "reason": "no_selection"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "2ec001552614932b31ad870c53a39b0e",
+      "request_id": "9a6f6070d0ed4aa0b0339cd26c6a0c40",
+      "sequence": 1,
+      "payload": {
+        "version": 3,
+        "commands": [
+          "ABORT",
+          "RESET",
+          "catalog",
+          "select",
+          "status"
+        ],
+        "host_revision": 1
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "2ec001552614932b31ad870c53a39b0e",
+      "request_id": "ac9de60b262268059379ecf9b66176f5",
+      "sequence": 2,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 1,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": null,
+          "reason": "no_selection"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "2ec001552614932b31ad870c53a39b0e",
+      "request_id": "e6fa882c7ffbd59fec123a4e5265e21e",
+      "sequence": 3,
+      "payload": {
+        "outcome": "selected",
+        "host_revision": 3,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": "demo",
+          "reason": "not_prepared"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "2ec001552614932b31ad870c53a39b0e",
+      "request_id": "8498e68be23ad5047240d0a5d2cdedb2",
+      "sequence": 4,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 4,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": true,
+          "selected_id": "demo",
+          "reason": "unauthorized"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "a6201c7af4483c3fa11bbf60ef6b37ca",
+      "request_id": "a7d3907a74aaee53680bfef0796e59ad",
+      "sequence": 1,
+      "payload": {
+        "version": 3,
+        "commands": [
+          "ABORT",
+          "RESET",
+          "START",
+          "catalog",
+          "select",
+          "status"
+        ],
+        "host_revision": 1
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "a6201c7af4483c3fa11bbf60ef6b37ca",
+      "request_id": "c940c9f194baa079e5123c3d6ce63b81",
+      "sequence": 2,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 1,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": null,
+          "reason": "no_selection"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "a6201c7af4483c3fa11bbf60ef6b37ca",
+      "request_id": "530bbfcdef4956f0284b08721fbe2d73",
+      "sequence": 3,
+      "payload": {
+        "outcome": "selected",
+        "host_revision": 3,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": "demo",
+          "reason": "not_prepared"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "a6201c7af4483c3fa11bbf60ef6b37ca",
+      "request_id": "2f9c385f924dd3f53eb433978b32744f",
+      "sequence": 4,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 4,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": true,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": true,
+          "selected_id": "demo",
+          "reason": "none"
+        }
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "ffb5873eb9c74c1e6ea3ce9c5d30d7bb",
+      "request_id": "87c5da6419efc5b32a5cbc0ccd1f10aa",
+      "sequence": 1,
+      "payload": {
+        "version": 3,
+        "commands": [
+          "ABORT",
+          "RESET",
+          "START",
+          "catalog",
+          "select",
+          "status"
+        ],
+        "host_revision": 5
+      }
+    },
+    {
+      "version": 3,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "ffb5873eb9c74c1e6ea3ce9c5d30d7bb",
+      "request_id": "556666d7253425b19d225978d1b8118a",
+      "sequence": 2,
+      "payload": {
+        "outcome": "status",
+        "host_revision": 5,
+        "status": {
+          "aborted": false,
+          "resetAllowed": true,
+          "running": false,
+          "startAllowed": false,
+          "completed": false,
+          "connected": true,
+          "scenarioLoaded": true,
+          "ready": false,
+          "selected_id": null,
+          "reason": "no_selection"
+        }
+      }
+    }
+  ]
+}

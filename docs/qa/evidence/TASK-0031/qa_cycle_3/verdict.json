@@ -1,0 +1,38 @@
+{
+  "task": "TASK-0031",
+  "cycle": 3,
+  "verdict": "FAIL",
+  "classification_recommendation": "TEST_ERROR",
+  "failed_test": "v1_production_client_tls_status",
+  "required_not_executed": [
+    "native_v1_client_schema_assertion_corrected",
+    "native_v1_public_disable_cleanup_assertion",
+    "native_v2_default_startup_zero_audit_writer_and_claim",
+    "native_v2_production_verified_tls_status",
+    "native_v2_clean_shutdown",
+    "native_explicit_v3_restore_and_live_status_safe_rejection",
+    "native_restored_v3_clean_claim_release"
+  ],
+  "tiers": {
+    "tier1": "PASS",
+    "tier2": "PASS",
+    "tier3_original_v3_feature": "PASS",
+    "tier4_security_fault_bounds": "PASS",
+    "final_confidence": "PASS",
+    "supplemental_required_native_legacy_compatibility": "FAIL"
+  },
+  "completed_python_tests": 453,
+  "completed_js_tests": 17,
+  "prior_completed_native_assertions": 348,
+  "compatibility_assertions": {
+    "pass": 11,
+    "fail": 1
+  },
+  "offline_real_journal_checks": 16,
+  "source_checkpoint_sha256": "ef4b0cf0f4e58599a496965d95c63d88687e27a153971fd47f2c5ccc7801a9c9",
+  "checkpoint_sha256": "6f0b5000c331dadfc8ebe77b4042025532f09b062fd20348e833563c7a562e4c",
+  "cleanup": "PASS",
+  "owner_withdrawn_meta_interface_requirement": "Not applicable; historical failures unchanged",
+  "provenance": "Node24 production clients over verified TLS to pinned native Kit110.3 same editor StudyService; no browser/headset/media claim",
+  "route_recommendation": "HUMAN_REVIEW_REQUIRED; final3/3, no further automatic repair/run"
+}

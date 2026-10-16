@@ -1,0 +1,48 @@
+--- preserved_preintegration
++++ final151
+@@ -12,6 +12,7 @@
+ import time
+ import traceback
+ import carb
++import carb.events
+ import carb.eventdispatcher
+ import carb.settings
+ import omni.kit.app
+@@ -25,6 +26,7 @@
+ sys.path.insert(0,str(Path(__file__).resolve().parent))
+ import collector
+ from graph_readonly import complete_enabled_graph
++from callback_snapshot import snapshot as named_callback_snapshot
+ OUT=Path(carb.settings.get_settings().get('/llmpdaTask3Qa/out'))
+ RUN=OUT.name
+ STATE={'run_id':RUN,'status':'RUNNING','checks':[],'samples':[],'exceptions':[],'capture_requests':[]}
+@@ -124,6 +126,8 @@
+         core=XRCore.get_singleton();xrs=XRSettings.get_singleton();owner=candidate.get_active_instance()
+         check('idle_public_candidate_three_callbacks',owner is not None and owner.get_status()['subscription_count']==3 and not owner.get_status()['viewing'],owner.get_status() if owner else None)
+         check('fresh_candidate_initial_counts_zero',all(owner.get_status()[k]==0 for k in ('initial_view_attempt_count','initial_view_count','calibration_count')) and owner.get_status()['output_confirmed'] is False,owner.get_status())
++        callback_streams=[('stage',context.get_stage_event_stream(),'llmpda.xr.meta.stage'),('update',APP.get_update_event_stream(),'llmpda.xr.meta.update'),('timeline',omni.timeline.get_timeline_interface().get_timeline_event_stream(),'llmpda.xr.meta.stop')]
++        STATE['named_callbacks_at_start']=named_callback_snapshot(callback_streams,carb.events.ISubscription,utc)
+         check('task2_not_enabled',not manager.get_enabled_extension_id('llmpda.xr.streaming'),None)
+         check('startup_exact_routing_false',SETTINGS.get('/app/hydra/renderSettings/saveUsdAttributes') is False,SETTINGS.get('/app/hydra/renderSettings/saveUsdAttributes'))
+         check('native_inactive_before',core.is_xr_enabled() is False,core.is_xr_enabled())
+@@ -174,8 +178,8 @@
+             check('output_confirmation_requires_single_initial_view',status['output_confirmed'] is False or (status['output_confirmed'] is True and all(status[k]==1 for k in ('initial_view_attempt_count','initial_view_count','calibration_count'))),status)
+             check('public_candidate_no_runtime_cleanup_error',not owner.get_status()['runtime_error'] and not owner.get_status()['cleanup_error'],owner.get_status())
+             if values['session_handle']!=0 and values['xr_enabled'] is True and not (OUT/'native_identity_ready.json').exists():
++                write('native_identity_ready.json',{'run_id':RUN,'activation_request':STATE['activation_request'],'actual':values,'purpose':'Fresh instance independent Meta VR Glasses public runtime status'})
+                 write('enabled_graph_actual_session.json',complete_enabled_graph(manager,json.loads((ROOT/'apps/kit1103/application_provenance.json').read_text())))
+-                write('native_identity_ready.json',{'run_id':RUN,'activation_request':STATE['activation_request'],'actual':values,'purpose':'Fresh instance independent Meta VR Glasses public runtime status'})
+             if values['display_enabled'] is True and values['session_handle']!=0 and all(owner.get_status()[k]==1 for k in ('initial_view_attempt_count','initial_view_count','calibration_count')) and owner.get_status()['output_confirmed'] is True and not STATE['capture_requests'] and (OUT/'meta_device_identity.json').exists() and json.loads((OUT/'meta_device_identity.json').read_text()).get('verified') is True:
+                 for eye in ('hmdLeft','hmdRight'):
+                     path=OUT/eye;core.schedule_capture_display_frame(str(path),eye,capture_output='color')
+@@ -210,7 +214,10 @@
+                 except Exception as exc:cleanup_record('strict_source_after_stop',{'type':type(exc).__name__,'message':str(exc)},False)
+             try:
+                 prior=owner.get_status()['subscription_count']
++                named_before=named_callback_snapshot(callback_streams,carb.events.ISubscription,utc)
+                 manager.set_extension_enabled_immediate(manager.get_enabled_extension_id('llmpda.xr.meta_simulator'),False)
++                named_after=named_callback_snapshot(callback_streams,carb.events.ISubscription,utc)
++                cleanup_record('public_named_candidate_callbacks_three_to_zero',{'before':named_before,'after':named_after},named_before['captured'] and all(r['named_count']==1 and r['matches'][0]['enabled'] is True for r in named_before['rows']) and named_after['captured'] and all(r['named_count']==0 for r in named_after['rows']))
+                 STATE['candidate_release']={'before_count':prior,'after_count':'NOT_CAPTURED: post-destruction public status unavailable','singleton_none':candidate.get_active_instance() is None,'enabled_after':manager.get_enabled_extension_id('llmpda.xr.meta_simulator')}
+                 cleanup_record('public_candidate_disabled',STATE['candidate_release'],candidate.get_active_instance() is None and not manager.get_enabled_extension_id('llmpda.xr.meta_simulator'))
+             except Exception as exc:cleanup_record('candidate_disable',{'type':type(exc).__name__,'message':str(exc)},False)

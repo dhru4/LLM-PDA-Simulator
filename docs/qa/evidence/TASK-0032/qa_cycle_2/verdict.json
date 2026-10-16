@@ -1,0 +1,41 @@
+{
+  "task": "TASK-0032",
+  "cycle": 2,
+  "verdict": "FAIL",
+  "classification": "ENVIRONMENT_ERROR",
+  "first_failed_tier": 3,
+  "fresh": [
+    "protocol regression5",
+    "four repo commands/Python484",
+    "native smoke20+client10",
+    "native feature baseline40+client25"
+  ],
+  "reused": [
+    "standalone JavaScript33, exact harness fingerprint/impact"
+  ],
+  "required_not_executed": [
+    "browser enrollment/bootstrap cookie/production UI",
+    "synthetic IWER head-look/hand-pinch",
+    "native CloudXR decoded stereo in browser",
+    "remaining native full regression including compatibility/service-stage replacement",
+    "edge/security/replay/fault/quarantine/bounds/loss/reconnect/repeated cleanup",
+    "final runtime confidence"
+  ],
+  "native_review": "native_evidence_review.json",
+  "checkpoint": "phase_checkpoint_final.json",
+  "source51_unchanged": true,
+  "prior_qa_preserved": {
+    "0": {
+      "count": 22,
+      "mismatches": [],
+      "seal_sha256": "93bc9332fdfb19c6de1dea19d045317559375039a5d074ae2abeb7896481e33b"
+    },
+    "1": {
+      "count": 63,
+      "mismatches": [],
+      "seal_sha256": "175aacea413e87c5ac59b56312d66edda66daff133b8126959c240cbd7c3fd0e"
+    }
+  },
+  "production_edits": false,
+  "git_mutations": false
+}

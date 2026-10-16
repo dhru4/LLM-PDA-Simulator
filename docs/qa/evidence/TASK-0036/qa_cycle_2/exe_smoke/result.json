@@ -1,0 +1,194 @@
+{
+  "run": "task36_cycle2_exe_smoke_timer",
+  "started_at": 1792040095.0667617,
+  "checks": [
+    {
+      "name": "tier1_pass",
+      "passed": true,
+      "at": 1792040095.1117468,
+      "details": null
+    },
+    {
+      "name": "candidate_exe_hash",
+      "passed": true,
+      "at": 1792040095.1405592,
+      "details": null
+    },
+    {
+      "name": "initial_owned_state_clear",
+      "passed": true,
+      "at": 1792040095.1431036,
+      "details": null
+    },
+    {
+      "name": "native_ready",
+      "passed": true,
+      "at": 1792040244.951882,
+      "details": {
+        "connected": false,
+        "failed": false,
+        "gateway_ready": true,
+        "media_ready": true,
+        "observed_at": 1792040244.835206,
+        "pid": 12072,
+        "run_id": "0a8656a4182bbced302c14cf6b68bdbe",
+        "service_ready": true,
+        "service_state": "EMPTY",
+        "stage_ready": true,
+        "timeline_playing": false
+      }
+    },
+    {
+      "name": "native_paused_no_autostart",
+      "passed": true,
+      "at": 1792040244.951882,
+      "details": null
+    },
+    {
+      "name": "normal_owned_cleanup",
+      "passed": true,
+      "at": 1792040248.4704392,
+      "details": null
+    },
+    {
+      "name": "profile_unchanged",
+      "passed": true,
+      "at": 1792040248.470941,
+      "details": null
+    },
+    {
+      "name": "existing_private_files_preserved",
+      "passed": true,
+      "at": 1792040248.471947,
+      "details": null
+    },
+    {
+      "name": "normal_timer_stop_reason",
+      "passed": true,
+      "at": 1792040248.4724505,
+      "details": null
+    }
+  ],
+  "diagnostic_path": "C:\\Users\\Dhru\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\LLMPDA\\XR-Task8\\qa-task36-cycle2-smoke-1792040095143604700.json",
+  "bootstrap_pid": 1548,
+  "run_id": "0a8656a4182bbced302c14cf6b68bdbe",
+  "kit_pid": 12072,
+  "ready_status": {
+    "connected": false,
+    "failed": false,
+    "gateway_ready": true,
+    "media_ready": true,
+    "observed_at": 1792040244.835206,
+    "pid": 12072,
+    "run_id": "0a8656a4182bbced302c14cf6b68bdbe",
+    "service_ready": true,
+    "service_state": "EMPTY",
+    "stage_ready": true,
+    "timeline_playing": false
+  },
+  "listeners_ready": [
+    {
+      "port": 49100,
+      "pid": 12072
+    },
+    {
+      "port": 19443,
+      "pid": 12072
+    },
+    {
+      "port": 19444,
+      "pid": 16244
+    }
+  ],
+  "gui_family": [
+    {
+      "pid": 1548,
+      "created": 1792040095.1443028,
+      "exe": "D:\\ov\\LLM-PDA-Simulator\\dist\\xr-demo\\LLM-PDA-XR-Demo.exe"
+    },
+    {
+      "pid": 16244,
+      "created": 1792040095.7656536,
+      "exe": "D:\\ov\\LLM-PDA-Simulator\\dist\\xr-demo\\LLM-PDA-XR-Demo.exe"
+    }
+  ],
+  "final_events": [
+    {
+      "facts": {},
+      "generation": 1,
+      "observed_at": 1792040096.2720423,
+      "state": "checking"
+    },
+    {
+      "facts": {
+        "message": "Selected Windows hotspot: 192.168.137.1/24. Validating private setup.",
+        "network_mode": "windows_mobile_hotspot",
+        "selected_ip": "192.168.137.1",
+        "selected_prefix": 24
+      },
+      "generation": 1,
+      "observed_at": 1792040098.2146435,
+      "state": "checking"
+    },
+    {
+      "facts": {
+        "pid": 12072
+      },
+      "generation": 1,
+      "observed_at": 1792040228.6284957,
+      "state": "kit_started"
+    },
+    {
+      "facts": {},
+      "generation": 1,
+      "observed_at": 1792040244.5228393,
+      "state": "native_ready"
+    },
+    {
+      "facts": {
+        "desktop_only": false,
+        "expires_at": 1792041126.7233932,
+        "network_mode": "windows_mobile_hotspot",
+        "url": "https://192.168.137.1:19444/participant/enroll"
+      },
+      "generation": 1,
+      "observed_at": 1792040244.5332625,
+      "state": "waiting"
+    },
+    {
+      "facts": {},
+      "generation": 1,
+      "observed_at": 1792040244.8625748,
+      "state": "waiting_connection"
+    },
+    {
+      "facts": {
+        "reason": "qa_timer"
+      },
+      "generation": 1,
+      "observed_at": 1792040246.274438,
+      "state": "stopping"
+    },
+    {
+      "facts": {},
+      "generation": 1,
+      "observed_at": 1792040248.0023422,
+      "state": "stopped"
+    }
+  ],
+  "UI_Stop": "NOT_EXECUTED",
+  "passed": true,
+  "finished_at": 1792040248.4729538,
+  "preserved_logs": [
+    "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0036\\qa_cycle_2\\exe_smoke\\raw-omni.telemetry.transmitter.log",
+    "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0036\\qa_cycle_2\\exe_smoke\\raw-kit_20261014_215708.log"
+  ],
+  "post_stop_gui_cleanup": {
+    "terminated_exact_remaining": [
+      1548,
+      16244
+    ],
+    "alive": [],
+    "not_UI_close_evidence": true
+  }
+}

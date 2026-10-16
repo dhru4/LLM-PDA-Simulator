@@ -1,0 +1,5 @@
+# Same-cycle resume preparation
+
+No source or executable behavior changes. Only explicit output namespace substitutions in console/running-exit drivers and matching fixtures; all other helper code byte-identical. Recipe retains exact scope/order/caps and binds actual current profile8d342ff... with three safe settings absent; other historical drift UNKNOWN, fresh native setup required. Source54/static93/renderer42, both anchored authorities/Gate30,4139 prior sealed entries and protected data exact. All nine offline checkpoint dependency fingerprints and original result evidence remain exact; no tests rerun for the reversible namespace substitution. Historical scopes are not promoted to current browser PASS.
+
+Unique output qa_cycle_18_deleted_program_reentry_v1_resume1. Max2 unchanged no_warning trials/3Connect/3Enter/2EXIT; first ABORTED re-entry, then COMPLETE re-entry and final stopped profile loss only if preceding checks pass. Current repaired browser runtime still unexecuted. Fresh legitimate manual enrollment after native readiness; no stale Done/credentials. Runtime held pending Root exact admission. Same routed17.

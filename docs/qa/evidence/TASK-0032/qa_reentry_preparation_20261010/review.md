@@ -1,0 +1,9 @@
+# Remaining QA preparation only
+
+Read current QA role/governance/manifest and immutable resume2 report/checkpoint. No browser/native action, new test, credentials, diagnosis or production edit was executed for this preparation. Root now routes one owner-authorized regular cycle17; historic16 and QA-only failures remain preserved.
+
+The proposed minimum is three actual media generations in one bounded session, with the failed second-entry boundary before a single necessary no_warning running-EXIT trial. Held-input cancellation, modal Cancel, host-session reconnect and completed EXIT already have positive scoped evidence. Their reuse remains conditional on the exact forthcoming app/media repair diff; no blanket PASS or repeated tests is assumed. The existing independent mapping retains all original105/warning13 readiness versus runtime distinctions.
+
+The parent cleanup guard at supervisor.py:75 correctly failed closed, but its exception skipped independent final receipts/credentials. A versioned QA-only sequencing correction can preserve the exact comparison/no-kill rule, record finite mismatched identity operands, and finalize unrelated owned resources in finally while retaining nonzero status. Existing records do not establish which operand changed or why; preparation does not label that race a proven PID reuse. No correction has been executed or tested yet.
+
+Pending Root: approved repaired source checkpoint/impact, current pinned dependencies/profile, fresh applicable Pre-QA, exact versioned helper/browser-batch freeze and runtime admission. No crash or renderer investigation and no warning/audio/native Meta replay. Browser proof remains simulated IWER; installed Meta left-eye/text/Windows playback initiation receipts remain separate and make no physical-headset or acoustic-output claim.

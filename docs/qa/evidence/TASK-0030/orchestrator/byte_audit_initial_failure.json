@@ -1,0 +1,10 @@
+{
+  "stage": "post-QA Git packaging",
+  "passed": false,
+  "finding": "Regular git add retained an already normalized index blob for implementation/checkpoint-after-01.json after attributes changed.",
+  "source_changed": false,
+  "qa_verdict_changed": false,
+  "correction": "Use supported git add --renormalize scoped only to the exact candidate/Task5 records and Git attributes, then independently compare every staged blob to raw working bytes.",
+  "qa_repair_cycle": 2,
+  "new_qa_repair_consumed": false
+}

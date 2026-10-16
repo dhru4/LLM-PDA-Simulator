@@ -1,0 +1,14 @@
+--- before/tests/test_kit1103_migration.py
++++ after/tests/test_kit1103_migration.py
+@@ -202,7 +202,10 @@
+         for entry in self.receipt['meta_files']:
+             self.assertEqual(sha(entry['path']), entry['sha256'])
+         self.assertEqual(sha(ROOT / 'tools/launch_simulator.py'), next(e['sha256'] for e in self.receipt['source_inputs'] if e['path'] == 'tools/launch_simulator.py'))
+-        self.assertEqual(sha(meta_helpers.SOURCE), self.authority['unchanged_adapter_sha256'])
++        # Owner override1 initial-view correction: preserve B3 history and pin current source.
++        historical_adapter = ROOT / 'docs/qa/evidence/TASK-0028/owner_override_1_20261003/orchestrator/before_initial_view/app_exts/llmpda.xr.meta_simulator/llmpda_xr_meta_simulator/extension.py'
++        self.assertEqual(sha(historical_adapter), self.authority['unchanged_adapter_sha256'])
++        self.assertEqual(sha(meta_helpers.SOURCE), 'c10633ece83077f3c8034a6ebdb1695ff27668b9997771ac138f22f0e929d0ea')
+         checkpoint = ROOT / 'docs/qa/evidence/TASK-0028/implementation/kit1103_migration/phase_b/source_checkpoint.json'
+         self.assertEqual(sha(checkpoint), self.authority['prior_candidate_checkpoint_sha256'])
+         profiles = json.loads((ROOT / 'docs/qa/evidence/TASK-0028/implementation/kit1103_migration/phase_a3/before.json').read_text())['profiles']

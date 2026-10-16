@@ -1,0 +1,55 @@
+--- preserved_r1
++++ head_probe_r2
+@@ -97,7 +97,7 @@
+     if head is not None:
+         desc=head.get_pose_desc()
+         matrix=plain(desc.pose_matrix)
+-        pose={'validity_flags':int(desc.validity_flags),'matrix':matrix,'kind':'public ordinary potentially filtered device pose, no world/gaze attribution'}
++        pose={'validity_flags':int(desc.validity_flags),'matrix':matrix,'translation':plain(desc.pose_matrix.ExtractTranslation()),'kind':'public ordinary potentially filtered device pose, no world/gaze attribution'}
+         if not all(math.isfinite(float(x)) for row in matrix for x in row): raise ValueError('Nonfinite public head matrix')
+     keys=['system/display','matteObject/overrideStage','alphaBlend/overrideStage','alphaBlend/translucencyAsOpacityOverride','disableDisplayOutput']
+     status=['status/message','status/error','status/renderResolution','status/outputResolution','status/fps']
+@@ -159,6 +159,12 @@
+             cache=UsdGeom.XformCache()
+             world={p:plain(cache.GetLocalToWorldTransform(stage.GetPrimAtPath(p))) for p in ('/World/WizardVehicle1/Vehicle','/World/WizardVehicle1/Vehicle/DriverCamera')}
+             if phases:check('head_only_world_unchanged_'+label,world==phase_data['baseline']['world'],world)
++            anchor=core.get_stage_anchor_prim_path()
++            transform=plain(core.get_physical_to_virtual_world_transform())
++            finite=transform is not None and len(transform)==4 and all(len(row)==4 and all(math.isfinite(float(x)) for x in row) for row in transform)
++            check('head_phase_driver_anchor_'+label,anchor=='/World/WizardVehicle1/Vehicle/DriverCamera',anchor)
++            check('head_phase_finite_physical_to_virtual_'+label,finite,transform)
++            values['public_anchor']={'path':anchor,'physical_to_virtual':transform,'finite':finite}
+             phase_data[label]={'elapsed':time.monotonic()-activation,'source':snap,'native':values,'world':world}
+             for eye in ('hmdLeft','hmdRight'):
+                 stem=OUT/(label+'_'+eye);core.schedule_capture_display_frame(str(stem),eye,capture_output='color')
+@@ -176,12 +182,13 @@
+             check('candidate_no_duplicate_initialization',all(type(status[k]) is int and 0<=status[k]<=1 for k in ('initial_view_attempt_count','initial_view_count','calibration_count')),status)
+             check('no_candidate_runtime_error',not status['runtime_error'] and not status['cleanup_error'],status)
+             check('active_native_prevention_false',all(values['resolved_vr'][k]['value'] is False and values['resolved_vr'][k]['type']=='bool' for k in ('matteObject/overrideStage','alphaBlend/overrideStage','alphaBlend/translucencyAsOpacityOverride')),values['resolved_vr'])
++            if len(STATE['samples'])>=120:break
+             STATE['samples'].append(values)
+             STATE.setdefault('probe_work',[]).append({'operation':'light_native_sample','seconds':time.monotonic()-begin,'utc':utc()})
+             if values['session_handle']!=0 and values['xr_enabled'] is True and not (OUT/'native_identity_ready.json').exists():
+                 write('native_identity_ready.json',{'run_id':RUN,'activation_request':STATE['activation_request'],'actual':values})
+                 write('enabled_graph_actual_session.json',complete_enabled_graph(manager,json.loads((ROOT/'apps/kit1103/application_provenance.json').read_text())))
+-            eligible=(values['display_enabled'] is True and values['head'] is not None and values['head']['validity_flags']!=0 and status['output_confirmed'] is True and all(status[k]==1 for k in ('initial_view_attempt_count','initial_view_count','calibration_count')) and (OUT/'meta_device_identity.json').exists() and json.loads((OUT/'meta_device_identity.json').read_text()).get('verified') is True)
++            eligible=(values['display_enabled'] is True and values['head'] is not None and type(values['head']['validity_flags']) is int and (values['head']['validity_flags'] & 3)==3 and status['output_confirmed'] is True and all(status[k]==1 for k in ('initial_view_attempt_count','initial_view_count','calibration_count')) and (OUT/'meta_device_identity.json').exists() and json.loads((OUT/'meta_device_identity.json').read_text()).get('verified') is True)
+             if eligible and not phases and now-activation<100:
+                 phase_boundary('baseline',values)
+             if phases and ready!=phases[-1] and all((OUT/(phases[-1]+'_'+eye+'.png')).is_file() for eye in ('hmdLeft','hmdRight')):
+@@ -194,8 +201,13 @@
+                 ack=json.loads(marker.read_text());check('root_verified_input_'+nextphase,ack.get('phase')==nextphase and ack.get('input_verified') is True,ack)
+                 values['root_input_marker']=ack
+                 previous=phase_data['baseline']['native']['head']['matrix'];current=values['head']['matrix']
+-                changed=current!=previous
+-                check('actual_public_head_pose_changed_'+nextphase,changed,{'baseline':previous,'current':current,'validity_flags':values['head']['validity_flags'],'interpretation':'finite ordinary public device pose; input mode/view effect independently reviewed'})
++                if nextphase=='rotation':
++                    changed=[row[:3] for row in current[:3]]!=[row[:3] for row in previous[:3]]
++                    component='3x3 orientation vs baseline'
++                else:
++                    changed=values['head']['translation']!=phase_data['rotation']['native']['head']['translation']
++                    component='public Gf.Matrix4d.ExtractTranslation vs prior rotation phase'
++                check('actual_public_head_pose_changed_'+nextphase,changed,{'baseline':previous,'current':current,'validity_flags':values['head']['validity_flags'],'component':component,'current_translation':values['head']['translation'],'previous_phase_translation':phase_data['rotation']['native']['head']['translation'] if nextphase=='translation' else phase_data['baseline']['native']['head']['translation'],'interpretation':'finite ordinary public device pose; image/UI effect separately reviewed; USD world reads do not assert actual PhysX state'})
+                 phase_boundary(nextphase,values)
+             next_sample=now+1.0
+         STATE['head_sequence_complete']=phases==['baseline','rotation','translation'] and ready=='translation'

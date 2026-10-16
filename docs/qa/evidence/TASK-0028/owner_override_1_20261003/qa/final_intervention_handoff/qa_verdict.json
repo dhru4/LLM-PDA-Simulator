@@ -1,0 +1,319 @@
+{
+  "signed_by": "Independent Omniverse QA Agent",
+  "overall_task3_verdict": "FAIL",
+  "classification": "ENVIRONMENT_ERROR",
+  "candidate_production_defect_established": false,
+  "first_remaining_assertion": "actual_public_head_pose_changed_rotation; one supported41ms Right press, no observed orientation change; no further keys",
+  "run": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_1_20261003\\qa\\head_observation_1\\runs\\20261004T001546071932Z-52eb97903acb4f859cac770ac18412a3",
+  "native_error_rows": [],
+  "samples": 68,
+  "instrumented_fps_range": [
+    0.0,
+    15.065913200378418
+  ],
+  "configured_device_refresh_hz": 90,
+  "cleanup": [
+    {
+      "name": "native_inactive",
+      "passed": true,
+      "observed": false,
+      "utc": "2026-10-03T17:17:35.413579-07:00"
+    },
+    {
+      "name": "public_after_stop",
+      "passed": true,
+      "observed": {
+        "viewing": false,
+        "stopping": false,
+        "shutdown": false,
+        "cleanup_error": null,
+        "calibration_count": 1,
+        "initial_view_count": 1,
+        "initial_view_attempt_count": 1,
+        "output_confirmed": false,
+        "driver_path": null,
+        "subscription_count": 3,
+        "owned_anchor": false,
+        "owned_profile": false,
+        "owned_settings": {},
+        "runtime_guard": {
+          "kit_version": "110.3.0+feature.371399.00c488ae.gl",
+          "kit_hash": "00c488ae",
+          "routing": false,
+          "peers": {
+            "omni.usd.schema.render_settings.rtx": {
+              "enabled_id": "omni.usd.schema.render_settings.rtx-1.0.3",
+              "package_id": "omni.usd.schema.render_settings.rtx-1.0.3+00c488ae",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.usd.schema.render_settings.rtx-1.0.3+00c488ae"
+            },
+            "omni.kit.viewport.utility": {
+              "enabled_id": "omni.kit.viewport.utility-2.1.0",
+              "package_id": "omni.kit.viewport.utility-2.1.0+00c488ae",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.kit.viewport.utility-2.1.0+00c488ae"
+            },
+            "omni.kit.xr.core": {
+              "enabled_id": "omni.kit.xr.core-109.1.0",
+              "package_id": "omni.kit.xr.core-109.1.0+00c488ae.wx64.r.cp312",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.kit.xr.core-109.1.0+00c488ae.wx64.r.cp312"
+            },
+            "omni.kit.xr.system.openxr": {
+              "enabled_id": "omni.kit.xr.system.openxr-109.1.0",
+              "package_id": "omni.kit.xr.system.openxr-109.1.0+00c488ae.wx64.r.cp312",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.kit.xr.system.openxr-109.1.0+00c488ae.wx64.r.cp312"
+            },
+            "omni.physx.vehicle": {
+              "enabled_id": "omni.physx.vehicle-110.3.2",
+              "package_id": "omni.physx.vehicle-110.3.2+110.3.0.wx64.r.cp312.u7f4",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.physx.vehicle-110.3.2+110.3.0.wx64.r.cp312.u7f4"
+            }
+          }
+        },
+        "runtime_error": null,
+        "status": "idle"
+      },
+      "utc": "2026-10-03T17:17:39.37182-07:00"
+    },
+    {
+      "name": "actual19_settings_restore",
+      "passed": true,
+      "observed": {
+        "/xr/alphaBlend/overrideStage": true,
+        "/xr/alphaBlend/translucencyAsOpacityOverride": true,
+        "/xr/controllers/visible": true,
+        "/xr/enableNavigationControls": true,
+        "/xr/matteObject/overrideStage": true,
+        "/xr/persistence/enabled": false,
+        "/xr/profile/vr/adjustForUserHeight": true,
+        "/xr/profile/vr/alphaBlend/mode": "opaque",
+        "/xr/profile/vr/device/requestARBlendMode": false,
+        "/xr/profile/vr/device/requestQuadviewMode": true,
+        "/xr/profile/vr/device/requestTabletMode": false,
+        "/xr/profile/vr/gui/layers": [
+          "controllers",
+          "tooltips"
+        ],
+        "/xr/profile/vr/scale/value": null,
+        "/xr/profile/vr/tools/layout": "vr",
+        "/xr/profile/vr/tooltips/visible": true,
+        "/xr/scale/factor": 1.0,
+        "/xr/scale/relative": true,
+        "/xr/system/display": "OpenXR",
+        "/xr/system/openxr/runtime": "system"
+      },
+      "utc": "2026-10-03T17:17:43.319457-07:00"
+    },
+    {
+      "name": "public_named_candidate_callbacks_three_to_zero",
+      "passed": true,
+      "observed": {
+        "before": {
+          "rows": [
+            {
+              "stream": "stage",
+              "expected_name": "llmpda.xr.meta.stage",
+              "named_count": 1,
+              "matches": [
+                {
+                  "name": "llmpda.xr.meta.stage",
+                  "enabled": true
+                }
+              ],
+              "status": "CAPTURED",
+              "utc": "2026-10-03T17:17:47.409977-07:00"
+            },
+            {
+              "stream": "update",
+              "expected_name": "llmpda.xr.meta.update",
+              "named_count": 1,
+              "matches": [
+                {
+                  "name": "llmpda.xr.meta.update",
+                  "enabled": true
+                }
+              ],
+              "status": "CAPTURED",
+              "utc": "2026-10-03T17:17:47.409977-07:00"
+            },
+            {
+              "stream": "timeline",
+              "expected_name": "llmpda.xr.meta.stop",
+              "named_count": 1,
+              "matches": [
+                {
+                  "name": "llmpda.xr.meta.stop",
+                  "enabled": true
+                }
+              ],
+              "status": "CAPTURED",
+              "utc": "2026-10-03T17:17:47.409977-07:00"
+            }
+          ],
+          "captured": true,
+          "named_total": 3,
+          "holder_references_retained": false
+        },
+        "after": {
+          "rows": [
+            {
+              "stream": "stage",
+              "expected_name": "llmpda.xr.meta.stage",
+              "named_count": 0,
+              "matches": [],
+              "status": "CAPTURED",
+              "utc": "2026-10-03T17:17:47.992309-07:00"
+            },
+            {
+              "stream": "update",
+              "expected_name": "llmpda.xr.meta.update",
+              "named_count": 0,
+              "matches": [],
+              "status": "CAPTURED",
+              "utc": "2026-10-03T17:17:47.992309-07:00"
+            },
+            {
+              "stream": "timeline",
+              "expected_name": "llmpda.xr.meta.stop",
+              "named_count": 0,
+              "matches": [],
+              "status": "CAPTURED",
+              "utc": "2026-10-03T17:17:47.993313-07:00"
+            }
+          ],
+          "captured": true,
+          "named_total": 0,
+          "holder_references_retained": false
+        }
+      },
+      "utc": "2026-10-03T17:17:47.993313-07:00"
+    },
+    {
+      "name": "public_candidate_disabled",
+      "passed": true,
+      "observed": {
+        "before_count": 3,
+        "after_named_callback_count": 0,
+        "after_count_basis": "Exact public named subscriptions; no post-destruction candidate status read",
+        "named_capture_status": "CAPTURED",
+        "singleton_none": true,
+        "enabled_after": null
+      },
+      "utc": "2026-10-03T17:17:51.995657-07:00"
+    },
+    {
+      "name": "source_disk_frozen_closure",
+      "passed": true,
+      "observed": {
+        "ok": true,
+        "changed": [],
+        "deleted": [],
+        "added": [],
+        "removed": [],
+        "closure_error": null
+      },
+      "utc": "2026-10-03T17:17:55.978155-07:00"
+    },
+    {
+      "name": "stage_close",
+      "passed": true,
+      "observed": [
+        true,
+        ""
+      ],
+      "utc": "2026-10-03T17:18:00.143533-07:00"
+    }
+  ],
+  "source_guard_checks": [
+    {
+      "name": "source_immutable_baseline",
+      "passed": true,
+      "observed": {
+        "label": "baseline",
+        "utc": "2026-10-03T17:16:21.326748-07:00",
+        "source_serializations": {
+          "D:\\ov\\LLM-PDA-Simulator\\scenes\\highway_v4_physics.usda": "a6493c52e8380d8306dcb9901aa88a9dbc96f193ee22686074d7dd329de3b6e9"
+        },
+        "edit_target": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+        "root": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+        "authored_transforms": {
+          "/World/WizardVehicle1/Vehicle": "( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 60, 0, 1) )",
+          "/World/WizardVehicle1/Vehicle/DriverCamera": "( (-1, 0, -1.2246467991473532e-16, 0), (0, 1, 0, 0), (1.2246467991473532e-16, 0, -1, 0), (30, 122, -64, 1) )"
+        },
+        "timeline_playing": false,
+        "iso": {
+          "composed": 100.0,
+          "layer_specs": [
+            {
+              "layer": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+              "has_default": true,
+              "default": 100.0
+            }
+          ]
+        }
+      },
+      "utc": "2026-10-03T17:16:21.327762-07:00"
+    },
+    {
+      "name": "source_immutable_after_stop",
+      "passed": true,
+      "observed": {
+        "label": "after_stop",
+        "utc": "2026-10-03T17:17:47.403423-07:00",
+        "source_serializations": {
+          "D:\\ov\\LLM-PDA-Simulator\\scenes\\highway_v4_physics.usda": "a6493c52e8380d8306dcb9901aa88a9dbc96f193ee22686074d7dd329de3b6e9"
+        },
+        "edit_target": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+        "root": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+        "authored_transforms": {
+          "/World/WizardVehicle1/Vehicle": "( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 60, 0, 1) )",
+          "/World/WizardVehicle1/Vehicle/DriverCamera": "( (-1, 0, -1.2246467991473532e-16, 0), (0, 1, 0, 0), (1.2246467991473532e-16, 0, -1, 0), (30, 122, -64, 1) )"
+        },
+        "timeline_playing": false,
+        "iso": {
+          "composed": 100.0,
+          "layer_specs": [
+            {
+              "layer": "D:/ov/LLM-PDA-Simulator/scenes/highway_v4_physics.usda",
+              "has_default": true,
+              "default": 100.0
+            }
+          ]
+        }
+      },
+      "utc": "2026-10-03T17:17:47.40443-07:00"
+    }
+  ],
+  "qa_release": {
+    "before": 2,
+    "after": 0,
+    "utc": "2026-10-03T17:18:12.049511-07:00"
+  },
+  "natural_kit_exit": 1,
+  "termination_kind": "NATURAL",
+  "owned_birth_count": 33,
+  "owned_absent_within30": true,
+  "owned_absence_seconds": 15.875,
+  "remaining_owned": [],
+  "owned_endpoints": [],
+  "ambiguous_endpoints": [],
+  "owner_frontend_preserved": false,
+  "owner_frontend_after": [],
+  "owner_frontend_disappearance": "UNKNOWN cause; exact preexisting3308 absent after retry; QA issued no ownerquit/kill/relaunch",
+  "full_qa_readiness": false,
+  "remaining_not_executed": [
+    "head rotation/translation view effects and ego isolation",
+    "real PhysX driver carry",
+    "reconnect/tracking loss/two sessions acceptance",
+    "eleven saved scientific cases + m7 rawNone retention",
+    "applicable config/provider/lifecycle adverse fixtures/full scientific baseline"
+  ],
+  "passed_scopes": [
+    "fresh151 gate/full383 automated/validators/build/dryruns",
+    "candidate once-only initial view + both-eye scene color",
+    "contemporaneous Meta frontend scene visual attempt1",
+    "current desktop-after basic24checks/natural0",
+    "strict source/ISO and actual19 restoration/candidate3to0/QA2to0 in both head attempts"
+  ],
+  "history": "original3/3TRIPPED preserved; one owner extra1/1 stopped at input intervention, no automatic reruns",
+  "qa_faults_cost": 0,
+  "failure_subtype": "REQUIRED_INPUT_INTERVENTION plus owner_frontend_disappearance_UNKNOWN"
+}

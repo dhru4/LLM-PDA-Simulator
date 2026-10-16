@@ -1,0 +1,108 @@
+{
+  "task": "TASK-0032",
+  "repair_cycle": 1,
+  "mode": "STATIC_READ_ONLY; no tests/native launch",
+  "installed_source_receipts": [
+    {
+      "path": "D:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.kit.widget.viewport-110.0.0+00c488ae/omni/kit/widget/viewport/api.py",
+      "bytes": 32212,
+      "sha256": "23fc9317020f42e17137ffaafeb9c74f410fbbcc4e4bfcbdacced997b3b493dd",
+      "excerpts": [
+        {
+          "lines": [
+            141,
+            148
+          ],
+          "text": "    def subscribe_to_frame_change(self, callback: Callable):\n        \"\"\"\n        Add a function to be called when the renderer has delivered a new frame.\n\n        Args:\n            callback (Callable): The object to invoke when the renderer has delivered a new frame.\n        \"\"\"\n        return self.__subscribe_to_change(callback, self.__frame_changed, 'subscribe_to_frame_change')"
+        },
+        {
+          "lines": [
+            213,
+            224
+          ],
+          "text": "    async def wait_for_rendered_frames(self, additional_frames: int = 0):\n        future = asyncio.Future()\n\n        def frame_changed(*args):\n            nonlocal additional_frames, scoped_sub\n            additional_frames = additional_frames - 1\n            if (additional_frames <= 0) and (not future.done()):\n                future.set_result(True)\n                scoped_sub = None\n\n        scoped_sub = self.subscribe_to_frame_change(frame_changed)\n        return await future"
+        },
+        {
+          "lines": [
+            380,
+            397
+          ],
+          "text": "    @property\n    def id(self) -> str: # noqa A003\n        return self.__viewport_id\n\n    @property\n    def usd_context_name(self) -> str:\n        \"\"\"Return the name of the omni.usd.UsdContext this Viewport is attached to\"\"\"\n        return self.__usd_context_name\n\n    @property\n    def usd_context(self):\n        \"\"\"Return the omni.usd.UsdContext this Viewport is attached to\"\"\"\n        return omni.usd.get_context(self.__usd_context_name)\n\n    @property\n    def stage(self) -> Usd.Stage:\n        \"\"\"Return the Usd.Stage of the omni.usd.UsdContext this Viewport is attached to\"\"\"\n        return self.usd_context.get_stage()"
+        },
+        {
+          "lines": [
+            625,
+            647
+          ],
+          "text": "        sc_cam_model = self.__scene_camera_model\n        if sc_cam_model:\n            sc_cam_model.set_viewport_handle(self.frame_info.get(\"viewport_handle\", -1))\n\n        # Replace the references this instance has\n        self.__viewport_texture = viewport_texture\n        self.__hydra_texture = hydra_texture\n\n    def __callback_args(self, fn_container: Sequence):\n        # Send a proxy so nobody can retain the instance directly\n        vp_api = weakref.proxy(self)\n        if id(fn_container) == id(self.__render_settings_changed):\n            return (self.camera_path, self.resolution, vp_api)\n        return (vp_api,)\n\n    def __subscribe_to_change(self, callback: Callable, container: set, name: str):\n        if not callable(callback):\n            raise ValueError(f\"ViewportAPI {name} requires a callable object\")\n        # If we're in a valid state, invoke the callback now.\n        # If it throws we leave it up to the caller to figure out why and re-subscribe\n        if self.__viewport_texture and self.__hydra_texture:\n            callback(*self.__callback_args(container))\n        return ViewportAPI.__ViewportSubscription(callback, container)"
+        }
+      ]
+    },
+    {
+      "path": "D:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.kit.viewport.utility-2.1.0+00c488ae/omni/kit/viewport/utility/__init__.py",
+      "bytes": 39240,
+      "sha256": "99ec45eca632fdff9e255d37b56f59511e33534297f6f7cec8aa4a7291ef0dd9",
+      "excerpts": [
+        {
+          "lines": [
+            171,
+            184
+          ],
+          "text": "def get_active_viewport(usd_context_name: str = \"\"):\n    \"\"\"\n    Retrieves the active viewport API instance for a given USD context.\n\n    If no USD context name is provided, the current USD context is used.\n\n    Args:\n        usd_context_name (str, optional): The name of the USD context to query. Defaults to an empty string,\n            which indicates the current USD context.\n\n    Returns:\n        Optional[ViewportAPI]: The active viewport API instance, or None if not found.\n    \"\"\"\n    return get_active_viewport_and_window(usd_context_name)[0]"
+        },
+        {
+          "lines": [
+            794,
+            802
+          ],
+          "text": "async def next_viewport_frame_async(viewport, n_frames: int = 0):\n    \"\"\"\n    Waits until frames have been delivered to the Viewport.\n\n    Args:\n        viewport: the Viewport to wait for a frame on.\n        n_frames: the number of rendered frames to wait for.\n    \"\"\"\n    await viewport.usd_context.next_frame_async(viewport, n_frames)"
+        }
+      ]
+    },
+    {
+      "path": "D:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.usd-1.18.0+00c488ae.wx64.r.cp312/omni/usd/_impl/__init__.py",
+      "bytes": 6600,
+      "sha256": "942c13ebc23a15a210c33baf3ad7d4e877f22e774679b2500f9a4c98555d9ec7",
+      "excerpts": [
+        {
+          "lines": [
+            128,
+            169
+          ],
+          "text": "def _get_stage(self):\n    \"\"\"Gets current opened :class:`pxr.Usd.Stage`\"\"\"\n\n    # This function connects `omni.usd.UsdContext` pybind11 python bindings with Pixar's Usd bindings.\n    # The UsdStage object is stored by C++ code inside of Usd Utils cache under some id.\n    # We get the id from `omni.usd.UsdContext` interface and use it to retrieve UsdStage from Usd Utils.\n    from pxr import Usd, UsdUtils\n\n    id = self.get_stage_id()\n    cache = UsdUtils.StageCache.Get()\n    return cache.Find(Usd.StageCache.Id.FromLongInt(id))\n\n\nasync def _next_frame_async(self, viewport = None, n_frames: int = 1) -> None:\n    \"\"\"Wait for an amount of frame complete events from Kit, possibly targeting a specific viewport.\"\"\"\n\n    f = asyncio.Future()\n\n    def on_event(e: carb.eventdispatcher.Event):\n        # If a Viewport was given, then the new frame must be for it,\n        # otherwise any frame delivered is ok.\n        vp_handle = viewport.frame_info.get('viewport_handle', None) if viewport else None\n        frame_handle = e[\"viewport_handle\"] if viewport else None\n        if vp_handle == frame_handle:\n            # Wait for any additional frames requested\n            nonlocal n_frames\n            if n_frames <= 1:\n                if not f.done():\n                    f.set_result(None)\n            else:\n                n_frames -= 1\n\n    sub = carb.eventdispatcher.get_eventdispatcher().observe_event(\n        event_name=self.stage_rendering_event_name(StageRenderingEventType.NEW_FRAME, True),\n        on_event=on_event,\n        observer_name=\"omni.usd._next_frame_async\"\n    )\n    return await f\n\n\nUsdContext.next_usd_async = _next_frame_async\nUsdContext.next_frame_async = _next_frame_async"
+        }
+      ]
+    },
+    {
+      "path": "D:/ov/LLM-PDA-Simulator/app_exts/llmpda.xr.participant/llmpda_xr_participant/media.py",
+      "bytes": 7714,
+      "sha256": "c7cad2fbaf6efc9199c51272a7a36a437fb76bf28cc5a9a0d19c913c27b6ae04"
+    },
+    {
+      "path": "D:/ov/LLM-PDA-Simulator/tests/test_xr_interface_composition.py",
+      "bytes": 9054,
+      "sha256": "c247f2c05b7438c666f02b5f58b470f4220dde436583d85a1448df4d54ebbdf3"
+    },
+    {
+      "path": "D:/ov/LLM-PDA-Simulator/docs/qa/evidence/TASK-0032/qa_cycle_0/viewport_contract_failure.json",
+      "bytes": 4319,
+      "sha256": "055fe9ec7801034c38190a67ff5d07e34cd1db26fa0852b06965bcbead3c8873"
+    },
+    {
+      "path": "D:/ov/LLM-PDA-Simulator/docs/qa/evidence/TASK-0032/qa_cycle_0/report.md",
+      "bytes": 3645,
+      "sha256": "4fc696ed62c3ea197c029390e5d0247ce0da60ad351c7d4909c7adb829acb94d"
+    },
+    {
+      "path": "D:/ov/LLM-PDA-Simulator/docs/qa/evidence/TASK-0032/orchestrator/repair_01_routing.json",
+      "bytes": 1012,
+      "sha256": "710e177f100d2105383d6a9efb7ae4f590452c181236ff73b670f2e2fe4893da"
+    }
+  ],
+  "official_sources": [
+    "https://docs.omniverse.nvidia.com/kit/docs/omni.kit.viewport.docs/latest/viewport_api.html",
+    "https://docs.omniverse.nvidia.com/kit/docs/omni.kit.viewport.utility/latest/omni.kit.viewport.utility/omni.kit.viewport.utility.next_viewport_frame_async.html",
+    "https://docs.omniverse.nvidia.com/kit/docs/omni.usd/1.13.3/omni.usd/omni.usd.UsdContext.html",
+    "https://docs.omniverse.nvidia.com/kit/docs/omni.usd/latest/Events.html"
+  ]
+}

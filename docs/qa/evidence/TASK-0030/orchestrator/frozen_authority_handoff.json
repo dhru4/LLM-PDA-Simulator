@@ -1,0 +1,63 @@
+{
+  "task_id": "TASK-0030",
+  "task_revision": "TASK-0030-XR5-R1",
+  "source_commit": "3d071404066b6849c418d2b956b7f9f753851a9f",
+  "approved_design": "docs/qa/evidence/TASK-0030/research/design-r1.md",
+  "exact_source_scope": [
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/host.py",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/protocol.py",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/session.py",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/dispatcher.py",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/wss.py",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/extension.py",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/participant.py",
+    "clients/xr_gateway/protocol.js",
+    "clients/xr_gateway/wss_transport.js",
+    "clients/xr_gateway/participant_client.js",
+    "clients/xr_gateway/tests/participant.test.mjs",
+    "tools/create_xr_gateway_credentials.ps1",
+    "tools/launch_xr_participant.py",
+    "docs/XR_PARTICIPANT_STATUS.md",
+    "tests/test_xr_participant_projection.py",
+    "tests/test_xr_participant_selection.py",
+    "tests/test_xr_participant_protocol.py",
+    "tests/test_xr_participant_transport.py",
+    "tests/test_xr_participant_lifecycle.py"
+  ],
+  "anchor": "C:\\Users\\Dhru\\.codex\\visualizations\\2026\\10\\07\\01a11432-1596-7fc2-a2e5-e6fe562ebbaa\\task30-xr5-preqa-anchor.json",
+  "expected_canonical_sha256": "2f468625d90d428190e043a040d6a6ef36cbc293c56066ab0e7beaab0ddf1eb1",
+  "obligation_digest": "41704a80970013a754e13cfaf8f617272eb28bbfb266b27237b51f90c7ff27aa",
+  "obligation_count": 72,
+  "test_names": {
+    "projection": [
+      "terminal_trial_state_overrides_runtime_running",
+      "ready_and_action_flags_share_admission_and_permissions",
+      "artifact_context_sources_and_local_changes_fail_closed",
+      "live_external_and_unknown_device_health_are_not_fabricated",
+      "unknown_unavailable_and_disconnected_views_are_safe"
+    ],
+    "selection": [
+      "valid_selection_calls_existing_prepare_once",
+      "unknown_id_and_invalid_state_preserve_binding_without_mutation",
+      "partial_load_failure_clears_binding_and_false_readiness",
+      "repeated_selection_reprepares_and_invalidates_warning",
+      "catalog_unique_ids_optional_description_and_utf8_budget"
+    ],
+    "protocol": [
+      "v1_shapes_remain_exact_and_v2_profile_is_pinned",
+      "every_v2_response_rejects_researcher_fields_paths_and_exceptions",
+      "v2_structured_outcomes_match_correlated_requests",
+      "v2_text_duplicate_keys_types_and_size_boundaries"
+    ],
+    "transport": [
+      "subprotocol_envelope_and_session_cannot_mix_or_downgrade",
+      "v2_permissions_replay_queue_and_closing_results",
+      "v2_error_projection_uses_cached_owner_snapshot"
+    ],
+    "lifecycle": [
+      "v2_projection_reads_only_same_owner_on_post_update",
+      "local_completion_reset_abort_reconnect_and_stage_loss_freshness",
+      "participant_helper_chooses_v2_and_legacy_defaults_stay_v1"
+    ]
+  }
+}

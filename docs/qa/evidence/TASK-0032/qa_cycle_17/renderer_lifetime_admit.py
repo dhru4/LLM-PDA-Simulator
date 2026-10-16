@@ -1,0 +1,36 @@
+import sys,json,hashlib,importlib.util
+from pathlib import Path
+sys.dont_write_bytecode=True
+N=Path(__file__).resolve().parent;E=N.parent;R=N.parents[4];H=N/'native_renderer_lifetime_v1'
+sys.path.insert(0,str(R));sys.path.insert(0,str(N))
+import source_expectations_v17 as o
+from tools.qa import qa_harness as q
+read=o.read;sha=o.sha
+assert sha(H/'freeze.json')=='80ad36995128523d249fde2859a02aa6dbbf5574126e6d055163647f61653505'
+assert sha(H/'recipe.json')=='ae159c4e7b58e203ca6c56b1fc8f77f8155203db51306269fef8e97fa3fe189d'
+assert q.sha256_json(read(o.ANCHOR))=='5ba451b66c3a12edc94310dfafd8e1762fdef9147c81763c88b83a66d52c783a'
+assert q.sha256_json(read(o.WARNING_ANCHOR))=='62563f71765e1433688ecac19ad1194f1518b3636ceafe7be2ea860514f9ae18'
+assert sha(E/'orchestrator/pre_qa_28_placement_batch_ready.json')=='ea3f003b3b042c2ba7fd6f42b74fe694fe46b7b56d936e0978d3b456a5b537b3'
+assert read(E/'orchestrator/qa17_native_renderer_lifetime_v1_admission.json')['runtime_authorized'] is True
+assert o.snapshot()['count']==54 and not o.snapshot()['mismatches']
+assert o.facts()==read(N/'runtime_after_offline.json')
+spec=importlib.util.spec_from_file_location('lifetime_supervisor',H/'supervisor.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+assert m.safe_profile_snapshot()==read(H/'recipe.json')['current_profile']
+for name,h in read(H/'freeze.json')['files'].items():assert sha(H/name)==h,name
+for name,h in read(H/'recipe.json')['static_read_pins'].items():assert sha(Path(name) if Path(name).is_absolute() else R/name)==h,name
+count=0
+for folder,meta in read(N/'history_before.json').items():
+ base=E/folder;seals=[p for p in (base/'sealed_hashes.json',base/'operator_wait_sealed_hashes.json') if p.exists() and sha(p)==meta['seal_sha256']];assert len(seals)==1
+ for name,h in read(seals[0]).items():assert sha(base/name)==h;count+=1
+for base,seal,h in [(N,'warning_phase_sealed_hashes.json','48ce615eb1866793e961691b8be7ad46fc3e0abcbc60d96b2de15164d3c442f6'),(E/'qa_cycle_17_meta_audio','sealed_hashes.json','02cf38db9b53f9440c5151198dc013d2f59d6e350ce57b9466388dd5c0d8132f'),(E/'qa_cycle_17_meta_text_audio_v3','sealed_hashes.json','b58aaf149e902a28158f59b187c86afcdc44e58d0c49e629457599b10ecc2cca'),(E/'qa_cycle_17_meta_capture_preflight_v4','sealed_hashes.json','af7145511b9c5e73d0e91ff45639221dba6afb92cf086cc510c0e9b165e41c1d'),(E/'qa_cycle_17_meta_text_audio_v5','sealed_hashes.json','42b8a58c4874b4ee3491e3f8fc0d2567845bbd00a43a61191214de2761d90e38')]:
+ assert sha(base/seal)==h
+ for name,digest in read(base/seal).items():assert sha(base/name)==digest;count+=1
+reuse=[]
+for row in q.load_checkpoint(N/'phase_checkpoint_offline.json')['checks']:
+ if row['status'] not in ('PASS_CURRENT','PASS_REUSED'):continue
+ old=row['fingerprint_facts'];current=q.fingerprint(R,[x['path'] for x in old['files']],old['metadata']);comparison=q.compare_fingerprints(old,current);assert comparison['result']=='REUSE'
+ reuse.append({'check_id':row['check_id'],'status':'PASS_REUSED','comparison':comparison})
+pres=o.preservation();assert not pres['failures']
+result={'gate':'PRE_QA_READY118 unchanged','source54_exact':True,'preserved_files':count,'preservation':pres,'profile':m.safe_profile_snapshot(),'reuse':reuse,'runtime':'One fresh zero-trial direct control; no scientific commands or capture','admission_sha256':sha(E/'orchestrator/qa17_native_renderer_lifetime_v1_admission.json')}
+(N/'renderer_lifetime_admission_verification.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
+print(json.dumps({'ready':True,'preserved_files':count,'reused_checks':len(reuse)}))

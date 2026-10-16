@@ -1,0 +1,238 @@
+{
+  "schema": "task29_repair2_research_observations_v1",
+  "recorded_unix": 1791345350.9771233,
+  "approved_baseline": "d46d3e423fb54dc0b7797fe568b2e9f3a7eabcdb",
+  "production_edits_by_research": false,
+  "full_qa": false,
+  "network_listener": false,
+  "native_probe": "phase_4a483db5a0db4d51aa3626d78a4f4a14",
+  "probe_exit": {
+    "exit_code": 0,
+    "source_sha256_after": "22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266"
+  },
+  "native_result_sha256": "75a2a92f10e2a8b302feb8a1cb0b1337a56565f5193edfa4a02c24fbc0a0cdd3",
+  "cleanup_sha256": "61ce123c36f505d364babfb9eec024ece1713f7a305111d5f768b4096a91975e",
+  "installed_public_api": {
+    "phase_method": "IApp.get_post_update_event_stream",
+    "subscription": "IEventStream.create_subscription_to_pop(callback,name=...)",
+    "installed_stub": "kernel/py/omni/kit/app/_app.pyi:132",
+    "installed_phase_order": "dev/include/omni/kit/AppTypes.h:94-112",
+    "timeline_refresh": "dev/include/omni/kit/KitUpdateOrder.h:61",
+    "timeline_refresh_value_documented_only_not_proposed_priority": -90,
+    "deprecation": "IApp.h exposes legacy streams as deprecated use Events2.0; still installed public and already used by project",
+    "new_global_event_bus_dispatch": false
+  },
+  "sources": [
+    {
+      "url": "https://docs.omniverse.nvidia.com/kit/docs/omni.timeline/latest/FRAME_INTEGRITY.html",
+      "supports": "Deferred within-frame state and callback effects of commit; no commit proposed"
+    },
+    {
+      "url": "https://docs.omniverse.nvidia.com/kit/docs/kit-manual/latest/omni.kit.app/omni.kit.app.IApp.html",
+      "supports": "Public post-update event stream API"
+    },
+    {
+      "url": "https://docs.omniverse.nvidia.com/kit/docs/kit-manual/latest/guide/legacy_events.html",
+      "supports": "Legacy post-update stream supported event mapping; no network event dispatch"
+    }
+  ],
+  "file_digests": [
+    {
+      "path": "D:\\ov\\LLM-PDA-Simulator\\extension\\llm_pda.simulator\\llm_pda_simulator\\scenario_manager.py",
+      "sha256": "da6b5f8711ebecad0521ce18002491c89ac75d78fcb146d0ba2c5ccb36c847dc"
+    },
+    {
+      "path": "D:\\ov\\LLM-PDA-Simulator\\extension\\llm_pda.simulator\\llm_pda_simulator\\study_service.py",
+      "sha256": "647b7830d6cf2235f38afeeb082799bfe6a2ec720ccd641acc1ea01925c5b3f0"
+    },
+    {
+      "path": "D:\\ov\\LLM-PDA-Simulator\\extension\\llm_pda.simulator\\llm_pda_simulator\\platform_runtime.py",
+      "sha256": "a341bb0d60b52ac0ff6e26942dd2f8080a57d432aa7f73d5ba34ef540fda905e"
+    },
+    {
+      "path": "D:\\ov\\LLM-PDA-Simulator\\extension\\llm_pda.simulator\\llm_pda_simulator\\scenario_editor.py",
+      "sha256": "2bd3e9ad030d47a97d9ebb551b075b3218b2ee2d4ba2959883eed5ada162d50e"
+    },
+    {
+      "path": "D:\\ov\\kit-app-template-llmpda-1103\\_build\\windows-x86_64\\release\\kit\\dev\\include\\omni\\kit\\IApp.h",
+      "sha256": "39bfd608049d0abfdda20bb10e487a89685ab13a81606869fc59dacb425e49e6"
+    },
+    {
+      "path": "D:\\ov\\kit-app-template-llmpda-1103\\_build\\windows-x86_64\\release\\kit\\dev\\include\\omni\\kit\\AppTypes.h",
+      "sha256": "f882e0000cb17097909a7653ecd54c384d35f424964e08bbac8f17442b4f16ec"
+    },
+    {
+      "path": "D:\\ov\\kit-app-template-llmpda-1103\\_build\\windows-x86_64\\release\\kit\\dev\\include\\omni\\kit\\KitUpdateOrder.h",
+      "sha256": "42fd5ed85660d947961331e01ea82e662935f6da1731d845a707501dcc6e796d"
+    },
+    {
+      "path": "D:\\ov\\kit-app-template-llmpda-1103\\_build\\windows-x86_64\\release\\kit\\kernel\\py\\omni\\kit\\app\\_app.pyi",
+      "sha256": "790db36153b52c23a03d36c8078679b8fe02971b02971359ab3cf636fd3cb786"
+    },
+    {
+      "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0029\\implementation\\repair_1\\source-checkpoint.json",
+      "sha256": "0859ea00fe1f0983f173daff1310871bfe0a046520e01e4f7cc263a717f87ff6"
+    }
+  ],
+  "immutable_core_comparison": [
+    {
+      "path": "extension/llm_pda.simulator/llm_pda_simulator/scenario_manager.py",
+      "accepted_sha256": "da6b5f8711ebecad0521ce18002491c89ac75d78fcb146d0ba2c5ccb36c847dc",
+      "current_sha256": "da6b5f8711ebecad0521ce18002491c89ac75d78fcb146d0ba2c5ccb36c847dc",
+      "matches_accepted": true
+    },
+    {
+      "path": "extension/llm_pda.simulator/llm_pda_simulator/study_service.py",
+      "accepted_sha256": "647b7830d6cf2235f38afeeb082799bfe6a2ec720ccd641acc1ea01925c5b3f0",
+      "current_sha256": "647b7830d6cf2235f38afeeb082799bfe6a2ec720ccd641acc1ea01925c5b3f0",
+      "matches_accepted": true
+    },
+    {
+      "path": "extension/llm_pda.simulator/llm_pda_simulator/platform_runtime.py",
+      "accepted_sha256": "a341bb0d60b52ac0ff6e26942dd2f8080a57d432aa7f73d5ba34ef540fda905e",
+      "current_sha256": "a341bb0d60b52ac0ff6e26942dd2f8080a57d432aa7f73d5ba34ef540fda905e",
+      "matches_accepted": true
+    }
+  ],
+  "candidate_after_diagnosis_comparison": [
+    {
+      "path": "app_exts/llmpda.xr.gateway/config/extension.toml",
+      "repair_1_sha256": "e468b3d8f3c43aa96c0c78d0efeef08ae3e7752f3896319770a6c0b55ba1a60a",
+      "observed_sha256": "e468b3d8f3c43aa96c0c78d0efeef08ae3e7752f3896319770a6c0b55ba1a60a",
+      "matches_repair_1": true
+    },
+    {
+      "path": "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/__init__.py",
+      "repair_1_sha256": "0f7b7bba692d11be434d1b06b31e678a7d7ea7ac0f08845d4679db186892f393",
+      "observed_sha256": "0f7b7bba692d11be434d1b06b31e678a7d7ea7ac0f08845d4679db186892f393",
+      "matches_repair_1": true
+    },
+    {
+      "path": "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/dispatcher.py",
+      "repair_1_sha256": "70b1ef27cffb4eb5b231d08711e86a94dfa0ab9e68eee83f0fc71072a93da81e",
+      "observed_sha256": "70b1ef27cffb4eb5b231d08711e86a94dfa0ab9e68eee83f0fc71072a93da81e",
+      "matches_repair_1": true
+    },
+    {
+      "path": "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/extension.py",
+      "repair_1_sha256": "23d0665ff698726c0ca3ad28ccf11c1fd503c81b829019cd171a81a48994293c",
+      "observed_sha256": "9d8bf02885579db44d4f7ca8ee4d7937bfe653d7e0c329e007e0fde791039124",
+      "matches_repair_1": false
+    },
+    {
+      "path": "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/host.py",
+      "repair_1_sha256": "3539f1da198339985473806f5290a2f6fc6c647d98c8ded681dfb62bb895e39c",
+      "observed_sha256": "3539f1da198339985473806f5290a2f6fc6c647d98c8ded681dfb62bb895e39c",
+      "matches_repair_1": true
+    },
+    {
+      "path": "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/protocol.py",
+      "repair_1_sha256": "fb6207af92f10a236cfde54773ef371263c0d4ab4d7c606e5dd2757a1279ed85",
+      "observed_sha256": "fb6207af92f10a236cfde54773ef371263c0d4ab4d7c606e5dd2757a1279ed85",
+      "matches_repair_1": true
+    },
+    {
+      "path": "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/session.py",
+      "repair_1_sha256": "e3edb7f10091aa23c0a6863170f8a27d99b798a699b81e93703634aa4893ddf1",
+      "observed_sha256": "e3edb7f10091aa23c0a6863170f8a27d99b798a699b81e93703634aa4893ddf1",
+      "matches_repair_1": true
+    },
+    {
+      "path": "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/wss.py",
+      "repair_1_sha256": "532d13da05128972f6baa512b98a5f3318e6e54bd7097894f07a4ffa688704ac",
+      "observed_sha256": "532d13da05128972f6baa512b98a5f3318e6e54bd7097894f07a4ffa688704ac",
+      "matches_repair_1": true
+    },
+    {
+      "path": "clients/xr_gateway/package.json",
+      "repair_1_sha256": "89c47db7851f89caec72da4f215ebc21cf1e294aeef3b45d2583562d846ab035",
+      "observed_sha256": "89c47db7851f89caec72da4f215ebc21cf1e294aeef3b45d2583562d846ab035",
+      "matches_repair_1": true
+    },
+    {
+      "path": "clients/xr_gateway/protocol.js",
+      "repair_1_sha256": "13c2c3ab53f3969aaa71c3d2139e03568f398e8a1204968e123a90ced7545651",
+      "observed_sha256": "13c2c3ab53f3969aaa71c3d2139e03568f398e8a1204968e123a90ced7545651",
+      "matches_repair_1": true
+    },
+    {
+      "path": "clients/xr_gateway/tests/gateway.test.mjs",
+      "repair_1_sha256": "1adb9e00fc52c9aef1eba13d1c237639609711668496f9c4e5e78e9dd421c9ab",
+      "observed_sha256": "1adb9e00fc52c9aef1eba13d1c237639609711668496f9c4e5e78e9dd421c9ab",
+      "matches_repair_1": true
+    },
+    {
+      "path": "clients/xr_gateway/wss_transport.js",
+      "repair_1_sha256": "7c9e4f17350868fcd4283c5b3fc576a04f353afa8bfd71d5c22f73422eb9a1ca",
+      "observed_sha256": "7c9e4f17350868fcd4283c5b3fc576a04f353afa8bfd71d5c22f73422eb9a1ca",
+      "matches_repair_1": true
+    },
+    {
+      "path": "docs/XR_PROTOCOL_GATEWAY.md",
+      "repair_1_sha256": "344bb3847e6333c4c760a1d32969c6d4eb7cdd445e0a9c3b50dc113af300e654",
+      "observed_sha256": "344bb3847e6333c4c760a1d32969c6d4eb7cdd445e0a9c3b50dc113af300e654",
+      "matches_repair_1": true
+    },
+    {
+      "path": "extension/llm_pda.simulator/llm_pda_simulator/extension.py",
+      "repair_1_sha256": "a6325c3285dcf8a555d8f9465acc79ad2510cc78bde65479515357ea0d5812b0",
+      "observed_sha256": "a6325c3285dcf8a555d8f9465acc79ad2510cc78bde65479515357ea0d5812b0",
+      "matches_repair_1": true
+    },
+    {
+      "path": "extension/llm_pda.simulator/llm_pda_simulator/scenario_editor.py",
+      "repair_1_sha256": "2bd3e9ad030d47a97d9ebb551b075b3218b2ee2d4ba2959883eed5ada162d50e",
+      "observed_sha256": "2bd3e9ad030d47a97d9ebb551b075b3218b2ee2d4ba2959883eed5ada162d50e",
+      "matches_repair_1": true
+    },
+    {
+      "path": "tests/test_xr_gateway_dispatcher.py",
+      "repair_1_sha256": "58dbd074060593c071c79ffa6e0976a40e4dffba4ce63cf240f7cbb07845ccbf",
+      "observed_sha256": "58dbd074060593c071c79ffa6e0976a40e4dffba4ce63cf240f7cbb07845ccbf",
+      "matches_repair_1": true
+    },
+    {
+      "path": "tests/test_xr_gateway_host.py",
+      "repair_1_sha256": "18ebb92e1e9000a050f2e7cf7106dd437d824dd9b6fd4d9b9347e8b65c0859a8",
+      "observed_sha256": "18ebb92e1e9000a050f2e7cf7106dd437d824dd9b6fd4d9b9347e8b65c0859a8",
+      "matches_repair_1": true
+    },
+    {
+      "path": "tests/test_xr_gateway_lifecycle.py",
+      "repair_1_sha256": "888caef1947bded5674608bf3a43ae4611e9f6b47ae2cad94f9990f6e91c8fa4",
+      "observed_sha256": "b9ed7fb936f0d4c8973e8674026abc34aff14cd400450b7284d0fc73fa7fb9e8",
+      "matches_repair_1": false
+    },
+    {
+      "path": "tests/test_xr_gateway_protocol.py",
+      "repair_1_sha256": "6c58bbf9d780555b974ed49a46ced28c98bcbeba57fae0d22dd85b30444b4593",
+      "observed_sha256": "6c58bbf9d780555b974ed49a46ced28c98bcbeba57fae0d22dd85b30444b4593",
+      "matches_repair_1": true
+    },
+    {
+      "path": "tests/test_xr_gateway_session.py",
+      "repair_1_sha256": "75b514f42e73cb0ceafc95ec8d360198785043c4fb61933bd7705cfdb9037cbd",
+      "observed_sha256": "75b514f42e73cb0ceafc95ec8d360198785043c4fb61933bd7705cfdb9037cbd",
+      "matches_repair_1": true
+    },
+    {
+      "path": "tests/test_xr_gateway_wss.py",
+      "repair_1_sha256": "611bc7b4da92985d33a1e18b392440708f0b9a46d532f2fbeade96307e4f73dc",
+      "observed_sha256": "611bc7b4da92985d33a1e18b392440708f0b9a46d532f2fbeade96307e4f73dc",
+      "matches_repair_1": true
+    },
+    {
+      "path": "tools/create_xr_gateway_credentials.ps1",
+      "repair_1_sha256": "9a032a4a0af91459c59de9368eaae2b2756527c9cf57752414c6f7cbdc7a4545",
+      "observed_sha256": "9a032a4a0af91459c59de9368eaae2b2756527c9cf57752414c6f7cbdc7a4545",
+      "matches_repair_1": true
+    },
+    {
+      "path": "tools/launch_xr_gateway.py",
+      "repair_1_sha256": "4122f6384ef0178021c2fce81a716642c711ea4ccb8deed4beb5b0111f8e6ea8",
+      "observed_sha256": "4122f6384ef0178021c2fce81a716642c711ea4ccb8deed4beb5b0111f8e6ea8",
+      "matches_repair_1": true
+    }
+  ],
+  "candidate_comparison_timing_note": "Recorded after Root approved/dispatched repair2. Any expected Implementation delta is not attributed to Research; immutable repair1 checkpoint remains authority for prior candidate."
+}

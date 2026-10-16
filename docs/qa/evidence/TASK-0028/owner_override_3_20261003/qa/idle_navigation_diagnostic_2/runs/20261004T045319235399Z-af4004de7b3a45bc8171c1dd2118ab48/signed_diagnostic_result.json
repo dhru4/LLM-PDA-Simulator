@@ -1,0 +1,25 @@
+{
+  "signed_by": "Independent Omniverse QA Agent /root/qa",
+  "utc": "2026-10-04T04:55:39.276478+00:00",
+  "collection_result": "FAIL_QA_TEST_ERROR",
+  "classification": "QA_PACKAGING_TEST_ERROR",
+  "first_error": {
+    "phase": "runtime",
+    "type": "FileNotFoundError",
+    "message": "[Errno 2] No such file or directory: 'd:\\\\ov\\\\llm-pda-simulator\\\\docs\\\\qa\\\\evidence\\\\task-0028\\\\owner_override_3_20261003\\\\qa\\\\idle_navigation_diagnostic_2\\\\public_binding_receipt.json'",
+    "traceback": "Traceback (most recent call last):\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0028/owner_override_3_20261003/qa/idle_navigation_diagnostic_2/meta_visible_probe.py\", line 179, in run\n    receipt=json.loads((Path(__file__).parent/'public_binding_receipt.json').read_text())\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"d:\\ov\\kit-app-template-llmpda-1103\\_build\\windows-x86_64\\release\\kit\\python\\Lib\\pathlib.py\", line 1027, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors) as f:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"d:\\ov\\kit-app-template-llmpda-1103\\_build\\windows-x86_64\\release\\kit\\python\\Lib\\pathlib.py\", line 1013, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: 'd:\\\\ov\\\\llm-pda-simulator\\\\docs\\\\qa\\\\evidence\\\\task-0028\\\\owner_override_3_20261003\\\\qa\\\\idle_navigation_diagnostic_2\\\\public_binding_receipt.json'\n"
+  },
+  "phase_test": "NOT_EXECUTED_BEFORE_FACTORY_OR_XR",
+  "project_defect_established": false,
+  "natural_exit": 1,
+  "forced": false,
+  "first_actual_owned_absence": {
+    "quit_elapsed_seconds": 9.328000000008615,
+    "actual_poll": 1,
+    "post_endpoint_query_monotonic": 131173.953
+  },
+  "raw_exit0_combined_flag": false,
+  "owner_meta_preserved": true,
+  "full_task_acceptance": "NOT_ISSUED",
+  "repair_cycle_cost": 0
+}

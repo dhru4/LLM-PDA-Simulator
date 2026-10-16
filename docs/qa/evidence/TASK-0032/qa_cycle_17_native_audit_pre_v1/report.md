@@ -1,0 +1,11 @@
+# N2B PRE audit failure: scoped PASS
+
+One frozen PRE-only process in accepted desktop Kit110.3, PID8480, natural exit0. Native34/client14 assertions, one remote PREPARE and zero scientific trials. Eight unchanged offline phases reused.
+
+The ordinary managed gateway was cleanly released. A distinctly labelled direct public QA GatewayOwner borrowed the existing editor service and original v4 transport/lifecycle, injecting only CommandAudit.for_tests fsync. Header write succeeded; intent call2 paused for a native unchanged-preparation observation and then failed deliberately. The gate released within16ms of its recorded monotonic entry, below1s, without timeout. Actual server receive clocks preceded the writer entry (monotonic readings equal at installed clock granularity; UTC receive earlier). No browser-clock or precision claim.
+
+The correlated PREPARE receipt was accepted=false/reason=audit_failed/audit=failed. Wire resulting_state READY denotes the armed trial lifecycle, while status.ready=false and all action flags false; it does not claim successful preparation. Before/after authoritative service/preparation/artifact state was identical. Fresh connections/status preceded each subsequent actual select/PREPARE request: rejected/closed admission and unchanged native state proved no extra mutation. No speculative exact transport-token requirement.
+
+Public shutdown truthfully returned busy for the failed journal and retained process-lifetime quarantine. This is not a clean journal recovery claim. Owned subscription/socket/worker/acceptor/writer release passed; marker was never cleared. Config/child marker restored, same-context render barrier/unsaved stage close passed, natural exit0, owned process/listeners absent, ephemeral credentials removed and preexisting Meta unchanged. SourceUSD/source54/all41 pins/prior2970 sealed files and protected baseline exact. Desktop profile32068…→56d660a91327001087a88e9f98ceb3b7c5485ad87ffeac4affeb27be55ee90ef; XR69fb… unchanged, safe3 absent, other drift UNKNOWN/no exclusions.
+
+POST/outcome fault and managed/core quarantine facts remain unexecuted until separate admission. No browser/warning/audio/happyflow replay, no full Task7 PASS.

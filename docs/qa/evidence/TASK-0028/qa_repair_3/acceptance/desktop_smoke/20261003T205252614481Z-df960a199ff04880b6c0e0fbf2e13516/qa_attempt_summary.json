@@ -1,0 +1,59 @@
+{
+  "classification": "TEST_ERROR",
+  "first_error": {
+    "type": "TypeError",
+    "message": "bad operand type for unary +: 'str'",
+    "traceback": "Traceback (most recent call last):\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0028/qa_repair_3/acceptance/desktop_smoke_probe.py\", line 129, in main\n    initial,old=source(stage,'opened_paused')\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0028/qa_repair_3/acceptance/desktop_smoke_probe.py\", line 48, in source\n    +           'layer_specs':[{'layer':layer.identifier,'has_default':spec.HasInfo('default'),'default':spec.GetInfo('default')} for layer in stage.GetLayerStack() if (spec:=layer.GetAttributeAtPath(iso.GetPath())) is not None]},\n    ^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: bad operand type for unary +: 'str'\n"
+  },
+  "native_errors_except_QA": "None observed",
+  "native_process_poll_exit_code": "NOT_CAPTURED: wrapper shared-profile assertion interrupted final evidence persistence",
+  "natural_process_absence": true,
+  "owned_birth_identities_checked": 34,
+  "qa_callbacks": {
+    "before": 2,
+    "after": 0
+  },
+  "stage_close_result": [
+    {
+      "name": "timeline_inactive",
+      "passed": true,
+      "actual": false
+    },
+    {
+      "name": "source_before_close",
+      "passed": false,
+      "type": "TypeError",
+      "message": "bad operand type for unary +: 'str'",
+      "traceback": "Traceback (most recent call last):\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0028/qa_repair_3/acceptance/desktop_smoke_probe.py\", line 62, in read_cleanup\n    value=action();passed=predicate(value);STATE['cleanup'].append({'name':name,'passed':passed,'actual':value})\n          ^^^^^^^^\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0028/qa_repair_3/acceptance/desktop_smoke_probe.py\", line 155, in <lambda>\n    if USD.get_stage() is not None:read_cleanup('source_before_close',lambda:source(USD.get_stage(),'before_close')[0],lambda value:value['disk']['ok'] and value['loaded']['closure_agrees'])\n                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0028/qa_repair_3/acceptance/desktop_smoke_probe.py\", line 48, in source\n    +           'layer_specs':[{'layer':layer.identifier,'has_default':spec.HasInfo('default'),'default':spec.GetInfo('default')} for layer in stage.GetLayerStack() if (spec:=layer.GetAttributeAtPath(iso.GetPath())) is not None]},\n    ^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: bad operand type for unary +: 'str'\n"
+    },
+    {
+      "name": "stage_close",
+      "passed": false,
+      "message": ""
+    },
+    {
+      "name": "disk_final",
+      "passed": true,
+      "actual": {
+        "ok": true,
+        "changed": [],
+        "deleted": [],
+        "added": [],
+        "removed": [],
+        "closure_error": null
+      }
+    }
+  ],
+  "shared_profile_changes": [
+    {
+      "path": "C:\\Users\\Dhru\\AppData\\Local\\ov\\data\\Kit\\llmpda.sim\\0.1\\exts\\3\\omni.kit.uiapp-0.0.0+00c488ae\\config\\extension.gen.toml",
+      "exists": true,
+      "sha256": "1698ffa59ce3e89cef447b29d43fe6ecc1fdcd62e1f57c80e5fa8cfbf6f65618",
+      "bytes": 378,
+      "actual_sha256": "49d0c63ec1f2e30a4a39f2a2fde3f4263c56e1ae8610f3f4248c826acbeaff2f",
+      "matches": false
+    }
+  ],
+  "candidate_acceptance": "NOT_ISSUED; corrected probe rerun subject to scope/readiness",
+  "cost_project_cycles": 0
+}

@@ -1,0 +1,115 @@
+{
+  "status": "PASS",
+  "scope": "Independent affected offline QA only; full Task3/native acceptance not issued",
+  "signed_by": "Independent Omniverse QA Agent /root/qa",
+  "utc": "2026-10-04T05:23:42.679475+00:00",
+  "gate_result": "PRE_QA_READY",
+  "gate_required_count": 161,
+  "expected_anchor_digest": "b07d7f492cc878f0e3be2561487d6cd3c6bbae3bee5ee32e3e96f6c669fc2de8",
+  "root_gate_path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_3_20261003\\orchestrator\\pre_qa_moving_anchor_1.json",
+  "root_gate_sha256": "873045d8dd4dab4ec24e0e76c1b8641c10490c79416546facb7045264443b627",
+  "independent_anchor_tuple": {
+    "task_id": "TASK-0028",
+    "task_revision": "xr-task-03-moving-ego-anchor-override3",
+    "trust_design_revision": "xr-task-03-moving-ego-anchor-override3",
+    "source_commit": "663bc46017d6ddff83acb283a8615e2e9c90b546",
+    "researcher_approval_reference": "2026-10-03-researcher-approved-xr-task3-extra-cycle-3"
+  },
+  "candidate_obligation_digest": "d8e5f4ca97162f432a8f734e8ee5f1f7e55f475b3998047ce866a265fea9c96c",
+  "old154_obligation_objects_unchanged": true,
+  "fresh_seven_additive_obligations": 7,
+  "source_checkpoint_matches": true,
+  "source_rows": [
+    {
+      "path": "app_exts/llmpda.xr.meta_simulator/llmpda_xr_meta_simulator/extension.py",
+      "expected": "9f5f274dbf3a871bf681a6c48e2bdf6015ae0341d990aa1da74471b3fe68594c",
+      "actual": "9f5f274dbf3a871bf681a6c48e2bdf6015ae0341d990aa1da74471b3fe68594c"
+    },
+    {
+      "path": "tests/test_meta_xr_simulator.py",
+      "expected": "42ffe414eb601f2f455271f5a5cc50af33482a37474e09207fc2178f50185316",
+      "actual": "42ffe414eb601f2f455271f5a5cc50af33482a37474e09207fc2178f50185316"
+    },
+    {
+      "path": "tests/test_kit1103_migration.py",
+      "expected": "434aecbd0ff4419fb8314e9bc2d00991be18f6ebe3186fe11b8f4784f1003621",
+      "actual": "434aecbd0ff4419fb8314e9bc2d00991be18f6ebe3186fe11b8f4784f1003621"
+    },
+    {
+      "path": "docs/XR_META_SIMULATOR.md",
+      "expected": "d9af212dc62c9f3de3d25f489b70593d9b7e5fd3579165e82e4207313eeabb7c",
+      "actual": "d9af212dc62c9f3de3d25f489b70593d9b7e5fd3579165e82e4207313eeabb7c"
+    },
+    {
+      "path": "apps/kit1103/application_provenance.json",
+      "expected": "2ff26dbe769d44e7c04fcac47ad6dcd42b4cf3a5a3de8847b9f7dbf969e46151",
+      "actual": "2ff26dbe769d44e7c04fcac47ad6dcd42b4cf3a5a3de8847b9f7dbf969e46151"
+    },
+    {
+      "path": "apps/kit1103/llmpda.sim.kit",
+      "expected": "2e1542554eb135f57d1302fda026b66251efc9d9bcade43c4f9edb0954e0137d",
+      "actual": "2e1542554eb135f57d1302fda026b66251efc9d9bcade43c4f9edb0954e0137d"
+    },
+    {
+      "path": "apps/kit1103/llmpda.sim.xr.kit",
+      "expected": "55e8b93a223617bb5834f998c49ee8ebf403257763a3599ad5d188e19bf3fa55",
+      "actual": "55e8b93a223617bb5834f998c49ee8ebf403257763a3599ad5d188e19bf3fa55"
+    },
+    {
+      "path": "tools/launch_kit1103.py",
+      "expected": "c9961b8f1018756c6700ab8eed0102c2ac585ab66b1eb2e776fbb70a5f053ebb",
+      "actual": "c9961b8f1018756c6700ab8eed0102c2ac585ab66b1eb2e776fbb70a5f053ebb"
+    },
+    {
+      "path": "tools/launch_meta_xr_simulator.py",
+      "expected": "009f2634ddf4c3b2f0c6c0c4283dbf4bb7b4b96cc2b5da700f1c49bf679634ad",
+      "actual": "009f2634ddf4c3b2f0c6c0c4283dbf4bb7b4b96cc2b5da700f1c49bf679634ad"
+    }
+  ],
+  "branch": "codex/xr-task-03-meta-xr-simulator",
+  "head": "663bc46017d6ddff83acb283a8615e2e9c90b546",
+  "affected_tests": [
+    {
+      "name": "meta_tests",
+      "test_count": 17,
+      "exit_code": 0,
+      "exit_code_provenance": "Independent tools.exec_command/write_stdin completion exit0",
+      "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_3_20261003\\qa\\offline_moving_anchor_1\\meta_tests.log",
+      "sha256": "e1e6e92cbaf01e10191bd3ed77b71f22f70f9fc80106c130d721ca743c6125e1"
+    },
+    {
+      "name": "migration_tests",
+      "test_count": 13,
+      "exit_code": 0,
+      "exit_code_provenance": "Independent tools.exec_command/write_stdin completion exit0",
+      "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_3_20261003\\qa\\offline_moving_anchor_1\\migration_tests.log",
+      "sha256": "c7ef71db6ad58ce4073d1da9ab5c2c13463efce54c118bbff60b48064b97ac3d"
+    }
+  ],
+  "validators": [
+    {
+      "name": "applications",
+      "exit_code": 0,
+      "exit_code_provenance": "Independent tools.exec_command completion exit0",
+      "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_3_20261003\\qa\\offline_moving_anchor_1\\applications.log",
+      "sha256": "3bcba5d6a28814814c42d6080f45b510b77fe98a2768cf9c30a7f8f55aae2ede"
+    },
+    {
+      "name": "project",
+      "exit_code": 0,
+      "exit_code_provenance": "Independent tools.exec_command completion exit0",
+      "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_3_20261003\\qa\\offline_moving_anchor_1\\project.log",
+      "sha256": "01f3570b4a863e8bd885587369f9b91f0ac50f2ef9c9476dbd676dcac7453d05"
+    }
+  ],
+  "affected_test_count": 30,
+  "prior_reuse": {
+    "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_2_20261003\\qa\\tier1_scale_override2_summary.json",
+    "sha256": "ef25210534b6ac84a9e61a526e24c436b1066417513004dca407f6031b33abee",
+    "valid_unaffected": "Prior full384 PASS supplies unaffected module checks, USD validation, deterministic baseline build and eight dryruns; runtime/dependency/launcher/scientific files unchanged. Affected Meta/migration module results superseded by fresh30; no current full-suite replay claimed.",
+    "invalidated": "Old adapter native carry and old live pin/readback expectations are not current PASS. Fresh candidate-only carry/source/cleanup/reconnect still required.",
+    "not_executed": "Remaining applicable migration functional cases/current final desktop; no broader provider campaigns."
+  },
+  "native": "NOT_EXECUTED_HOLD_ROOT_FINAL_GO",
+  "manual_input": "NOT_AUTHORIZED"
+}

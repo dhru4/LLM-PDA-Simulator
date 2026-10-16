@@ -1,0 +1,37 @@
+--- v5/supervisor.py
++++ lifetime/supervisor.py
+@@ -1,4 +1,4 @@
+-"""Prepared native-only supervisor. Do not execute before Root recipe admission."""
++"""Zero-trial renderer lifetime supervisor; execute only with exact Root admission."""
+ import argparse
+ import hashlib
+ import json
+@@ -114,12 +114,8 @@
+     def save(name, value):
+         (out / name).write_text(json.dumps(value, indent=2) + '\n', encoding='utf-8')
+ 
+-    run_id = 'meta_audio_' + uuid.uuid4().hex
+-    save('run_input.json', {'run_id': run_id,
+-         'scenario': 'docs/qa/evidence/TASK-0028/owner_override_5_20261004/qa/early_tor_1/early_tor_fixture.json',
+-         'condition': 'conditions/fixed_visual_audio.json',
+-         'context': {'participant_id': 'QA32_' + run_id, 'session_id': run_id,
+-                     'trial_number': 1, 'condition_id': 'fixed_visual_audio'}})
++    run_id = 'renderer_lifetime_' + uuid.uuid4().hex
++    save('run_input.json', {'run_id': run_id, 'diagnostic': 'VISIBLE_HELD_DROPPED', 'trial_count': 0, 'audio_calls': 0, 'source_commands': 0})
+     save('source_before.json', initial_source)
+     save('processes_before.json', before)
+     save('admission_copy.json', admission)
+--- v5/bootstrap.py
++++ lifetime/bootstrap.py
+@@ -1,4 +1,4 @@
+-"""Strict unchanged public package checks before native-only QA observer."""
++"""Strict unchanged public package checks before zero-trial renderer lifetime diagnostic."""
+ import json,os,runpy,sys
+ from pathlib import Path
+ sys.dont_write_bytecode=True
+@@ -25,4 +25,4 @@
+     finally:
+         app.post_quit(1)
+ else:
+-    runpy.run_path(str(HERE/'native_audio.py'),run_name='__main__')
++    runpy.run_path(str(HERE/'native_lifetime.py'),run_name='__main__')

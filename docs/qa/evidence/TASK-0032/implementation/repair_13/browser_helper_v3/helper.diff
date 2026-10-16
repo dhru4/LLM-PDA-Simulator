@@ -1,0 +1,469 @@
+--- v2/observation.py
++++ v3/observation.py
+@@ -8,6 +8,7 @@
+ import sys
+ import threading
+ import time
++from types import CodeType
+ 
+ 
+ def primitives(value,depth=0,budget=None):
+@@ -26,61 +27,178 @@
+ 
+ 
+ class ProfileWindow:
+-    def __init__(self,targets,clock=time.perf_counter):
++    LABELS=frozenset(('gateway','dispatcher','observe','lifecycle'))
++
++    def __init__(self,targets,clock=time.perf_counter,*,monitoring=None,verify_codes=None):
+         self.targets=dict(targets);self.clock=clock;self.owner=threading.get_ident()
++        self.monitoring=getattr(sys,'monitoring',None) if monitoring is None else monitoring
++        self.verify_codes=verify_codes
+         self.rows=deque(maxlen=512);self.stack=[];self.last={};self.counts={label:0 for label in targets.values()}
+         self.histogram={label:[0,0,0] for label in targets.values()}
+         self.maximum_gap={label:0.0 for label in targets.values()};self.maximum_duration=dict(self.maximum_gap)
+-        self.active=False;self.armed=False;self.failed=False;self.start=None;self.end=None;self.arm_utc=None
++        self.active=False;self.armed=False;self.failed=False;self.reason=None;self.start=None;self.end=None;self.arm_utc=None
+         self.cost=0.0;self.maximum_handler=0.0;self.calls=0;self.partial_returns=0
++        self.setup_cost=0.0;self.teardown_cost=0.0;self.teardown_after_window=0.0
++        self.slot=None;self.claimed=False;self.dirty=False;self.registered=[];self.enabled=[];self.before=None
++        self.name='llmpda.task32.qa13.local.'+format(id(self),'x')
++        self.cleanup_complete=True;self.cleanup_attempted=False;self.foreign_unchanged=True;self.code_identity_valid=True;self.global_zero=True
++        self.profile_before=None;self.start_callback=None;self.return_callback=None
++
++    def fail(self,reason):
++        self.failed=True
++        if self.reason is None:self.reason=reason
++
++    def _state(self,slot):
++        m=self.monitoring
++        return (m.get_tool(slot),m.get_events(slot),tuple(m.get_local_events(slot,code) for code in self.targets))
++
++    def _codes_current(self):
++        if self.verify_codes is None:return True
++        current=tuple(self.verify_codes());expected=tuple(self.targets)
++        return len(current)==len(expected) and all(left is right for left,right in zip(current,expected))
+ 
+     def arm(self):
+         if self.armed:return
+-        self.armed=True
+-        if sys.getprofile() is not None:self.failed=True;return
+-        self.start=self.clock();self.arm_utc=time.time();self.active=True;sys.setprofile(self.callback)
++        self.armed=True;began=self.clock();self.profile_before=sys.getprofile()
++        try:
++            if threading.get_ident()!=self.owner:raise RuntimeError('owner_thread')
++            if len(self.targets)!=4 or set(self.targets.values())!=self.LABELS or any(type(code) is not CodeType or code.co_flags&(0x20|0x80|0x200) for code in self.targets):raise RuntimeError('codes')
++            if not self._codes_current():raise RuntimeError('code_replaced')
++            m=self.monitoring
++            if m is None or any(not callable(getattr(m,name,None)) for name in ('use_tool_id','free_tool_id','get_tool','get_events','get_local_events','set_local_events','register_callback')):raise RuntimeError('api')
++            self.mask=m.events.PY_START|m.events.PY_RETURN
++            if m.events.NO_EVENTS!=0 or m.events.PY_START!=1 or m.events.PY_RETURN!=4:raise RuntimeError('events')
++            self.before=tuple(self._state(slot) for slot in range(6))
++            for slot in (3,4):
++                name,global_mask,local_masks=self.before[slot]
++                if name is None and global_mask==0 and all(value==0 for value in local_masks):
++                    self.slot=slot;self.cleanup_complete=False
++                    m.use_tool_id(slot,self.name);self.claimed=True;break
++            if not self.claimed:raise RuntimeError('slot')
++            if self._state(self.slot)!=(self.name,0,(0,0,0,0)):raise RuntimeError('claim')
++            self.start_callback=self._on_start;self.return_callback=self._on_return
++            for event,callback in ((m.events.PY_START,self.start_callback),(m.events.PY_RETURN,self.return_callback)):
++                entry=[event,callback,False];self.registered.append(entry)
++                previous=m.register_callback(self.slot,event,callback)
++                if previous is not None:
++                    m.register_callback(self.slot,event,previous);self.registered.pop();self.dirty=True
++                    raise RuntimeError('callback_residue')
++                entry[2]=True
++            self.start=began;self.arm_utc=time.time();self.active=True
++            for code in self.targets:
++                self.enabled.append(code);m.set_local_events(self.slot,code,self.mask)
++                if m.get_local_events(self.slot,code)!=self.mask or m.get_events(self.slot)!=0:raise RuntimeError('activation')
++        except BaseException:
++            self.fail('setup')
++            self.stop()
++        finally:
++            self.setup_cost=max(0,self.clock()-began);self.cost=min(60000,self.cost+self.setup_cost)
++            self.maximum_handler=max(self.maximum_handler,self.setup_cost)
++
++    def check(self):
++        if not self.active:return
++        try:
++            if threading.get_ident()!=self.owner:raise RuntimeError('owner_thread')
++            if not self._codes_current():self.code_identity_valid=False;raise RuntimeError('code_replaced')
++            if self._state(self.slot)!=(self.name,0,(self.mask,)*4):raise RuntimeError('ownership')
++            if sys.getprofile() is not self.profile_before:raise RuntimeError('profile_changed')
++        except BaseException:self.fail('ownership')
++        if self.failed or self.clock()-self.start>=30:self.stop()
+ 
+     def stop(self):
+-        if self.active:
+-            sys.setprofile(None);self.active=False;self.end=self.clock()
+-            self.partial_returns=min(65535,self.partial_returns+len(self.stack));self.stack.clear()
+-
+-    def callback(self,frame,event,_ignored):
+         began=self.clock()
+-        try:
+-            if threading.get_ident()!=self.owner:return
+-            if began-self.start>=30:self.stop();return
+-            if event not in ('call','return'):return
+-            label=self.targets.get((frame.f_code.co_filename,frame.f_code.co_qualname))
+-            if label is None:return
+-            if event=='call':
+-                if len(self.stack)>=8:self.failed=True;self.stop();return
+-                gap=max(0.0,began-self.last.get(label,began));self.last[label]=began
+-                self.stack.append((label,began,gap))
++        if self.active:self.end=began
++        self.active=False
++        if self.stack:
++            self.partial_returns=min(65535,self.partial_returns+len(self.stack));self.stack.clear();self.fail('unmatched')
++        if self.slot is None:return
++        if self.cleanup_attempted:return
++        self.cleanup_attempted=True
++        m=self.monitoring;clean=not self.dirty
++        try:
++            if threading.get_ident()!=self.owner:raise RuntimeError('owner_thread')
++            if m.get_tool(self.slot)!=self.name:
++                # An acquisition race or foreign owner is never ours to clear.
++                if not self.claimed:
++                    self.foreign_unchanged=self.before is not None and all(self._state(slot)==self.before[slot] for slot in range(6))
++                    self.cleanup_complete=True;self.slot=None;return
++                raise RuntimeError('owner_lost')
++            for code in reversed(self.enabled):
++                try:
++                    mask=m.get_local_events(self.slot,code)
++                    if mask==self.mask:m.set_local_events(self.slot,code,0)
++                    elif mask!=0:clean=False
++                    if m.get_local_events(self.slot,code)!=0:clean=False
++                except BaseException:clean=False
++            for event,callback,confirmed in reversed(self.registered):
++                try:
++                    previous=m.register_callback(self.slot,event,None)
++                    if previous is not callback and (confirmed or previous is not None):
++                        clean=False
++                        if previous is not None:m.register_callback(self.slot,event,previous)
++                except BaseException:clean=False
++            self.global_zero=m.get_events(self.slot)==0
++            clean=clean and self.global_zero and all(m.get_local_events(self.slot,code)==0 for code in self.targets)
++            if clean:
++                m.free_tool_id(self.slot);clean=m.get_tool(self.slot) is None
++            self.cleanup_complete=clean
++            if self.before is not None:
++                self.foreign_unchanged=all(self._state(slot)==self.before[slot] for slot in range(6))
++            if not clean or not self.foreign_unchanged or sys.getprofile() is not self.profile_before:self.fail('cleanup')
++        except BaseException:self.cleanup_complete=False;self.fail('cleanup')
++        finally:
++            duration=max(0,self.clock()-began);self.teardown_cost+=duration
++            self.teardown_after_window+=duration
++            self.maximum_handler=max(self.maximum_handler,duration)
++            if self.cleanup_complete:
++                self.targets.clear();self.verify_codes=None;self.enabled.clear();self.registered.clear()
++                self.start_callback=self.return_callback=None;self.before=None;self.slot=None;self.profile_before=None
++
++    def _on_start(self,code,offset):
++        try:self._event(code,offset,False)
++        except BaseException:self.fail('callback')
++    def _on_return(self,code,offset,_ignored):
++        try:self._event(code,offset,True)
++        except BaseException:self.fail('callback')
++
++    def _event(self,code,offset,is_return):
++        began=self.clock()
++        try:
++            if threading.get_ident()!=self.owner:self.fail('thread');return
++            if not self.active or self.failed:return
++            label=next((label for target,label in self.targets.items() if target is code),None)
++            if type(offset) is not int or label is None:self.fail('code');return
++            if not is_return:
++                if len(self.stack)>=8:self.fail('depth');return
++                gap=max(0,began-self.last.get(label,began));self.last[label]=began
++                self.stack.append((code,label,began,gap))
+             else:
+-                if not self.stack or self.stack[-1][0]!=label:self.failed=True;self.stop();return
+-                label,start,gap=self.stack.pop();duration=max(0.0,began-start)
++                if not self.stack or self.stack[-1][0] is not code:self.fail('unmatched');return
++                _,label,start,gap=self.stack.pop();duration=max(0,began-start)
+                 self.calls=min(65535,self.calls+1);self.counts[label]=min(65535,self.counts[label]+1)
+                 bucket=0 if duration<=.001 else 1 if duration<=.01 else 2
+                 self.histogram[label][bucket]=min(65535,self.histogram[label][bucket]+1)
+-                self.maximum_gap[label]=max(self.maximum_gap[label],min(60000,gap*1000))
+-                self.maximum_duration[label]=max(self.maximum_duration[label],min(60000,duration*1000))
++                self.maximum_gap[label]=max(self.maximum_gap[label],min(60000,gap*1000));self.maximum_duration[label]=max(self.maximum_duration[label],min(60000,duration*1000))
+                 self.rows.append(dict(label=label,start_ms=min(60000,max(0,(start-self.start)*1000)),gap_ms=min(60000,gap*1000),duration_ms=min(60000,duration*1000),overbound=gap>60 or duration>60))
+-        except BaseException:self.failed=True;self.stop()
++        except BaseException:self.fail('callback')
+         finally:
+-            cost=max(0.0,self.clock()-began);self.cost=min(60000,self.cost+cost);self.maximum_handler=max(self.maximum_handler,cost)
++            duration=max(0,self.clock()-began);self.cost=min(60000,self.cost+duration);self.maximum_handler=max(self.maximum_handler,duration)
+ 
+     def snapshot(self,owner_cost=0.0,owner_max=0.0):
+         elapsed=0 if self.start is None else max(0,(self.end if self.end is not None else self.clock())-self.start)
+         cost=self.cost+owner_cost
+         enough=bool(self.counts) and all(count>=2 for count in self.counts.values())
+         quality=self.armed and self.start is not None and not self.failed and enough and elapsed>0 and cost<=elapsed*.05 and max(self.maximum_handler,owner_max)<=.05
+-        return dict(armed=self.armed,active=self.active,started=self.start is not None,arm_utc=self.arm_utc,failed=self.failed,restored=not self.active,
++        return dict(armed=self.armed,active=self.active,started=self.start is not None,arm_utc=self.arm_utc,failed=self.failed,restored=not self.active and self.cleanup_complete,
+           evidence_quality='usable' if quality else 'UNKNOWN',enough_observations=enough,window_ms=min(60000,elapsed*1000),instrumentation_ms=min(60000,cost*1000),
+           maximum_handler_ms=min(60000,max(self.maximum_handler,owner_max)*1000),overhead_fraction=min(1,cost/elapsed) if elapsed else None,
+           records=list(self.rows),counts=dict(self.counts),histogram={key:list(value) for key,value in self.histogram.items()},
+           maximum_gap_ms=dict(self.maximum_gap),maximum_duration_ms=dict(self.maximum_duration),total_count=self.calls,partial_returns=self.partial_returns,
+-          ring_overwritten=self.calls>len(self.rows),clock='perf_counter_monotonic',no_frames_or_arguments=True)
++          ring_overwritten=self.calls>len(self.rows),clock='perf_counter_monotonic',no_frames_or_arguments=True,
++          monitoring='local_PY_START_PY_RETURN',global_events_zero=self.global_zero,foreign_unchanged=self.foreign_unchanged,
++          code_identity_valid=self.code_identity_valid,cleanup_failed=not self.cleanup_complete,failure_reason=self.reason,
++          setup_ms=min(60000,self.setup_cost*1000),teardown_ms=min(60000,self.teardown_cost*1000),teardown_after_window_ms=min(60000,self.teardown_after_window*1000),
++          metric_limit='Measured callback and owner work excludes unmeasured VM event delivery overhead; no empirical slowdown claim.')
+ 
+ 
+ class Observation:
+@@ -92,7 +210,8 @@
+ 
+     def measured(self,began):
+         if self.profile.start is not None and began>=self.profile.start and (self.profile.end is None or began<=self.profile.end):
+-            cost=max(0,self.clock()-began);self.owner_cost=min(60000,self.owner_cost+cost);self.owner_max=max(self.owner_max,cost)
++            now=self.clock();cost=max(0,(now if self.profile.end is None else min(now,self.profile.end))-began)
++            self.owner_cost=min(60000,self.owner_cost+cost);self.owner_max=max(self.owner_max,max(0,now-began))
+ 
+     def tick(self):
+         began=self.clock()
+@@ -102,7 +221,7 @@
+                 if marker.stat().st_size>128:raise ValueError('marker_bound')
+                 if json.loads(marker.read_text(encoding='utf-8'))!={'arm':True}:raise ValueError('marker_schema')
+                 self.profile.arm();self.last_flush=0
+-            if self.profile.active and self.clock()-self.profile.start>=30:self.profile.stop()
++            self.profile.check()
+             self.flush()
+         except BaseException:self.failed=True;self.profile.stop()
+         finally:self.measured(began)
+--- v2/native_observer.py
++++ v3/native_observer.py
+@@ -83,9 +83,10 @@
+         from llmpda_xr_gateway.dispatcher import Dispatcher
+         from llmpda_xr_gateway.host import Host
+         from llmpda_xr_gateway.lifecycle import LifecyclePipeline
+-        targets={(fn.__code__.co_filename,fn.__code__.co_qualname):label for label,fn in (
+-            ('gateway',GatewayOwner.update),('dispatcher',Dispatcher.update),('observe',Host.observe),('lifecycle',LifecyclePipeline.update))}
+-        observer.profile=ProfileWindow(targets)
++        def current_codes():
++            return tuple(fn.__code__ for fn in (GatewayOwner.update,Dispatcher.update,Host.observe,LifecyclePipeline.update))
++        targets=dict(zip(current_codes(),('gateway','dispatcher','observe','lifecycle')))
++        observer.profile=ProfileWindow(targets,verify_codes=current_codes)
+         deadline=time.monotonic()+780;last=0
+         while not (OUT/'stop.json').exists() and time.monotonic()<deadline:
+             await updates(1);observer.tick();playing=omni.timeline.get_timeline_interface().is_playing()
+--- v2/test_observation.py
++++ v3/test_observation.py
+@@ -9,11 +9,183 @@
+ import unittest
+ from unittest.mock import patch
+ 
++HERE=Path(__file__).resolve().parent
++sys.path.insert(0,str(HERE))
+ from observation import Observation,ProfileWindow,primitives
+-HERE=Path(__file__).resolve().parent
+-
+-def observed():return 1
+-def target():return {(observed.__code__.co_filename,observed.__code__.co_qualname):'observe'}
++
++RETURN_VALUE=1
++RAISE=None
++def observed(depth=0):
++    if RAISE is not None:raise RAISE
++    if depth:return observed(depth-1)
++    return RETURN_VALUE
++def lifecycle():return observed()
++def dispatcher():return lifecycle()
++def gateway():return dispatcher()
++def unrelated():return 11
++def target():return dict(zip((fn.__code__ for fn in (gateway,dispatcher,observed,lifecycle)),('gateway','dispatcher','observe','lifecycle')))
++
++class FakeMonitoring:
++    class events:
++        PY_START=1;PY_RETURN=4;NO_EVENTS=0
++    def __init__(self,occupied=False,fail=None,after=False,race=False):
++        self.owners=[None]*6;self.globals=[0]*6;self.locals={};self.callbacks={};self.history=[]
++        self.fail=fail;self.after=after;self.race=race;self.calls={}
++        if occupied:self.owners[3]=self.owners[4]='foreign'
++    def invoke(self,name,operation):
++        self.calls[name]=self.calls.get(name,0)+1;self.history.append(name)
++        fault=self.fail==(name,self.calls[name])
++        if fault and not self.after:raise RuntimeError('injected')
++        result=operation()
++        if fault:raise RuntimeError('injected')
++        return result
++    def get_tool(self,slot):return self.owners[slot]
++    def get_events(self,slot):return self.globals[slot]
++    def get_local_events(self,slot,code):return self.locals.get((slot,code),0)
++    def use_tool_id(self,slot,name):
++        if self.race:self.owners[slot]='racing_foreign';raise ValueError('race')
++        if self.owners[slot] is not None:raise ValueError('occupied')
++        self.invoke('use_tool_id',lambda:self.owners.__setitem__(slot,name))
++    def free_tool_id(self,slot):self.invoke('free_tool_id',lambda:self.owners.__setitem__(slot,None))
++    def set_local_events(self,slot,code,mask):self.invoke('set_local_events',lambda:self.locals.__setitem__((slot,code),mask))
++    def register_callback(self,slot,event,callback):
++        def replace():
++            prior=self.callbacks.get((slot,event));self.callbacks[(slot,event)]=callback;return prior
++        return self.invoke('register_callback',replace)
++
++INTEGRATION={}
++
++class LocalMonitoringTests(unittest.TestCase):
++    def test_local_monitoring_exact_codes_exclude_unrelated_activity(self):
++        self.assertEqual(sys.version_info[:3],(3,12,13))
++        profile=ProfileWindow(target());before=[sys.monitoring.get_tool(i) for i in range(6)]
++        try:
++            profile.arm();self.assertTrue(profile.active)
++            for _ in range(200):gateway()
++            counts=dict(profile.counts);cost=profile.cost
++            for _ in range(2000):unrelated()
++            self.assertEqual(profile.counts,counts);self.assertEqual(profile.cost,cost)
++            self.assertEqual(set(counts.values()),{200});self.assertEqual(sys.monitoring.get_events(profile.slot),0)
++            self.assertTrue(all(sys.monitoring.get_local_events(profile.slot,code)==5 for code in target()))
++        finally:profile.stop()
++        self.assertTrue(profile.cleanup_complete);self.assertTrue(profile.foreign_unchanged)
++        self.assertEqual([sys.monitoring.get_tool(i) for i in range(6)],before)
++        self.assertEqual(profile.targets,{});self.assertIsNone(profile.start_callback);self.assertIsNone(profile.return_callback)
++        INTEGRATION['exact_codes']=profile.snapshot()
++
++    def test_local_monitoring_respects_foreign_tools_and_dirty_slots(self):
++        api=FakeMonitoring(occupied=True);profile=ProfileWindow(target(),monitoring=api);profile.arm()
++        self.assertTrue(profile.failed);self.assertEqual(api.owners[3:5],['foreign','foreign']);self.assertEqual(api.history,[])
++        api=FakeMonitoring();api.globals[3]=8
++        profile=ProfileWindow(target(),monitoring=api);profile.arm();self.assertEqual(profile.slot,4);profile.stop()
++        self.assertEqual(api.globals[3],8);self.assertTrue(profile.foreign_unchanged)
++        api=FakeMonitoring();api.locals[(3,observed.__code__)]=8
++        profile=ProfileWindow(target(),monitoring=api);profile.arm();self.assertEqual(profile.slot,4);profile.stop();self.assertEqual(api.locals[(3,observed.__code__)],8)
++        api=FakeMonitoring(race=True);profile=ProfileWindow(target(),monitoring=api);profile.arm()
++        self.assertTrue(profile.failed);self.assertEqual(api.owners[3],'racing_foreign');self.assertFalse(profile.foreign_unchanged)
++        foreign=lambda *_:None;api=FakeMonitoring();api.callbacks[(3,1)]=foreign
++        profile=ProfileWindow(target(),monitoring=api);profile.arm()
++        self.assertTrue(profile.failed);self.assertFalse(profile.cleanup_complete);self.assertIs(api.callbacks[(3,1)],foreign);self.assertEqual(api.owners[3],profile.name)
++        api=FakeMonitoring();profile=ProfileWindow(target(),monitoring=api);profile.arm();slot=profile.slot
++        api.callbacks[(slot,4)]=foreign;profile.stop()
++        self.assertFalse(profile.cleanup_complete);self.assertIs(api.callbacks[(slot,4)],foreign);self.assertEqual(api.owners[slot],profile.name)
++
++    def test_local_monitoring_cleans_partial_setup_stop_and_cancel(self):
++        for method,count in [('register_callback',1),('register_callback',2),*[("set_local_events",n) for n in range(1,5)]]:
++            for after in (False,True):
++                with self.subTest(method=method,count=count,after=after):
++                    api=FakeMonitoring(fail=(method,count),after=after);profile=ProfileWindow(target(),monitoring=api)
++                    profile.arm();self.assertTrue(profile.failed);self.assertTrue(profile.cleanup_complete)
++                    self.assertEqual(api.owners,[None]*6);self.assertTrue(all(value==0 for value in api.locals.values()));self.assertTrue(all(value is None for value in api.callbacks.values()))
++        profile=ProfileWindow(target())
++        try:
++            profile.arm();gateway();raise asyncio.CancelledError()
++        except asyncio.CancelledError:pass
++        finally:profile.stop()
++        count=profile.calls;gateway();self.assertEqual(profile.calls,count);self.assertTrue(profile.cleanup_complete)
++        for method in ('register_callback','set_local_events','free_tool_id'):
++            api=FakeMonitoring();profile=ProfileWindow(target(),monitoring=api);profile.arm()
++            api.fail=(method,api.calls.get(method,0)+1);profile.stop()
++            self.assertTrue(profile.failed);self.assertFalse(profile.cleanup_complete)
++            history=list(api.history);profile.stop();self.assertEqual(api.history,history,'no automatic cleanup retry')
++
++    def test_local_monitoring_exception_unmatched_and_wrong_thread_fail_closed(self):
++        global RAISE
++        error=ValueError('synthetic-primary');profile=ProfileWindow(target())
++        try:
++            profile.arm();RAISE=error
++            try:gateway()
++            except ValueError as caught:self.assertIs(caught,error)
++        finally:RAISE=None;profile.stop()
++        self.assertTrue(profile.failed);self.assertGreater(profile.partial_returns,0);self.assertEqual(profile.calls,0);self.assertTrue(profile.cleanup_complete)
++        profile=ProfileWindow(target())
++        try:profile.arm();worker=threading.Thread(target=gateway);worker.start();worker.join()
++        finally:profile.stop()
++        self.assertTrue(profile.failed);self.assertEqual(profile.reason,'thread')
++        profile=ProfileWindow(target())
++        try:profile.arm();observed(10)
++        finally:profile.stop()
++        self.assertTrue(profile.failed);self.assertEqual(profile.reason,'depth')
++        codes=list(target());profile=ProfileWindow(target(),verify_codes=lambda:tuple(codes))
++        replacement=codes[0].replace();self.assertEqual(replacement,codes[0]);self.assertIsNot(replacement,codes[0])
++        try:profile.arm();codes[0]=replacement;profile.check()
++        finally:profile.stop()
++        self.assertFalse(profile.code_identity_valid);self.assertTrue(profile.failed);self.assertTrue(profile.cleanup_complete)
++        profile=ProfileWindow(target(),monitoring=FakeMonitoring())
++        try:profile.arm();profile.start_callback(gateway.__code__.replace(),0)
++        finally:profile.stop()
++        self.assertEqual(profile.reason,'code');self.assertEqual(profile.calls,0)
++
++    def test_local_monitoring_preserves_quality_budgets_redaction_and_worker_join(self):
++        global RETURN_VALUE,RAISE
++        class Hostile:
++            def __getattribute__(self,_):raise AssertionError('return inspected')
++            def __repr__(self):raise AssertionError('return represented')
++        value=Hostile();RETURN_VALUE=value;profile=ProfileWindow(target())
++        try:profile.arm();self.assertIs(gateway(),value)
++        finally:RETURN_VALUE=1;profile.stop()
++        self.assertFalse(profile.failed);self.assertNotIn('Hostile',json.dumps(profile.snapshot()))
++        for fail_at in (1,2):
++            class Clock:
++                countdown=None
++                def __call__(self):
++                    if self.countdown is not None:
++                        self.countdown-=1
++                        if self.countdown==0:self.countdown=None;raise ValueError('clock')
++                    return time.perf_counter()
++            for throws in (False,True):
++                clock=Clock();profile=ProfileWindow(target(),clock);primary=ValueError('primary')
++                try:
++                    profile.arm();clock.countdown=fail_at
++                    if throws:
++                        RAISE=primary
++                        try:gateway()
++                        except ValueError as caught:self.assertIs(caught,primary)
++                    else:self.assertEqual(gateway(),1)
++                finally:RAISE=None;profile.stop()
++                self.assertTrue(profile.failed);self.assertEqual(profile.reason,'callback');self.assertTrue(profile.cleanup_complete)
++        now=[1.0];profile=ProfileWindow(target(),lambda:now[0])
++        try:
++            profile.arm();gateway();gateway();now[0]=31.001;profile.check()
++        finally:profile.stop()
++        self.assertEqual(profile.snapshot(owner_cost=1.5,owner_max=.05)['evidence_quality'],'usable')
++        self.assertEqual(profile.snapshot(owner_cost=1.501,owner_max=.05)['evidence_quality'],'UNKNOWN')
++        self.assertEqual(profile.snapshot(owner_cost=1,owner_max=.05001)['evidence_quality'],'UNKNOWN')
++
++    def test_local_monitoring_overhead_accounting_in_exact_interpreter(self):
++        self.assertEqual(sys.version_info[:3],(3,12,13));profile=ProfileWindow(target());began=time.perf_counter()
++        try:
++            profile.arm()
++            for _ in range(1000):gateway();unrelated()
++            profile.check()
++        finally:profile.stop()
++        elapsed=time.perf_counter()-began;receipt=profile.snapshot(owner_cost=.001,owner_max=.001)
++        self.assertTrue(profile.cleanup_complete);self.assertTrue(profile.foreign_unchanged)
++        self.assertGreater(receipt['setup_ms'],0);self.assertGreater(receipt['teardown_ms'],0)
++        self.assertGreaterEqual(receipt['instrumentation_ms'],1);self.assertLessEqual(receipt['instrumentation_ms'],elapsed*1000+1)
++        self.assertEqual(len(receipt['records']),512);self.assertEqual(set(receipt['counts'].values()),{1000})
++        self.assertIn('VM event delivery',receipt['metric_limit']);self.assertNotIn('setprofile',Path(HERE/'observation.py').read_text())
++        INTEGRATION['accounting']=dict(receipt=receipt,synthetic_workload_ms=elapsed*1000,empirical_slowdown=None,no_benchmark_gate=True)
+ 
+ class ProfileTests(unittest.TestCase):
+     def test_real_profiler_ring_and_finally_restoration(self):
+@@ -33,12 +205,12 @@
+         sys.setprofile(previous)
+         try:
+             profile=ProfileWindow(target());profile.arm()
+-            self.assertTrue(profile.failed);self.assertIsNone(profile.start)
++            self.assertFalse(profile.failed);self.assertTrue(profile.active)
+             profile.stop();self.assertIs(sys.getprofile(),previous)
+         finally:sys.setprofile(None)
+         now=[1.0];profile=ProfileWindow(target(),lambda:now[0])
+         try:
+-            profile.arm();observed();observed();now[0]=31.001;observed()
++            profile.arm();gateway();gateway();now[0]=31.001;profile.check()
+             self.assertFalse(profile.active);self.assertIsNone(sys.getprofile())
+         finally:profile.stop()
+         self.assertEqual(profile.snapshot()['evidence_quality'],'usable')
+@@ -101,9 +273,8 @@
+         with tempfile.TemporaryDirectory() as folder:
+             out=Path(folder);observer=Observation(out,target())
+             (out/'control-profile-arm.json').write_text('{"arm":true}')
+-            previous=lambda *_:None;sys.setprofile(previous)
+-            try:observer.tick();self.assertIs(sys.getprofile(),previous)
+-            finally:sys.setprofile(None)
++            observer.profile=ProfileWindow(target(),monitoring=FakeMonitoring(occupied=True))
++            observer.tick()
+             self.assertFalse(await observer.finish())
+             self.assertFalse(json.loads((out/'control-profile-armed.json').read_text())['armed'])
+         def fail(*_):raise OSError('test-only')

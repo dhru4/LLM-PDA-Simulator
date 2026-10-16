@@ -1,0 +1,126 @@
+--- immutable_extra3/saved_cases_probe.py
++++ prepared_extra4/saved_cases_probe.py
+@@ -77,15 +77,41 @@
+         carb.log_info(f'LLMPDA_TASK3_QA PRE_SHUTDOWN run_id={RUN}')
+     OBSERVERS.extend([dispatcher.observe_event(event_name=omni.kit.app.GLOBAL_EVENT_POST_QUIT,on_event=post),dispatcher.observe_event(event_name=omni.kit.app.GLOBAL_EVENT_PRE_SHUTDOWN,on_event=pre)])
+ 
++
++def protected_iso(stage,raw):
++    # Only the exact public stage session layer is the approved renderer domain.
++    # Any other layer's ISO opinion remains in the strict protected comparison.
++    session_id=stage.GetSessionLayer().identifier
++    return {'composed':raw['composed'],'layer_specs':[row for row in raw['layer_specs'] if row['layer']!=session_id]}
++
++def renderer_values():
++    keys=('/app/hydra/renderSettings/saveUsdAttributes','/app/hydra/renderSettings/readUsdAttributes','/app/hydra/renderSettings/useFabricAttributes','/rtx/post/tonemap/filmIso')
++    return {key:{'value':plain(SETTINGS.get(key)),'type':type(SETTINGS.get(key)).__name__} for key in keys}
++
++def record_layer_domains(stage,label):
++    # Full raw source texts already remain in source(); preserve every runtime
++    # layer separately, without treating every anonymous layer as renderer-owned.
++    session=stage.GetSessionLayer();number=len(STATE.get('layer_domain_records',[]))+1
++    name='runtime_layers_'+str(number).zfill(3)+'_'+label+'.json'
++    if (OUT/name).exists():raise AssertionError('Runtime layer evidence already exists')
++    layers=[{'identifier':layer.identifier,'real_path':layer.realPath,'anonymous':layer.anonymous,'is_exact_session':layer.identifier==session.identifier,'text':layer.ExportToString()} for layer in stage.GetLayerStack()]
++    write(name,{'label':label,'utc':utc(),'exact_session_layer':session.identifier,'layers':layers,'renderer_values':renderer_values(),
++                'ownership':'Only exact stage session render opinions admitted by desktopFalse design; other runtime opinions require independent attribution, not an anonymous-layer waiver.'})
++    record={'artifact':name,'sha256':hashlib.sha256((OUT/name).read_bytes()).hexdigest(),'exact_session_layer':session.identifier}
++    STATE.setdefault('layer_domain_records',[]).append(record)
++    return record
++
+ def source(stage,label):
+     texts={}
+     for layer in stage.GetLayerStack():
+         if layer.realPath and not layer.anonymous:
+             texts[str(Path(layer.realPath).resolve())]=layer.ExportToString()
+     facts={'label':label,'utc':utc(),'source_serializations':{p:hashlib.sha256(t.encode()).hexdigest() for p,t in texts.items()},'edit_target':stage.GetEditTarget().GetLayer().identifier,'root':stage.GetRootLayer().identifier,'authored_transforms':{p:str(UsdGeom.Xformable(stage.GetPrimAtPath(p)).GetLocalTransformation()) for p in ['/World/WizardVehicle1/Vehicle','/World/WizardVehicle1/Vehicle/DriverCamera']},'timeline_playing':omni.timeline.get_timeline_interface().is_playing(),'iso':{'composed':stage.GetPrimAtPath('/World/WizardVehicle1/Vehicle/DriverCamera').GetAttribute('exposure:iso').Get(),'layer_specs':[{'layer':layer.identifier,'has_default':spec.HasInfo('default'),'default':spec.GetInfo('default')} for layer in stage.GetLayerStack() if (spec:=layer.GetAttributeAtPath('/World/WizardVehicle1/Vehicle/DriverCamera.exposure:iso')) is not None]}}
++    facts['protected_iso']=protected_iso(stage,facts['iso'])
++    facts['runtime_layer_record']=record_layer_domains(stage,label)
+     return facts,texts
+ def same_source(before,current,before_texts,current_texts):
+-    keys=('source_serializations','edit_target','root','authored_transforms','timeline_playing','iso')
++    keys=('source_serializations','edit_target','root','authored_transforms','timeline_playing','protected_iso')
+     same=all(before[k]==current[k] for k in keys) and current['timeline_playing'] is False
+     if not same:
+         write('source_failure_'+current['label']+'.json',{'before':before,'current':current,'before_texts':before_texts,'current_texts':current_texts})
+@@ -114,7 +140,7 @@
+     try:
+         await updates(10)
+         check('normal_desktop_no_XR_adapter',not manager.get_enabled_extension_id('llmpda.xr.meta_simulator') and not manager.get_enabled_extension_id('llmpda.xr.streaming'),None)
+-        check('desktop_original_source_routing_true',SETTINGS.get('/app/hydra/renderSettings/saveUsdAttributes') is True,SETTINGS.get('/app/hydra/renderSettings/saveUsdAttributes'))
++        check('desktop_effective_source_routing_false',SETTINGS.get('/app/hydra/renderSettings/saveUsdAttributes') is False,SETTINGS.get('/app/hydra/renderSettings/saveUsdAttributes'))
+         check('protected_eco_true',SETTINGS.get('/rtx/ecoMode/enabled') is True,SETTINGS.get('/rtx/ecoMode/enabled'))
+         STATE['runtime_identity']={'version':APP.get_kit_version(),'hash':APP.get_kit_version_hash(),'python':list(sys.version_info[:3])}
+         check('same_approved1103_runtime',STATE['runtime_identity']=={'version':'110.3.0+feature.371399.00c488ae.gl','hash':'00c488ae','python':[3,12,13]},STATE['runtime_identity'])
+@@ -168,7 +194,7 @@
+             check('factory_expected_exact_anchor_unique',expected.count(prior)==1,prior)
+             expected=expected.replace(prior,added,1)
+         expected_texts[root_path]=expected
+-        other_keys=('edit_target','root','authored_transforms','timeline_playing','iso')
++        other_keys=('edit_target','root','authored_transforms','timeline_playing','protected_iso')
+         factory_ok=all(opened_facts[k]==factory_facts[k] for k in other_keys) and factory_facts['timeline_playing'] is False and factory_texts==expected_texts
+         changes=[]
+         for path in sorted(set(opened_texts)|set(factory_texts)):
+@@ -191,7 +217,7 @@
+         STATE['case_index_argument']={'raw_type':type(raw_indices).__name__,'raw':plain(raw_indices)}
+         check('only_exact_admitted_unique_case_indices',type(case_indices) is list and len(set(case_indices))==len(case_indices) and all(type(v) is int and 0<=v<len(CASES) for v in case_indices) and bool(case_indices),case_indices)
+         STATE['case_indices']=case_indices;fixture_start=time.monotonic()
+-        expected_iso=copy.deepcopy(before['iso']);expected_local=before['authored_transforms'][carry.DRIVER]
++        expected_iso=copy.deepcopy(before['protected_iso']);expected_local=before['authored_transforms'][carry.DRIVER]
+         expected_layers=set(before_texts);expected_edit=before['edit_target'];expected_root=before['root']
+         from llm_pda_simulator.omniverse_world_adapter import load_scene_interface_manifest
+         traffic_roles=[role for role in load_scene_interface_manifest(ROOT/'scenes/highway_v4_interface.json').roles if role.actor_kind=='traffic']
+@@ -199,6 +225,7 @@
+         check('exact_manifest_six_traffic_roots',len(traffic_roles)==6 and {role.role_id:role.path for role in traffic_roles}==expected_traffic,expected_traffic)
+         check('all_declared_traffic_roots_exist',all(stage.GetPrimAtPath(path) and stage.GetPrimAtPath(path).IsDefined() and stage.GetPrimAtPath(path).IsA(UsdGeom.Xform) for path in expected_traffic.values()),expected_traffic)
+         def source_capture(label):
++            check('effective_routing_false_'+label,SETTINGS.get('/app/hydra/renderSettings/saveUsdAttributes') is False,renderer_values())
+             facts,texts=source(stage,label)
+             # Complete raw texts precede any raising assertion; never rewrite USD.
+             name='raw_source_'+str(len(STATE.get('source_boundaries',[]))+1).zfill(3)+'_'+label+'.json'
+@@ -206,25 +233,34 @@
+             write(name,{'facts':facts,'texts':texts})
+             reference={'artifact':name,'sha256':hashlib.sha256((OUT/name).read_bytes()).hexdigest(),'facts':facts}
+             STATE.setdefault('source_boundaries',[]).append(reference)
+-            check('source_protected_camera_ISO_edit_identity_'+label,facts['iso']==expected_iso and facts['authored_transforms'][carry.DRIVER]==expected_local and facts['edit_target']==expected_edit and facts['root']==expected_root and set(texts)==expected_layers,reference)
++            check('source_protected_camera_ISO_edit_identity_'+label,facts['protected_iso']==expected_iso and facts['authored_transforms'][carry.DRIVER]==expected_local and facts['edit_target']==expected_edit and facts['root']==expected_root and set(texts)==expected_layers,reference)
+             check('source_disk_exact_'+label,fingerprint.compare(closure)['ok'],None)
+             return reference
+         def world(playing):
+             if time.monotonic()-fixture_start>=3000:raise AssertionError('fixture_native3000')
++            check('effective_routing_false_bounded_world',SETTINGS.get('/app/hydra/renderSettings/saveUsdAttributes') is False,None)
+             driver=stage.GetPrimAtPath(carry.DRIVER);cache=UsdGeom.XformCache()
+             iso={'composed':driver.GetAttribute('exposure:iso').Get(),'layer_specs':[{'layer':layer.identifier,'has_default':spec.HasInfo('default'),'default':spec.GetInfo('default')} for layer in stage.GetLayerStack() if (spec:=layer.GetAttributeAtPath(carry.DRIVER+'.exposure:iso')) is not None]}
+             local=str(UsdGeom.Xformable(driver).GetLocalTransformation())
+-            check('bounded_world_ISO_camera_edit_identity',iso==expected_iso and local==expected_local and stage.GetEditTarget().GetLayer().identifier==expected_edit and {str(Path(layer.realPath).resolve()) for layer in stage.GetLayerStack() if layer.realPath and not layer.anonymous}==expected_layers,{'iso':iso,'driver_local':local})
++            check('bounded_world_ISO_camera_edit_identity',protected_iso(stage,iso)==expected_iso and local==expected_local and stage.GetEditTarget().GetLayer().identifier==expected_edit and {str(Path(layer.realPath).resolve()) for layer in stage.GetLayerStack() if layer.realPath and not layer.anonymous}==expected_layers,{'iso':iso,'driver_local':local})
+             row={'utc':utc(),'timeline_playing':timeline.is_playing(),'stage_mpu':stage.GetMetadata('metersPerUnit'),'iso':iso,'driver_local':local,'ego_usd_world':plain(cache.GetLocalToWorldTransform(stage.GetPrimAtPath(carry.EGO))),'driver_usd_world':plain(cache.GetLocalToWorldTransform(driver)),
+                  'traffic_usd_world':{path:plain(cache.GetLocalToWorldTransform(stage.GetPrimAtPath(path))) for path in expected_traffic.values()}}
+             if playing:row['actual_physx']=carry.running_body_read(timeline,physx,plain)
+             else:row['actual_physx']={'status':'NOT_EXECUTED','reason':'Paused; do not initialize physics or query uninitialized body'}
+             return row
++
++        def first_boundary(label):
++            driver=stage.GetPrimAtPath(carry.DRIVER)
++            iso={'composed':driver.GetAttribute('exposure:iso').Get(),'layer_specs':[{'layer':layer.identifier,'has_default':spec.HasInfo('default'),'default':spec.GetInfo('default')} for layer in stage.GetLayerStack() if (spec:=layer.GetAttributeAtPath(carry.DRIVER+'.exposure:iso')) is not None]}
++            STATE.setdefault('first_transition_iso',[]).append({'label':label,'utc':utc(),'monotonic':time.monotonic(),'raw_iso':iso,'protected_iso':protected_iso(stage,iso),'exact_session_layer':stage.GetSessionLayer().identifier,'trial_time_s':binding.read('trial_status')['time_s'],'timeline_playing':timeline.is_playing(),'renderer_values':renderer_values(),'driver_local':str(UsdGeom.Xformable(driver).GetLocalTransformation()),'edit_target':stage.GetEditTarget().GetLayer().identifier})
++            # Primitive in-memory receipts only; no full save or serialization.
++            check('first_transition_protected_ISO_'+label,protected_iso(stage,iso)==expected_iso and SETTINGS.get('/app/hydra/renderSettings/saveUsdAttributes') is False,STATE['first_transition_iso'][-1])
++
+         STATE['completed_cases']=[]
+         for index in case_indices:
+             # Each finished case owns an immutable checkpoint; raw records still
+             # require independent log/source value review before case PASS.
+-            row=await run_case(binding,index,ROOT,OUT,RUN,fixture['input_hashes'],APP,timeline,emit,check,source_capture,world,normalize_condition,normalize_scenario)
++            row=await run_case(binding,index,ROOT,OUT,RUN,fixture['input_hashes'],APP,timeline,emit,check,source_capture,world,normalize_condition,normalize_scenario,first_boundary if index==0 else None)
+             name='case_'+str(index+1).zfill(2)+'_collected.json'
+             if (OUT/name).exists():raise AssertionError('Case checkpoint already exists')
+             write(name,row);STATE['completed_cases'].append(row);save()
+@@ -268,6 +304,7 @@
+                 after_manager=named_callback_snapshot(manager_stream,carb.events.ISubscription,utc)
+                 cleanup_record('public_QA_service_named_callback_release',{'before':before_manager,'after':after_manager},before_manager['captured'] and after_manager['captured'] and after_manager['named_total']==0)
+             except Exception as exc:cleanup_record('public_QA_service_teardown',{'type':type(exc).__name__,'message':str(exc)},False)
++        cleanup_read('effective_routing_false_after_service',lambda:SETTINGS.get('/app/hydra/renderSettings/saveUsdAttributes'),lambda value:value is False)
+         if closure is not None:cleanup_read('source_disk_frozen_closure',lambda:fingerprint.compare(closure),lambda v:v['ok'])
+         if stage is not None:
+             try:

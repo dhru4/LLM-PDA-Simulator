@@ -1,0 +1,8 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';import {createRequire} from 'node:module';
+import {ParticipantClient} from '../../../../../clients/xr_gateway/participant_client.js';
+const require=createRequire(import.meta.url);const {ws:WebSocket}=require('C:/Users/Dhru/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core/lib/utilsBundle.js');
+const config=JSON.parse(fs.readFileSync(process.env.LLMPDA_XR_GATEWAY_CONFIG,'utf8'));
+class Adapter extends WebSocket{constructor(url,protocol){assert.equal(protocol,'llmpda.xr.control.v2');super(url,protocol,{origin:config.origins[0],perMessageDeflate:false});}}
+const client=new ParticipantClient({endpoint:`wss://${config.authority}/xr-control`,clientId:config.client_id,grant:config.grant,WebSocketClass:Adapter});
+const result={runtime:process.version,tlsVerification:true,adapter:'playwright-core1.62.1 ws; exact Origin; no compression',browserOrHeadset:false};
+try{result.hello=await client.connect();assert.equal(result.hello.version,2);result.status=await client.status();assert.equal(result.status.outcome,'status');assert.equal(result.status.status.connected,true);assert.notEqual(result.status.status.reason,'unavailable');assert.deepEqual(Object.keys(result.status.status).sort(),['connected','scenarioLoaded','ready','running','completed','aborted','startAllowed','resetAllowed','selected_id','reason'].sort());result.pass=true;}catch(error){result.pass=false;result.error=error.message;process.exitCode=1;}finally{client.dispose();result.disconnected=client.view;fs.writeFileSync(process.env.TASK30_QA_OUT+'/client.json',JSON.stringify(result,null,2));}

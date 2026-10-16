@@ -1,0 +1,74 @@
+{
+  "task_id": "TASK-0028",
+  "qa_cycle": 0,
+  "verdict": "FAIL",
+  "signed_role": "Independent Omniverse QA Agent /root/qa",
+  "signed_utc": "2026-10-03T05:14:02.633647+00:00",
+  "classification": "API_ASSUMPTION_ERROR",
+  "first_failure": {
+    "tier": 2,
+    "assertion": "candidate_start_viewing_native_stage_override_exact_false",
+    "classification": "API_ASSUMPTION_ERROR",
+    "production_location": "app_exts/llmpda.xr.meta_simulator/llmpda_xr_meta_simulator/extension.py:175",
+    "message": "Native stage override is not exactly false: matteObject/overrideStage",
+    "utc": "2026-10-03T05:08:53.230653+00:00",
+    "native_before": {
+      "value": true,
+      "type": "bool"
+    },
+    "carb_transient_before": {
+      "path": "/xr/profile/vr/matteObject/overrideStage",
+      "value": null,
+      "type": "NoneType"
+    },
+    "rejected_native_return": {
+      "status": "NOT_CAPTURED",
+      "reason": "First collector retained pre-activation native getter and exception, not the return inside production guard."
+    },
+    "immediate_post_set_carb_readback": {
+      "status": "NOT_CAPTURED",
+      "reason": "start_viewing raised before successful activation status snapshot."
+    },
+    "resolution_location": "NOT_CAPTURED",
+    "cause_scope": "Exact native resolution mechanism is unresolved; no inference that pre-activation value equals rejected value. No QA settings writes or replacement getter."
+  },
+  "tier1": "PASS",
+  "tier2": "FAIL",
+  "tier3": "NOT_EXECUTED",
+  "tier4": "NOT_EXECUTED",
+  "run_id": "20261003T050835541567Z-c4ea45c938f64aa6969ffc4fe5f0fea4",
+  "raw_log": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\qa_cycle_0\\native_smoke\\20261003T050835541567Z-c4ea45c938f64aa6969ffc4fe5f0fea4\\kit_run.log",
+  "raw_log_sha256": "0aae82a4ae0e1d1f7a40e06b4bd042062e74d025fb08169b674a651f071a782b",
+  "natural_exit": "NATURAL",
+  "kit_exit_code": 1,
+  "forced_cleanup": false,
+  "observed_owned_identities": 34,
+  "remaining_owned": [],
+  "owned_endpoints": [],
+  "owner_meta_preserved": true,
+  "source_preservation": "PASS narrow pre-activation/failure teardown only",
+  "settings_restored_count": 19,
+  "candidate_callbacks": {
+    "before_count": 3,
+    "after_count": 0,
+    "singleton_released": true
+  },
+  "qa_callbacks": {
+    "before": 2,
+    "after": 0,
+    "utc": "2026-10-03T05:08:55.170287+00:00"
+  },
+  "captures_requested": 0,
+  "metavr_live_queries": "NOT_EXECUTED",
+  "meta_stereo_scene": "NOT_EXECUTED",
+  "head_motion_ego_isolation": "NOT_EXECUTED",
+  "actual_physx_driver_carry": "NOT_EXECUTED",
+  "desktop_after": "NOT_EXECUTED strict tier stop",
+  "repeated_sessions_tracking_edges": "NOT_EXECUTED",
+  "preservation_rows": 1273,
+  "candidate_hashes": 6,
+  "raw_error_line_count": 1,
+  "new_exceptions_or_waivers": false,
+  "repair_counter_consumed": 0,
+  "route_recommendation": "Research: exact supported native token/persistence/transient setting resolution; retain exact-false safety gate, then bounded approved Implementation and fresh PreQA. QA did not repair production."
+}

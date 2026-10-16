@@ -1,0 +1,32 @@
+import sys,json,hashlib,copy,datetime
+from pathlib import Path
+sys.dont_write_bytecode=True
+OUT=Path(__file__).resolve().parent;ROOT=OUT.parents[4];RUN=OUT/'browser_run';sys.path.insert(0,str(OUT));import offline as o
+from tools.qa import qa_harness as q
+def read(p):return json.loads(p.read_text(encoding='utf-8-sig'))
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def save(n,v):(OUT/n).write_text(json.dumps(v,indent=2)+'\n',encoding='utf-8')
+source=o.snapshot();assert not source['mismatches'];save('source_final.json',source)
+pres=o.preservation();assert not pres['failures'];save('preservation_final.json',pres)
+hist=read(OUT/'history_before.json')
+for name,r in hist.items():
+ sn='operator_wait_sealed_hashes.json' if name in {'qa_cycle_4','qa_cycle_4_resume_20261008','qa_cycle_5','qa_iwer_resume_20261008','qa_cycle_13'} else 'sealed_hashes.json'
+ assert sha(OUT.parent/name/sn)==r['seal_sha256'] and all(sha(OUT.parent/name/p)==h for p,h in read(OUT.parent/name/sn).items())
+save('history_final.json',{'count':sum(r['count'] for r in hist.values()),'all_exact':True,'history':hist})
+assert q.sha256_json(read(o.ANCHOR))==o.EXPECTED and q.sha256_json(read(o.WARNING_ANCHOR))==o.WARNING_EXPECTED
+package=read(RUN/'package_manifest.json');assert all(sha(Path(package['path'])/p)==h for p,h in package['files'].items())
+save('package_final_integrity.json',{'all_original_package_files_exact':True,'files':len(package['files']),'manifest_sha256':sha(RUN/'package_manifest.json'),'isolated_package_retained_as_pinned_dependency':True,'release_extscache_unchanged':True})
+failure=read(RUN/'native_package_admission.json');assert failure['passed'] is False and failure['error_name']=='AssertionError'
+exit=read(RUN/'exit.json');assert exit['natural'] is False and exit['code']==4294967295
+assert read(RUN/'https_shutdown.json')['returned'] and read(RUN/'credentials_cleanup.json')['removed']
+assert not (RUN/'native_ready.json').exists() and not (RUN/'native_samples.ndjson').exists()
+log=(RUN/'console.log').read_text(errors='replace')
+save('preflight_failure_evidence.json',{'receipt':failure,'utc':datetime.datetime.fromtimestamp(failure['utc'],datetime.timezone.utc).isoformat(),'first_failed_tier':2,'classification':'UNKNOWN','expected':'Public enabled renderer packageId/path/all-file hashes and seven unchanged dependency identities match frozen official package/provenance before observer entry','actual':'AssertionError caught by public_package_preflight; individual operands/line were not retained','candidate_assertions':['Renderer packageId and resolved path equality','Renderer all-file byte hashes','Each of seven public dependency packageId/path/config-hash comparisons'],'bounded_log_excerpt':[{'line':i+1,'text':line} for i,line in enumerate(log.splitlines()) if 'scene_view.xr' in line or 'app ready' in line or 'RTX ready' in line],'root_cause_limit':'Exact failed operand not recoverable from existing receipt/log. Do not infer renderer API defect or package incompatibility. All original isolated archive bytes remain exact after exit.','native_observer_executed':False,'trial_count':0,'browser_enrollment_executed':False,'audio_executed':False})
+before=read(RUN/'dependency_before_launch.json');after=read(RUN/'dependency_after.json');save('runtime_final_comparison.json',{'drift':{p:{'before':h,'after':after['files'].get(p)} for p,h in before['files'].items() if after['files'].get(p)!=h},'python_node_equal':before['python_node']==after['python_node'],'exclusions':[]})
+save('cleanup_limitations.json',{'forced_exit':read(RUN/'forced_exit_failure.json'),'native_callbacks_settings_layer_cleanup_proved':False,'observer_never_entered':True,'source_scene_bytes_unchanged':exit['scene_sha256']==read(RUN/'launch.json')['scene_sha256'],'https_shutdown_returned':True,'credentials_removed':True,'Dproof_never_copied_this_attempt':True,'persistent_TLS_preserved':True,'cleanup_script_attempt':'WindowsPowerShell -File refused by script execution policy; no policy changes or bypass; subsequent direct read-only CIM/listener inventory confirmed no remaining owned resources','initial_identity_check':'No termination on initial MS-date versus parsed-DateTime mismatch; subsequent exact Unix-millisecond equality plus PID/parent/executable verified before termination','owned_blank_browser_tab_closed':True})
+cp=q.load_checkpoint(OUT/'phase_checkpoint_offline_complete.json');meta={'source_checkpoint':o.CHECKPOINT_SHA,'recipe_sha256':sha(OUT/'runtime_recipe_frozen.json'),'runtime_before':before,'runtime_after':after,'package':package,'launch':read(RUN/'launch.json')};fp=q.fingerprint(ROOT,list(source['sha256'])+[str(p.relative_to(ROOT)).replace('\\','/') for p in RUN.glob('*.py')],meta)
+row={'check_id':'T32-warning_native_package_admission','status':'FAIL','valid':False,'invalidation_reason':'Public package identity preflight AssertionError; operands unknown; no runtime retry','origin':{'task':'TASK-0032','cycle':15,'commit':o.git('rev-parse','HEAD')},'candidate':source,'reference':None,'domains':['task32_native'],'dependencies':list(meta),'fingerprint_facts':fp,'fingerprint_digest':fp['digest'],'dependency_facts':meta,'evidence':{str(p.relative_to(OUT)).replace('\\','/'):sha(p) for p in RUN.rglob('*') if p.is_file() and '__pycache__' not in p.parts}}
+cp['checks'].append(row);cp.update(state='FOCUSED_WARNING_ATTEMPT_FAILED',verdict='FAIL',classification='UNKNOWN',first_failed_tier=2,overall_qa_complete=False,overall_Task7_verdict=None,same_cycle_resume=False,automatic_retry=False)
+assert not q.validate_checkpoint(cp);q.save_checkpoint(OUT/'phase_checkpoint_final.json',cp)
+save('verdict.json',{'task':'TASK-0032','cycle':15,'scope':'Focused warning repair attempt; not full Task7 verdict','verdict':'FAIL','classification':'UNKNOWN','first_failed_tier':2,'failure':failure,'offline_fresh':'8 visual +24 composition +517 Python and four required commands;16 helper cases','javascript53':'PASS_REUSED','native_warning_acceptance':'NOT_EXECUTED','browser':'NOT_EXECUTED','native_meta_auditory':'NOT_EXECUTED','forced_exit':True,'in_process_cleanup_proved':False,'source54_exact':True,'prior1777_exact':True,'no_new_trial':True,'proposal':'Read-only inspect exact package identity representation and preflight expectations; add bounded per-assertion public operands if Root approves a new attempt. No production defect or fix inferred, no retry by QA.'})
+print('FAIL Tier2 UNKNOWN sealed-ready; source54/prior1777/package bytes exact; no observer/browser/trial/audio executed.')

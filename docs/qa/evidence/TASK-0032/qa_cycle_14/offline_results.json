@@ -1,0 +1,66 @@
+[
+  {
+    "check_id": "T32-javascript",
+    "argv": [
+      "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\bin\\node.exe",
+      "--test",
+      "--test-reporter=tap",
+      "clients\\xr_gateway\\tests\\gateway.test.mjs",
+      "clients\\xr_gateway\\tests\\lifecycle.test.mjs",
+      "clients\\xr_gateway\\tests\\participant.test.mjs",
+      "clients\\xr_participant\\tests\\app.test.mjs",
+      "clients\\xr_participant\\tests\\input.test.mjs",
+      "clients\\xr_participant\\tests\\media.test.mjs",
+      "clients\\xr_participant\\tests\\security.test.mjs"
+    ],
+    "exit": 0,
+    "seconds": 0.20952963829040527,
+    "log": "T32-javascript.log"
+  },
+  {
+    "check_id": "T32-project",
+    "argv": [
+      "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+      "tools/validate_project.py"
+    ],
+    "exit": 0,
+    "seconds": 0.15934085845947266,
+    "log": "T32-project.log"
+  },
+  {
+    "check_id": "T32-usd",
+    "argv": [
+      "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+      "tools/validate_usd_paths.py",
+      "scenes/highway_v4_physics.usda"
+    ],
+    "exit": 0,
+    "seconds": 0.06782126426696777,
+    "log": "T32-usd.log"
+  },
+  {
+    "check_id": "T32-unittest",
+    "argv": [
+      "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-v"
+    ],
+    "exit": 0,
+    "seconds": 56.04666757583618,
+    "log": "T32-unittest.log"
+  },
+  {
+    "check_id": "T32-build",
+    "argv": [
+      "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+      "tools/build_extension.py"
+    ],
+    "exit": 0,
+    "seconds": 0.3575761318206787,
+    "log": "T32-build.log"
+  }
+]

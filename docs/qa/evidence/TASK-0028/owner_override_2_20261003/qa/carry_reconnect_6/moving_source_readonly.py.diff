@@ -1,0 +1,93 @@
+--- used_r5/moving_source_readonly.py
++++ r6/moving_source_readonly.py
+@@ -1,66 +1,40 @@
+-"""Detached public Sdf opinions, bounded boundary-only collection.
++"""Native boundary raw source evidence; detached value attribution follows exit.
+ 
+-Matching changed fields is partial attribution, NEVER an acceptance waiver for
+-different authored values. Actual layers/values/control/time remain for review.
++No main-thread mesh-array expansion. Whole authored texts, identity, edit target,
++hashes and timings remain exact. PENDING_REVIEW is blocking, never source PASS.
+ """
+ import hashlib
++import time
+ 
+ def opinions(stage, plain):
+-    result = {'root':stage.GetRootLayer().identifier,
+-              'edit_target':stage.GetEditTarget().GetLayer().identifier,
+-              'layers':{}, 'texts':{}}
++    started=time.monotonic()
++    result={'root':stage.GetRootLayer().identifier,
++            'edit_target':stage.GetEditTarget().GetLayer().identifier,
++            'layers':{}, 'texts':{}}
+     for layer in stage.GetLayerStack():
+         if layer.anonymous or not layer.realPath:
+             continue
+         text=layer.ExportToString()
+-        rows={}
+-        def visit(path):
+-            spec=layer.GetObjectAtPath(path)
+-            if spec is None:
+-                # Public Traverse also reports target nodes which have no Python
+-                # SdfSpec handle. Retain the node and complete parent list opinion.
+-                if not path.IsTargetPath():
+-                    raise ValueError('Unknown missing public spec: '+str(path))
+-                parent=layer.GetObjectAtPath(path.GetParentPath())
+-                if parent is None:
+-                    raise ValueError('Target node lacks parent property spec: '+str(path))
+-                target_fields={key:parent.GetInfo(key) for key in parent.ListInfoKeys() if key in ('connectionPaths','targetPaths')}
+-                if not target_fields or not any(op.HasItem(path.targetPath) for op in target_fields.values()):
+-                    raise ValueError('Target node lacks exact authored parent membership: '+str(path))
+-                rows[str(path)+'|traversedTargetNode']={'type':'PublicTargetNodeWithoutPythonSpec',
+-                    'value':{'parent':str(path.GetParentPath()),'target':str(path.targetPath),
+-                             'authored_parent_fields':{key:plain(op) for key,op in target_fields.items()}}}
+-                return
+-            for key in spec.ListInfoKeys():
+-                value=spec.GetInfo(key)
+-                rows[str(path)+'|'+str(key)]={'type':type(value).__name__, 'value':plain(value)}
+-        layer.Traverse('/',visit)
+         result['layers'][layer.identifier]={'real_path':layer.realPath,
+-            'sha256':hashlib.sha256(text.encode()).hexdigest(), 'opinions':rows}
++            'sha256':hashlib.sha256(text.encode('utf-8')).hexdigest()}
+         result['texts'][layer.identifier]=text
++    result['collection_seconds']=time.monotonic()-started
++    result['field_value_attribution']='PENDING_REVIEW_AFTER_NATIVE_EXIT'
+     return result
+ 
+-def changes(before, after):
+-    if (before['root']!=after['root'] or before['edit_target']!=after['edit_target']
+-            or set(before['layers'])!=set(after['layers'])):
+-        raise AssertionError('Loaded source identity/edit-target changed')
+-    rows=[]
+-    for layer in before['layers']:
+-        a=before['layers'][layer]['opinions'];b=after['layers'][layer]['opinions']
+-        for key in sorted(set(a)|set(b)):
+-            if a.get(key)!=b.get(key):
+-                rows.append({'layer':layer,'key':key,'before':a.get(key),'after':b.get(key)})
+-    return rows
+-
+ def attribute(reference_before, reference_after, xr_before, xr_after):
+-    reference=changes(reference_before,reference_after)
+-    current=changes(xr_before,xr_after)
+-    reference_keys={(r['layer'],r['key']) for r in reference}
+-    unexplained=[r for r in current if (r['layer'],r['key']) not in reference_keys]
+-    return {'reference':reference,'xr':current,'new_xr_only_fields':unexplained,
+-            'no_new_xr_only_fields':not unexplained,
+-            'value_equivalence':'NOT_ESTABLISHED_BY_KEY_MATCH',
+-            'interpretation':'Same saved public controls and actual sim-time/PhysX values accompany these rows. Matching keys alone cannot authorize changed values or prove scientific invariance.'}
++    captures=(reference_before,reference_after,xr_before,xr_after)
++    first=captures[0]
++    for current in captures[1:]:
++        if (current['root']!=first['root'] or current['edit_target']!=first['edit_target']
++                or set(current['layers'])!=set(first['layers'])
++                or any(current['layers'][k]['real_path']!=first['layers'][k]['real_path'] for k in first['layers'])):
++            raise AssertionError('Loaded source identity/edit-target changed')
++    return {'status':'PENDING_REVIEW_AFTER_NATIVE_EXIT',
++            'source_gate_passed':False,
++            'boundaries':{label:value['layers'] for label,value in zip(
++                ('reference_prepared','reference_running_end','xr_prepared','xr_running_end'),captures)},
++            'required_review':'Exact whole-text diffs, actual values and source-backed writer/control/simulation-time attribution. No key-match or file-existence acceptance.'}
+ 
+ if __name__=='__main__':
+-    raise SystemExit('Read-only preparation; no standalone execution')
++    raise SystemExit('Read-only preparation; no standalone native execution')

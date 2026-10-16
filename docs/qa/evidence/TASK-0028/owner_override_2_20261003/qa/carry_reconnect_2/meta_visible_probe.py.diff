@@ -1,0 +1,12 @@
+--- used_r1
++++ successor_r2
+@@ -300,6 +300,9 @@
+                 STATE['candidate_release']={'before_count':prior,'after_named_callback_count':named_after['named_total'],'after_count_basis':'Exact public named subscriptions; no post-destruction candidate status read','named_capture_status':'CAPTURED' if named_after['captured'] else 'NOT_CAPTURED','singleton_none':candidate.get_active_instance() is None,'enabled_after':manager.get_enabled_extension_id('llmpda.xr.meta_simulator')}
+                 cleanup_record('public_candidate_disabled',STATE['candidate_release'],candidate.get_active_instance() is None and not manager.get_enabled_extension_id('llmpda.xr.meta_simulator'))
+             except Exception as exc:cleanup_record('candidate_disable',{'type':type(exc).__name__,'message':str(exc)},False)
++        if binding is not None and binding.service is None:
++            cleanup_record('public_QA_service_not_created',{'factory_attempted':binding.factory_attempted,'reason':'Admission failed before factory'},not binding.factory_attempted)
++            binding=None
+         if binding is not None:
+             try:
+                 manager_stream=[('update',APP.get_update_event_stream(),'LLM-PDA Scenario Manager M8')]

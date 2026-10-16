@@ -1,0 +1,128 @@
+{
+  "scenario": "one fresh installed GUI on physical Wi-Fi",
+  "exe_sha256": "b57a2cf4dfb8f202c2f72be85ef245cd9c427dc5bbf52451b3d430b021dadf63",
+  "selected": {
+    "ip": "10.251.41.98",
+    "luid": 19985273102270464,
+    "adapter_id": "{6B2902CD-AD0C-4111-870A-52E12819B40D}",
+    "name": "Wi-Fi",
+    "metric": 35,
+    "if_type": 71,
+    "gateway": true
+  },
+  "bootstrap_pid": 37188,
+  "started_at": 1791945483.6660738,
+  "path": "C:/Windows/System32",
+  "scene_sha256_before": "22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266",
+  "sentinel_pid": 32484,
+  "public_connection_method": "normal enrollment POST/cookie/bootstrap then original authenticated v4 hello/status/catalog; no browser Connect UI claim",
+  "kit_pid": 36564,
+  "run_id": "317c450098f5d30e0070379735e0422d",
+  "ready_seconds": 25.679681539535522,
+  "native_status_ready": {
+    "connected": false,
+    "failed": false,
+    "gateway_ready": true,
+    "media_ready": true,
+    "observed_at": 1791945508.9326146,
+    "pid": 36564,
+    "run_id": "317c450098f5d30e0070379735e0422d",
+    "service_ready": true,
+    "service_state": "EMPTY",
+    "stage_ready": true,
+    "timeline_playing": false
+  },
+  "participant_url": "https://10.251.41.98:19444/participant/enroll",
+  "expires_at": 1791946399.8542116,
+  "listeners_ready": [
+    {
+      "port": 19444,
+      "address": "10.251.41.98",
+      "pid": 37604
+    },
+    {
+      "port": 49100,
+      "address": "0.0.0.0",
+      "pid": 36564
+    },
+    {
+      "port": 19443,
+      "address": "10.251.41.98",
+      "pid": 36564
+    }
+  ],
+  "endpoint_and_unrelated_fields_verified": true,
+  "leaf_and_key_owned_present": true,
+  "verified_wss_tls": "TLSv1.3",
+  "leaf_ip_san": [
+    [
+      "IP Address",
+      "10.251.41.98"
+    ]
+  ],
+  "http": [
+    {
+      "path": "/participant/enroll",
+      "status": 200,
+      "bytes": 458,
+      "sha256": "7bb7e9aaddcd1f6ebbdeb66a1b793d576e8a5ed26ea2c2fc947defff429fd7a1"
+    },
+    {
+      "path": "/participant/",
+      "status": 200,
+      "bytes": 720,
+      "sha256": "b387cecfa9e3d49eefd10cbe041a684886bbd9912ac001d5b8488a6f9b65d6bf"
+    },
+    {
+      "path": "/participant/xr_participant/enroll.js",
+      "status": 200,
+      "bytes": 848,
+      "sha256": "64736572fee0bfe7925f41b87d74ed425c01b3af5367ea4b14a4d6a053a78a4d"
+    },
+    {
+      "path": "/participant/xr_participant/app.js",
+      "status": 200,
+      "bytes": 16590,
+      "sha256": "926b01f50c6634c75c7b9ce6585999252d7d61a12d0701eee65eb68fa1730cfe"
+    },
+    {
+      "path": "/participant/xr_participant/style.css",
+      "status": 200,
+      "bytes": 776,
+      "sha256": "6e739f310fa9b4ca190061f540463ff446ee909256f1dbba37ae202dc7c4403c"
+    },
+    {
+      "path": "/participant/xr_participant/vendor/cloudxr.js",
+      "status": 200,
+      "bytes": 1583348,
+      "sha256": "c8849de91ffa06abddc282f64d2b406f6e27b135ac567d473b6397d3634b1a7a"
+    }
+  ],
+  "screenshots_ready": [
+    {
+      "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0034\\qa_cycle_1\\resume_1\\wifi_ready_0.png",
+      "pid": 36564,
+      "title": "LLM-PDA Simulator XR 0.1.1"
+    },
+    {
+      "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0034\\qa_cycle_1\\resume_1\\wifi_ready_2.png",
+      "pid": 37604,
+      "title": "LLM-PDA XR Demo"
+    }
+  ],
+  "failure": "KeyError: 'state'",
+  "raw_logs": [
+    "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0034\\qa_cycle_1\\resume_1\\native_omni.telemetry.transmitter.log",
+    "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0034\\qa_cycle_1\\resume_1\\native_kit_20261013_193820.log"
+  ],
+  "native_flags": {
+    "scene_open": true,
+    "no_START": true,
+    "no_shutdown_cancellation": true
+  },
+  "ca_key_and_templates_unchanged": true,
+  "scene_sha256_after": "22ec6c5951943de46c3c1cacf11971486def1b31194f1ee241dc12b9d20a1266",
+  "sentinel_alive_final": true,
+  "secret_scan_matches": [],
+  "passed": false
+}

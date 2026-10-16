@@ -1,0 +1,31 @@
+{
+  "native_execution": false,
+  "files": [
+    {
+      "path": "D:\\ov\\kit-app-template-llmpda-1103\\_build\\windows-x86_64\\release\\extscache\\omni.usd-1.18.0+00c488ae.wx64.r.cp312\\omni\\usd\\_impl\\__init__.py",
+      "sha256": "942c13ebc23a15a210c33baf3ad7d4e877f22e774679b2500f9a4c98555d9ec7"
+    },
+    {
+      "path": "D:\\ov\\kit-app-template-llmpda-1103\\_build\\windows-x86_64\\release\\extscache\\omni.kit.widget.viewport-110.0.0+00c488ae\\omni\\kit\\widget\\viewport\\api.py",
+      "sha256": "23fc9317020f42e17137ffaafeb9c74f410fbbcc4e4bfcbdacced997b3b493dd"
+    },
+    {
+      "path": "D:\\ov\\kit-app-template-llmpda-1103\\_build\\windows-x86_64\\release\\extscache\\omni.kit.viewport.utility-2.1.0+00c488ae\\omni\\kit\\viewport\\utility\\__init__.py",
+      "sha256": "99ec45eca632fdff9e255d37b56f59511e33534297f6f7cec8aa4a7291ef0dd9"
+    },
+    {
+      "path": "D:\\ov\\kit-app-template-llmpda-1103\\_build\\windows-x86_64\\release\\extscache\\omni.kit.xr.core-109.1.0+00c488ae.wx64.r.cp312\\omni\\kit\\xr\\core\\scripts\\xr_class_wrappers\\xrcore_class_wrapper.py",
+      "sha256": "59496bc41eeac48691c35ba477c7dec49437b9312f3611f361f9da005eac4678"
+    },
+    {
+      "path": "D:\\ov\\kit-app-template-llmpda-1103\\_build\\windows-x86_64\\release\\extscache\\omni.kit.renderer.init-1.0.1+00c488ae.wx64.r\\config\\extension.toml",
+      "sha256": "3289480781a956e404aebeef3b6575ac83918dfe64aa46646432848f97a2af98"
+    }
+  ],
+  "api_findings": {
+    "UsdContext.next_frame_async": "lines141-169: actual NEW_FRAME event observer filtered by viewport_handle, returns after requested count",
+    "ViewportAPI.wait_for_rendered_frames": "lines213-227 counts public subscription notifications; subscribe lines640-647 can invoke initial callback immediately",
+    "XRCore.request_disable_profile": "lines325-331 current-profile enabled setting false; no global renderer fence",
+    "parallel_startup": "Windows renderer.core.parallelStartup.enabled true installed default; unchanged"
+  }
+}

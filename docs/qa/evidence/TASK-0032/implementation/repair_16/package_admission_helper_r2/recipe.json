@@ -1,0 +1,59 @@
+{
+  "status": "ROOT_REVIEW_REQUIRED_NOT_EXECUTED",
+  "qa_unblock_attempt": 16,
+  "regular_cycle_count": 15,
+  "source_checkpoint_sha256": "db88bfcd967d2302438a14ccfe97e87563c7824ca39063a15fd05fff09d27c60",
+  "source54_unchanged": true,
+  "design": "research/repair_16/package_admission_design.md",
+  "design_sha256": "e501d593f743f098054369f6c09b0bcbc6209b3e066364946d3d38f25c1c77ea",
+  "execution": "Independent QA only after Root frozen review. Use new unique TASK32_QA_OUT. Copy exact five r2 Python files and current_profile.json; copy package_manifest_r2.json as package_manifest.json. Copy unchanged r2 observer files from retained observer pins. Verify hashes and absent prior run artifacts before launch; no alteration of original archive/config or sealed helpers.",
+  "observer": {
+    "native_observer.py": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0032\\implementation\\repair_15\\native_warning_helper_r2\\native_observer.py",
+    "observation.py": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0032\\implementation\\repair_15\\native_warning_helper_r2\\observation.py"
+  },
+  "observer_sha256": {
+    "native_observer.py": "fc6dc9c83b9788af00cfe05c035601d322b84b1a8d9294262a53be90d815336a",
+    "observation.py": "54259b44e27c3f1af67eeb6b0956b951784f6db63bf2779aa547db7f91fef789"
+  },
+  "package_manifest": {
+    "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0032\\implementation\\repair_16\\package_admission_helper_r2\\package_manifest_r2.json",
+    "sha256": "9b5c9f6493e896305d47a40943db85dfc050f5c8f41edc960201fa1d82e1f626",
+    "runtime_copy_name": "package_manifest.json",
+    "historical_original_sha256": "e00555907f816fcac40fef98d9a15da4b73dcd5dabb2a31afaee5d2a529fbeaa"
+  },
+  "profile": {
+    "path": "D:\\ov\\kit-app-template-llmpda-1103\\_profiles\\task3-1103\\data\\Kit\\llmpda.sim.xr\\0.1\\user.config.json",
+    "raw_sha256": "6dde0398da1d5a7ddd0447520bddfdc765b978e400fe897eb525b67c068e0cc1",
+    "safe_snapshot": "current_profile.json",
+    "historical_delta": "UNKNOWN; before/after raw copies unavailable",
+    "native_reuse_valid": false,
+    "exclusions": []
+  },
+  "checks": "Renderer public enabled-ID type/nonempty, exact package ID, Windows resolved Path equality,42 file hashes;7 peers public enabled ID/exact package ID/path/config hash. Persist each row before raising, first failure retained; no full extension dictionary. Manual original archive only: registry_id exact kitHash literal, live runtime_id exact no-kitHash literal, no normalization/alternate list. Generated config target release/cp312/windows-x86_64 plus absent kitHash explicitly checked. Original42 hashes and published metadata pins remain exact; live Kit/Windows/Python guards unchanged.",
+  "bounds": {
+    "rows": 96,
+    "receipt_bytes": 131072,
+    "package_id_chars": 192,
+    "path_chars": 1024,
+    "relative_file_chars": 256,
+    "sha_chars": 64,
+    "failed_admission_grace_seconds": 30,
+    "normal_supervisor_seconds": 840
+  },
+  "runtime_requirements": "Fresh public effective routing=False and XR persistence=False checks; existing base live runtime/config verification. Same unchanged observer native17/media/profile/view/lifecycle/quality/readbacks. No observer/browser enrollment or participant commands on failed admission. QA waits native admission passed and native_ready before UI enrollment.",
+  "failure_cleanup": "Existing app.post_quit(1), parent polls at existing cadence; after30s verify own PID/creation/executable and terminate only same owned process. Forced termination remains failed cleanup, not natural shutdown/callback proof. Existing QA final identity-scoped descendant/listener cleanup and ephemeral cleanup remain mandatory.",
+  "continued_scope": "Affected native visual warning both decoded views/clear/cleanup; installed-Meta native audio/listening separately after teardown. No CloudXR audio or tactile addition. FullTask7 acceptance remains independent and outstanding.",
+  "tests": {
+    "command": "python test_preflight.py",
+    "cases": 10,
+    "exit": 0,
+    "log": "tests-02.log"
+  },
+  "native_executed": false,
+  "design_addendum": {
+    "path": "research/repair_16/runtime_package_id_addendum.md",
+    "sha256": "d8e9d18cb5860f640d9f3c2bbd4aa7113ee622979b3c86bbb2beffc2d74e1ca4"
+  },
+  "registry_id": "omni.kit.scene_view.xr-1.0.4+00c488ae.wx64.r.cp312",
+  "runtime_id": "omni.kit.scene_view.xr-1.0.4+wx64.r.cp312"
+}

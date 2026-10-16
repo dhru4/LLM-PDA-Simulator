@@ -1,0 +1,19 @@
+{
+  "finding": "Actual Meta-originated LLM-PDA scenario selection has no implemented visible input route",
+  "classification_recommendation": "DESIGN_ERROR",
+  "scope_note": "Added owner-required actual Meta selection gate; no assertion that the original API-only lifecycle implementation had promised a participant UI",
+  "source_hashes": {
+    "clients/xr_gateway/lifecycle_client.js": "a3850f13c14f207461847532c7b3198cee720fcaafe8e81cab93553d8e02f2a8",
+    "clients/xr_gateway/package.json": "89c47db7851f89caec72da4f215ebc21cf1e294aeef3b45d2583562d846ab035",
+    "clients/meta_webxr/index.html": "6eba6a9f3b16b32a7d278d83c9e0af310eeede5098c86fcb248eca7bf698ca62",
+    "clients/meta_webxr/client.js": "ebc05586c48f06d7760326ca7cc90b38d6d1cc5fc5cde1f5d67d2ae6aedf49c9",
+    "clients/meta_webxr/README.md": "1e3e17621f589fc111a5e54574b1402acb05cb7fd374cb34d13b9f998342ecbe",
+    "app_exts/llmpda.xr.meta_simulator/llmpda_xr_meta_simulator/extension.py": "9f5f274dbf3a871bf681a6c48e2bdf6015ae0341d990aa1da74471b3fe68594c"
+  },
+  "observations": [
+    "LifecycleClient exposes programmatic select(selectionId); package contains modules/tests and no participant rendering/Meta input binding.",
+    "Accepted native Meta adapter is viewing-only, requests gui/layers=[], and exposes no scenario selector.",
+    "Unaccepted Task2 browser client is streaming-only and explicitly documents no scenario selector/trial controls/custom message channel.",
+    "Connected Meta screenshot/accessibility show cockpit plus native device/runtime/environment controls; no LLM-PDA catalog/select control. Environment selection cannot substitute for simulator scenario selection."
+  ]
+}

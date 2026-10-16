@@ -1,0 +1,84 @@
+--- accepted/native_observer.py
++++ B1/native_observer.py
+@@ -1,9 +1,10 @@
+ import asyncio,json,os,pathlib,time,traceback,hashlib,subprocess,sys
+ sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent))
+-from observation import Observation,ProfileWindow
++from residual_observation import ResidualObservation as Observation
++from publication import publish
+ import omni.kit.app,omni.usd,omni.timeline,omni.ui
+-ROOT=pathlib.Path('D:/ov/LLM-PDA-Simulator');OUT=pathlib.Path(os.environ['TASK32_QA_OUT']);APP=omni.kit.app.get_app();checks=[];samples=[];archives=[]
+-def write(n,x):(OUT/n).write_text(json.dumps(x,indent=2,default=str))
++ROOT=pathlib.Path('D:/ov/LLM-PDA-Simulator');OUT=pathlib.Path(os.environ['TASK32_QA_OUT']);APP=omni.kit.app.get_app();checks=[];samples=[];archives=[];trial_count=0
++def write(n,x):publish(OUT/n,x)
+ def check(n,ok,value=None):
+     checks.append({'name':n,'passed':bool(ok),'value':value,'utc':time.time()});write('native_checks.json',checks);assert ok,(n,value)
+ async def updates(n):
+@@ -43,6 +44,7 @@
+         return result
+     finally:item=None
+ async def run():
++    global trial_count
+     code=0;owner=None;service=None;trial_begin=None;frames=0;initial_media=None;observer=Observation(OUT,{})
+     try:
+         await updates(10);em=APP.get_extension_manager();check('ordinary_participant_enabled',em.is_extension_enabled('llmpda.xr.participant'))
+@@ -79,22 +81,44 @@
+         check('actual_signaling_listener_owned',owned,{'pid':os.getpid(),'listeners':listeners,'loopback_only_claimed':False})
+         write('native_admission.json',{'passed':True,'utc':time.time(),'pid':os.getpid(),'media':current,'factory_types':types})
+         write('native_ready.json',{'pid':os.getpid(),'utc':time.time(),'ready':True,'stage_id':context.get_stage_id(),'kit':APP.get_kit_version(),'public_service_health':True})
+-        from llmpda_xr_gateway.extension import GatewayOwner
+-        from llmpda_xr_gateway.dispatcher import Dispatcher
+-        from llmpda_xr_gateway.host import Host
+-        from llmpda_xr_gateway.lifecycle import LifecyclePipeline
+-        def current_codes():
+-            return tuple(fn.__code__ for fn in (GatewayOwner.update,Dispatcher.update,Host.observe,LifecyclePipeline.update))
+-        targets=dict(zip(current_codes(),('gateway','dispatcher','observe','lifecycle')))
+-        observer.profile=ProfileWindow(targets,verify_codes=current_codes)
++        async def boundary(label):
++            state=service.status();trial=service.trial_status();current=owner.sessions.current
++            row={'label':label,'utc':time.time(),'runtime_state':state.state.value,'event_sequence':state.event_sequence,'closed':state.closed,'preparation':service.preparation_status()['status'],'time_s':trial['time_s'],'events_fired':trial['events_fired'],'hmi':trial['hmi'],'logger_active':trial['logger']['active'],'timeline':omni.timeline.get_timeline_interface().is_playing(),'media':media_snapshot(label),'session_generation':None if current is None else current.generation,'trials':trial_count}
++            write('boundary_'+label+'.json',row)
++            journal=pathlib.Path(owner.journal.status()['path']);data=await asyncio.to_thread(journal.read_bytes)
++            check('journal_bound_'+label,len(data)<=4*1024*1024)
++            (OUT/('journal_'+label+'.ndjson')).write_bytes(data)
++            return row
++        action_index=1;seen_actions=set();trial_count=0;was_playing=False
+         deadline=time.monotonic()+780;last=0
+         while not (OUT/'stop.json').exists() and time.monotonic()<deadline:
+             await updates(1);observer.tick();playing=omni.timeline.get_timeline_interface().is_playing()
+             if playing:
++                if not was_playing:
++                    trial_count+=1;check('at_most_two_trials',trial_count<=2,trial_count)
+                 if trial_begin is None:trial_begin=time.monotonic();frames=0
+                 frames+=1;s=service.trial_status()
+                 if time.monotonic()-trial_begin>120 or frames>3000 or s['time_s']>20:raise AssertionError('native_trial_bound_exceeded')
+             else:trial_begin=None;frames=0
++            was_playing=playing
++            actionpath=OUT/f'action_{action_index}.json'
++            if actionpath.exists():
++                action=json.loads(actionpath.read_text(encoding='utf-8'));name=action.get('action');label=action.get('label')
++                check('action_schema',set(action)=={'action','label'} and name in ('snapshot','control_loss','media_loss') and type(label) is str and label in ('connected','selected','ready','input_cancelled','confirm_cancelled','control_loss','control_recovered','running_exit','reconnected','completed','complete_exit','final_connected','media_loss','media_inactive') and label not in seen_actions)
++                seen_actions.add(label)
++                before=await boundary(label+'_before')
++                if name!='snapshot':
++                    check('loss_only_stopped',not playing and not service.trial_status()['logger']['active'])
++                    if name=='control_loss':owner.dispatcher.invalidate()
++                    else:XRCore.get_singleton().request_disable_profile()
++                    await updates(3)
++                    after=await boundary(label+'_after')
++                    check('loss_no_service_mutation',all(before[k]==after[k] for k in ('runtime_state','event_sequence','preparation','time_s','events_fired','logger_active','timeline')))
++                    if name=='media_loss':
++                        bound=time.monotonic()+30
++                        while XRCore.get_singleton().is_xr_enabled() and time.monotonic()<bound:await updates(1)
++                        check('requested_native_profile_inactive',not XRCore.get_singleton().is_xr_enabled())
++                write(f'action_{action_index}_result.json',{'passed':True,'action':name,'label':label,'utc':time.time()});action_index+=1
+             if time.monotonic()-last>=.25:
+                 sample_began=time.perf_counter();last=time.monotonic();s=service.trial_status();window=omni.ui.Workspace.get_window('LLM-PDA Participant Warning');visual=service.visual_presentation()
+                 row={'utc':time.time(),'runtime_state':service.status().state.value,'event_sequence':service.status().event_sequence,'trial_state':s['state'],'time_s':s['time_s'],'events_fired':s['events_fired'],'automation_active':s['automation_active'],'ego_speed_mps':s['ego_speed_mps'],'hmi':s['hmi'],'warning_visible':window is not None and window.visible,'warning_source_visible':visual['visible'] if type(visual) is dict and type(visual.get('visible')) is bool else None,'logger_active':s['logger']['active'],'xr_enabled':XRCore.get_singleton().is_xr_enabled(),'xr_display':XRCore.get_singleton().is_xr_display_enabled(),'media':media_snapshot('sample')}
+@@ -143,5 +167,5 @@
+             if observer is not None:
+                 try:observer.persist_failure(write)
+                 except Exception:code=1
+-        write('quit.json',{'code':code,'utc':time.time()});APP.post_quit(code)
++        write('quit.json',{'code':code,'trials':trial_count,'utc':time.time()});APP.post_quit(code)
+ asyncio.ensure_future(run())

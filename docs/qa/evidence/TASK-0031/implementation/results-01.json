@@ -1,0 +1,66 @@
+[
+  {
+    "command": [
+      "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+      "-c",
+      "import sys,unittest;sys.path.insert(0,'tests');suite=unittest.defaultTestLoader.loadTestsFromNames(['test_xr_lifecycle_receipts','test_xr_command_audit','test_xr_lifecycle_dispatcher','test_xr_lifecycle_session_cleanup']);result=unittest.TextTestRunner(verbosity=2).run(suite);sys.exit(not result.wasSuccessful())"
+    ],
+    "exit_code": 0,
+    "seconds": 0.625,
+    "log": "focused-final-01.log"
+  },
+  {
+    "command": [
+      "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\bin\\node.EXE",
+      "--test",
+      "clients/xr_gateway/tests/gateway.test.mjs",
+      "clients/xr_gateway/tests/participant.test.mjs",
+      "clients/xr_gateway/tests/lifecycle.test.mjs"
+    ],
+    "exit_code": 0,
+    "seconds": 0.125,
+    "log": "javascript-final-01.log"
+  },
+  {
+    "command": [
+      "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+      "tools/validate_project.py"
+    ],
+    "exit_code": 0,
+    "seconds": 0.141,
+    "log": "validate_project-final-01.log"
+  },
+  {
+    "command": [
+      "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+      "tools/validate_usd_paths.py",
+      "scenes/highway_v4_physics.usda"
+    ],
+    "exit_code": 0,
+    "seconds": 0.062,
+    "log": "validate_usd_paths-final-01.log"
+  },
+  {
+    "command": [
+      "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-v"
+    ],
+    "exit_code": 1,
+    "seconds": 43.188,
+    "log": "unittest_full-final-01.log"
+  },
+  {
+    "command": [
+      "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+      "tools/build_extension.py"
+    ],
+    "exit_code": 0,
+    "seconds": 0.406,
+    "log": "build_extension-final-01.log"
+  }
+]

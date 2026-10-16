@@ -1,0 +1,34 @@
+{
+  "task_id": "TASK-0029",
+  "task_class": "CLASS_C",
+  "general_full_regression_triggers": [
+    "architecture_boundary_change",
+    "multiple_interacting_subsystems",
+    "researcher_request"
+  ],
+  "required_stages": [
+    "offline_static_unit_and_build",
+    "native_minimal_smoke",
+    "applicable_full_runtime_regression_and_WSS_client_round_trip",
+    "security_and_lifecycle_adversarial"
+  ],
+  "required_native_evidence": [
+    "actual verified TLS/WSS connection into Kit-owned gateway",
+    "same existing StudyService identity as researcher UI",
+    "hello status catalog selection START RESET ABORT result and error over WSS",
+    "zero generic Kit event dispatch from WSS forbidden outer event vectors with live sentinel control",
+    "local reset/reprepare and reconnect staleness rejected",
+    "bounded TLS admission HTTP/auth/message/rate/queue behavior",
+    "three disconnect/reconnect and extension disable/enable cycles",
+    "clean worker/socket/callback shutdown; desktop usable without gateway",
+    "authoritative preparation/scenario/condition/TOR/HMI/logging/reset behavior preserved"
+  ],
+  "exclusions": [
+    "No new CloudXR media/stereo/headset capability claim",
+    "No claim that WSS disables NVIDIA default global event relay",
+    "No change or acceptance of prior Task2",
+    "No test with secrets in URL/logs or disabled certificate verification"
+  ],
+  "initial_qa_executed": false,
+  "repair_cycles_used": 0
+}

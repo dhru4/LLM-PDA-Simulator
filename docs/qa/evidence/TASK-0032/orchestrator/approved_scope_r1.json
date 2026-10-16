@@ -1,0 +1,73 @@
+{
+  "task_id": "TASK-0032",
+  "authority": "Orchestrator design approval R1, 2026-10-07",
+  "modified": [
+    "extension/llm_pda.simulator/llm_pda_simulator/extension.py",
+    "extension/llm_pda.simulator/llm_pda_simulator/scenario_editor.py",
+    "extension/llm_pda.simulator/llm_pda_simulator/study_service.py",
+    "extension/llm_pda.simulator/llm_pda_simulator/experiment_logger.py",
+    "extension/llm_pda.simulator/llm_pda_simulator/xr_command_audit.py",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/protocol.py",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/participant.py",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/session.py",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/dispatcher.py",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/lifecycle.py",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/host.py",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/extension.py",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/wss.py",
+    "clients/xr_gateway/protocol.js",
+    "clients/xr_gateway/wss_transport.js"
+  ],
+  "added": [
+    "app_exts/llmpda.xr.participant/config/extension.toml",
+    "app_exts/llmpda.xr.participant/llmpda_xr_participant/__init__.py",
+    "app_exts/llmpda.xr.participant/llmpda_xr_participant/extension.py",
+    "app_exts/llmpda.xr.participant/llmpda_xr_participant/media.py",
+    "clients/xr_participant/package.json",
+    "clients/xr_participant/index.html",
+    "clients/xr_participant/style.css",
+    "clients/xr_participant/enroll.html",
+    "clients/xr_participant/enroll.js",
+    "clients/xr_participant/copy.js",
+    "clients/xr_participant/client.js",
+    "clients/xr_participant/app.js",
+    "clients/xr_participant/interaction.js",
+    "clients/xr_participant/panel.js",
+    "clients/xr_participant/media.js",
+    "clients/xr_participant/dependencies.json",
+    "clients/xr_participant/README.md",
+    "clients/xr_participant/vendor/cloudxr.js",
+    "clients/xr_participant/vendor/CLOUDXR-LICENSE",
+    "clients/xr_participant/vendor/cloudxr-package.json",
+    "clients/xr_participant/vendor/iwer.min.js",
+    "clients/xr_participant/vendor/IWER-LICENSE",
+    "tools/launch_xr_interface.py",
+    "tools/serve_xr_participant.py",
+    "tools/fetch_xr_participant_dependencies.py",
+    "tests/test_xr_interface_protocol.py",
+    "tests/test_xr_interface_preparation.py",
+    "tests/test_xr_interface_audit.py",
+    "tests/test_xr_interface_composition.py",
+    "tests/test_xr_interface_web_host.py",
+    "tests/test_xr_interface_launch.py",
+    "clients/xr_participant/tests/app.test.mjs",
+    "clients/xr_participant/tests/input.test.mjs",
+    "clients/xr_participant/tests/media.test.mjs",
+    "clients/xr_participant/tests/security.test.mjs",
+    "docs/XR_PARTICIPANT_INTERFACE.md"
+  ],
+  "administrative": [
+    "docs/tasks/active/TASK-0032-xr-task-07-participant-interface.md",
+    "docs/qa/evidence/TASK-0032/"
+  ],
+  "required_runtime": [
+    "Fresh native Kit110.3 v4 selection/PREPARE/START/TOR/HMI/natural completion/RESET/ABORT with sole existing StudyService, no panel/preseed; lifecycle, audit, shutdown/re-enable edges and desktop regression",
+    "Actual trusted HTTPS browser enrollment and authenticated WSS v4 control, safe cookie/origin/compression/bounds/unknown-outcome/reconnect behavior",
+    "Explicit synthetic browser XR head-look plus hand-pinch activates production catalog/PREPARE/START with actual decoded native CloudXR stereo imagery and overlay; loss/cleanup/EXIT edges"
+  ],
+  "limitations": [
+    "Physical headset sensing, optical stereo, wireless quality, comfort and timing are unclaimed and reserved for manual lab acceptance",
+    "No inherited Task6 QA exceptions or old PASS receipts substitute for current affected runtime checks",
+    "No production edits outside exact scope; report DESIGN_BLOCKER for necessary revisions"
+  ]
+}

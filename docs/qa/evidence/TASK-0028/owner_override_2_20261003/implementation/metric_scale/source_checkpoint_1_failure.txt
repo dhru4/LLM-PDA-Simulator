@@ -1,0 +1,8 @@
+Initial source_checkpoint.py evidence-helper run exited1:
+Traceback (most recent call last):
+  File "D:\ov\LLM-PDA-Simulator\docs\qa\evidence\TASK-0028\owner_override_2_20261003\implementation\metric_scale\source_checkpoint.py", line 45, in <module>
+    for name, body in old_meta.items(): assert new_meta[name] == body, name
+                                               ^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: run
+
+Cause: ast.walk function mapping keyed only by short name conflated existing nested run functions with the new test's run function. Corrected only this new evidence helper to use lexical qualified class/function paths and compare full original method ASTs. No production, test or preserved evidence changed. Evidence-tool fault; zero repair-cycle cost.

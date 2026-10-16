@@ -1,0 +1,121 @@
+{
+  "result": "FAIL",
+  "scope": "Native Meta auditory phase attempt; QA harness readiness/lifetime errors, no product defect established",
+  "classification": "TEST_ERROR",
+  "first_failed_assertion": "native_meta_connection",
+  "failed_observation": {
+    "name": "native_meta_connection",
+    "passed": false,
+    "observed": {
+      "utc": 1791665390.819157,
+      "enabled": true,
+      "viewport": true,
+      "display": true,
+      "session_handle": 65537,
+      "head_validity": 196623,
+      "adapter": {
+        "viewing": true,
+        "stopping": false,
+        "shutdown": false,
+        "cleanup_error": null,
+        "calibration_count": 1,
+        "initial_view_count": 1,
+        "initial_view_attempt_count": 1,
+        "output_confirmed": true,
+        "driver_path": "/World/WizardVehicle1/Vehicle/DriverCamera",
+        "anchor_path": "/World/WizardVehicle1/Vehicle",
+        "subscription_count": 3,
+        "owned_anchor": true,
+        "owned_profile": true,
+        "owned_settings": {
+          "/xr/persistence/enabled": false,
+          "/xr/system/openxr/runtime": "system",
+          "/xr/system/display": "OpenXR",
+          "/xr/profile/vr/alphaBlend/mode": "opaque",
+          "/xr/enableNavigationControls": false,
+          "/xr/profile/vr/adjustForUserHeight": false,
+          "/xr/controllers/visible": false,
+          "/xr/profile/vr/tooltips/visible": false,
+          "/xr/profile/vr/gui/layers": null,
+          "/xr/profile/vr/tools/layout": "",
+          "/xr/profile/vr/scale/value": 1.0,
+          "/xr/scale/factor": 1.0,
+          "/xr/scale/relative": true,
+          "/xr/profile/vr/device/requestQuadviewMode": false,
+          "/xr/profile/vr/device/requestARBlendMode": false,
+          "/xr/profile/vr/device/requestTabletMode": false,
+          "/xr/matteObject/overrideStage": false,
+          "/xr/alphaBlend/overrideStage": false,
+          "/xr/alphaBlend/translucencyAsOpacityOverride": false
+        },
+        "runtime_guard": {
+          "kit_version": "110.3.0+feature.371399.00c488ae.gl",
+          "kit_hash": "00c488ae",
+          "routing": false,
+          "peers": {
+            "omni.usd.schema.render_settings.rtx": {
+              "enabled_id": "omni.usd.schema.render_settings.rtx-1.0.3",
+              "package_id": "omni.usd.schema.render_settings.rtx-1.0.3+00c488ae",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.usd.schema.render_settings.rtx-1.0.3+00c488ae"
+            },
+            "omni.kit.viewport.utility": {
+              "enabled_id": "omni.kit.viewport.utility-2.1.0",
+              "package_id": "omni.kit.viewport.utility-2.1.0+00c488ae",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.kit.viewport.utility-2.1.0+00c488ae"
+            },
+            "omni.kit.xr.core": {
+              "enabled_id": "omni.kit.xr.core-109.1.0",
+              "package_id": "omni.kit.xr.core-109.1.0+00c488ae.wx64.r.cp312",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.kit.xr.core-109.1.0+00c488ae.wx64.r.cp312"
+            },
+            "omni.kit.xr.system.openxr": {
+              "enabled_id": "omni.kit.xr.system.openxr-109.1.0",
+              "package_id": "omni.kit.xr.system.openxr-109.1.0+00c488ae.wx64.r.cp312",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.kit.xr.system.openxr-109.1.0+00c488ae.wx64.r.cp312"
+            },
+            "omni.physx.vehicle": {
+              "enabled_id": "omni.physx.vehicle-110.3.2",
+              "package_id": "omni.physx.vehicle-110.3.2+110.3.0.wx64.r.cp312.u7f4",
+              "path": "d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/extscache/omni.physx.vehicle-110.3.2+110.3.0.wx64.r.cp312.u7f4"
+            }
+          }
+        },
+        "runtime_error": null,
+        "status": "viewing"
+      }
+    },
+    "utc": 1791665390.8196573
+  },
+  "started": false,
+  "completed": false,
+  "operator_ready": "NOT_EXECUTED",
+  "operator_heard": "NOT_EXECUTED",
+  "native_text_pixels": "NOT_EXECUTED",
+  "passed_assertions": [
+    "no_competing_llmpda.xr.participant",
+    "no_competing_llmpda.xr.gateway",
+    "no_competing_llmpda.xr.streaming",
+    "initial_xr_inactive",
+    "scene_open",
+    "after_open_context",
+    "after_open_same_stage",
+    "editor_owned_service",
+    "existing_public_meta_owner",
+    "prepare_trial",
+    "prepared_warning",
+    "public_view_start",
+    "meta_stop_completed",
+    "xr_inactive_after_stop",
+    "before_close_context",
+    "before_close_same_stage",
+    "stage_closed_without_save",
+    "scientific_logs_unchanged"
+  ],
+  "secondary_cleanup_observation_error": {
+    "traceback": "Traceback (most recent call last):\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0032/qa_cycle_17/native_meta_audio_helper_v2/native_audio.py\", line 245, in run\n    status = meta.get_status()\n             ^^^^^^^^^^^^^^^^^\n  File \"d:/ov/llm-pda-simulator/app_exts/llmpda.xr.meta_simulator/llmpda_xr_meta_simulator/extension.py\", line 79, in get_status\n    \"viewing\": self._viewing, \"stopping\": self._stopping,\n               ^^^^^^^^^^^^^\nAttributeError: 'MetaSimulatorExtension' object has no attribute '_viewing'\n"
+  },
+  "cleanup": "Public stop returned: XR inactive, owned profile/anchor/settings empty, no cleanup_error. Stage closed without save. Post-disable subscription release not proven due stale-object assertion. Natural exit1; owned process/listeners absent. No full clean-native PASS.",
+  "source54_exact": true,
+  "warning_phase_preserved": true,
+  "overall_task_complete": false
+}

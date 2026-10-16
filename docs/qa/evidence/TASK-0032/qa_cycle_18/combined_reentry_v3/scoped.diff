@@ -1,0 +1,167 @@
+--- reentry_v1/supervisor.py
++++ combined_reentry_v3/supervisor.py
+@@ -46,7 +46,7 @@
+   save('default_tls_ready.json',{'status':response.status,'bytes':len(body),'default_certificate_hostname_verification':True,'origin':'https://localhost:19444','safe_headers':{k:response.headers.get(k) for k in ('Content-Security-Policy','Permissions-Policy','Cache-Control','Referrer-Policy')}})
+   command+=['--ext-folder',read(out/'package_manifest.json')['folder'],'--/log/file='+str(out/'kit.log'),'--exec',str(out/'bootstrap.py')]
+   env=launcher.build_child_environment(PRIVATE/'interface.json');env.update(TASK32_QA_OUT=str(out),XR_GATEWAY_WEBSOCKETS_PATH=o.WS,PYTHONDONTWRITEBYTECODE='1')
+-  save('launch.json',{'argv':command,'deadline_seconds':840,'max_trials':0,'parent_pid':os.getpid()})
++  save('launch.json',{'argv':command,'deadline_seconds':840,'max_trials':2,'parent_pid':os.getpid()})
+   with (out/'console.log').open('xb') as log:
+    process=subprocess.Popen(command,cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT);identity=next(x for x in inventory() if x['ProcessId']==process.pid);save('ownership.json',identity)
+    print(json.dumps({'kit_pid':process.pid,'parent_pid':os.getpid(),'proof_path':str(PRIVATE/'enrollment-proof.txt'),'origin':'https://localhost:19444','expires_at':control['grant_expires_at']}),flush=True)
+--- reentry_v1/native_observer.py
++++ combined_reentry_v3/native_observer.py
+@@ -2,6 +2,7 @@
+ sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent))
+ from residual_observation import ResidualObservation as Observation
+ from publication import publish
++from phase_guard import PhaseGuard
+ import omni.kit.app,omni.usd,omni.timeline,omni.ui
+ ROOT=pathlib.Path('D:/ov/LLM-PDA-Simulator');OUT=pathlib.Path(os.environ['TASK32_QA_OUT']);APP=omni.kit.app.get_app();checks=[];samples=[];archives=[];trial_count=0
+ def write(n,x):publish(OUT/n,x)
+@@ -89,15 +90,16 @@
+             check('journal_bound_'+label,len(data)<=4*1024*1024)
+             (OUT/('journal_'+label+'.ndjson')).write_bytes(data)
+             return row
+-        baseline=(service.status().state.value,service.status().event_sequence,service.trial_status()['time_s'],service.trial_status()['events_fired'],service.trial_status()['logger']['active'])
+-        write('zero_trial_baseline.json',{'state_event_time_events_logger':baseline})
++        phase=PhaseGuard()
++        def guard_state(row):return {k:row[k] for k in ('runtime_state','event_sequence','closed','preparation','time_s','events_fired','hmi','logger_active','timeline','trials')}
++        def journal_hash(label):return hashlib.sha256((OUT/('journal_'+label+'_before.ndjson')).read_bytes()).hexdigest()
+         action_index=1;seen_actions=set();trial_count=0;was_playing=False
+         deadline=time.monotonic()+780;last=0
+         while not (OUT/'stop.json').exists() and time.monotonic()<deadline:
+             await updates(1);observer.tick();playing=omni.timeline.get_timeline_interface().is_playing()
+             if playing:
+                 if not was_playing:
+-                    trial_count+=1;check('zero_trials',trial_count==0,trial_count)
++                    trial_count+=1;phase.check_trial(trial_count);check('trial_phase_limit',True,{'phase':phase.phase,'trials':trial_count})
+                 if trial_begin is None:trial_begin=time.monotonic();frames=0
+                 frames+=1;s=service.trial_status()
+                 if time.monotonic()-trial_begin>120 or frames>3000 or s['time_s']>20:raise AssertionError('native_trial_bound_exceeded')
+@@ -106,9 +108,35 @@
+             actionpath=OUT/f'action_{action_index}.json'
+             if actionpath.exists():
+                 action=json.loads(actionpath.read_text(encoding='utf-8'));name=action.get('action');label=action.get('label')
+-                check('action_schema',set(action)=={'action','label'} and name=='snapshot' and type(label) is str and label in ('connected','complete_exit','reconnected','final_connected') and label not in seen_actions)
++                check('action_schema',set(action)=={'action','label'} and name in ('snapshot','second_trial','seal_reentry','acceptance','media_loss') and type(label) is str and label in ('connected','ready','completed','complete_exit','reconnected','acceptance','running_exit','aborted_reconnected','media_loss','final_connected') and label not in seen_actions)
+                 seen_actions.add(label)
+                 before=await boundary(label+'_before')
++                check('action_phase_pair', (name=='second_trial' and label=='aborted_reconnected') or (name=='seal_reentry' and label=='completed') or (name=='acceptance' and label=='acceptance') or (name=='media_loss' and label=='media_loss') or (name=='snapshot' and label not in ('aborted_reconnected','completed','acceptance','media_loss')))
++                stopped=not playing and not service.trial_status()['logger']['active']
++                if name=='second_trial':
++                    journal_rows=[json.loads(line) for line in (OUT/('journal_'+label+'_before.ndjson')).read_text().splitlines()]
++                    accepted_aborts=sum(row.get('phase')=='outcome' and row.get('command')=='ABORT' and row.get('accepted') is True for row in journal_rows)
++                    phase.unlock_second(trial_count,service.status().state.value=='aborted',stopped,accepted_aborts)
++                    check('running_exit_before_second_trial',True,{'accepted_aborts':accepted_aborts,'state':service.status().state.value})
++                elif name=='seal_reentry':
++                    phase.seal(guard_state(before),journal_hash(label),trial_count,service.trial_status()['state']=='COMPLETE',stopped)
++                    write('completed_reentry_baseline.json',{'state':phase.baseline,'journal_sha256':phase.journal_sha,'phase':phase.phase,'utc':time.time()})
++                    check('completed_reentry_baseline_sealed',True)
++                elif name=='acceptance':
++                    phase.unlock(guard_state(before),journal_hash(label),trial_count,stopped)
++                    check('completed_reentry_unchanged_before_loss',True,{'state':guard_state(before),'journal_sha256':journal_hash(label)})
++                    write('acceptance_unlocked.json',{'phase':phase.phase,'utc':time.time(),'browser_pixels_are_separate_QA_evidence':True})
++                elif phase.phase=='complete_reentry' and phase.baseline is not None:
++                    phase.compare(guard_state(before),journal_hash(label),trial_count,stopped)
++                    check('completed_reentry_boundary_unchanged_'+label,True)
++                if name=='media_loss':
++                    check('loss_only_acceptance_stopped',phase.phase=='loss' and stopped)
++                    XRCore.get_singleton().request_disable_profile();await updates(3)
++                    after=await boundary(label+'_after')
++                    check('loss_no_service_mutation',guard_state(before)==guard_state(after))
++                    bound=time.monotonic()+30
++                    while XRCore.get_singleton().is_xr_enabled() and time.monotonic()<bound:await updates(1)
++                    check('requested_native_profile_inactive',not XRCore.get_singleton().is_xr_enabled())
+                 write(f'action_{action_index}_result.json',{'passed':True,'action':name,'label':label,'utc':time.time()});action_index+=1
+             if time.monotonic()-last>=.25:
+                 sample_began=time.perf_counter();last=time.monotonic();s=service.trial_status();window=omni.ui.Workspace.get_window('LLM-PDA Participant Warning');visual=service.visual_presentation()
+@@ -116,8 +144,11 @@
+                 observer.sample(row,sample_began)
+                 if not s['logger']['active']:await archive_logs(service,observer)
+         if not (OUT/'stop.json').exists():raise AssertionError('bounded_browser_wait_expired')
+-        final=(service.status().state.value,service.status().event_sequence,service.trial_status()['time_s'],service.trial_status()['events_fired'],service.trial_status()['logger']['active'])
+-        check('zero_world_mutations',trial_count==0 and final==baseline,{'before':baseline,'after':final,'trials':trial_count})
++        if phase.phase=='complete_reentry' and phase.baseline is not None:
++            final=await boundary('complete_reentry_final_before')
++            phase.compare(guard_state(final),journal_hash('complete_reentry_final'),trial_count,not final['timeline'] and not final['logger_active'])
++            check('complete_reentry_final_boundary_unchanged',True)
++        write('phase_final.json',{'phase':phase.phase,'trials':trial_count,'diagnostic_baseline_exists':phase.baseline is not None})
+         write('observer_stop.json',{'explicit_stop':True,'utc':time.time()})
+     except Exception:
+         code=1;write('native_failure.json',{'traceback':traceback.format_exc()});print(traceback.format_exc())
+--- reentry_v1/recipe.json
++++ combined_reentry_v3/recipe.json
+@@ -1,5 +1,5 @@
+ {
+-  "schema": "task32_reentry_v1",
++  "schema": "task32_combined_reentry_v3",
+   "status": "FROZEN_PENDING_ROOT_RUNTIME_ADMISSION",
+   "regular_production_count": 17,
+   "source_checkpoint_sha256": "a51163da293fae7847bfefaacd70412c87d21327eaab9e970eecdc031e407c80",
+@@ -129,9 +129,10 @@
+     "observation.py",
+     "residual_observation.py",
+     "publication.py",
+-    "native_observer.py"
++    "native_observer.py",
++    "phase_guard.py"
+   ],
+-  "proposed_output": "docs/qa/evidence/TASK-0032/qa_cycle_18_reentry_v1",
++  "proposed_output": "docs/qa/evidence/TASK-0032/qa_cycle_18_combined_reentry_v3",
+   "manual_enrollment": "Root proof transfer/manual current Done only, once native79/native17/TLS ready. No secret automation.",
+   "bounds": {
+     "grant_s": 900,
+@@ -140,17 +141,23 @@
+     "trial_wall_s": 120,
+     "trial_sim_s": 20,
+     "trial_updates": 3000,
+-    "max_trials": 0,
++    "max_trials": 2,
+     "sample_count": 4096,
+     "sample_interval_s": 0.25,
+     "render_barrier_s": 30,
+-    "snapshots": 4
++    "snapshots": 10
+   },
+   "script": "browser_steps.md",
+-  "exact_input": "Existing scene and filtered no_warning catalog available but no selection or scientific commands; zero trials.",
+-  "loss_seams": {},
++  "exact_input": "At most2 unchanged early_tor/end11s no_warning trials: distinct running EXIT then naturalComplete prerequisite for exact known COMPLETE-state re-entry. No warning/audio or unrelated lifecycle replay.",
++  "loss_seams": {
++    "media": "Public XRCore.request_disable_profile once at final stopped state; observe actual loss/inactive/no service mutation. No recovery enable or network-outage claim."
++  },
+   "scope_rows": [
+-    "R18-focused-reentry-diagnostic"
++    "R09",
++    "R10",
++    "R17",
++    "R18",
++    "R19"
+   ],
+   "obligation_source": "qa_scope_r1 actual readiness/confirm/cancel/EXIT/loss/reconnect/repeated cleanup, AC2/3/4. T32-063,074,075 source/runtime relationship plus exact frozen named JS cases, not planning-derived new obligations.",
+   "helper_tests": "Focused cleanup fail-closed/independent-finalization and finite console sanitizer fixtures only; no production suites",
+@@ -163,16 +170,18 @@
+     "N1v4",
+     "N2A",
+     "N2B PRE/POST",
+-    "native Meta text/audio + bounded container owner decision"
++    "native Meta text/audio + bounded container owner decision",
++    "resume2 catalog held-hand/blur cancellation, modal Cancel, host-session reconnect; exact source unchanged"
+   ],
+   "overall_pass": false,
+   "phases": {
+-    "A": "Zero-trial EMPTY local EXIT and second entry only. Known failure -> seal cause evidence; successful EMPTY path does not repair/prove prior COMPLETE-specific issue. No acceptance continuation without Root decision."
++    "A": "Generation1 actual decoded -> select/Prepare -> first no_warning running EXIT/Confirm durable single ABORT/nonrunning/disposal; preserve first-generation evidence BEFORE re-entry.",
++    "B": "Generation2 ordinary Connect/EnterXR aborted/noautoSTART. If decoded success, unlock trial2 only with actual authoritative ABORTED plus exactly one accepted journal ABORT. Second trial naturalComplete; freeze state/journal -> completed local EXIT -> generation3 exact COMPLETE-state re-entry -> invariant compare -> final stopped native profile loss. Same known failure stop/capture; new independent error stop/proposal."
+   },
+   "diagnostic_bounds": {
+-    "connects": 2,
+-    "xr_entry_attempts": 2,
+-    "local_exit": 1,
++    "connects": 3,
++    "xr_entry_attempts": 3,
++    "local_exit": 2,
+     "console_calls": 12,
+     "records_per_prefix_call": 64,
+     "safe_line_bytes": 512

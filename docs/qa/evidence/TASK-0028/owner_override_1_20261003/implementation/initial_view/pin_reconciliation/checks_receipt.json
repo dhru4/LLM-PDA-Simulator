@@ -1,0 +1,176 @@
+{
+  "test_results": [
+    {
+      "name": "affected_meta",
+      "log": "docs\\qa\\evidence\\TASK-0028\\owner_override_1_20261003\\implementation\\initial_view\\targeted_1.log",
+      "tests": 13,
+      "seconds": 4.636,
+      "exit_code": 0
+    },
+    {
+      "name": "migration",
+      "log": "docs\\qa\\evidence\\TASK-0028\\owner_override_1_20261003\\implementation\\initial_view\\pin_reconciliation\\targeted_migration.log",
+      "tests": 13,
+      "seconds": 20.0,
+      "exit_code": 0
+    },
+    {
+      "name": "full_units",
+      "log": "docs\\qa\\evidence\\TASK-0028\\owner_override_1_20261003\\implementation\\initial_view\\pin_reconciliation\\full_units.log",
+      "tests": 383,
+      "seconds": 36.885,
+      "exit_code": 0
+    }
+  ],
+  "required_validators": [
+    {
+      "name": "validate_project",
+      "exit_code": 0,
+      "log": "docs\\qa\\evidence\\TASK-0028\\owner_override_1_20261003\\implementation\\initial_view\\validate_project.log"
+    },
+    {
+      "name": "validate_usd",
+      "exit_code": 0,
+      "log": "docs\\qa\\evidence\\TASK-0028\\owner_override_1_20261003\\implementation\\initial_view\\validate_usd.log"
+    },
+    {
+      "name": "validate_applications",
+      "exit_code": 0,
+      "log": "docs\\qa\\evidence\\TASK-0028\\owner_override_1_20261003\\implementation\\initial_view\\validate_applications.log"
+    }
+  ],
+  "build_and_dry_run_receipt": "docs\\qa\\evidence\\TASK-0028\\owner_override_1_20261003\\implementation\\initial_view\\completion_checks_receipt.json",
+  "build_and_dry_runs": {
+    "commands": [
+      {
+        "name": "build_extension_1",
+        "argv": [
+          "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+          "tools/build_extension.py"
+        ],
+        "exit_code": 0
+      },
+      {
+        "name": "build_extension_2",
+        "argv": [
+          "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+          "tools/build_extension.py"
+        ],
+        "exit_code": 0
+      },
+      {
+        "name": "foundation_desktop",
+        "argv": [
+          "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+          "tools/launch_simulator.py",
+          "--kit-root",
+          "D:/ov/kit-app-template/_build/windows-x86_64/release",
+          "--mode",
+          "desktop",
+          "--dry-run"
+        ],
+        "exit_code": 0
+      },
+      {
+        "name": "foundation_xr",
+        "argv": [
+          "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+          "tools/launch_simulator.py",
+          "--kit-root",
+          "D:/ov/kit-app-template/_build/windows-x86_64/release",
+          "--mode",
+          "xr",
+          "--dry-run"
+        ],
+        "exit_code": 0
+      },
+      {
+        "name": "legacy_meta_default",
+        "argv": [
+          "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+          "tools/launch_meta_xr_simulator.py",
+          "--kit-root",
+          "D:/ov/kit-app-template/_build/windows-x86_64/release",
+          "--dry-run"
+        ],
+        "exit_code": 0
+      },
+      {
+        "name": "legacy_meta_opt_in",
+        "argv": [
+          "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+          "tools/launch_meta_xr_simulator.py",
+          "--kit-root",
+          "D:/ov/kit-app-template/_build/windows-x86_64/release",
+          "--start-viewing",
+          "--dry-run"
+        ],
+        "exit_code": 0
+      },
+      {
+        "name": "migration_desktop",
+        "argv": [
+          "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+          "tools/launch_kit1103.py",
+          "--kit-root",
+          "D:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release",
+          "--mode",
+          "desktop",
+          "--dry-run"
+        ],
+        "exit_code": 0
+      },
+      {
+        "name": "migration_xr",
+        "argv": [
+          "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+          "tools/launch_kit1103.py",
+          "--kit-root",
+          "D:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release",
+          "--mode",
+          "xr",
+          "--dry-run"
+        ],
+        "exit_code": 0
+      },
+      {
+        "name": "migration_meta_default",
+        "argv": [
+          "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+          "tools/launch_meta_xr_simulator.py",
+          "--kit-root",
+          "D:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release",
+          "--migration-receipt",
+          "apps/kit1103/application_provenance.json",
+          "--dry-run"
+        ],
+        "exit_code": 0
+      },
+      {
+        "name": "migration_meta_opt_in",
+        "argv": [
+          "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+          "tools/launch_meta_xr_simulator.py",
+          "--kit-root",
+          "D:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release",
+          "--migration-receipt",
+          "apps/kit1103/application_provenance.json",
+          "--start-viewing",
+          "--dry-run"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "dry_runs": 8,
+    "deterministic_zip_sha256": "584fc605a3ff8e77fe98e9bedef57fc2f8d98426f88c3eaa184377a6a4f281c4",
+    "deterministic_match": true,
+    "profile_existed_before": true,
+    "profile_exists_after": true,
+    "native_acceptance": "NOT_EXECUTED"
+  },
+  "historical_full_failure_preserved": "docs\\qa\\evidence\\TASK-0028\\owner_override_1_20261003\\implementation\\initial_view\\full_units.log",
+  "scope": "Exact approved four files; three lifecycle sources remain frozen after test-only reconciliation",
+  "native_acceptance": "NOT_EXECUTED",
+  "ready_for_pre_qa": true,
+  "gate_owner": "Orchestrator independent151 gate"
+}

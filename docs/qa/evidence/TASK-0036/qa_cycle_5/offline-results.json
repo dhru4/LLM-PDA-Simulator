@@ -1,0 +1,72 @@
+[
+  {
+    "command": [
+      "python",
+      "tools/validate_project.py"
+    ],
+    "exit_code": 0,
+    "seconds": 0.1556999683380127,
+    "log": "offline-1.log"
+  },
+  {
+    "command": [
+      "python",
+      "tools/validate_usd_paths.py",
+      "scenes/highway_v4_physics.usda"
+    ],
+    "exit_code": 0,
+    "seconds": 0.06978821754455566,
+    "log": "offline-2.log"
+  },
+  {
+    "command": [
+      "python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-v"
+    ],
+    "exit_code": 0,
+    "seconds": 61.26305556297302,
+    "log": "offline-3.log"
+  },
+  {
+    "command": [
+      "python",
+      "tools/build_extension.py"
+    ],
+    "exit_code": 0,
+    "seconds": 0.4380686283111572,
+    "log": "offline-4.log"
+  },
+  {
+    "command": [
+      "node",
+      "--test",
+      "clients/xr_gateway/tests/gateway.test.mjs",
+      "clients/xr_gateway/tests/lifecycle.test.mjs",
+      "clients/xr_gateway/tests/participant.test.mjs"
+    ],
+    "exit_code": 0,
+    "seconds": 0.11829042434692383,
+    "log": "offline-5.log"
+  },
+  {
+    "command": [
+      "python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0036\\qa_cycle_5",
+      "-p",
+      "test_native_feature_contract.py",
+      "-v"
+    ],
+    "exit_code": 0,
+    "seconds": 0.43031787872314453,
+    "log": "offline-6.log"
+  }
+]

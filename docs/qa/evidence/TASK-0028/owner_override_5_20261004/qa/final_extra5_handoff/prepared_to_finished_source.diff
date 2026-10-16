@@ -1,0 +1,185 @@
+--- prepared:D:\ov\LLM-PDA-Simulator\scenes\highway_v4_physics.usda
++++ finished:D:\ov\LLM-PDA-Simulator\scenes\highway_v4_physics.usda
+@@ -101,32 +101,32 @@
+ 
+     def Scope "WizardVehicle1"
+     {
+         def Xform "Vehicle" (
+             prepend apiSchemas = ["PhysxVehicleDriveStandardAPI", "PhysxVehicleEngineAPI", "PhysxVehicleGearsAPI", "PhysxVehicleAutoGearBoxAPI", "PhysxVehicleClutchAPI", "PhysxVehicleBrakesAPI:brakes0", "PhysxVehicleSteeringAPI", "PhysxVehicleMultiWheelDifferentialAPI", "PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxRigidBodyAPI", "PhysxVehicleAPI", "PhysxVehicleControllerAPI"]
+             customData = {
+                 dictionary physxVehicle = {
+                     bool referenceFrameIsCenterOfMass = 0
+                 }
+             }
+         )
+         {
+-            vector3f physics:angularVelocity = (0, 0, 0)
++            vector3f physics:angularVelocity = (-0.020682493, 3.7829992e-9, -0.000043941902)
+             point3f physics:centerOfMass = (0, -48, 0)
+             float3 physics:diagonalInertia = (32455080, 35516880, 7960680)
+             bool physics:kinematicEnabled = 0
+             float physics:mass = 2041.2
+             quatf physics:principalAxes = (1, 0, 0, 0)
+             bool physics:rigidBodyEnabled = 1
+-            vector3f physics:velocity = (0, 0, 0)
++            vector3f physics:velocity = (-0.005368294, -0.03491823, 12.361877)
+             bool physxRigidBody:disableGravity = 1
+             float physxRigidBody:sleepThreshold = 52.5
+             float physxRigidBody:stabilizationThreshold = 10.5
+             int physxVehicle:highForwardSpeedSubStepCount = 1
+             int physxVehicle:lowForwardSpeedSubStepCount = 3
+             float physxVehicle:minActiveLongitudinalSlipDenominator = 10
+             float physxVehicle:minLateralSlipDenominator = 100
+             float physxVehicle:minPassiveLongitudinalSlipDenominator = 400
+             float physxVehicle:subStepThresholdLongitudinalSpeed = 500
+             uniform token physxVehicle:suspensionLineQueryType = "raycast"
+             bool physxVehicle:vehicleEnabled = 1
+             float[] physxVehicleAutoGearBox:downRatios = [0.5, 0.5, 0.5, 0.5]
+@@ -150,53 +150,53 @@
+             float physxVehicleEngine:moi = 12762.815
+             float physxVehicleEngine:peakTorque = 9035969
+             float2[] physxVehicleEngine:torqueCurve = [(0, 0.8), (0.33, 1), (1, 0.8)]
+             float[] physxVehicleGears:ratios = [-5, 5, 3.3437016, 2.236068, 1.4953488, 1]
+             float physxVehicleGears:ratioScale = 4
+             float physxVehicleGears:switchTime = 0.5
+             float[] physxVehicleMultiWheelDifferential:averageWheelSpeedRatios = [0.5, 0.5]
+             float[] physxVehicleMultiWheelDifferential:torqueRatios = [0.5, 0.5]
+             int[] physxVehicleMultiWheelDifferential:wheels = [0, 1]
+             float[] physxVehicleSteering:angleMultipliers = [1, 1]
+             float physxVehicleSteering:maxSteerAngle = 0.5235988
+             int[] physxVehicleSteering:wheels = [0, 1]
+-            quatf xformOp:orient = (1, 0, 0, 0)
++            quatf xformOp:orient = (1, 0.000064220316, -0.00021753772, -3.6486824e-8)
+             float3 xformOp:scale = (1, 1, 1)
+-            float3 xformOp:translate = (0, 60, 0)
++            float3 xformOp:translate = (-0.11140735, 96.74285, 150.32764)
+             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+ 
+             def Xform "LeftWheel1References" (
+                 prepend apiSchemas = ["PhysxVehicleWheelAttachmentAPI", "PhysxVehicleSuspensionAPI", "PhysxVehicleTireAPI", "PhysxVehicleWheelAPI"]
+             )
+             {
+                 float physxVehicleSuspension:springDamperRate = 2237.163
+                 float physxVehicleSuspension:springStrength = 27243.771
+                 float physxVehicleSuspension:travelDistance = 36.75
+                 float physxVehicleTire:camberStiffness = 0
+                 prepend rel physxVehicleTire:frictionTable = </World/WizardSharedVehicleData/SummerTireFrictionTable>
+                 float2[] physxVehicleTire:frictionVsSlipGraph = [(0, 1), (0.1, 1), (1, 1)]
+                 float2 physxVehicleTire:lateralStiffnessGraph = (2, 8510273)
+                 float physxVehicleTire:longitudinalStiffness = 573274.8
+                 float physxVehicleWheel:dampingRate = 3190.7039
+                 float physxVehicleWheel:mass = 23.1525
+                 float physxVehicleWheel:moi = 15634.449
+                 float physxVehicleWheel:radius = 36.75
+                 float physxVehicleWheel:width = 15.75
+                 prepend rel physxVehicleWheelAttachment:collisionGroup = </World/WizardSharedVehicleData/VehicleGroundQueryGroup>
+                 int physxVehicleWheelAttachment:index = 0
+                 point3f physxVehicleWheelAttachment:suspensionFramePosition = (90, -41.625, 136.5)
+                 vector3f physxVehicleWheelAttachment:suspensionTravelDirection = (-0, -1, -0)
+-                quatf xformOp:orient = (1, 0, 0, 0)
++                quatf xformOp:orient = (0.71882534, -0.69519067, -0.00015633655, -0.00015126647)
+                 float3 xformOp:scale = (1, 1, 1)
+-                float3 xformOp:translate = (90, -60, 136.5)
++                float3 xformOp:translate = (89.94056, -59.992744, 136.53137)
+                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+ 
+                 def Cylinder "Render"
+                 {
+                     uniform token axis = "X"
+                     float3[] extent = [(-7.875, -36.75, -36.75), (7.875, 36.75, 36.75)]
+                     double height = 15.750000000000002
+                     double radius = 36.75
+                 }
+             }
+ 
+             def Xform "RightWheel1References" (
+@@ -211,27 +211,27 @@
+                 float2[] physxVehicleTire:frictionVsSlipGraph = [(0, 1), (0.1, 1), (1, 1)]
+                 float2 physxVehicleTire:lateralStiffnessGraph = (2, 8510273)
+                 float physxVehicleTire:longitudinalStiffness = 573274.8
+                 float physxVehicleWheel:dampingRate = 3190.7039
+                 float physxVehicleWheel:mass = 23.1525
+                 float physxVehicleWheel:moi = 15634.449
+                 float physxVehicleWheel:radius = 36.75
+                 float physxVehicleWheel:width = 15.75
+                 prepend rel physxVehicleWheelAttachment:collisionGroup = </World/WizardSharedVehicleData/VehicleGroundQueryGroup>
+                 int physxVehicleWheelAttachment:index = 1
+                 point3f physxVehicleWheelAttachment:suspensionFramePosition = (-90, -41.625, 136.5)
+                 vector3f physxVehicleWheelAttachment:suspensionTravelDirection = (-0, -1, -0)
+-                quatf xformOp:orient = (1, 0, 0, 0)
++                quatf xformOp:orient = (0.7593438, -0.6506896, -0.00016515308, -0.00014158787)
+                 float3 xformOp:scale = (1, 1, 1)
+-                float3 xformOp:translate = (-90, -60, 136.5)
++                float3 xformOp:translate = (-90.05935, -59.99273, 136.45306)
+                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+ 
+                 def Cylinder "Render"
+                 {
+                     uniform token axis = "X"
+                     float3[] extent = [(-7.875, -36.75, -36.75), (7.875, 36.75, 36.75)]
+                     double height = 15.750000000000002
+                     double radius = 36.75
+                 }
+             }
+ 
+             def Xform "LeftWheel2References" (
+@@ -246,27 +246,27 @@
+                 float2[] physxVehicleTire:frictionVsSlipGraph = [(0, 1), (0.1, 1), (1, 1)]
+                 float2 physxVehicleTire:lateralStiffnessGraph = (2, 8510273)
+                 float physxVehicleTire:longitudinalStiffness = 573274.8
+                 float physxVehicleWheel:dampingRate = 3190.7039
+                 float physxVehicleWheel:mass = 23.1525
+                 float physxVehicleWheel:moi = 15634.449
+                 float physxVehicleWheel:radius = 36.75
+                 float physxVehicleWheel:width = 15.75
+                 prepend rel physxVehicleWheelAttachment:collisionGroup = </World/WizardSharedVehicleData/VehicleGroundQueryGroup>
+                 int physxVehicleWheelAttachment:index = 2
+                 point3f physxVehicleWheelAttachment:suspensionFramePosition = (90, -41.625, -136.5)
+                 vector3f physxVehicleWheelAttachment:suspensionTravelDirection = (-0, -1, -0)
+-                quatf xformOp:orient = (1, 0, 0, 0)
++                quatf xformOp:orient = (-0.45580888, 0.89007765, 0.0000991107, 0.0001936485)
+                 float3 xformOp:scale = (1, 1, 1)
+-                float3 xformOp:translate = (90, -60, -136.5)
++                float3 xformOp:translate = (90.05933, -59.99325, -136.46849)
+                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+ 
+                 def Cylinder "Render"
+                 {
+                     uniform token axis = "X"
+                     float3[] extent = [(-7.875, -36.75, -36.75), (7.875, 36.75, 36.75)]
+                     double height = 15.750000000000002
+                     double radius = 36.75
+                 }
+             }
+ 
+             def Xform "RightWheel2References" (
+@@ -281,27 +281,27 @@
+                 float2[] physxVehicleTire:frictionVsSlipGraph = [(0, 1), (0.1, 1), (1, 1)]
+                 float2 physxVehicleTire:lateralStiffnessGraph = (2, 8510273)
+                 float physxVehicleTire:longitudinalStiffness = 573274.8
+                 float physxVehicleWheel:dampingRate = 3190.7039
+                 float physxVehicleWheel:mass = 23.1525
+                 float physxVehicleWheel:moi = 15634.449
+                 float physxVehicleWheel:radius = 36.75
+                 float physxVehicleWheel:width = 15.75
+                 prepend rel physxVehicleWheelAttachment:collisionGroup = </World/WizardSharedVehicleData/VehicleGroundQueryGroup>
+                 int physxVehicleWheelAttachment:index = 3
+                 point3f physxVehicleWheelAttachment:suspensionFramePosition = (-90, -41.625, -136.5)
+                 vector3f physxVehicleWheelAttachment:suspensionTravelDirection = (-0, -1, -0)
+-                quatf xformOp:orient = (1, 0, 0, 0)
++                quatf xformOp:orient = (-0.45556414, 0.89020294, 0.00009905747, 0.00019367573)
+                 float3 xformOp:scale = (1, 1, 1)
+-                float3 xformOp:translate = (-90, -60, -136.5)
++                float3 xformOp:translate = (-89.940575, -59.993237, -136.5468)
+                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient", "xformOp:scale"]
+ 
+                 def Cylinder "Render"
+                 {
+                     uniform token axis = "X"
+                     float3[] extent = [(-7.875, -36.75, -36.75), (7.875, 36.75, 36.75)]
+                     double height = 15.750000000000002
+                     double radius = 36.75
+                 }
+             }
+ 
+             def Cube "ChassisCollision" (

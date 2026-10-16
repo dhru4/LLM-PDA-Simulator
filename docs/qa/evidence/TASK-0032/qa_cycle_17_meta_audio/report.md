@@ -1,0 +1,7 @@
+# Native Meta auditory attempt: FAIL (TEST_ERROR)
+
+Run meta_audio_bb34c239441c40d8b5e36d8d01ac32c6, owned Kit17396, failed setup native_meta_connection at UTC1791665390.8196573 before any trial or operator prompt. XR enabled/viewport/display were true, session65537, head flags196623, adapter viewing/output_confirmed true and runtime_error null. Installed public XRPoseDesc returns an IntFlag; the QA predicate incorrectly required exact int. This is not evidence of failed native connection or successful visible pixels/audio.
+
+Public stop completed with inactive XR and no owned profile/settings/anchor or cleanup_error. The later QA read of the extension object after public disable raised AttributeError(_viewing); subscription-zero verification remains unproved. Stage closed without save, Kit naturally exited1, owned process/listeners absent; no forced termination. Source54, earlier2445 sealed files and current130-file warning PASS preserved. Profile changed6f086c… to18197f…; three safe records unchanged, other drift UNKNOWN and no exclusions/restoration.
+
+Correct only versioned QA assertions after Root review: public enum/bit semantics and pre-disable public lifecycle status, then public manager/owner release. No runtime retry performed. Native audio heard receipt, native warning text pixels, broader Meta interactions and all other remaining acceptance remain NOT_EXECUTED. Existing browser warning readability PASS is unchanged; overall Task7 incomplete.

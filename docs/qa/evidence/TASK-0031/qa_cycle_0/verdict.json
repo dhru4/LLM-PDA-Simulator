@@ -1,0 +1,43 @@
+{
+  "task_id": "TASK-0031",
+  "qa_cycle": 0,
+  "verdict": "FAIL",
+  "classification_recommendation": "DESIGN_ERROR",
+  "failed_tier": 3,
+  "failed_test": "actual_meta_scenario_selection",
+  "expected": "Select an approved LLM-PDA scenario through the installed Meta OpenXR Simulator application interface and observe its authoritative host outcome.",
+  "observed": "Actual native Meta connection and delivered cockpit/highway succeeded, but no LLM-PDA catalog/scenario selector is exposed. meta_ui_has_scenario_selection=false; selection_executed=false.",
+  "run_id": "meta_cdddffd80b664bb9bdd06fe1f83f1a8f",
+  "kit_pid": 33436,
+  "failure_utc": "2026-10-07T19:42:21Z",
+  "tiers": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "FAIL",
+    "4": "NOT_EXECUTED"
+  },
+  "original_native_feature_portion": "PASS; separate Node verified-TLS provenance, not Meta-originated selection",
+  "required_not_executed": [
+    "Actual Meta-originated approved scenario selection and resulting authoritative receipt (attempt blocked: no participant scenario selector exists).",
+    "Tier4 full current v3 TLS/HTTP/auth/frame/version/rate/queue/TTL/replay security regression and live forbidden-event sentinel with positive controls.",
+    "Tier4 three reconnect/disable-enable/shutdown resource cycles with one audit writer and no stale mutation; stage replacement/no-stage cancellation drain.",
+    "Tier4 independent pre/post-mutation audit I/O fault injection, truthful accepted/audit-failed outcome, fatal latch across reconnect/stage/re-enable and bounded failed ownership.",
+    "Tier4 bounded attempt/file/ticket/queue exhaustion and reserved denials; admitted provenance retained through cancellation/close/overload.",
+    "Tier4 actual final TLS receive clock versus deliberately delayed owner handoff; wrong-session/replayed/authenticated denial provenance and no automatic mutation resend.",
+    "Tier4 final native confidence gate."
+  ],
+  "evidence": {
+    "native": "meta_cdddffd80b664bb9bdd06fe1f83f1a8f/native.json",
+    "failure": "meta_cdddffd80b664bb9bdd06fe1f83f1a8f/failure.txt",
+    "meta_ui": "../orchestrator/meta_ui/inspection_complete.json",
+    "meta_image": "../orchestrator/meta_ui/during_connection.png",
+    "source_gap": "meta_selection_source_gap.json",
+    "cleanup": "final_cleanup.json"
+  },
+  "source21_unchanged": true,
+  "original_scene_unchanged": true,
+  "protected_artifacts": 4982,
+  "no_production_repair": true,
+  "repair_cycles_used": 0,
+  "recommendation": "Return to Orchestrator for Research/design routing of the missing actual Meta selection interaction; no production repair or more native runs by QA. Preserve successful partial checkpoints without overall PASS inheritance."
+}

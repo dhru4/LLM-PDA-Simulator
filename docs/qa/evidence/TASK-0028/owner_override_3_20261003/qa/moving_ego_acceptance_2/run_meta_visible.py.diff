@@ -1,0 +1,28 @@
+--- diagnostic3/run_meta_visible.py
++++ moving_ego_acceptance_1/run_meta_visible.py
+@@ -80,24 +80,7 @@
+     return sample
+ 
+ def main():
+-    tier1_path=ROOT/'docs/qa/evidence/TASK-0028/owner_override_2_20261003/qa/tier1_scale_override2_summary.json'
+-    tier1=json.loads(tier1_path.read_text(encoding='utf-8'))
+-    assert tier1['status']=='PASS' and tier1['gate_result']=='PRE_QA_READY'
+-    assert tier1['gate_required_count']==154
+-    assert tier1['expected_anchor_digest']=='91ca90c1b20b2b3e69569e022e0de908edf3742c228fec33bf0531bbaf350bf5'
+-    assert tier1['source_checkpoint_matches'] is True
+-    source_before=json.loads((HERE.parent.parent/'source_before.json').read_text(encoding='utf-8-sig'))
+-    assert len(source_before)==9 and all(hashlib.sha256((ROOT/r['path']).read_bytes()).hexdigest()==r['sha256'] for r in source_before)
+-    if len(sys.argv)!=2:raise RuntimeError('Root-approved historical154 path for unchanged-candidate diagnostic must be supplied')
+-    root_gate_path=Path(sys.argv[1])
+-    root_gate=json.loads(root_gate_path.read_text(encoding='utf-8-sig'))
+-    assert root_gate['result']=='PRE_QA_READY' and len(root_gate['evidence'])==154 and not root_gate['failed_required_ids']
+-    assert root_gate['approved_anchor_digest']=='91ca90c1b20b2b3e69569e022e0de908edf3742c228fec33bf0531bbaf350bf5'
+-    anchor=Path('C:/Users/Dhru/.codex/visualizations/2026/10/02/01a0fe81-3c1c-7192-8a7f-863a0f2324f3/xr-task-03-scale-override2-preqa-anchor.json')
+-    anchor_digest=hashlib.sha256(json.dumps(json.loads(anchor.read_text(encoding='utf-8-sig')),sort_keys=True,separators=(',',':'),ensure_ascii=False).encode('utf-8')).hexdigest()
+-    assert anchor_digest=='91ca90c1b20b2b3e69569e022e0de908edf3742c228fec33bf0531bbaf350bf5'
+-    root_gate_sha256=hashlib.sha256(root_gate_path.read_bytes()).hexdigest()
+-    tier1_sha256=hashlib.sha256(tier1_path.read_bytes()).hexdigest()
++    raise RuntimeError('PREPARATION_ONLY: await Root frozen successor gate, independently supplied trusted digest and exact source checkpoint; historical154 cannot admit changed candidate')
+     run=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')+'-'+uuid.uuid4().hex
+     out=HERE/'runs'/run;out.mkdir(parents=True)
+     before=inventory();write(out/'processes_before.json',before)

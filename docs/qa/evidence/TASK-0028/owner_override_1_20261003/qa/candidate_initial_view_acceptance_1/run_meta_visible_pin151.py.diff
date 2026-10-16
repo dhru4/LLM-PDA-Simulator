@@ -1,0 +1,30 @@
+--- preserved150
++++ successor151
+@@ -52,20 +52,20 @@
+     return rows
+ 
+ def main():
+-    tier1_path=HERE/'tier1_initial_view_summary.json'
++    tier1_path=HERE/'tier1_initial_view_pin1_summary.json'
+     tier1=json.loads(tier1_path.read_text(encoding='utf-8'))
+     assert tier1['status']=='PASS' and tier1['gate_result']=='PRE_QA_READY'
+-    assert tier1['gate_required_count']==150
+-    assert tier1['expected_anchor_digest']=='e67249dec1d4165bdd1decd58a48540d07321b71de1ef91b2a154fe0017fbb01'
++    assert tier1['gate_required_count']==151
++    assert tier1['expected_anchor_digest']=='c202882adeec130ad6b02f6e88067199b8dd1846884281a9156be2d8146068aa'
+     assert tier1['source_checkpoint_matches'] is True
+     if len(sys.argv)!=2:raise RuntimeError('Fresh Root readiness path must be supplied by dispatch')
+     root_gate_path=Path(sys.argv[1])
+     root_gate=json.loads(root_gate_path.read_text(encoding='utf-8-sig'))
+-    assert root_gate['result']=='PRE_QA_READY' and len(root_gate['evidence'])==150 and not root_gate['failed_required_ids']
+-    assert root_gate['approved_anchor_digest']=='e67249dec1d4165bdd1decd58a48540d07321b71de1ef91b2a154fe0017fbb01'
+-    anchor=Path('C:/Users/Dhru/.codex/visualizations/2026/10/02/01a0fe81-3c1c-7192-8a7f-863a0f2324f3/xr-task-03-initial-view-override1-preqa-anchor.json')
++    assert root_gate['result']=='PRE_QA_READY' and len(root_gate['evidence'])==151 and not root_gate['failed_required_ids']
++    assert root_gate['approved_anchor_digest']=='c202882adeec130ad6b02f6e88067199b8dd1846884281a9156be2d8146068aa'
++    anchor=Path('C:/Users/Dhru/.codex/visualizations/2026/10/02/01a0fe81-3c1c-7192-8a7f-863a0f2324f3/xr-task-03-initial-view-pin1-preqa-anchor.json')
+     anchor_digest=hashlib.sha256(json.dumps(json.loads(anchor.read_text(encoding='utf-8-sig')),sort_keys=True,separators=(',',':'),ensure_ascii=False).encode('utf-8')).hexdigest()
+-    assert anchor_digest=='e67249dec1d4165bdd1decd58a48540d07321b71de1ef91b2a154fe0017fbb01'
++    assert anchor_digest=='c202882adeec130ad6b02f6e88067199b8dd1846884281a9156be2d8146068aa'
+     root_gate_sha256=hashlib.sha256(root_gate_path.read_bytes()).hexdigest()
+     tier1_sha256=hashlib.sha256(tier1_path.read_bytes()).hexdigest()
+     run=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')+'-'+uuid.uuid4().hex

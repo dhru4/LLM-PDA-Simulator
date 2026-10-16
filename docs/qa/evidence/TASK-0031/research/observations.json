@@ -1,0 +1,199 @@
+{
+  "task": "TASK-0031",
+  "role": "Research / Solution Agent",
+  "disposition": "RECOMMEND_DESIGN_REVIEW",
+  "recorded_at_utc": "2026-10-07T18:53:37.820135+00:00",
+  "accepted_baseline": "de8f3f4d84645aa5ed1cfa5752a4c542fef28793",
+  "branch": "codex/xr-task-06-lifecycle-controls",
+  "design_sha256": "377e4e605a57ae67f8e674ee9d6ee5c251019ade69848499d08ef854afb2a0eb",
+  "protected_snapshot": {
+    "path": "docs/qa/evidence/TASK-0031/orchestrator/accepted_baseline.json",
+    "sha256": "b5afc46609c42f0f5bfb7bc7ad1c868c068a872a439b61c43a4a922413145aec"
+  },
+  "native_launches": 0,
+  "production_edits": false,
+  "research_tests_executed": false,
+  "sources": [
+    {
+      "path": "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/host.py",
+      "current_sha256": "a624eacc6f7eb7283d33767956c4935a85a68f1f3519390d043489c398d98614",
+      "baseline_sha256": "a624eacc6f7eb7283d33767956c4935a85a68f1f3519390d043489c398d98614",
+      "unchanged": true
+    },
+    {
+      "path": "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/protocol.py",
+      "current_sha256": "5710df1213acbd749afa0682c796b0ffdaea393678cfc8d29472a7c2251c7ecb",
+      "baseline_sha256": "5710df1213acbd749afa0682c796b0ffdaea393678cfc8d29472a7c2251c7ecb",
+      "unchanged": true
+    },
+    {
+      "path": "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/session.py",
+      "current_sha256": "0ccde07b8d1c947862a78589ea2af7590b9baf817fbe904a854facc18ce51545",
+      "baseline_sha256": "0ccde07b8d1c947862a78589ea2af7590b9baf817fbe904a854facc18ce51545",
+      "unchanged": true
+    },
+    {
+      "path": "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/dispatcher.py",
+      "current_sha256": "191122f4bd8f778e4517fd0a09c90cb2d150a2f7fc48fa55402dda50442e43d0",
+      "baseline_sha256": "191122f4bd8f778e4517fd0a09c90cb2d150a2f7fc48fa55402dda50442e43d0",
+      "unchanged": true
+    },
+    {
+      "path": "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/wss.py",
+      "current_sha256": "2dce853f8df3d5d117deaaf233b7333c057cf6c332274ea50ea4bbb31885c376",
+      "baseline_sha256": "2dce853f8df3d5d117deaaf233b7333c057cf6c332274ea50ea4bbb31885c376",
+      "unchanged": true
+    },
+    {
+      "path": "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/extension.py",
+      "current_sha256": "52609e86ac2244113d5233204749b898b6a020ddaf33e73c3d4be55cc6c3cdfd",
+      "baseline_sha256": "52609e86ac2244113d5233204749b898b6a020ddaf33e73c3d4be55cc6c3cdfd",
+      "unchanged": true
+    },
+    {
+      "path": "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/participant.py",
+      "current_sha256": "d7b7b93555aef9bbb807a4bef0d747d9fc2b08702f27ee448bb6e59407c4ea4d",
+      "baseline_sha256": "d7b7b93555aef9bbb807a4bef0d747d9fc2b08702f27ee448bb6e59407c4ea4d",
+      "unchanged": true
+    },
+    {
+      "path": "extension/llm_pda.simulator/llm_pda_simulator/study_service.py",
+      "current_sha256": "647b7830d6cf2235f38afeeb082799bfe6a2ec720ccd641acc1ea01925c5b3f0",
+      "baseline_sha256": "647b7830d6cf2235f38afeeb082799bfe6a2ec720ccd641acc1ea01925c5b3f0",
+      "unchanged": true
+    },
+    {
+      "path": "extension/llm_pda.simulator/llm_pda_simulator/platform_runtime.py",
+      "current_sha256": "a341bb0d60b52ac0ff6e26942dd2f8080a57d432aa7f73d5ba34ef540fda905e",
+      "baseline_sha256": "a341bb0d60b52ac0ff6e26942dd2f8080a57d432aa7f73d5ba34ef540fda905e",
+      "unchanged": true
+    },
+    {
+      "path": "extension/llm_pda.simulator/llm_pda_simulator/experiment_logger.py",
+      "current_sha256": "016e5251c08701cac9f07e5ddb1f3b6d424997c42398587cb9195ab35e714f1a",
+      "baseline_sha256": "016e5251c08701cac9f07e5ddb1f3b6d424997c42398587cb9195ab35e714f1a",
+      "unchanged": true
+    },
+    {
+      "path": "extension/llm_pda.simulator/llm_pda_simulator/scenario_manager.py",
+      "current_sha256": "da6b5f8711ebecad0521ce18002491c89ac75d78fcb146d0ba2c5ccb36c847dc",
+      "baseline_sha256": "da6b5f8711ebecad0521ce18002491c89ac75d78fcb146d0ba2c5ccb36c847dc",
+      "unchanged": true
+    },
+    {
+      "path": "extension/llm_pda.simulator/llm_pda_simulator/external_llm_provider.py",
+      "current_sha256": "772a9f8249f48585e64021ec8443cb2614a1962e546dda1793659a39015e5bb8",
+      "baseline_sha256": "772a9f8249f48585e64021ec8443cb2614a1962e546dda1793659a39015e5bb8",
+      "unchanged": true
+    },
+    {
+      "path": "extension/llm_pda.simulator/llm_pda_simulator/paths.py",
+      "current_sha256": "61d7c6034378255a32695ac05a0dd175cde8228225f62f544690408831877c84",
+      "baseline_sha256": "61d7c6034378255a32695ac05a0dd175cde8228225f62f544690408831877c84",
+      "unchanged": true
+    },
+    {
+      "path": "clients/xr_gateway/protocol.js",
+      "current_sha256": "6eb597c0759542416d101334512ea7f6d7ae4f4014f378cb5a5066f9fa812fef",
+      "baseline_sha256": "6eb597c0759542416d101334512ea7f6d7ae4f4014f378cb5a5066f9fa812fef",
+      "unchanged": true
+    },
+    {
+      "path": "clients/xr_gateway/wss_transport.js",
+      "current_sha256": "54ff982ae182fdfd321f06266585ce686eec0dac8bf885fcc2b8c2790f734f5a",
+      "baseline_sha256": "54ff982ae182fdfd321f06266585ce686eec0dac8bf885fcc2b8c2790f734f5a",
+      "unchanged": true
+    },
+    {
+      "path": "clients/xr_gateway/participant_client.js",
+      "current_sha256": "0cc23af191aeb4a0d8f83bb5e6a43deaa9a466b69c20e9e5165b1d9a32baf5d9",
+      "baseline_sha256": "0cc23af191aeb4a0d8f83bb5e6a43deaa9a466b69c20e9e5165b1d9a32baf5d9",
+      "unchanged": true
+    },
+    {
+      "path": "docs/XR_WEBXR_GOVERNANCE.md",
+      "current_sha256": "b945a62ed5ab1b5799e74a06d251daf47e9b0b7875dfe727931fd60a56bb8909",
+      "baseline_sha256": "b945a62ed5ab1b5799e74a06d251daf47e9b0b7875dfe727931fd60a56bb8909",
+      "unchanged": true
+    }
+  ],
+  "existing_public_mutations": [
+    "StudyService.start",
+    "StudyService.reset",
+    "StudyService.abort"
+  ],
+  "existing_audit_api": null,
+  "proposed_not_existing_api": [
+    "StudyService.open_xr_command_audit",
+    "ExperimentLogger.open_xr_command_audit",
+    "typed journal submit/poll/status/close"
+  ],
+  "findings": [
+    "Task5 remote lifecycle already implemented; reuse same owner and predicates.",
+    "Existing active-trial event APIs cannot cover initial no-stage/pretrial/post-reset/post-abort rejections.",
+    "RuntimeEvent memory is not durable XR provenance.",
+    "Existing diagnostic writer is private/provider-specific/flush-only and not a durability API.",
+    "V3-only explicit receipt/audit keeps v1/v2 unchanged.",
+    "Actual receive clocks sampled before decode/queue with declared domains; browser timestamp not persisted.",
+    "Pre-intent fsync gates at-most-once mutation; post-mutation audit failure cannot justify false rejected/no-execution receipt.",
+    "No globally guaranteed complete audit of untrusted/unauthenticated/overflow bytes; bounded admission is explicit."
+  ],
+  "primary_references": [
+    "https://docs.python.org/3.12/library/time.html",
+    "https://docs.python.org/3.12/library/os.html",
+    "https://learn.microsoft.com/en-us/windows/win32/fileio/flushing-system-buffered-i-o-data-to-disk"
+  ],
+  "new_nvidia_api_assumptions": [],
+  "focused_python_cases": [
+    "test_v1_v2_exact_contracts_and_v3_pin",
+    "test_command_receipt_matches_actual_service_and_terminal_observation",
+    "test_all_v3_responses_remain_safe_and_correlated",
+    "test_receipt_types_codes_clock_and_size_bounds",
+    "test_exclusive_bounded_journal_has_no_participant_or_secret_fields",
+    "test_intent_flush_fsync_precedes_mutation_permission",
+    "test_post_mutation_failure_preserves_truth_without_retry",
+    "test_receive_clocks_precede_queue_delay_and_ignore_browser_clock",
+    "test_before_trial_after_reset_abort_and_no_stage_audit",
+    "test_writer_ticket_file_limits_and_close_failure_retains_ownership",
+    "test_authenticated_replay_permission_rate_and_session_denials_are_audited",
+    "test_ttl_revision_and_disconnect_during_intent_never_execute",
+    "test_overload_reserves_denial_closes_and_preserves_admitted_records",
+    "test_pending_reset_abort_and_stage_invalidation_convert_to_cancelled",
+    "test_exactly_one_service_mutation_after_durable_intent",
+    "test_untrusted_malformed_bytes_are_counters_not_audit_payloads",
+    "test_closing_receipt_and_outcome_drain_before_rotation",
+    "test_reconnect_never_replays_unknown_or_completed_mutation",
+    "test_fatal_audit_latch_and_shutdown_drain_are_bounded",
+    "test_static_public_logging_factory_needs_no_second_service_or_desktop_writer"
+  ],
+  "open_design_choices": [
+    "v3-only mandatory operational audit through existing logger factory",
+    "asynchronous one-writer bounded tickets",
+    "truthful accepted versus audit durability separation",
+    "bounded authenticated audit admission and transparent overload limits",
+    "owner-context10s shutdown drain"
+  ],
+  "proposed_files": [
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/host.py",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/protocol.py",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/session.py",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/dispatcher.py",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/wss.py",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/extension.py",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/lifecycle.py",
+    "extension/llm_pda.simulator/llm_pda_simulator/study_service.py",
+    "extension/llm_pda.simulator/llm_pda_simulator/experiment_logger.py",
+    "extension/llm_pda.simulator/llm_pda_simulator/xr_command_audit.py",
+    "clients/xr_gateway/protocol.js",
+    "clients/xr_gateway/wss_transport.js",
+    "clients/xr_gateway/lifecycle_client.js",
+    "clients/xr_gateway/tests/lifecycle.test.mjs",
+    "tools/create_xr_gateway_credentials.ps1",
+    "tools/launch_xr_lifecycle.py",
+    "docs/XR_LIFECYCLE_CONTROLS.md",
+    "tests/test_xr_lifecycle_receipts.py",
+    "tests/test_xr_command_audit.py",
+    "tests/test_xr_lifecycle_dispatcher.py",
+    "tests/test_xr_lifecycle_session_cleanup.py"
+  ]
+}

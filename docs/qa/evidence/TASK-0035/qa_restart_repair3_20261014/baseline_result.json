@@ -1,0 +1,190 @@
+{
+  "scenario": "three Start/authenticate/hold/Stop cycles in SAME untimed GUI",
+  "exe_sha256": "e0d68a6172f951839a8e769700e1b553f04d7d5edccc4256fce96f6d785c9db2",
+  "cycles": [
+    {
+      "cycle": 1,
+      "hold_required_seconds": 60,
+      "event_start": 0,
+      "ready": {
+        "facts": {
+          "desktop_only": false,
+          "expires_at": 1792033198.2079468,
+          "network_mode": "windows_mobile_hotspot",
+          "url": "https://192.168.137.1:19444/participant/enroll"
+        },
+        "generation": 1,
+        "observed_at": 1792032312.6425488,
+        "state": "waiting"
+      },
+      "ready_at": 1792032312.687131,
+      "ready_watcher": {
+        "at": 1792032312.4792438,
+        "monotonic": 3468.109,
+        "lease_read": "cached",
+        "lease_present": true,
+        "gui_generation": 1,
+        "run_id": "98bd89850ff70e50b3688307b3d3f923",
+        "launcher_pid": 14980,
+        "child_pid": 20724,
+        "launcher_identity_matches": true,
+        "child_identity_matches": true,
+        "status_read": "ok",
+        "status": {
+          "valid": true,
+          "reason": "accepted",
+          "age_seconds": 0.3410205841064453,
+          "observed_at": 1792032312.140306,
+          "service_state": "EMPTY",
+          "connected": false,
+          "failed": false,
+          "gateway_ready": true,
+          "media_ready": false,
+          "service_ready": true,
+          "stage_ready": true,
+          "timeline_playing": false
+        },
+        "status_tmp_present": true,
+        "status_tmp_mtime": 1792032312.476124,
+        "stop_marker_present": false,
+        "stop_marker_read": "missing",
+        "stop_marker_identity_matches": false,
+        "diagnostic_read": "ok",
+        "bootstrap_phase": "render_complete",
+        "bootstrap_failed": false,
+        "listeners": [
+          {
+            "port": 19443,
+            "address": "192.168.137.1",
+            "pid": 20724
+          },
+          {
+            "port": 49100,
+            "address": "0.0.0.0",
+            "pid": 20724
+          }
+        ],
+        "ports_sample_at": 1792032310.6661277
+      }
+    }
+  ],
+  "ui_actions": [],
+  "manual_Quest_streaming": "NOT_EXECUTED",
+  "repair_counter": "3/3",
+  "launch": {
+    "at": 1792032279.3227036,
+    "monotonic": 3434.953,
+    "no_qa_timer": true,
+    "args_flags": [
+      "--diagnostic-output"
+    ],
+    "cwd_unrelated_private": true,
+    "PATH_Windows_only": true,
+    "start_policy": "first cycle is normal profile auto-Start; cycles2/3 actual same-window Start button"
+  },
+  "launcher_bootstrap_pid": 12188,
+  "sentinel_pid": 9272,
+  "phase": "FAILED_no_further_cycles",
+  "failed_assertion": "native_fresh_ready",
+  "passed": false,
+  "classification": "TEST_ERROR_OR_PRODUCT_PENDING_CLASSIFICATION",
+  "failure": {
+    "exception_type": "AssertionError",
+    "assertion": "native_fresh_ready",
+    "phase": "cycle_1_wait_ready",
+    "traceback": [
+      {
+        "basename": "same_window.py",
+        "function": "main",
+        "line": 141
+      },
+      {
+        "basename": "same_window.py",
+        "function": "check",
+        "line": 24
+      }
+    ],
+    "watcher": {
+      "at": 1792032312.4792438,
+      "monotonic": 3468.109,
+      "lease_read": "cached",
+      "lease_present": true,
+      "gui_generation": 1,
+      "run_id": "98bd89850ff70e50b3688307b3d3f923",
+      "launcher_pid": 14980,
+      "child_pid": 20724,
+      "launcher_identity_matches": true,
+      "child_identity_matches": true,
+      "status_read": "ok",
+      "status": {
+        "valid": true,
+        "reason": "accepted",
+        "age_seconds": 0.3410205841064453,
+        "observed_at": 1792032312.140306,
+        "service_state": "EMPTY",
+        "connected": false,
+        "failed": false,
+        "gateway_ready": true,
+        "media_ready": false,
+        "service_ready": true,
+        "stage_ready": true,
+        "timeline_playing": false
+      },
+      "status_tmp_present": true,
+      "status_tmp_mtime": 1792032312.476124,
+      "stop_marker_present": false,
+      "stop_marker_read": "missing",
+      "stop_marker_identity_matches": false,
+      "diagnostic_read": "ok",
+      "bootstrap_phase": "render_complete",
+      "bootstrap_failed": false,
+      "listeners": [
+        {
+          "port": 19443,
+          "address": "192.168.137.1",
+          "pid": 20724
+        },
+        {
+          "port": 49100,
+          "address": "0.0.0.0",
+          "pid": 20724
+        }
+      ],
+      "ports_sample_at": 1792032310.6661277
+    }
+  },
+  "observer_errors": [],
+  "old_private_bytes_preserved": false,
+  "profile_CA_key_template_bytes_preserved": true,
+  "sentinel_alive_final": true,
+  "final_owned_state": {
+    "launcher_alive": true,
+    "lease_present": true,
+    "listeners": [
+      {
+        "port": 19443,
+        "address": "192.168.137.1",
+        "pid": 20724
+      },
+      {
+        "port": 49100,
+        "address": "0.0.0.0",
+        "pid": 20724
+      },
+      {
+        "port": 19444,
+        "address": "192.168.137.1",
+        "pid": 14980
+      }
+    ],
+    "live_known_kit_pids": [
+      20724
+    ]
+  },
+  "raw_native_logs": [
+    "native_omni.telemetry.transmitter.log",
+    "native_kit_20261014_194500.log"
+  ],
+  "secret_scan_matches": [],
+  "preservation_or_secret_failure": true
+}

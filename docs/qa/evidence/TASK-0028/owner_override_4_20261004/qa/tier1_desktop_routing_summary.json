@@ -1,0 +1,133 @@
+{
+  "status": "PASS",
+  "scope": "Independent affected desktop-routing offline only; no native acceptance yet",
+  "signed_by": "Independent Omniverse QA Agent /root/qa",
+  "utc": "2026-10-04T19:22:56.101938+00:00",
+  "gate_result": "PRE_QA_READY",
+  "gate_required_count": 168,
+  "expected_anchor_digest": "b19fe0e63edaca6003efb54014500da2532fca93b5db24358558c02fee920533",
+  "root_gate_path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_4_20261004\\orchestrator\\pre_qa_desktop_routing_2.json",
+  "root_gate_sha256": "fe4e460869775e0734b70b7bbcb8eae9e3677adfacac0e7e79a4888cd0e133a9",
+  "root_gate_exit_code": 0,
+  "root_gate_exit_provenance": "Independent Orchestrator dispatch literal +actual completed harness receipt, not a fabricated absent JSON exit_code field",
+  "independent_anchor_tuple": {
+    "task_id": "TASK-0028",
+    "task_revision": "xr-task-03-desktop-routing-override4",
+    "trust_design_revision": "xr-task-03-desktop-routing-override4",
+    "source_commit": "663bc46017d6ddff83acb283a8615e2e9c90b546",
+    "researcher_approval_reference": "2026-10-04-researcher-approved-xr-task3-extra-cycle-4"
+  },
+  "candidate_obligation_digest": "d60a3c6641fb51aaf3b2556815bbff34840ee1c11cb82fd4d457baa6048b7c47",
+  "old161_obligation_objects_unchanged": true,
+  "source_checkpoint_matches": true,
+  "source_rows": [
+    {
+      "path": "app_exts/llmpda.xr.meta_simulator/llmpda_xr_meta_simulator/extension.py",
+      "expected": "9f5f274dbf3a871bf681a6c48e2bdf6015ae0341d990aa1da74471b3fe68594c",
+      "actual": "9f5f274dbf3a871bf681a6c48e2bdf6015ae0341d990aa1da74471b3fe68594c"
+    },
+    {
+      "path": "tests/test_meta_xr_simulator.py",
+      "expected": "42ffe414eb601f2f455271f5a5cc50af33482a37474e09207fc2178f50185316",
+      "actual": "42ffe414eb601f2f455271f5a5cc50af33482a37474e09207fc2178f50185316"
+    },
+    {
+      "path": "tests/test_kit1103_migration.py",
+      "expected": "abda9a736e341238918e26fa4bf994658205f4fb70329cccd4da85c43694a902",
+      "actual": "abda9a736e341238918e26fa4bf994658205f4fb70329cccd4da85c43694a902"
+    },
+    {
+      "path": "docs/XR_META_SIMULATOR.md",
+      "expected": "cebe0c3de5f91dfb68c8f92aa17ccdf56c7282da6689b9995c0003ae0e39b0fc",
+      "actual": "cebe0c3de5f91dfb68c8f92aa17ccdf56c7282da6689b9995c0003ae0e39b0fc"
+    },
+    {
+      "path": "apps/kit1103/application_provenance.json",
+      "expected": "2ff26dbe769d44e7c04fcac47ad6dcd42b4cf3a5a3de8847b9f7dbf969e46151",
+      "actual": "2ff26dbe769d44e7c04fcac47ad6dcd42b4cf3a5a3de8847b9f7dbf969e46151"
+    },
+    {
+      "path": "apps/kit1103/llmpda.sim.kit",
+      "expected": "2e1542554eb135f57d1302fda026b66251efc9d9bcade43c4f9edb0954e0137d",
+      "actual": "2e1542554eb135f57d1302fda026b66251efc9d9bcade43c4f9edb0954e0137d"
+    },
+    {
+      "path": "apps/kit1103/llmpda.sim.xr.kit",
+      "expected": "55e8b93a223617bb5834f998c49ee8ebf403257763a3599ad5d188e19bf3fa55",
+      "actual": "55e8b93a223617bb5834f998c49ee8ebf403257763a3599ad5d188e19bf3fa55"
+    },
+    {
+      "path": "tools/launch_kit1103.py",
+      "expected": "edbf77ac80c6ad1f5dde727718d6bc511d2ab64cd43523d224407d02c6e1f9de",
+      "actual": "edbf77ac80c6ad1f5dde727718d6bc511d2ab64cd43523d224407d02c6e1f9de"
+    },
+    {
+      "path": "tools/launch_meta_xr_simulator.py",
+      "expected": "009f2634ddf4c3b2f0c6c0c4283dbf4bb7b4b96cc2b5da700f1c49bf679634ad",
+      "actual": "009f2634ddf4c3b2f0c6c0c4283dbf4bb7b4b96cc2b5da700f1c49bf679634ad"
+    }
+  ],
+  "git": {
+    "branch": "codex/xr-task-03-meta-xr-simulator",
+    "head": "663bc46017d6ddff83acb283a8615e2e9c90b546",
+    "task2": "663bc46017d6ddff83acb283a8615e2e9c90b546"
+  },
+  "preservation_counts": {
+    "prior": 2556,
+    "protected": 1273,
+    "current_candidate": 9
+  },
+  "checks": [
+    {
+      "name": "migration_tests",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_kit1103_migration.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "seconds": 19.67200000002049,
+      "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_4_20261004\\qa\\offline_desktop_routing_2\\migration_tests.log",
+      "sha256": "3eb0591ce58f202b74876f9e6a43202bf70ed2b728b9446dd1442f6033259654"
+    },
+    {
+      "name": "project",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "tools/validate_project.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.15599999998812564,
+      "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_4_20261004\\qa\\offline_desktop_routing_2\\project.log",
+      "sha256": "01f3570b4a863e8bd885587369f9b91f0ac50f2ef9c9476dbd676dcac7453d05"
+    },
+    {
+      "name": "applications",
+      "command": [
+        "C:\\Users\\Dhru\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "tools/validate_applications.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.07800000000861473,
+      "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_4_20261004\\qa\\offline_desktop_routing_2\\applications.log",
+      "sha256": "3bcba5d6a28814814c42d6080f45b510b77fe98a2768cf9c30a7f8f55aae2ede"
+    }
+  ],
+  "affected_test_count": 16,
+  "prior_reuse": {
+    "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_3_20261003\\qa\\tier1_moving_anchor_summary.json",
+    "sha256": "de6660acaedf2b2218734df09c8f7e13c31bc6b2fdb31ce49bdbf085b3dbf7d0",
+    "scope": "Prior17Meta tests/adapter/native carry/reconnect/head proofs retained: exact unchanged adapter, Meta tests, XR app/argv, package/runtime/science files. Unrelated full384/USD/build evidence remains historical; no replay or fresh broad PASS claimed. Desktop routing/source/full-case transition invalidated and will run first."
+  },
+  "native": "NOT_EXECUTED; conditional authorized failedcase0-first launch only after this receipt and fresh admission",
+  "manual_input": "NOT_AUTHORIZED"
+}

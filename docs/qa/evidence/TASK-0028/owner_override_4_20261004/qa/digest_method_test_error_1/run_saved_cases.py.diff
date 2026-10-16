@@ -1,0 +1,15 @@
+--- preserved
++++ corrected
+@@ -101,7 +101,11 @@
+     approval_tuple={'task_id':'TASK-0028','task_revision':'xr-task-03-desktop-routing-override4','trust_design_revision':'xr-task-03-desktop-routing-override4','source_commit':'663bc46017d6ddff83acb283a8615e2e9c90b546','researcher_approval_reference':'2026-10-04-researcher-approved-xr-task3-extra-cycle-4'}
+     approved=json.loads(anchor.read_text(encoding='utf-8-sig'))
+     assert {key:approved[key] for key in approval_tuple}==approval_tuple
+-    assert hashlib.sha256(json.dumps(approved['obligations'],sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()=='d60a3c6641fb51aaf3b2556815bbff34840ee1c11cb82fd4d457baa6048b7c47'
++    sys.path.insert(0,str(ROOT))
++    from tools.qa.qa_harness import parse_pre_qa_manifest,pre_qa_obligation_digest
++    frozen=parse_pre_qa_manifest(ROOT/'docs/tasks/active/TASK-0028-xr-task-03-meta-xr-simulator.md')
++    assert frozen['obligations']==approved['obligations']
++    assert pre_qa_obligation_digest(frozen)=='d60a3c6641fb51aaf3b2556815bbff34840ee1c11cb82fd4d457baa6048b7c47'
+     authority_path=HERE.parent.parent/'orchestrator/desktop_routing_authority.json'
+     assert hashlib.sha256(authority_path.read_bytes()).hexdigest()=='9c4c0eaed230dbf81cc07d3b5bb9561d1a0468d495d836a79bbb49018f81adf2'
+     expected_sources={'app_exts/llmpda.xr.meta_simulator/llmpda_xr_meta_simulator/extension.py': '9f5f274dbf3a871bf681a6c48e2bdf6015ae0341d990aa1da74471b3fe68594c', 'tests/test_meta_xr_simulator.py': '42ffe414eb601f2f455271f5a5cc50af33482a37474e09207fc2178f50185316', 'tests/test_kit1103_migration.py': 'abda9a736e341238918e26fa4bf994658205f4fb70329cccd4da85c43694a902', 'docs/XR_META_SIMULATOR.md': 'cebe0c3de5f91dfb68c8f92aa17ccdf56c7282da6689b9995c0003ae0e39b0fc', 'apps/kit1103/application_provenance.json': '2ff26dbe769d44e7c04fcac47ad6dcd42b4cf3a5a3de8847b9f7dbf969e46151', 'apps/kit1103/llmpda.sim.kit': '2e1542554eb135f57d1302fda026b66251efc9d9bcade43c4f9edb0954e0137d', 'apps/kit1103/llmpda.sim.xr.kit': '55e8b93a223617bb5834f998c49ee8ebf403257763a3599ad5d188e19bf3fa55', 'tools/launch_kit1103.py': 'edbf77ac80c6ad1f5dde727718d6bc511d2ab64cd43523d224407d02c6e1f9de', 'tools/launch_meta_xr_simulator.py': '009f2634ddf4c3b2f0c6c0c4283dbf4bb7b4b96cc2b5da700f1c49bf679634ad'}

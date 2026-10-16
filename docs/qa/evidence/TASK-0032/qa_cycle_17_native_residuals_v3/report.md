@@ -1,0 +1,9 @@
+# N1 v3 residual attempt: FAIL / TEST_ERROR
+
+The QA invalid bundle used scenario={}; real public service normalization fills supported defaults and selected it. The production response was outcome=selected, selected_id=invalid, scenarioLoaded=true, running=false. The helper expected load_failed. Static ScenarioManager normalize/validate/apply source and the existing accepted Task30 negative-lane fixture establish TEST_ERROR. No production regression is established.
+
+Eighteen native assertions passed and one failed. Desktop identity, disabled XR composition, approved scene/render barrier, same editor service, verified TLS production client hello/status and unknown-selection no-mutation passed. No PREPARE, START or trial ran. Intended desktop reset/compatibility/remaining selection cases remain NOT_EXECUTED. Eight offline phases reused; no warning/audio/browser replay.
+
+Independent cleanup released the managed gateway, public owner sockets/workers/acceptor/subscription/journal and audit claim, observed no writer, restored private config/child marker, completed same-context render frames and closed the stage unsaved. Kit28252 exited naturally1 for the assertion. Owned PID/listeners absent, ephemeral credentials removed, existing Meta frontend preserved. No full N1 PASS.
+
+Source54, frozen helpers, both anchors/Gate28, 2820 prior sealed entries and protected baselines exact. XR profile remains69fb67e5…; desktop bae970…→c8169e08719fa27187cac53f766d7cb4a055a22c7f086d57b084586eb2cb7d3a. Three safe settings absent; other drift UNKNOWN, no restore/exclusion. Proposed QA-only v4 uses the accepted Task30 copied invalid target_lane canary, rejected by public validation before traffic apply. Executable approved inputs, load_failed assertion and bounds unchanged. No production changes/runtime retry.

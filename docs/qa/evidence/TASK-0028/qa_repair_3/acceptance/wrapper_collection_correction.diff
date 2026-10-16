@@ -1,0 +1,36 @@
+--- preserved/run_desktop_smoke_r2.py
++++ run_desktop_smoke_r3.py
+@@ -28,7 +28,6 @@
+     for prior in authority['profiles']:
+         path=Path(prior['path']);actual=hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
+         rows.append({'path':str(path),'exists':path.exists(),'sha256':actual,'expected':prior['sha256'],'matches':path.exists()==prior['exists'] and actual==prior['sha256']})
+-    assert all(row['matches'] for row in rows),rows
+     return rows
+ 
+ def main():
+@@ -43,6 +42,7 @@
+     command=launcher.build_command(KIT,'desktop')
+     command.extend(['--/log/file='+str(out/'kit_run.log'),'--/llmpdaTask3Qa/out='+str(out),'--exec',str(HERE/'desktop_smoke_probe_r2.py')])
+     shared_before=shared_profiles();write(out/'shared_profiles_before.json',shared_before)
++    assert all(row['matches'] for row in shared_before),shared_before
+     parent_env=os.environ.copy()
+     env=launcher.build_child_environment(parent_env)
+     assert os.environ.copy()==parent_env and env['OMNICLIENT_HUB_MODE']=='disabled'
+@@ -76,14 +76,15 @@
+             time.sleep(0.3)
+         wrapper.update(has_exited=proc.poll() is not None,process_exit_code=proc.poll(),termination_kind='NATURAL' if proc.poll() is not None else 'UNRESOLVED',elapsed_seconds=time.monotonic()-start)
+         rows=inventory();write(out/'processes_after.json',rows)
+-        write(out/'shared_profiles_after.json',shared_profiles())
++        shared_after=shared_profiles();write(out/'shared_profiles_after.json',shared_after)
++        wrapper['shared_profile_rows_match']=all(row['matches'] for row in shared_after)
+         identities={(r['ProcessId'],r['CreationDate'],r['ExecutablePath']) for r in wrapper['process_history']}
+         wrapper['remaining_owned']=[r for r in rows if (r['ProcessId'],r['CreationDate'],r['ExecutablePath']) in identities]
+         wrapper['owner_meta_after']=[r for r in rows if r['ProcessId']==3308]
+         wrapper['owner_meta_preserved']=wrapper['owner_meta_after']==owner
+         write(out/'wrapper.json',wrapper)
+         print(json.dumps({k:wrapper[k] for k in ('run_id','kit_pid','has_exited','process_exit_code','termination_kind','owner_meta_preserved')}),flush=True)
+-        return 0 if wrapper['has_exited'] and wrapper['process_exit_code']==0 and not wrapper['remaining_owned'] and wrapper['owner_meta_preserved'] else 1
++        return 0 if wrapper['has_exited'] and wrapper['process_exit_code']==0 and not wrapper['remaining_owned'] and wrapper['owner_meta_preserved'] and wrapper['shared_profile_rows_match'] else 1
+ 
+ if __name__=='__main__': raise SystemExit(main())
+ 

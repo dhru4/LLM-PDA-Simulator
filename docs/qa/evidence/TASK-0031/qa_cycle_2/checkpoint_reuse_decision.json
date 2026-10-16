@@ -1,0 +1,23 @@
+{
+  "task_class": "CLASS_C",
+  "class_a_eligibility": {
+    "result": "CLASS_A_INELIGIBLE",
+    "reasons": [
+      "missing exact pattern/version"
+    ]
+  },
+  "full_regression": {
+    "required": true,
+    "triggers": [
+      "architecture_boundary_change",
+      "major_schema_change",
+      "multiple_interacting_subsystems",
+      "researcher_request"
+    ],
+    "unknown_triggers": []
+  },
+  "decision": "FRESH_FULL_APPLICABLE_QA",
+  "pass_reused": [],
+  "reason": "High-risk schema/architecture/interacting-system triggers and no complete check/dependency mapping; earlier PASS preserved, all applicable coverage freshly executed. Corrected failing probe first after fresh prerequisite tiers.",
+  "prior_evidence_count": 439
+}

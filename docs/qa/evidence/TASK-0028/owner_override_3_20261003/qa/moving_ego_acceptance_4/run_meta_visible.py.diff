@@ -1,0 +1,11 @@
+--- unused_moving_ego_acceptance_3/run_meta_visible.py
++++ moving_ego_acceptance_4/run_meta_visible.py
+@@ -120,7 +120,7 @@
+     assert os.environ.copy()==parent_env and env['OMNICLIENT_HUB_MODE']=='disabled'
+     profile=migration.prepare_profile()  # actual launch boundary, never dry-run
+     write(out/'profile_admission.json',{'path':str(profile),'marker_sha256':hashlib.sha256((profile/migration.PROFILE_MARKER).read_bytes()).hexdigest(),'marker':json.loads((profile/migration.PROFILE_MARKER).read_text()),'parent_unchanged':os.environ.copy()==parent_env})
+-    write(out/'launch.json',{'run_id':run,'argv':command,'owner_frontend_identity':owner[0],'root_readiness':str(root_gate_path),'root_gate_sha256':root_gate_sha256,'anchor_digest_independent':anchor_digest,'reused_predecessor_tier1_receipt':str(tier1_path),'reused_predecessor_tier1_sha256':tier1_sha256,'readiness_context':'UNCHANGED_CANDIDATE_CONTROLLED_DIAGNOSTIC; not successor acceptance or fresh gate execution','environment_overrides':{k:env[k] for k in ('OMNICLIENT_HUB_MODE','XR_RUNTIME_JSON')},
++    write(out/'launch.json',{'run_id':run,'argv':command,'owner_frontend_identity':owner[0],'root_readiness':str(root_gate_path),'root_gate_sha256':root_gate_sha256,'anchor_digest_independent':anchor_digest,'fresh_tier1_receipt':str(tier1_path),'fresh_tier1_sha256':tier1_sha256,'readiness_context':'MOVING_EGO_ANCHOR_CANDIDATE_ACCEPTANCE; actual Root161 readiness and independent affected QA','environment_overrides':{k:env[k] for k in ('OMNICLIENT_HUB_MODE','XR_RUNTIME_JSON')},
+                            'parent_relevant_env':{k:parent_env.get(k) for k in ('XR_RUNTIME_JSON','OMNICLIENT_HUB_MODE')},
+                            'utc':datetime.now(timezone.utc).isoformat()})
+     write(HERE/'current_native_run.json',{'run_id':run,'out':str(out)})

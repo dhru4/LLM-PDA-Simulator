@@ -1,0 +1,32 @@
+--- used_r5/carry_controls_readonly.py
++++ r6/carry_controls_readonly.py
+@@ -74,7 +74,20 @@
+     wall/5s real simulator clock/120samples; no speed accuracy tolerance invented.
+     A partial carry ABORT is not a completed scientific regression case.
+     """
++    # All expensive paused source/evidence collection is complete in the outer.
++    # Drain ordinary long-frame dt while the actual manager remains paused.
++    drain=[]
++    for update in range(2):
++        await app.next_update_async()
++        binding.update_guard()
++        status=binding.read('trial_status')
++        paused=timeline.is_playing() is False
++        check('ordinary_pre_run_paused_time_zero',paused and status['time_s']==0.0,
++              {'update':update,'paused':paused,'actual_time_s':status['time_s']})
++        drain.append({'update':update,'monotonic':time.monotonic(),'actual_time_s':status['time_s'],'paused':paused})
++    # Preserve complete pre-control inventory and original public run semantics.
+     binding.control('run', context)
++    emit('ordinary_pre_run_paused_updates',drain)
+     check('public_running', binding.read('status').to_dict()['state'] == 'running', None)
+     start = time.monotonic()
+     first = last = None
+@@ -89,6 +102,8 @@
+         check('real_simulation_time_monotonic', previous_sim is None or sim >= previous_sim,
+               {'previous': previous_sim, 'actual': sim})
+         previous_sim = sim
++        check('first_actual_sample_below_absolute5',first is not None or sim < 5,
++              {'actual_time_s':sim,'bound':5,'relative_interval_substitution':False})
+         now = time.monotonic()
+         if now >= next_sample:
+             row = observe(status)  # includes running_body_read only while playing

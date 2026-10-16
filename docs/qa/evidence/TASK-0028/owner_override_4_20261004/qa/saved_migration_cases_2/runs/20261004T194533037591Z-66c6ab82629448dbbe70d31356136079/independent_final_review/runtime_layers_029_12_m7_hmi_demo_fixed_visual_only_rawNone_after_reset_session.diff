@@ -1,0 +1,81 @@
+--- opened_before_factory
++++ 12_m7_hmi_demo_fixed_visual_only_rawNone_after_reset
+@@ -73,13 +73,76 @@
+             over "omni_kit_widget_viewport_ViewportTexture_0"
+             {
+                 rel camera = </World/WizardVehicle1/Vehicle/DriverCamera>
++                token omni:rtx:ambientOcclusion:denoiserMode = "none"
++                token omni:rtx:background:source:texture:textureMode = "repeatMirrored"
++                token omni:rtx:background:source:type = "domeLight"
++                bool omni:rtx:debug:view:pixelDebug:enableFixedTextPos = 1
++                bool omni:rtx:dlss:frameGeneration = 1
++                bool omni:rtx:indirectDiffuse:denoiser:enabled = 0
++                bool omni:rtx:post:registeredCompositing:invertColorCorrection = 1
++                bool omni:rtx:post:registeredCompositing:invertToneMap = 1
++                bool omni:rtx:pt:adaptiveSampling:filterError = 0
++                uint omni:rtx:pt:adaptiveSampling:fixedSppIterations = 2
++                uint omni:rtx:pt:maxSamplesPerLaunch = 2073600
++                uint omni:rtx:pt:mgpu:maxPixelsPerRegionExponent = 12
++                bool omni:rtx:reflections:denoiser:enabled = 0
++                bool omni:rtx:rt:lightcache:spatialCache:dontResolveConflicts = 1
++                int omni:rtx:rt:sss:samples = 1
++                uint omni:rtx:rtpt:maxVolumeBounces = 15
++                float omni:rtx:rtpt:modulatingRoughnessThreshold = 0.08
+                 rel orderedVars = </Render/Vars/LdrColor>
+                 custom bool overrideClipRange = 0
+                 uniform int2 resolution = (949, 577)
+-                custom uint64 viewPickingId = 16878076635831374164
+-                custom int viewportHandle = -1
++                custom uint64 viewPickingId = 1709655164238274363
++                custom int viewportHandle = 0
+             }
+         }
+     }
+ }
+ 
++over "World"
++{
++    over "WizardVehicle1"
++    {
++        over "Vehicle"
++        {
++            over "DriverCamera" (
++                kind = "component"
++            )
++            {
++                float exposure:fStop = 5
++                float exposure:responsivity = 1.1026709
++                float exposure:time = 0.02
++
++                over "OmniverseKitViewportCameraMesh" (
++                    always_pick_model = true
++                    hide_in_stage_window = true
++                    kind = "subcomponent"
++                    no_delete = true
++                    prepend references = @d:/ov/kit-app-template-llmpda-1103/_build/windows-x86_64/release/kit/resources/models/camera/camera.usd@
++                )
++                {
++                    bool primvars:doNotCastShadows = 1
++                    bool primvars:invisibleToSecondaryRays = 1
++                    bool primvars:omni:kit:isGizmo = 1
++                    token visibility
++                    float3 xformOp:scale = (1, 1, 1)
++                    uniform token[] xformOpOrder = ["xformOp:scale"]
++
++                    over "CameraModel" (
++                        always_pick_model = true
++                        hide_in_stage_window = true
++                        no_delete = true
++                    )
++                    {
++                        float3[] extent = [(3.4028235e38, 3.4028235e38, 3.4028235e38), (-3.4028235e38, -3.4028235e38, -3.4028235e38)]
++                        bool primvars:doNotCastShadows = 1
++                        bool primvars:invisibleToSecondaryRays = 1
++                        bool primvars:omni:kit:isGizmo = 1
++                    }
++                }
++            }
++        }
++    }
++}
++

@@ -1,0 +1,66 @@
+{
+  "interpreter": {
+    "path": "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+    "version": "3.12.14",
+    "sha256": "31073dad142bc7f3374e3122aa668270052c9ad37d0aaab803ae73f184c3a43b"
+  },
+  "runs": [
+    {
+      "command": [
+        "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_xr_warning_view.py",
+        "-k",
+        "test_warning_view_uses_camera_basis_units_and_bright_text_only",
+        "-v"
+      ],
+      "log": "placement-before.log",
+      "exit": 1,
+      "tests": 1,
+      "subtest_failures": 2,
+      "purpose": "Approved positions fail against old positive Y offset"
+    },
+    {
+      "command": [
+        "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_xr_warning_view.py",
+        "-v"
+      ],
+      "log": "warning-view-after.log",
+      "exit": 1,
+      "tests": 8,
+      "failures": 1,
+      "purpose": "Retained metre-scale fixture literal floating-point mismatch; no production scale change"
+    },
+    {
+      "command": [
+        "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_xr_warning_view.py",
+        "-v"
+      ],
+      "log": "warning-view-final.log",
+      "exit": 0,
+      "tests": 8,
+      "purpose": "Final exact metre/centimetre placement and existing warning-view regressions"
+    }
+  ],
+  "full_commands_run": false,
+  "reason": "Owner-approved focused batch; no whole QA or unrelated checks during batch. Independent QA determines invalidation/reuse; no implementation PASS_REUSED claim."
+}

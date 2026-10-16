@@ -1,0 +1,126 @@
+{
+  "argv": [
+    "C:/Users/Dhru/.metavr/bin/metavr.exe",
+    "xrsim",
+    "--runtime-addr",
+    "[::1]:51075",
+    "--format",
+    "json",
+    "--timeout",
+    "3",
+    "runtime",
+    "status"
+  ],
+  "utc_begin": "2026-10-04T05:28:42.110662+00:00",
+  "expected_device": "Meta VR Glasses",
+  "verified": true,
+  "runtime_list": {
+    "argv": [
+      "C:/Users/Dhru/.metavr/bin/metavr.exe",
+      "xrsim",
+      "--format",
+      "json",
+      "--timeout",
+      "3",
+      "runtime",
+      "list"
+    ],
+    "utc_end": "2026-10-04T05:28:43.346732+00:00",
+    "exit": 0,
+    "stdout": "[\n  {\n    \"endpoint_uri\": \"[::1]:51075\",\n    \"runtime_id\": 16408082764878879472\n  }\n]\n",
+    "stderr": ""
+  },
+  "selected_endpoint": "[::1]:51075",
+  "exit": 0,
+  "stdout": "{\n  \"device\": {\n    \"ipd\": 60.0,\n    \"name\": \"Meta VR Glasses\",\n    \"refresh_rate\": 90.0,\n    \"user_present\": true\n  },\n  \"device_error\": null,\n  \"fps\": {\n    \"average\": 0.63976586,\n    \"current\": 0.63976586,\n    \"minimum\": 0.63976586\n  },\n  \"fps_error\": null,\n  \"input\": {\n    \"headset_active\": true,\n    \"left\": {\n      \"active\": true,\n      \"source\": \"controller\"\n    },\n    \"movement_speed\": 1.0,\n    \"point_and_click\": false,\n    \"point_and_click_error\": null,\n    \"right\": {\n      \"active\": true,\n      \"source\": \"controller\"\n    }\n  },\n  \"input_error\": null\n}\n",
+  "stderr": "",
+  "data": {
+    "device": {
+      "ipd": 60.0,
+      "name": "Meta VR Glasses",
+      "refresh_rate": 90.0,
+      "user_present": true
+    },
+    "device_error": null,
+    "fps": {
+      "average": 0.63976586,
+      "current": 0.63976586,
+      "minimum": 0.63976586
+    },
+    "fps_error": null,
+    "input": {
+      "headset_active": true,
+      "left": {
+        "active": true,
+        "source": "controller"
+      },
+      "movement_speed": 1.0,
+      "point_and_click": false,
+      "point_and_click_error": null,
+      "right": {
+        "active": true,
+        "source": "controller"
+      }
+    },
+    "input_error": null
+  },
+  "socket_query": {
+    "utc_end": "2026-10-04T05:28:45.980353+00:00",
+    "exit": 0,
+    "stdout": "{\"processes\":[{\"ProcessId\":27884,\"Name\":\"MetaXRSimulator.exe\",\"ExecutablePath\":\"D:\\\\MetaXR\\\\MetaXRSimulator.exe\",\"CreationDate\":\"2026-10-03T18:34:44.0260680-07:00\"},{\"ProcessId\":6964,\"Name\":\"kit.exe\",\"ExecutablePath\":\"D:\\\\ov\\\\kit-app-template-llmpda-1103\\\\_build\\\\windows-x86_64\\\\release\\\\kit\\\\kit.exe\",\"CreationDate\":\"2026-10-03T22:28:22.1973680-07:00\"}],\"sockets\":[{\"LocalAddress\":\"::1\",\"LocalPort\":51075,\"State\":5,\"OwningProcess\":6964},{\"LocalAddress\":\"::1\",\"LocalPort\":51075,\"State\":2,\"OwningProcess\":6964},{\"LocalAddress\":\"::1\",\"LocalPort\":33794,\"State\":5,\"OwningProcess\":27884},{\"LocalAddress\":\"::1\",\"LocalPort\":33794,\"State\":2,\"OwningProcess\":27884}]}\n",
+    "stderr": "",
+    "ports": [
+      51075,
+      33794
+    ],
+    "process_ids": [
+      6964,
+      27884
+    ],
+    "correlation": "UNKNOWN_PENDING_INDEPENDENT_BIRTH_COMPARISON",
+    "data": {
+      "processes": [
+        {
+          "ProcessId": 27884,
+          "Name": "MetaXRSimulator.exe",
+          "ExecutablePath": "D:\\MetaXR\\MetaXRSimulator.exe",
+          "CreationDate": "2026-10-03T18:34:44.0260680-07:00"
+        },
+        {
+          "ProcessId": 6964,
+          "Name": "kit.exe",
+          "ExecutablePath": "D:\\ov\\kit-app-template-llmpda-1103\\_build\\windows-x86_64\\release\\kit\\kit.exe",
+          "CreationDate": "2026-10-03T22:28:22.1973680-07:00"
+        }
+      ],
+      "sockets": [
+        {
+          "LocalAddress": "::1",
+          "LocalPort": 51075,
+          "State": 5,
+          "OwningProcess": 6964
+        },
+        {
+          "LocalAddress": "::1",
+          "LocalPort": 51075,
+          "State": 2,
+          "OwningProcess": 6964
+        },
+        {
+          "LocalAddress": "::1",
+          "LocalPort": 33794,
+          "State": 5,
+          "OwningProcess": 27884
+        },
+        {
+          "LocalAddress": "::1",
+          "LocalPort": 33794,
+          "State": 2,
+          "OwningProcess": 27884
+        }
+      ]
+    }
+  },
+  "duration": 3.875,
+  "utc_end": "2026-10-04T05:28:45.980353+00:00"
+}

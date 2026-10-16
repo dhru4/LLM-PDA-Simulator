@@ -1,0 +1,245 @@
+{
+  "prior_file_comparisons": [
+    {
+      "check_id": "T32-javascript",
+      "comparison": {
+        "result": "REUSE",
+        "reference": "66ca697ebfd1c55cdf47c57333b24c34b3477ad0677f4f2700478b49dc725e60",
+        "current": "66ca697ebfd1c55cdf47c57333b24c34b3477ad0677f4f2700478b49dc725e60"
+      }
+    },
+    {
+      "check_id": "T32-project",
+      "comparison": {
+        "result": "REUSE",
+        "reference": "626c320d8eaa725e1c1c5813c7e1419730af9fe7492fb33a189a048869d824f9",
+        "current": "626c320d8eaa725e1c1c5813c7e1419730af9fe7492fb33a189a048869d824f9"
+      }
+    },
+    {
+      "check_id": "T32-usd",
+      "comparison": {
+        "result": "REUSE",
+        "reference": "6430ce77c4dffcba492593b029231e277c66481986bf93ae885633d1776148f5",
+        "current": "6430ce77c4dffcba492593b029231e277c66481986bf93ae885633d1776148f5"
+      }
+    },
+    {
+      "check_id": "T32-unittest",
+      "comparison": {
+        "result": "REUSE",
+        "reference": "4639d146af520c0eed596f680a35353927fef5d5f1187cfa0a78f4151aa3ec74",
+        "current": "4639d146af520c0eed596f680a35353927fef5d5f1187cfa0a78f4151aa3ec74"
+      }
+    },
+    {
+      "check_id": "T32-build",
+      "comparison": {
+        "result": "REUSE",
+        "reference": "ef4e9a53198c66d9189b43890285cd605d17079f9a62a42e1a1370e94774a2c3",
+        "current": "ef4e9a53198c66d9189b43890285cd605d17079f9a62a42e1a1370e94774a2c3"
+      }
+    },
+    {
+      "check_id": "T32-warning-unit8",
+      "comparison": {
+        "result": "REUSE",
+        "reference": "4639d146af520c0eed596f680a35353927fef5d5f1187cfa0a78f4151aa3ec74",
+        "current": "4639d146af520c0eed596f680a35353927fef5d5f1187cfa0a78f4151aa3ec74"
+      }
+    },
+    {
+      "check_id": "T32-composition-unit24",
+      "comparison": {
+        "result": "REUSE",
+        "reference": "4639d146af520c0eed596f680a35353927fef5d5f1187cfa0a78f4151aa3ec74",
+        "current": "4639d146af520c0eed596f680a35353927fef5d5f1187cfa0a78f4151aa3ec74"
+      }
+    },
+    {
+      "check_id": "T32-warning-helper16",
+      "comparison": {
+        "result": "REUSE",
+        "reference": "87c48f8b96ac0069a26f6f478d026f33dc160b3b2ce14c8af46245f958647fc3",
+        "current": "87c48f8b96ac0069a26f6f478d026f33dc160b3b2ce14c8af46245f958647fc3"
+      }
+    }
+  ],
+  "javascript53_reused": true,
+  "fresh_python_checks": [
+    {
+      "name": "focused",
+      "argv": [
+        "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_xr_warning_view.py",
+        "-v"
+      ],
+      "exit": 0,
+      "seconds": 0.13717079162597656,
+      "log": "focused.log",
+      "log_sha256": "073be069b5c3308ccd575cb1b4447245400bbeaeaff91cab3a02035041769bc4"
+    },
+    {
+      "name": "composition",
+      "argv": [
+        "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_xr_interface_composition.py",
+        "-v"
+      ],
+      "exit": 0,
+      "seconds": 0.36923861503601074,
+      "log": "composition.log",
+      "log_sha256": "e410db73458568b846aafc40712f62ebee53ebea0f8d45a3209abb687dce5582"
+    },
+    {
+      "name": "project",
+      "argv": [
+        "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+        "-B",
+        "tools/validate_project.py"
+      ],
+      "exit": 0,
+      "seconds": 0.1437854766845703,
+      "log": "project.log",
+      "log_sha256": "9df5f655db1f1ccf84bc2a136689fa18db7a959f1c85970f4b331bb0eb6a96e8"
+    },
+    {
+      "name": "usd",
+      "argv": [
+        "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+        "-B",
+        "tools/validate_usd_paths.py",
+        "scenes/highway_v4_physics.usda"
+      ],
+      "exit": 0,
+      "seconds": 0.06353187561035156,
+      "log": "usd.log",
+      "log_sha256": "e275e487ee5747fc89b4bb51ba9769fd7fd5172e5c0216a71c1bdfaecf2774b1"
+    },
+    {
+      "name": "unittest",
+      "argv": [
+        "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "exit": 0,
+      "seconds": 164.75963473320007,
+      "log": "unittest.log",
+      "log_sha256": "dc3a9277f70d22a5bbc0593f51a27be5a3e490ac8ffc53198bbc6f04bebc6212"
+    },
+    {
+      "name": "build",
+      "argv": [
+        "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+        "-B",
+        "tools/build_extension.py"
+      ],
+      "exit": 0,
+      "seconds": 0.5190036296844482,
+      "log": "build.log",
+      "log_sha256": "3cf089eab871d8a3bc9547af9e30fa9c9d1fca7e74ccd5d5b20b3a12c7e1aea0"
+    },
+    {
+      "name": "helper16",
+      "argv": [
+        "D:\\ov\\kit-app-template-llmpda-1103\\_build\\windows-x86_64\\release\\kit\\python\\python.exe",
+        "-B",
+        "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0032\\implementation\\repair_15\\native_warning_helper_r2\\test_observation.py"
+      ],
+      "exit": 0,
+      "seconds": 0.3095383644104004,
+      "log": "helper16_corrected.log",
+      "log_sha256": "891fba3942bea76aad00a2a747ecc363f625b415d97a55d45378f70e03e1d1f7"
+    },
+    {
+      "name": "helper14",
+      "argv": [
+        "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+        "-B",
+        "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0032\\implementation\\repair_16\\package_admission_helper_r3\\test_preflight.py"
+      ],
+      "exit": 0,
+      "seconds": 1.3135724067687988,
+      "log": "helper14_corrected.log",
+      "log_sha256": "8ef5b6b58df4c31bf6f8cff840c970e45255726496cf24cea581c5b3b4152652"
+    }
+  ],
+  "python_drift": {
+    "current": {
+      "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe": {
+        "sha256": "10d845f50a2af64e3500bb2fcb348b5bc98a75d8ddada63e45ba1da6a1fc79d1",
+        "version": "Python 3.12.14"
+      },
+      "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\bin\\node.exe": {
+        "sha256": "3602f2bb1a10f2cbab4c36886218a33c1ab3db87290e73b033c46c77147d0237",
+        "version": "v24.19.0"
+      }
+    },
+    "prior": {
+      "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe": {
+        "sha256": "372c2eae555b344520bf147be0096e009069aeca4e7f78d6aecea6d53158056a",
+        "version": "Python 3.12.14"
+      },
+      "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\bin\\node.exe": {
+        "sha256": "3602f2bb1a10f2cbab4c36886218a33c1ab3db87290e73b033c46c77147d0237",
+        "version": "v24.19.0"
+      }
+    },
+    "equal": false
+  },
+  "gate118_unchanged_authority": {
+    "original": "672ed5dab7d40e74ccc8ef64af523ee99795565aa8486d34de3f62966dc114c3",
+    "warning": "b1df9f817927a345c09e492a74658833572266fd982187926400306fc4ab46b0"
+  },
+  "source54_exact": true,
+  "prior2317_exact": true,
+  "current_profile": {
+    "raw_sha256": "20afcce9504160b78e866b2edb8203da5e0808f4a3be2e4681705cf075a225d0",
+    "settings": {
+      "/app/hydra/renderSettings/saveUsdAttributes": {
+        "present": false,
+        "value": null,
+        "valid_type": true,
+        "required": false,
+        "source": "launch_xr_interface CLI and pinned XR app"
+      },
+      "/xr/persistence/enabled": {
+        "present": false,
+        "value": null,
+        "valid_type": true,
+        "required": false,
+        "source": "launch_xr_interface CLI"
+      },
+      "/xr/system/openxr/runtime": {
+        "present": false,
+        "value": null,
+        "valid_type": true,
+        "required": null,
+        "source": "existing MediaOwner sets cloudxr-webrtc after scene admission; observer verifies"
+      }
+    },
+    "historical_drift": "UNKNOWN",
+    "native_reuse_valid": false
+  },
+  "native_reuse": false
+}

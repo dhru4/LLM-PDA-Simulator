@@ -1,0 +1,184 @@
+{
+  "scoped_remaining_collection": "PASS",
+  "overall_verdict": "FAIL",
+  "overall_classification": "UNKNOWN",
+  "open_error": "Prior GEN2_CONFIRM_FOCUS remains OPEN_UNKNOWN; not retested or waived",
+  "natural_COMPLETE": true,
+  "complete_state_reentry_both_decoded": true,
+  "actual_streams": [
+    {
+      "level": "info",
+      "timestamp": "2026-10-11T22:57:39.680Z",
+      "prefix": "XRView failure ",
+      "record": {
+        "event": "stream_started",
+        "trigger": null,
+        "error_present": false,
+        "error_name": null,
+        "code": null,
+        "reason_code": null,
+        "sdk_state": "Connected",
+        "stream_started": true,
+        "session_created": true,
+        "cleanup": "not_applicable",
+        "cleanup_error_name": null
+      }
+    },
+    {
+      "level": "info",
+      "timestamp": "2026-10-11T23:00:06.755Z",
+      "prefix": "XRView failure ",
+      "record": {
+        "event": "stream_started",
+        "trigger": null,
+        "error_present": false,
+        "error_name": null,
+        "code": null,
+        "reason_code": null,
+        "sdk_state": "Connected",
+        "stream_started": true,
+        "session_created": true,
+        "cleanup": "not_applicable",
+        "cleanup_error_name": null
+      }
+    }
+  ],
+  "accepted_commands": {
+    "PREPARE": 1,
+    "START": 1,
+    "ABORT": 0,
+    "RESET": 0
+  },
+  "trials": 1,
+  "Connect": 2,
+  "EnterXR": 2,
+  "EXIT": 1,
+  "completed_state": {
+    "runtime_state": "running",
+    "event_sequence": 2,
+    "closed": false,
+    "preparation": "PREPARED",
+    "time_s": 11.002494999999993,
+    "events_fired": [
+      "diagnostic_early_tor",
+      "diagnostic_end"
+    ],
+    "hmi": {
+      "last_warning": {
+        "time_s": 3.0,
+        "source": "preparation",
+        "condition_id": "no_warning_control",
+        "presented": false,
+        "modalities": [],
+        "message": "TAKE OVER NOW",
+        "message_text_rendered": false,
+        "approved_audio_playback_call_succeeded": null,
+        "selected_audio_sha256": null,
+        "intended_audio_components": null,
+        "audio_failure_category": null,
+        "backend_status": {},
+        "warning_plan": {
+          "condition_id": "no_warning_control",
+          "created_utc": "2026-10-11T22:57:58.517+00:00",
+          "enabled": false,
+          "message": {
+            "enabled": true,
+            "text": "TAKE OVER NOW"
+          },
+          "modalities": {
+            "auditory_tone": {
+              "duration_ms": 500,
+              "enabled": false,
+              "frequency_hz": 1000.0,
+              "intensity": 1.0
+            },
+            "tactile": {
+              "duration_ms": 500,
+              "enabled": false,
+              "intensity": 1.0,
+              "pattern": "single"
+            },
+            "visual_text": {
+              "duration_s": 4.0,
+              "enabled": false
+            }
+          },
+          "provenance": {
+            "decision_provider": "fixed",
+            "delivery_source": "fixed",
+            "message_source": "fixed",
+            "personalize_delivery": false,
+            "personalize_message": false
+          },
+          "schema": "llm_pda_warning_plan_v1",
+          "simulation_time_s": 0.0,
+          "source": "preparation"
+        }
+      },
+      "history_count": 1,
+      "tactile_backend_connected": false,
+      "audio_last_error": null
+    },
+    "logger_active": false,
+    "timeline": false,
+    "trials": 1
+  },
+  "completed_journal_sha256": "add360993edc610dd6826efbd2026545cff12b05264437739518021fcd63ff77",
+  "profile_loss": {
+    "one_public_disable": true,
+    "native_inactive": true,
+    "browser_loss_observed_within_s": 10.55051064491272,
+    "input_controls_removed": true,
+    "diagnostics": [
+      {
+        "level": "info",
+        "timestamp": "2026-10-11T23:00:36.053Z",
+        "prefix": "XRView failure ",
+        "record": {
+          "event": "view_loss",
+          "trigger": "sdk_stream_stopped",
+          "error_present": true,
+          "error_name": "Error",
+          "code": 15868704,
+          "reason_code": 1,
+          "sdk_state": "Initialized",
+          "stream_started": true,
+          "session_created": true,
+          "cleanup": "pending",
+          "cleanup_error_name": null
+        }
+      },
+      {
+        "level": "info",
+        "timestamp": "2026-10-11T23:00:36.057Z",
+        "prefix": "XRView failure ",
+        "record": {
+          "event": "loss_cleanup",
+          "trigger": "sdk_stream_stopped",
+          "error_present": true,
+          "error_name": "Error",
+          "code": 15868704,
+          "reason_code": 1,
+          "sdk_state": "Initialized",
+          "stream_started": true,
+          "session_created": true,
+          "cleanup": "complete",
+          "cleanup_error_name": null
+        }
+      }
+    ],
+    "cause_scope": "intentionally requested stopped native-profile disable, not network/headset failure",
+    "recovery": "NOT_EXECUTED_NOT_REQUIRED_IN_THIS_SCOPE"
+  },
+  "input_provenance": {
+    "catalog_prepare_start_modal_exit_modal": "ordinary visible DOM keyboard prerequisite",
+    "START_confirm": "acquired simulated focus confirm5/-5 then pinch1/1",
+    "completed_EXIT_confirm": "acquired simulated focus confirm5/-5 then pinch2/2",
+    "initial_pose_locator_clicks": "no pose change; same visible controls keyboard activation then worked; not product cause attribution",
+    "DOM_confirmation_fallback": "NOT_USED",
+    "post_reentry_confirmation": "NOT_RETESTED; prior OPEN failure preserved"
+  },
+  "no_research_or_repair": true,
+  "no_retry_or_extra_trial": true,
+  "full_Task7_pass": false
+}

@@ -1,0 +1,86 @@
+{
+  "status": "READY_FOR_PRE_QA",
+  "ready_for_qa": false,
+  "source_count": 21,
+  "checkpoint": "checkpoint-after-02.json",
+  "checkpoint_sha256": "85ca31cb1cc63082a4c832fd114fcb358db4d82e9ec7c7d6775e6e13ec9b8465",
+  "source_changed_during_final_run": false,
+  "unexpected_tracked_paths": [],
+  "excluded_preexisting_tracked_paths": [
+    ".gitattributes",
+    ".gitignore"
+  ],
+  "focused_tests": 20,
+  "javascript_tests": 17,
+  "full_python_tests": 453,
+  "commands": [
+    {
+      "command": [
+        "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+        "-c",
+        "import sys,unittest;sys.path.insert(0,'tests');suite=unittest.defaultTestLoader.loadTestsFromNames(['test_xr_lifecycle_receipts','test_xr_command_audit','test_xr_lifecycle_dispatcher','test_xr_lifecycle_session_cleanup']);result=unittest.TextTestRunner(verbosity=2).run(suite);sys.exit(not result.wasSuccessful())"
+      ],
+      "exit_code": 0,
+      "seconds": 0.719,
+      "log": "focused-final-02.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\bin\\node.EXE",
+        "--test",
+        "clients/xr_gateway/tests/gateway.test.mjs",
+        "clients/xr_gateway/tests/participant.test.mjs",
+        "clients/xr_gateway/tests/lifecycle.test.mjs"
+      ],
+      "exit_code": 0,
+      "seconds": 0.125,
+      "log": "javascript-final-02.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+        "tools/validate_project.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.14,
+      "log": "validate_project-final-02.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+        "tools/validate_usd_paths.py",
+        "scenes/highway_v4_physics.usda"
+      ],
+      "exit_code": 0,
+      "seconds": 0.047,
+      "log": "validate_usd_paths-final-02.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "exit_code": 0,
+      "seconds": 44.563,
+      "log": "unittest_full-final-02.log"
+    },
+    {
+      "command": [
+        "C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+        "tools/build_extension.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.343,
+      "log": "build_extension-final-02.log"
+    }
+  ],
+  "blockers": [],
+  "native_qa": "NOT_RUN",
+  "preqa": "ORCHESTRATOR_PENDING",
+  "prior_failure": "blocker-01.md preserved; resolved by approved R1 config clarification"
+}

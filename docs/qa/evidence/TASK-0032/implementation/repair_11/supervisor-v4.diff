@@ -1,0 +1,175 @@
+--- supervisor v3
++++ supervisor v4
+@@ -18,31 +18,61 @@
+     creation_ticks:str
+     exe:str
+ 
+-def normalize(raw):
+-    """CIM singleton and arrays share one schema; never parse a date string."""
+-    value=json.loads(raw) if raw.strip() else []
++@dataclass
++class Observation:
++    rows:list
++    complete:bool
++
++class Inventory:
++    """Finite, sanitized metadata observations; UNKNOWN is never ownership."""
++    def __init__(self):self.complete=True;self.events=[];self.count=0
++    def gap(self,role,reason,row=None):
++        assert role in ('root','owned','discovery','cleanup','final')
++        assert reason in ('json','bound','schema','pid','creation','exe','query','hash','cleanup')
++        row=row if type(row) is dict else {}
++        ticks=row.get('creation_ticks');pid=row.get('pid')
++        self.complete=False;self.count=min(65535,self.count+1)
++        event=dict(role=role,reason=reason,pid=pid if type(pid) is int and 0<pid<=4294967295 else None,
++                   creation_present=ticks is not None,creation_valid=valid_ticks(ticks),
++                   exe_present=type(row.get('exe')) is str and bool(row['exe']))
++        if len(self.events)<16:self.events.append(event)
++    def snapshot(self):return dict(inventory_complete=self.complete,gap_count=self.count,events=[dict(row) for row in self.events])
++
++def valid_ticks(value):
++    return type(value) is str and value.isascii() and value.isdecimal() and len(value)==18
++
++def normalize(raw,role,inventory):
++    """Retain known rows alongside bounded UNKNOWN facts, never coercing identities."""
++    if type(raw) is not str or len(raw.encode('utf-8'))>65536:
++        inventory.gap(role,'bound');return Observation([],False)
++    try:value=json.loads(raw) if raw.strip() else []
++    except (ValueError,TypeError):inventory.gap(role,'json');return Observation([],False)
+     rows=value if type(value) is list else [value]
+-    result=[]
++    if len(rows)>256:inventory.gap(role,'bound');return Observation([],False)
++    result=[];complete=True
+     for row in rows:
+-        if type(row) is not dict or set(row)!={'pid','parent','creation_ticks','exe'}:raise ValueError('identity_schema')
+-        if type(row['pid']) is not int or row['pid']<=0 or type(row['parent']) is not int:raise ValueError('identity_pid')
+-        ticks=row['creation_ticks']
+-        if type(ticks) is not str or not ticks.isascii() or not ticks.isdecimal() or len(ticks)!=18:raise ValueError('identity_creation')
+-        if type(row['exe']) is not str or not row['exe']:raise ValueError('identity_exe')
+-        result.append(Identity(**row))
+-    return result
++        reason=None
++        if type(row) is not dict or set(row)!={'pid','parent','creation_ticks','exe'}:reason='schema'
++        elif type(row['pid']) is not int or not 0<row['pid']<=4294967295 or type(row['parent']) is not int or not 0<=row['parent']<=4294967295:reason='pid'
++        elif not valid_ticks(row['creation_ticks']):reason='creation'
++        elif type(row['exe']) is not str or not row['exe']:reason='exe'
++        if reason:inventory.gap(role,reason,row);complete=False
++        else:result.append(Identity(**row))
++    return Observation(result,complete)
+ 
+ def powershell(command):
+     r=subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-Command',command],capture_output=True,text=True,timeout=10,creationflags=subprocess.CREATE_NO_WINDOW)
+     if r.returncode:raise RuntimeError('identity_query')
+     return r.stdout
+ 
+-def query(field,pids):
++def query(field,pids,role,inventory):
+     assert field in ('ProcessId','ParentProcessId') and all(type(p) is int and p>0 for p in pids)
+-    if not pids:return []
++    if not pids:return Observation([],True)
+     clause=' OR '.join(field+'='+str(p) for p in pids)
+     command="@(Get-CimInstance Win32_Process -Filter '"+clause+"' | ForEach-Object { [pscustomobject]@{ pid=[int]$_.ProcessId; parent=[int]$_.ParentProcessId; creation_ticks=$_.CreationDate.ToUniversalTime().Ticks.ToString(); exe=$_.ExecutablePath } }) | ConvertTo-Json -Compress"
+-    return normalize(powershell(command))
++    try:return normalize(powershell(command),role,inventory)
++    except Exception:
++        inventory.gap(role,'query');return Observation([],False)
+ 
+ def is_same(expected,current):
+     return expected==current
+@@ -67,17 +97,20 @@
+         "$p.Kill(); if (-not $p.WaitForExit(10000)) {throw 'owned_exit_timeout'}")
+     powershell(command)
+ 
+-def monitor(proc,owned,hashes,deadline,save,query_fn=query,stop_fn=stop_owned,clock=time.monotonic,sleep=time.sleep):
++def monitor(proc,owned,hashes,deadline,save,inventory,query_fn=query,stop_fn=stop_owned,clock=time.monotonic,sleep=time.sleep):
+     """Keep Popen alive; always record its actual exit and clean retained descendants."""
+     timed_out=False;error=None;cleanup=[]
+     try:
+         while proc.poll() is None:
+             if clock()>=deadline:timed_out=True;break
+-            current={row.pid:row for row in query_fn('ProcessId',list(owned))}
++            current={row.pid:row for row in query_fn('ProcessId',list(owned),'owned',inventory).rows}
+             parents={pid:row for pid,row in owned.items() if is_same(row,current.get(pid))}
+-            for child in query_fn('ParentProcessId',list(parents)):
++            for child in query_fn('ParentProcessId',list(parents),'discovery',inventory).rows:
+                 if child.pid not in owned and eligible_child(child,parents):
+-                    digest=sha(child.exe);owned[child.pid]=child;hashes[child.pid]=digest
++                    try:digest=sha(child.exe)
++                    except Exception:
++                        inventory.gap('discovery','hash',asdict(child));continue
++                    owned[child.pid]=child;hashes[child.pid]=digest
+                     save('child-'+str(child.pid)+'.json',dict(identity=asdict(child),exe_sha256=digest))
+             sleep(0.2)
+     except BaseException as caught:error=type(caught).__name__
+@@ -92,16 +125,20 @@
+         for pid,row in reversed(list(owned.items())):
+             if pid==proc.pid:continue
+             try:
+-                current=query_fn('ProcessId',[pid])
+-                if not current:cleanup.append(dict(pid=pid,action='already_exited'));continue
++                observation=query_fn('ProcessId',[pid],'cleanup',inventory);current=observation.rows
++                if not current:
++                    cleanup.append(dict(pid=pid,action='already_exited' if observation.complete else 'unknown_not_touched'));continue
+                 if len(current)!=1 or not is_same(row,current[0]):
+                     cleanup.append(dict(pid=pid,action='identity_changed_not_touched'));continue
+                 stop_fn(row,hashes[pid]);cleanup.append(dict(pid=pid,action='owned_child_terminated'))
+-            except BaseException as caught:cleanup_errors.append(dict(pid=pid,error_name=type(caught).__name__))
+-        try:remaining=[asdict(row) for row in query_fn('ProcessId',list(owned)) if row==owned.get(row.pid)]
++            except BaseException:
++                cleanup_errors.append(dict(pid=pid,reason='cleanup_failed'));inventory.gap('cleanup','cleanup',asdict(row))
++        try:
++            final=query_fn('ProcessId',list(owned),'final',inventory)
++            remaining=[asdict(row) for row in final.rows if row==owned.get(row.pid)] if final.complete else None
+         except BaseException as caught:
+-            remaining=None;cleanup_errors.append(dict(pid=None,error_name=type(caught).__name__))
+-        receipt=dict(actual_exit_code=exit_code,natural_exit=natural_exit,timed_out=timed_out,supervisor_error=error,cleanup=cleanup,cleanup_errors=cleanup_errors,remaining_owned=remaining)
++            remaining=None;cleanup_errors.append(dict(pid=None,reason='final_inventory_failed'));inventory.gap('final','query')
++        receipt=dict(actual_exit_code=exit_code,natural_exit=natural_exit,timed_out=timed_out,supervisor_error=error,cleanup=cleanup,cleanup_errors=cleanup_errors,remaining_owned=remaining,inventory=inventory.snapshot())
+         save('process-outcome.json',receipt)
+     return receipt
+ 
+@@ -113,10 +150,14 @@
+     seal=HERE/'execution-sealed-hashes.json'
+     assert sha(seal)=='1582adff2ac4c0a1bada8846e9333de55b56f6ba33e8792cb57792b606252757'
+     for name,digest in json.loads(seal.read_text(encoding='utf-8')).items():assert sha(ROOT/name)==digest,name
+-    frozen=json.loads((HERE/'probe-v3-freeze-02.json').read_text(encoding='utf-8'))
++    v3_seal=HERE/'probe-v3-execution-seal.json'
++    assert sha(v3_seal)=='4074c0a8c502bb8960711dd383f41885e2c8c3ceb5fd2a7daedcf6dba659654d'
++    for name,digest in json.loads(v3_seal.read_text(encoding='utf-8')).items():assert sha(ROOT/name)==digest,name
++    assert sha(HERE/'probe-v3-execution-addendum.md')=='7b19703e69d7bb1cc5f5d4aad9d13e3656e8aed0a314ba91b3fa2b0b1960b311'
++    frozen=json.loads((HERE/'probe-v4-freeze.json').read_text(encoding='utf-8'))
+     for name,digest in frozen['files'].items():assert sha(HERE/name)==digest,name
+-    recipe=json.loads((HERE/'probe-v3-launch-recipe.json').read_text(encoding='utf-8'))
+-    run=HERE/'probe_v3';portable=ROOT/'logs/xr-task7-repair11-settings-probe-v3/portable'
++    recipe=json.loads((HERE/'probe-v4-launch-recipe.json').read_text(encoding='utf-8'))
++    run=HERE/'probe_v4';portable=ROOT/'logs/xr-task7-repair11-settings-probe-v4/portable'
+     assert not run.exists() and not portable.exists()
+     before=prior.runtime();protected={p:sha(p) for p in (ROOT/'apps/kit1103/llmpda.sim.xr.kit',ROOT/'apps/kit1103/llmpda.sim.kit')}
+     run.mkdir();(run/'native').mkdir()
+@@ -133,11 +174,13 @@
+             proc=subprocess.Popen(recipe['argv'],cwd=ROOT,env=env,stdin=subprocess.DEVNULL,stdout=stdout,stderr=stderr,startupinfo=startup)
+             # Save PID immediately, before any optional identity conversion can fail.
+             save('launch-pid.json',dict(pid=proc.pid,argv=recipe['argv'],executable_sha256=exe_hash,launch_utc_ns=time.time_ns()))
+-            rows=query('ProcessId',[proc.pid])
+-            assert len(rows)==1 and Path(rows[0].exe).resolve()==Path(recipe['argv'][0]).resolve()
+-            root=rows[0];owned[root.pid]=root;hashes[root.pid]=exe_hash
+-            save('launch-identity.json',dict(identity=asdict(root),executable_sha256=exe_hash))
+-            outcome=monitor(proc,owned,hashes,began+240,save)
++            inventory=Inventory();observation=query('ProcessId',[proc.pid],'root',inventory);rows=observation.rows
++            if len(rows)==1 and Path(rows[0].exe).resolve()==Path(recipe['argv'][0]).resolve():
++                root=rows[0];owned[root.pid]=root;hashes[root.pid]=exe_hash
++                save('launch-identity.json',dict(identity=asdict(root),executable_sha256=exe_hash))
++            else:
++                inventory.gap('root','schema');save('launch-identity-unknown.json',inventory.snapshot())
++            outcome=monitor(proc,owned,hashes,began+240,save,inventory)
+     finally:
+         if proc is not None and outcome is None:
+             # Failure before monitor still retains direct root ownership and exit status.
+@@ -147,6 +190,6 @@
+         after=prior.runtime();final=prior.verify()
+         assert after==before and all(sha(p)==digest for p,digest in protected.items())
+         save('preservation-after.json',dict(runtime_unchanged=True,preservation=final,protected_unchanged=True))
+-    return 0 if outcome and outcome['actual_exit_code']==0 and outcome['remaining_owned']==[] and not outcome['cleanup_errors'] and not outcome['supervisor_error'] else 1
++    return 0 if outcome and outcome['actual_exit_code']==0 and outcome['remaining_owned']==[] and outcome['inventory']['inventory_complete'] and not outcome['cleanup_errors'] and not outcome['supervisor_error'] else 1
+ 
+ if __name__=='__main__':raise SystemExit(main())

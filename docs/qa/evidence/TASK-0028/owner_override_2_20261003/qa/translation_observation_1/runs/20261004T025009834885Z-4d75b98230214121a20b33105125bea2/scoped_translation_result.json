@@ -1,0 +1,183 @@
+{
+  "signed_by": "Independent Omniverse QA Agent /root/qa",
+  "signed_utc": "2026-10-04T02:56:28.687375+00:00",
+  "scoped_observable_result": "PASS",
+  "scope": "Unconfounded ordinary head translation, visible both-eye scene response, coordinate metric mapping and independent cleanup; not full Task3 acceptance",
+  "overall": "IN_PROGRESS; no new cycle/overall PASS/commit",
+  "run_path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_2_20261003\\qa\\translation_observation_1\\runs\\20261004T025009834885Z-4d75b98230214121a20b33105125bea2",
+  "owner_acknowledgement": {
+    "phase": "translation",
+    "input_verified": true,
+    "utc": "2026-10-04T02:52:56.711Z",
+    "owner_report": "viewpoint moved. but vehicle stayed there( this is for different task so dont fix it in this one ). but yes when i pressed w it moved",
+    "requested_input": "W approximately2seconds; release; no arrows/rotation",
+    "timing_provenance": "Owner acknowledgement of input, not measured key-down duration",
+    "root_actual_frontend_scene_verified": true
+  },
+  "physical_delta": [
+    -2.277842838793731e-07,
+    0.0,
+    -5.211097717285156
+  ],
+  "virtual_delta_stage_units": [
+    0.0,
+    0.0,
+    521.1097717285156
+  ],
+  "matrix_predicted_delta_stage_units": [
+    -3.332209508322137e-12,
+    0.0,
+    521.1097717285166
+  ],
+  "raw_mapping_residual": [
+    3.332209508322137e-12,
+    0.0,
+    -1.0231815394945443e-12
+  ],
+  "norm_gain": 99.9999999999999,
+  "metric_interpretation": "Recorded physical descriptors under documented metre contract, virtual descriptors in sourceMPU.01 stage units: corrected metric1:1 relationship. Raw representation residuals retained, no fabricated precision/tolerance or measured keyduration.",
+  "orientation_unchanged": true,
+  "source_iso_ego_camera_world_paused_unchanged": true,
+  "native_eye_review": {
+    "images": [
+      {
+        "phase": "baseline",
+        "eye": "hmdLeft",
+        "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_2_20261003\\qa\\translation_observation_1\\runs\\20261004T025009834885Z-4d75b98230214121a20b33105125bea2\\baseline_hmdLeft.png",
+        "sha256": "e5461b7fe86d9b96690d26eb79abbc960b24fca528313134f42aee66403c5ea7"
+      },
+      {
+        "phase": "baseline",
+        "eye": "hmdRight",
+        "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_2_20261003\\qa\\translation_observation_1\\runs\\20261004T025009834885Z-4d75b98230214121a20b33105125bea2\\baseline_hmdRight.png",
+        "sha256": "1617b5d2c569228f43c35f40c33c43c58589dd3a1c3655c7d5ea57582b054a7d"
+      },
+      {
+        "phase": "translation",
+        "eye": "hmdLeft",
+        "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_2_20261003\\qa\\translation_observation_1\\runs\\20261004T025009834885Z-4d75b98230214121a20b33105125bea2\\translation_hmdLeft.png",
+        "sha256": "90c6977fc9950f141513ae611a85938f99dd8ac3893ee285538d9b9e1c3e5a6c"
+      },
+      {
+        "phase": "translation",
+        "eye": "hmdRight",
+        "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_2_20261003\\qa\\translation_observation_1\\runs\\20261004T025009834885Z-4d75b98230214121a20b33105125bea2\\translation_hmdRight.png",
+        "sha256": "6fbcaab7ba3038473ac41aaaafe12fb336b4ea121408ed1965a33b48948c6378"
+      }
+    ],
+    "finding": "QA directly inspected before/after both1680x1760 eye rasters. Before cockpit frame/mirror/highway; after forward roadway with larger nearby traffic and cockpit frame absent, corresponding to forward head movement, not vehicle control."
+  },
+  "actual_physx_isolation": "NOT_CAPTURED: both optional paused get_rigidbody_transformation queries returned ret_valFalse; no physics initialized/stepped",
+  "qa_collection_gap": {
+    "classification": "TEST_ERROR",
+    "raw_logs": [
+      {
+        "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_2_20261003\\qa\\translation_observation_1\\runs\\20261004T025009834885Z-4d75b98230214121a20b33105125bea2\\kit_run.log",
+        "sha256": "9ebb07b8d01e569162b8e49788894912b509baaace42f890599827066dfaab61",
+        "raw_errors": [
+          {
+            "line": 6404,
+            "text": "2026-10-04T02:50:44Z [16,630ms] [Error] [omni.physx.plugin] SimulationInterface function could did not locate any objects at the specified path."
+          },
+          {
+            "line": 6405,
+            "text": "2026-10-04T02:50:44Z [16,631ms] [Error] [omni.physx.plugin] Error executing getRigidBodyTransformation."
+          },
+          {
+            "line": 6414,
+            "text": "2026-10-04T02:52:56Z [149,373ms] [Error] [omni.physx.plugin] SimulationInterface function could did not locate any objects at the specified path."
+          },
+          {
+            "line": 6415,
+            "text": "2026-10-04T02:52:56Z [149,373ms] [Error] [omni.physx.plugin] Error executing getRigidBodyTransformation."
+          }
+        ]
+      },
+      {
+        "path": "D:\\ov\\LLM-PDA-Simulator\\docs\\qa\\evidence\\TASK-0028\\owner_override_2_20261003\\qa\\translation_observation_1\\runs\\20261004T025009834885Z-4d75b98230214121a20b33105125bea2\\kit_console.log",
+        "sha256": "17de64e1d2b35051588c67d15f3e171dff4ee125978d28720fa8e5a9681a6bf2",
+        "raw_errors": [
+          {
+            "line": 967,
+            "text": "2026-10-04T02:50:44Z [16,630ms] [Error] [omni.physx.plugin] SimulationInterface function could did not locate any objects at the specified path."
+          },
+          {
+            "line": 968,
+            "text": "2026-10-04T02:50:44Z [16,631ms] [Error] [omni.physx.plugin] Error executing getRigidBodyTransformation."
+          },
+          {
+            "line": 1102,
+            "text": "2026-10-04T02:52:56Z [149,373ms] [Error] [omni.physx.plugin] SimulationInterface function could did not locate any objects at the specified path."
+          },
+          {
+            "line": 1103,
+            "text": "2026-10-04T02:52:56Z [149,373ms] [Error] [omni.physx.plugin] Error executing getRigidBodyTransformation."
+          }
+        ]
+      }
+    ],
+    "attribution": "Two exact paired native PhysX Error events align with the only two synchronous QA body_read calls at baseline02:50:44 and translation02:52:56 returning ret_valFalse. Reader unavailable in paused state; no candidate/physics behavior defect inferred.",
+    "strict_log_gate": "Not relabeled zero-errors/PASS and no waiver/pattern change. Raw errors remain preserved; future dynamic-reader use only after normal simulation starts in the already-required carry fixture."
+  },
+  "active_elapsed": 150.7960000000021,
+  "cleanup": [
+    {
+      "name": "native_inactive",
+      "passed": true,
+      "utc": "2026-10-04T02:53:17.020473+00:00"
+    },
+    {
+      "name": "public_after_stop",
+      "passed": true,
+      "utc": "2026-10-04T02:53:17.021008+00:00"
+    },
+    {
+      "name": "actual19_settings_restore",
+      "passed": true,
+      "utc": "2026-10-04T02:53:17.021008+00:00"
+    },
+    {
+      "name": "public_named_candidate_callbacks_three_to_zero",
+      "passed": true,
+      "utc": "2026-10-04T02:53:17.659813+00:00"
+    },
+    {
+      "name": "public_candidate_disabled",
+      "passed": true,
+      "utc": "2026-10-04T02:53:17.659813+00:00"
+    },
+    {
+      "name": "source_disk_frozen_closure",
+      "passed": true,
+      "utc": "2026-10-04T02:53:17.665039+00:00"
+    },
+    {
+      "name": "stage_close",
+      "passed": true,
+      "utc": "2026-10-04T02:53:17.965803+00:00"
+    }
+  ],
+  "qa_release": {
+    "run_id": "20261004T025009834885Z-4d75b98230214121a20b33105125bea2",
+    "before": 2,
+    "after": 0,
+    "utc": "2026-10-04T02:53:25.717534+00:00",
+    "monotonic": 123944.421
+  },
+  "process": {
+    "natural_exit": 0,
+    "all_owned_absent_seconds": 3.3439999999973224,
+    "owned_birth_count": 31,
+    "remaining": [],
+    "owned_endpoints": [],
+    "owner_preserved": true,
+    "forced": false
+  },
+  "remaining": [
+    "Actual dynamic PhysX/carry",
+    "Explicit reconnect/tracking-loss edges",
+    "Remaining already-required affected baseline runtime cases",
+    "Final desktop-after"
+  ],
+  "scope_clarification": "Owner states viewpoint moved while vehicle stayed; this is expected view isolation in paused test. No vehicle-control fix/new feature authorized."
+}

@@ -1,0 +1,210 @@
+{
+  "expected": {
+    "kit_pid": 30928,
+    "kit_birth": [
+      "2026-10-03T15:58:25.9012140-07:00"
+    ],
+    "native_session": 65537,
+    "run_id": "20261003T225808267821Z-690931666799492b9022d29b6056eafc"
+  },
+  "records": [
+    {
+      "label": "runtime_list",
+      "argv": [
+        "C:/Users/Dhru/.metavr/bin/metavr.exe",
+        "xrsim",
+        "--json",
+        "--timeout",
+        "5",
+        "runtime",
+        "list"
+      ],
+      "begin": 109863.75,
+      "utc_begin": "2026-10-03T22:58:45.039591+00:00",
+      "exit": 0,
+      "stdout": "[\n  {\n    \"endpoint_uri\": \"[::1]:58293\",\n    \"runtime_id\": 8213425124174861039\n  }\n]\n",
+      "stderr": "",
+      "data": [
+        {
+          "endpoint_uri": "[::1]:58293",
+          "runtime_id": 8213425124174861039
+        }
+      ],
+      "end": 109864.921,
+      "utc_end": "2026-10-03T22:58:46.212713+00:00"
+    },
+    {
+      "label": "runtime_info",
+      "argv": [
+        "C:/Users/Dhru/.metavr/bin/metavr.exe",
+        "xrsim",
+        "--json",
+        "--timeout",
+        "5",
+        "--runtime-addr",
+        "[::1]:58293",
+        "runtime",
+        "info"
+      ],
+      "begin": 109864.921,
+      "utc_begin": "2026-10-03T22:58:46.212713+00:00",
+      "exit": 0,
+      "stdout": "{\n  \"latency_ms\": 0.7856,\n  \"runtime_connected\": true,\n  \"url\": \"https://developer.oculus.com/documentation/xrsim-hardcoded/documentation/\",\n  \"version\": \"207.0.0.18.123 (Public)\"\n}\n",
+      "stderr": "",
+      "data": {
+        "latency_ms": 0.7856,
+        "runtime_connected": true,
+        "url": "https://developer.oculus.com/documentation/xrsim-hardcoded/documentation/",
+        "version": "207.0.0.18.123 (Public)"
+      },
+      "end": 109866.078,
+      "utc_end": "2026-10-03T22:58:47.366527+00:00"
+    },
+    {
+      "label": "runtime_status_1",
+      "argv": [
+        "C:/Users/Dhru/.metavr/bin/metavr.exe",
+        "xrsim",
+        "--json",
+        "--timeout",
+        "5",
+        "--runtime-addr",
+        "[::1]:58293",
+        "runtime",
+        "status"
+      ],
+      "begin": 109866.078,
+      "utc_begin": "2026-10-03T22:58:47.367527+00:00",
+      "exit": 0,
+      "stdout": "{\n  \"device\": {\n    \"ipd\": 60.0,\n    \"name\": \"Meta VR Glasses\",\n    \"refresh_rate\": 90.0,\n    \"user_present\": true\n  },\n  \"device_error\": null,\n  \"fps\": {\n    \"average\": 0.34638405,\n    \"current\": 0.34638405,\n    \"minimum\": 0.34638405\n  },\n  \"fps_error\": null,\n  \"input\": {\n    \"headset_active\": true,\n    \"left\": {\n      \"active\": true,\n      \"source\": \"controller\"\n    },\n    \"movement_speed\": 1.0,\n    \"point_and_click\": false,\n    \"point_and_click_error\": null,\n    \"right\": {\n      \"active\": true,\n      \"source\": \"controller\"\n    }\n  },\n  \"input_error\": null\n}\n",
+      "stderr": "",
+      "data": {
+        "device": {
+          "ipd": 60.0,
+          "name": "Meta VR Glasses",
+          "refresh_rate": 90.0,
+          "user_present": true
+        },
+        "device_error": null,
+        "fps": {
+          "average": 0.34638405,
+          "current": 0.34638405,
+          "minimum": 0.34638405
+        },
+        "fps_error": null,
+        "input": {
+          "headset_active": true,
+          "left": {
+            "active": true,
+            "source": "controller"
+          },
+          "movement_speed": 1.0,
+          "point_and_click": false,
+          "point_and_click_error": null,
+          "right": {
+            "active": true,
+            "source": "controller"
+          }
+        },
+        "input_error": null
+      },
+      "end": 109867.218,
+      "utc_end": "2026-10-03T22:58:48.503415+00:00"
+    },
+    {
+      "label": "layer_list_1",
+      "argv": [
+        "C:/Users/Dhru/.metavr/bin/metavr.exe",
+        "xrsim",
+        "--json",
+        "--timeout",
+        "5",
+        "--runtime-addr",
+        "[::1]:58293",
+        "layer",
+        "list"
+      ],
+      "begin": 109867.218,
+      "utc_begin": "2026-10-03T22:58:48.503944+00:00",
+      "error": {
+        "type": "TimeoutExpired",
+        "message": "Command '['C:/Users/Dhru/.metavr/bin/metavr.exe', 'xrsim', '--json', '--timeout', '5', '--runtime-addr', '[::1]:58293', 'layer', 'list']' timed out after 6 seconds"
+      },
+      "end": 109873.234,
+      "utc_end": "2026-10-03T22:58:54.531134+00:00"
+    },
+    {
+      "label": "runtime_status_2",
+      "argv": [
+        "C:/Users/Dhru/.metavr/bin/metavr.exe",
+        "xrsim",
+        "--json",
+        "--timeout",
+        "5",
+        "--runtime-addr",
+        "[::1]:58293",
+        "runtime",
+        "status"
+      ],
+      "begin": 109879.234,
+      "utc_begin": "2026-10-03T22:59:00.528652+00:00",
+      "exit": 0,
+      "stdout": "{\n  \"device\": {\n    \"ipd\": 60.0,\n    \"name\": \"Meta VR Glasses\",\n    \"refresh_rate\": 90.0,\n    \"user_present\": true\n  },\n  \"device_error\": null,\n  \"fps\": {\n    \"average\": 0.3068441,\n    \"current\": 0.29247862,\n    \"minimum\": 0.29247862\n  },\n  \"fps_error\": null,\n  \"input\": {\n    \"headset_active\": true,\n    \"left\": {\n      \"active\": true,\n      \"source\": \"controller\"\n    },\n    \"movement_speed\": 1.0,\n    \"point_and_click\": false,\n    \"point_and_click_error\": null,\n    \"right\": {\n      \"active\": true,\n      \"source\": \"controller\"\n    }\n  },\n  \"input_error\": null\n}\n",
+      "stderr": "",
+      "data": {
+        "device": {
+          "ipd": 60.0,
+          "name": "Meta VR Glasses",
+          "refresh_rate": 90.0,
+          "user_present": true
+        },
+        "device_error": null,
+        "fps": {
+          "average": 0.3068441,
+          "current": 0.29247862,
+          "minimum": 0.29247862
+        },
+        "fps_error": null,
+        "input": {
+          "headset_active": true,
+          "left": {
+            "active": true,
+            "source": "controller"
+          },
+          "movement_speed": 1.0,
+          "point_and_click": false,
+          "point_and_click_error": null,
+          "right": {
+            "active": true,
+            "source": "controller"
+          }
+        },
+        "input_error": null
+      },
+      "end": 109880.39,
+      "utc_end": "2026-10-03T22:59:01.685890+00:00"
+    },
+    {
+      "label": "layer_list_2",
+      "argv": [
+        "C:/Users/Dhru/.metavr/bin/metavr.exe",
+        "xrsim",
+        "--json",
+        "--timeout",
+        "5",
+        "--runtime-addr",
+        "[::1]:58293",
+        "layer",
+        "list"
+      ],
+      "begin": 109880.39,
+      "utc_begin": "2026-10-03T22:59:01.686456+00:00",
+      "error": {
+        "type": "TimeoutExpired",
+        "message": "Command '['C:/Users/Dhru/.metavr/bin/metavr.exe', 'xrsim', '--json', '--timeout', '5', '--runtime-addr', '[::1]:58293', 'layer', 'list']' timed out after 6 seconds"
+      },
+      "end": 109886.406,
+      "utc_end": "2026-10-03T22:59:07.700065+00:00"
+    }
+  ]
+}

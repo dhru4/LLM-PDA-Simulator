@@ -1,0 +1,62 @@
+--- clients/xr_participant/app.js (QA0)
++++ clients/xr_participant/app.js (repair1)
+@@ -235,8 +235,18 @@
+     nav();if(exit.disabled)return;
+     const owner=app,epoch=lifetime,attempt=owner.view.attempt;
+     owner.modal=null;owner.interaction.cancel();stopDeveloper();
+-    try{await owner.view.leave();if(current(owner,epoch)&&owner.view.attempt===attempt){owner.feedback='';owner.paint();}}
+-    catch{if(current(owner,epoch)&&owner.view.attempt===attempt){owner.feedback=COPY.xr_unavailable;owner.paint();}}
++    const complete=failed=>{
++      if(!current(owner,epoch)||owner.view.attempt!==attempt)return;
++      // Media retirement cannot confirm control or trial state. Preserve its warnings,
++      // and consult current control state when replacing only media-owned feedback.
++      if(!owner.feedback||[COPY.stream_lost,COPY.xr_unavailable].includes(owner.feedback)){
++        owner.feedback=owner.client.uncertain?COPY.unknown_result:
++          !owner.client.sessionId||!owner.client.status?.connected?COPY.disconnected:failed?COPY.xr_unavailable:'';
++      }
++      owner.paint();
++    };
++    try{await owner.view.leave();complete(false);}
++    catch{complete(true);}
+     finally{if(current(owner,epoch)&&owner.view.attempt===attempt)nav();}
+   });
+   window.addEventListener('pagehide',()=>{if(closed)return;closed=true;++lifetime;connecting=false;uncertain=uncertain||!!app?.client.uncertain;stopDeveloper();
+--- clients/xr_participant/tests/projection_reliability.test.mjs (QA0)
++++ clients/xr_participant/tests/projection_reliability.test.mjs (repair1)
+@@ -108,6 +108,36 @@
+  for(const name of ['end','disconnect','panel-dispose','input-dispose','cancel-raf'])assert.equal(f.count(name),1,name);
+  await f.click('enter');f.start();assert.equal(f.view.connectionState(),'Connected');assert.equal(f.count('request'),2);f.hide();await flush();assert.equal(f.timers.size,0);
+ });
++test('exit_xr_preserves_current_control_loss_and_uncertainty_feedback',async()=>{
++ for(const failed of [false,true])for(const timing of ['before','during']){
++  for(const feedback of [COPY.disconnected,COPY.unknown_result,COPY.audit_failed,COPY.stop_unconfirmed]){
++   const f=mounted();await f.click('connect');await f.click('enter');f.start();
++   // Retain a catalog and stale idle status, matching control invalidation after PC START.
++   f.app.entries=[{id:'demo',label:'Demo'}];f.app.client.status={connected:true,running:false};
++   const ending=deferred();f.sessions[0].end=()=>ending.promise;
++   const lose=()=>{if(feedback===COPY.disconnected){f.app.client.status.connected=false;f.app.client.onStatus();}
++    else {f.app.client.uncertain=true;f.app.feedback=feedback;f.app.paint();}};
++   if(timing==='before')lose();const leaving=f.click('exit-xr');if(timing==='during')lose();
++   if(failed)ending.reject(Error('retirement'));else ending.resolve();await leaving;
++   assert.equal(f.app.feedback,feedback,`${failed}/${timing}/${feedback}`);assert.equal(f.nodes.get('#status').textContent,feedback);
++   assert.equal(f.app.client.uncertain,feedback!==COPY.disconnected);assert.deepEqual(f.commands,['connect']);assert.equal(f.count('request'),1);
++   assert.equal(f.view.retiring,failed);assert.equal(f.timers.size,feedback===COPY.disconnected?0:1);f.hide();await flush();
++  }
++ }
++ // Completion must inspect current state even when a status callback has not painted it.
++ for(const failed of [false,true])for(const initial of ['',COPY.stream_lost,COPY.xr_unavailable])for(const uncertain of [false,true]){
++  const f=mounted();await f.click('connect');await f.click('enter');f.start();const ending=deferred();f.sessions[0].end=()=>ending.promise;
++  f.app.feedback=initial;const leaving=f.click('exit-xr');f.app.client.uncertain=uncertain;f.app.client.status.connected=false;
++  if(failed)ending.reject(Error('retirement'));else ending.resolve();await leaving;
++  assert.equal(f.nodes.get('#status').textContent,uncertain?COPY.unknown_result:COPY.disconnected);assert.deepEqual(f.commands,['connect']);f.hide();await flush();
++ }
++ // Media-owned feedback clears only with a current healthy control connection.
++ for(const failed of [false,true]){
++  const f=mounted();await f.click('connect');await f.click('enter');f.start();f.app.feedback=COPY.stream_lost;
++  if(failed)f.sessions[0].end=async()=>{throw Error('retirement');};await f.click('exit-xr');
++  assert.equal(f.app.feedback,failed?COPY.xr_unavailable:'');assert.deepEqual(f.commands,['connect']);f.hide();await flush();
++ }
++});
+ test('two_reconnects_reject_stale_callbacks_frames_and_finally',async()=>{
+  const f=mounted();await f.click('connect');await f.click('enter');f.start();
+  for(let cycle=0;cycle<2;cycle++){

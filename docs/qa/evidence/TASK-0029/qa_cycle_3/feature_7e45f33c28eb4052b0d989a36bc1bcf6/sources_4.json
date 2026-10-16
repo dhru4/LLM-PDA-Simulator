@@ -1,0 +1,147 @@
+{
+  "scenario": {
+    "schema": "llm_pda_scenario_v2",
+    "software_version": "0.8.0",
+    "scenario_name": "TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S",
+    "random_seed": 3001,
+    "ego_reference_speed_mps": 6.0,
+    "vehicle_length_m": 4.2,
+    "ego": {
+      "automated_on_run": true,
+      "target_lane": "center",
+      "start_z_m": 0.0,
+      "target_speed_mps": 6.0,
+      "lane_hold_enabled": true,
+      "speed_deadband_mps": 0.2,
+      "speed_kp_throttle": 0.06,
+      "speed_kp_brake": 0.12,
+      "speed_feedforward": 0.12,
+      "max_throttle": 0.65,
+      "max_brake": 0.6,
+      "lane_kp": 0.12,
+      "heading_kp": 0.75,
+      "max_steer": 0.22,
+      "positive_steer_world_x_sign": 1.0
+    },
+    "traffic": {
+      "CenterFrontVehicle": {
+        "enabled": false,
+        "lane": "center",
+        "relation": "front",
+        "placement_mode": "Gap",
+        "placement_value": 40.0,
+        "speed_mps": 6.0
+      },
+      "CenterRearVehicle": {
+        "enabled": false,
+        "lane": "center",
+        "relation": "rear",
+        "placement_mode": "Gap",
+        "placement_value": 19.8,
+        "speed_mps": 8.0
+      },
+      "LeftFrontVehicle": {
+        "enabled": false,
+        "lane": "left",
+        "relation": "front",
+        "placement_mode": "Gap",
+        "placement_value": 40.0,
+        "speed_mps": 6.0
+      },
+      "LeftRearVehicle": {
+        "enabled": false,
+        "lane": "left",
+        "relation": "rear",
+        "placement_mode": "Gap",
+        "placement_value": 40.0,
+        "speed_mps": 6.0
+      },
+      "RightFrontVehicle": {
+        "enabled": false,
+        "lane": "right",
+        "relation": "front",
+        "placement_mode": "Gap",
+        "placement_value": 40.0,
+        "speed_mps": 6.0
+      },
+      "RightRearVehicle": {
+        "enabled": false,
+        "lane": "right",
+        "relation": "rear",
+        "placement_mode": "Gap",
+        "placement_value": 40.0,
+        "speed_mps": 6.0
+      }
+    },
+    "events": [
+      {
+        "action": {
+          "release_automation": true,
+          "type": "tor"
+        },
+        "enabled": true,
+        "id": "diagnostic_early_tor",
+        "trigger": {
+          "type": "time",
+          "value": 3.0
+        }
+      },
+      {
+        "action": {
+          "stop_timeline": true,
+          "type": "end_trial"
+        },
+        "enabled": true,
+        "id": "diagnostic_end",
+        "trigger": {
+          "event_id": "diagnostic_early_tor",
+          "type": "after_event",
+          "value": 8.0
+        }
+      }
+    ]
+  },
+  "condition": {
+    "schema": "llm_pda_condition_v1",
+    "software_version": "0.8.0",
+    "condition_id": "fixed_visual_only",
+    "label": "Fixed visual warning",
+    "description": "Example visual-only condition.",
+    "factors": {
+      "delivery": "visual",
+      "message": "fixed"
+    },
+    "extensions": {},
+    "decision": {
+      "provider_id": "fixed",
+      "personalize_delivery": false,
+      "personalize_message": false
+    },
+    "warning": {
+      "enabled": true,
+      "message": {
+        "enabled": true,
+        "text": "TAKE OVER NOW"
+      },
+      "modalities": {
+        "visual_text": {
+          "enabled": true,
+          "duration_s": 4.0
+        },
+        "auditory_tone": {
+          "enabled": false,
+          "frequency_hz": 1000.0,
+          "duration_ms": 500,
+          "intensity": 1.0
+        },
+        "tactile": {
+          "enabled": false,
+          "intensity": 1.0,
+          "duration_ms": 500,
+          "pattern": "single"
+        }
+      }
+    }
+  },
+  "provider_policy_digest": null
+}

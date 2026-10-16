@@ -1,0 +1,199 @@
+--- before/app_exts/llmpda.xr.participant/llmpda_xr_participant/media.py
++++ after/app_exts/llmpda.xr.participant/llmpda_xr_participant/media.py
+@@ -20,7 +20,28 @@
+     from omni.kit.viewport.utility import get_active_viewport
+     viewport=get_active_viewport(usd_context_name='')
+     if viewport is None:raise ValueError('unavailable')
+-    await viewport.next_frame_async()
++    context=viewport.usd_context
++    context_name=viewport.usd_context_name
++    viewport_id=viewport.id
++    handle=viewport.frame_info.get('viewport_handle')
++    if context is None or context_name!='' or viewport_id is None or handle is None:
++        raise ValueError('unavailable')
++    # This is the current render context, including stage ID zero after close.
++    # It need not retain the original driving stage during normal teardown.
++    stage_id=context.get_stage_id()
++
++    def validate_target():
++        active=get_active_viewport(usd_context_name='')
++        if (active is not viewport or viewport.usd_context is not context
++                or viewport.usd_context_name!=context_name or viewport.id!=viewport_id
++                or viewport.frame_info.get('viewport_handle')!=handle
++                or context.get_stage_id()!=stage_id):
++            raise ValueError('unavailable')
++
++    validate_target()
++    # The installed public UsdContext owns this targeted NEW_FRAME wait.
++    await context.next_frame_async(viewport,n_frames=2)
++    validate_target()
+ 
+ 
+ def rigid(matrix):
+@@ -123,6 +144,7 @@
+                 del self.owned[path];del self.previous[path]
+             # Observe native render completion after inactivity/restoration.
+             await asyncio.wait_for(self.render_barrier(),5)
++            if self.core.is_xr_enabled():raise ValueError('unavailable')
+             return not self.cleanup_failed
+         except BaseException:self.failed=True;self.cleanup_failed=True;return False
+         finally:self.stopping=False
+--- before/tests/test_xr_interface_composition.py
++++ after/tests/test_xr_interface_composition.py
+@@ -1,10 +1,13 @@
+ import ast
+ import asyncio
++import contextlib
++import gc
+ import importlib.util
+ from pathlib import Path
+ import sys
+ from types import ModuleType,SimpleNamespace
+ import unittest
++import weakref
+ from unittest.mock import patch
+ from test_xr_interface_preparation import PreparationService
+ from test_xr_gateway_protocol import ROOT
+@@ -12,6 +15,7 @@
+ PARTICIPANT=ROOT/'app_exts/llmpda.xr.participant'
+ if str(PARTICIPANT) not in sys.path:sys.path.insert(0,str(PARTICIPANT))
+ from llmpda_xr_participant.media import MediaOwner,rigid
++from llmpda_xr_participant import media as participant_media
+ 
+ 
+ def editor_fixture():
+@@ -84,18 +88,120 @@
+                     owner.on_shutdown();await asyncio.sleep(0);self.assertIsNone(module._active)
+                 self.assertTrue(all(x.closed for x in subscriptions));self.assertEqual(service.mutations,[])
+     async def test_media_view_only_anchor_and_owned_setting_cleanup(self):
+-        identity=((1,0,0,0),(0,1,0,0),(0,0,1,0),(0,0,0,1));self.assertIs(rigid(identity),identity)
++        identity=((1,0,0,0),(0,1,0,0),(0,0,1,0),(0,0,0,1))
++        self.assertIs(rigid(identity),identity)
+         with self.assertRaises(ValueError):rigid(((2,0,0,0),*identity[1:]))
+-        values={'/xr/persistence/enabled':False};settings=SimpleNamespace(get=lambda key:values.get(key),set=lambda key,value:values.__setitem__(key,value),destroy_item=lambda key:values.pop(key,None))
+-        calls=[];active=[False];head=SimpleNamespace(get_pose_desc=lambda:SimpleNamespace(validity_flags=3,pose_matrix=identity))
+-        core=SimpleNamespace(is_xr_enabled=lambda:active[0],get_profile=lambda _:SimpleNamespace(get_persistent_path=lambda:'/xr/profile/vr/'),
+-             request_enable_profile=lambda name:(calls.append(('enable',name)),active.__setitem__(0,True)),request_disable_profile=lambda:(calls.append('disable'),active.__setitem__(0,False)),
+-             get_input_device=lambda _:head,schedule_teleport_to_view=lambda path,matrix:calls.append(('anchor',path)),detach_stage_anchor=lambda:calls.append('detach'))
+-        xr=SimpleNamespace(get_setting_location=lambda token:'/xr/system/openxr/runtime' if isinstance(token,str) else '/xr/profile/vr/'+token[0].replace('profile/persistent/','').replace('profile/',''))
+-        stage=[object()]
+-        async def barrier():calls.append('render-complete')
+-        owner=MediaOwner(core,xr,settings,None,lambda:stage[0],object(),resolver=lambda *_:('/ego',identity),render_barrier=barrier)
+-        owner.update();owner.update();self.assertEqual(owner.calibrations,1);self.assertEqual(values['/xr/system/openxr/runtime'],'cloudxr')
+-        values['/xr/profile/vr/tooltips/visible']='external change';self.assertTrue(await owner.stop())
+-        self.assertEqual(values['/xr/profile/vr/tooltips/visible'],'external change');self.assertEqual(owner.owned,{})
+-        self.assertEqual(calls[-2:],['detach','render-complete']);self.assertFalse(owner.profile)
++
++        class Context:
++            """Offline public contract: independently delivered targeted frame events."""
++            def __init__(self):
++                self.stage_id=17;self.events=asyncio.Queue();self.entered=asyncio.Event()
++                self.unwound=False;self.calls=[];self.received=0;self.admit=None
++            def get_stage_id(self):return self.stage_id
++            async def next_frame_async(self,viewport,n_frames=1):
++                self.calls.append((viewport,n_frames));self.admit();self.entered.set()
++                try:
++                    while self.received<n_frames:
++                        receipt=await self.events.get()
++                        if isinstance(receipt,BaseException):raise receipt
++                        if receipt==viewport.frame_info.get('viewport_handle'):self.received+=1
++                finally:self.unwound=True
++
++        class Viewport:
++            def __init__(self,context):
++                self.usd_context=context;self.usd_context_name='';self.id='main'
++                self.frame_info={'viewport_handle':41}
++
++        def fixture():
++            values={'/xr/persistence/enabled':False};calls=[];active=[False];stage=[object()]
++            settings=SimpleNamespace(get=lambda key:values.get(key),set=lambda key,value:values.__setitem__(key,value),destroy_item=lambda key:values.pop(key,None))
++            head=SimpleNamespace(get_pose_desc=lambda:SimpleNamespace(validity_flags=3,pose_matrix=identity))
++            core=SimpleNamespace(is_xr_enabled=lambda:active[0],get_profile=lambda _:SimpleNamespace(get_persistent_path=lambda:'/xr/profile/vr/'),
++                request_enable_profile=lambda name:(calls.append(('enable',name)),active.__setitem__(0,True)),
++                request_disable_profile=lambda:(calls.append('disable'),active.__setitem__(0,False)),
++                get_input_device=lambda _:head,schedule_teleport_to_view=lambda path,matrix:calls.append(('anchor',path)),detach_stage_anchor=lambda:calls.append('detach'))
++            xr=SimpleNamespace(get_setting_location=lambda token:'/xr/system/openxr/runtime' if isinstance(token,str) else '/xr/profile/vr/'+token[0].replace('profile/persistent/','').replace('profile/',''))
++            owner=MediaOwner(core,xr,settings,None,lambda:stage[0],object(),resolver=lambda *_:('/ego',identity))
++            self.assertIs(owner.render_barrier,participant_media.render_completion)
++            owner.update();owner.update();self.assertEqual(owner.calibrations,1)
++            self.assertEqual(values['/xr/system/openxr/runtime'],'cloudxr')
++            values['/xr/profile/vr/tooltips/visible']='external change'
++            context=Context();viewport=Viewport(context);current=[viewport]
++            self.assertFalse(hasattr(viewport,'next_frame_async'))
++            def admitted():
++                self.assertFalse(active[0]);self.assertFalse(owner.profile)
++                self.assertEqual(owner.owned,{})
++                self.assertEqual(calls[-2:],['disable','detach'])
++                self.assertEqual(values,{'/xr/persistence/enabled':False,'/xr/profile/vr/tooltips/visible':'external change'})
++            context.admit=admitted
++            utility=ModuleType('omni.kit.viewport.utility')
++            def get_active_viewport(*,usd_context_name):
++                self.assertEqual(usd_context_name,'');return current[0]
++            utility.get_active_viewport=get_active_viewport
++            return owner,context,viewport,current,utility,active,stage
++
++        # Normal receipt, replacement before admission, and already-closed stage.
++        for stage_id in (17,99,0):
++            with self.subTest(entry_stage_id=stage_id):
++                owner,context,viewport,current,utility,active,stage=fixture()
++                context.stage_id=stage_id
++                if stage_id!=17:stage[0]=None if stage_id==0 else object()
++                with patch.dict(sys.modules,{'omni.kit.viewport.utility':utility}):
++                    task=owner.stop()
++                    async with asyncio.timeout(1):await context.entered.wait()
++                    self.assertEqual(context.calls,[(viewport,2)]);self.assertFalse(task.done())
++                    context.events.put_nowait(999);context.events.put_nowait(41)
++                    await asyncio.sleep(0);self.assertFalse(task.done());self.assertEqual(context.received,1)
++                    context.events.put_nowait(41);self.assertTrue(await task)
++                self.assertTrue(context.unwound);self.assertFalse(owner.cleanup_failed)
++
++        for defect in ('none','expired','missing_handle','wrong_context_name','missing_context'):
++            with self.subTest(admission_failure=defect):
++                owner,context,viewport,current,utility,active,stage=fixture()
++                if defect=='none':current[0]=None
++                elif defect=='expired':current[0]=weakref.proxy(viewport);del viewport;gc.collect()
++                elif defect=='missing_handle':viewport.frame_info={}
++                elif defect=='wrong_context_name':viewport.usd_context_name='other'
++                elif defect=='missing_context':viewport.usd_context=None
++                with patch.dict(sys.modules,{'omni.kit.viewport.utility':utility}):self.assertFalse(await owner.stop())
++                self.assertTrue(owner.cleanup_failed);self.assertEqual(context.calls,[])
++
++        defects=('stage','closed_stage','context','viewport','viewport_id','context_name','handle','lost',
++                 'expired','renderer_exception','cancel','timeout','reenabled')
++        for defect in defects:
++            with self.subTest(receipt_failure=defect):
++                owner,context,viewport,current,utility,active,stage=fixture()
++                # Hold only a proxy in production when exercising expiration.
++                if defect=='expired':current[0]=weakref.proxy(viewport)
++                pending_before=asyncio.all_tasks()
++                timeout_patch=contextlib.nullcontext()
++                if defect=='timeout':
++                    real_wait_for=asyncio.wait_for
++                    async def immediate_timeout(awaitable,timeout):
++                        self.assertEqual(timeout,5)
++                        return await real_wait_for(awaitable,.001)
++                    timeout_patch=patch.object(participant_media.asyncio,'wait_for',side_effect=immediate_timeout)
++                with patch.dict(sys.modules,{'omni.kit.viewport.utility':utility}),timeout_patch:
++                    task=owner.stop()
++                    async with asyncio.timeout(1):await context.entered.wait()
++                    self.assertFalse(task.done());self.assertEqual(context.calls[0][1],2)
++                    if defect=='stage':context.stage_id=99
++                    elif defect=='closed_stage':context.stage_id=0
++                    elif defect=='context':viewport.usd_context=Context()
++                    elif defect=='viewport':current[0]=Viewport(context)
++                    elif defect=='viewport_id':viewport.id='replacement'
++                    elif defect=='context_name':viewport.usd_context_name='other'
++                    elif defect=='handle':viewport.frame_info={'viewport_handle':42}
++                    elif defect=='lost':current[0]=None
++                    elif defect=='expired':del viewport;gc.collect()
++                    elif defect=='renderer_exception':context.events.put_nowait(RuntimeError('renderer failed'))
++                    elif defect=='cancel':task.cancel()
++                    elif defect=='timeout':pass  # Real wait_for cancels and awaits its child.
++                    elif defect=='reenabled':active[0]=True
++                    if defect not in {'renderer_exception','cancel','timeout'}:
++                        context.events.put_nowait(42 if defect=='handle' else 41)
++                        context.events.put_nowait(42 if defect=='handle' else 41)
++                    self.assertFalse(await task)
++                self.assertTrue(context.unwound);self.assertTrue(owner.failed);self.assertTrue(owner.cleanup_failed)
++                self.assertFalse(owner.stopping)
++                self.assertEqual(asyncio.all_tasks()-pending_before,set())

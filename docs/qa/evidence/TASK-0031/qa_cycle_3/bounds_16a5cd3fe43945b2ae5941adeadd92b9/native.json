@@ -1,0 +1,940 @@
+{
+  "checks": [
+    {
+      "name": "scene_open",
+      "passed": true,
+      "observed": null,
+      "time": 1791408039.8006485
+    },
+    {
+      "name": "render_barrier_after_open",
+      "passed": true,
+      "observed": null,
+      "time": 1791408048.0634778
+    },
+    {
+      "name": "fresh_application_marker_active",
+      "passed": true,
+      "observed": null,
+      "time": 1791408048.1694582
+    },
+    {
+      "name": "ordinary_owner_clean_release",
+      "passed": true,
+      "observed": null,
+      "time": 1791408048.8660264
+    },
+    {
+      "name": "disconnect_same_editor_owner",
+      "passed": true,
+      "observed": null,
+      "time": 1791408048.899794
+    },
+    {
+      "name": "disconnect_prepared",
+      "passed": true,
+      "observed": null,
+      "time": 1791408049.3816884
+    },
+    {
+      "name": "disconnect_intent_or_outcome_barrier_truth",
+      "passed": true,
+      "observed": {
+        "before": 1,
+        "current": 1,
+        "fsync": 2
+      },
+      "time": 1791408049.5524583
+    },
+    {
+      "name": "disconnect_all_outcomes_retained",
+      "passed": true,
+      "observed": [
+        {
+          "journal_id": "2d1e64f95972454887fc9a1dbd155373",
+          "audit_sequence": 1,
+          "phase": "outcome",
+          "xr_session_id": "de2643d5e501d866c3cf100602881aee",
+          "command": "START",
+          "request_id": "f117d9f73efbd9105dce01f52283b708",
+          "request_sequence": 5,
+          "server_receive_monotonic_ns": "449572125000000",
+          "server_receive_utc_ns": "1791408049539149300",
+          "accepted": false,
+          "resulting_state": "READY",
+          "reason": "cancelled",
+          "schema": "llmpda_xr_command_audit_v1"
+        }
+      ],
+      "time": 1791408049.6159885
+    },
+    {
+      "name": "disconnect_known_rejection_zero_execution",
+      "passed": true,
+      "observed": [
+        {
+          "journal_id": "2d1e64f95972454887fc9a1dbd155373",
+          "audit_sequence": 1,
+          "phase": "outcome",
+          "xr_session_id": "de2643d5e501d866c3cf100602881aee",
+          "command": "START",
+          "request_id": "f117d9f73efbd9105dce01f52283b708",
+          "request_sequence": 5,
+          "server_receive_monotonic_ns": "449572125000000",
+          "server_receive_utc_ns": "1791408049539149300",
+          "accepted": false,
+          "resulting_state": "READY",
+          "reason": "cancelled",
+          "schema": "llmpda_xr_command_audit_v1"
+        }
+      ],
+      "time": 1791408049.6235745
+    },
+    {
+      "name": "disconnect_client_passed",
+      "passed": true,
+      "observed": null,
+      "time": 1791408049.6566956
+    },
+    {
+      "name": "disconnect_clean_bounded_shutdown",
+      "passed": true,
+      "observed": {
+        "seconds": 0.015000000013969839
+      },
+      "time": 1791408049.6728342
+    },
+    {
+      "name": "ttl_same_editor_owner",
+      "passed": true,
+      "observed": null,
+      "time": 1791408049.7101817
+    },
+    {
+      "name": "ttl_prepared",
+      "passed": true,
+      "observed": null,
+      "time": 1791408050.1909463
+    },
+    {
+      "name": "ttl_intent_or_outcome_barrier_truth",
+      "passed": true,
+      "observed": {
+        "before": 2,
+        "current": 2,
+        "fsync": 2
+      },
+      "time": 1791408050.350478
+    },
+    {
+      "name": "ttl_all_outcomes_retained",
+      "passed": true,
+      "observed": [
+        {
+          "journal_id": "fbf4f697f16549e08a6ec62f588e83e3",
+          "audit_sequence": 1,
+          "phase": "outcome",
+          "xr_session_id": "e9f221756b6337f47e926879a0b58e31",
+          "command": "START",
+          "request_id": "644d22088c9d1fce663eda816e0f27b6",
+          "request_sequence": 5,
+          "server_receive_monotonic_ns": "449572921000000",
+          "server_receive_utc_ns": "1791408050337575400",
+          "accepted": false,
+          "resulting_state": "READY",
+          "reason": "expired",
+          "schema": "llmpda_xr_command_audit_v1"
+        }
+      ],
+      "time": 1791408052.552001
+    },
+    {
+      "name": "ttl_known_rejection_zero_execution",
+      "passed": true,
+      "observed": [
+        {
+          "journal_id": "fbf4f697f16549e08a6ec62f588e83e3",
+          "audit_sequence": 1,
+          "phase": "outcome",
+          "xr_session_id": "e9f221756b6337f47e926879a0b58e31",
+          "command": "START",
+          "request_id": "644d22088c9d1fce663eda816e0f27b6",
+          "request_sequence": 5,
+          "server_receive_monotonic_ns": "449572921000000",
+          "server_receive_utc_ns": "1791408050337575400",
+          "accepted": false,
+          "resulting_state": "READY",
+          "reason": "expired",
+          "schema": "llmpda_xr_command_audit_v1"
+        }
+      ],
+      "time": 1791408052.5691946
+    },
+    {
+      "name": "ttl_client_passed",
+      "passed": true,
+      "observed": null,
+      "time": 1791408052.6279075
+    },
+    {
+      "name": "ttl_clean_bounded_shutdown",
+      "passed": true,
+      "observed": {
+        "seconds": 0.0
+      },
+      "time": 1791408052.653825
+    },
+    {
+      "name": "revision_same_editor_owner",
+      "passed": true,
+      "observed": null,
+      "time": 1791408052.700145
+    },
+    {
+      "name": "revision_prepared",
+      "passed": true,
+      "observed": null,
+      "time": 1791408053.1814203
+    },
+    {
+      "name": "revision_intent_or_outcome_barrier_truth",
+      "passed": true,
+      "observed": {
+        "before": 3,
+        "current": 3,
+        "fsync": 2
+      },
+      "time": 1791408053.3476834
+    },
+    {
+      "name": "revision_changed_before_durable_intent_release",
+      "passed": true,
+      "observed": null,
+      "time": 1791408053.3987212
+    },
+    {
+      "name": "revision_all_outcomes_retained",
+      "passed": true,
+      "observed": [
+        {
+          "journal_id": "e82f22127b2c44b5a4e603c44d71d1a0",
+          "audit_sequence": 1,
+          "phase": "outcome",
+          "xr_session_id": "4b8d9245590f7e4cb936941cc0b5d0de",
+          "command": "START",
+          "request_id": "6e6c1a53c8ae645fd2e0d6b8716de6ae",
+          "request_sequence": 5,
+          "server_receive_monotonic_ns": "449575921000000",
+          "server_receive_utc_ns": "1791408053336631900",
+          "accepted": false,
+          "resulting_state": "READY",
+          "reason": "stale",
+          "schema": "llmpda_xr_command_audit_v1"
+        }
+      ],
+      "time": 1791408053.4552062
+    },
+    {
+      "name": "revision_known_rejection_zero_execution",
+      "passed": true,
+      "observed": [
+        {
+          "journal_id": "e82f22127b2c44b5a4e603c44d71d1a0",
+          "audit_sequence": 1,
+          "phase": "outcome",
+          "xr_session_id": "4b8d9245590f7e4cb936941cc0b5d0de",
+          "command": "START",
+          "request_id": "6e6c1a53c8ae645fd2e0d6b8716de6ae",
+          "request_sequence": 5,
+          "server_receive_monotonic_ns": "449575921000000",
+          "server_receive_utc_ns": "1791408053336631900",
+          "accepted": false,
+          "resulting_state": "READY",
+          "reason": "stale",
+          "schema": "llmpda_xr_command_audit_v1"
+        }
+      ],
+      "time": 1791408053.4871802
+    },
+    {
+      "name": "revision_client_passed",
+      "passed": true,
+      "observed": null,
+      "time": 1791408053.548816
+    },
+    {
+      "name": "revision_clean_bounded_shutdown",
+      "passed": true,
+      "observed": {
+        "seconds": 0.0
+      },
+      "time": 1791408053.583626
+    },
+    {
+      "name": "stage_loss_same_editor_owner",
+      "passed": true,
+      "observed": null,
+      "time": 1791408053.6410165
+    },
+    {
+      "name": "stage_loss_prepared",
+      "passed": true,
+      "observed": null,
+      "time": 1791408054.1504297
+    },
+    {
+      "name": "stage_loss_intent_or_outcome_barrier_truth",
+      "passed": true,
+      "observed": {
+        "before": 4,
+        "current": 4,
+        "fsync": 2
+      },
+      "time": 1791408054.228045
+    },
+    {
+      "name": "render_barrier_pending_stage_loss",
+      "passed": true,
+      "observed": null,
+      "time": 1791408054.3251026
+    },
+    {
+      "name": "pending_stage_loss_closes_old_service",
+      "passed": true,
+      "observed": null,
+      "time": 1791408054.6141376
+    },
+    {
+      "name": "stage_loss_all_outcomes_retained",
+      "passed": true,
+      "observed": [
+        {
+          "journal_id": "5f8f9a7512e04b20a23e98216eb9bda6",
+          "audit_sequence": 1,
+          "phase": "outcome",
+          "xr_session_id": "5c8850b867c73c0e8afd49b2817569e7",
+          "command": "START",
+          "request_id": "4959610e7aae6a37afc717172c9c4fd2",
+          "request_sequence": 5,
+          "server_receive_monotonic_ns": "449576796000000",
+          "server_receive_utc_ns": "1791408054214651500",
+          "accepted": false,
+          "resulting_state": "UNAVAILABLE",
+          "reason": "cancelled",
+          "schema": "llmpda_xr_command_audit_v1"
+        }
+      ],
+      "time": 1791408054.6730783
+    },
+    {
+      "name": "stage_loss_known_rejection_zero_execution",
+      "passed": true,
+      "observed": [
+        {
+          "journal_id": "5f8f9a7512e04b20a23e98216eb9bda6",
+          "audit_sequence": 1,
+          "phase": "outcome",
+          "xr_session_id": "5c8850b867c73c0e8afd49b2817569e7",
+          "command": "START",
+          "request_id": "4959610e7aae6a37afc717172c9c4fd2",
+          "request_sequence": 5,
+          "server_receive_monotonic_ns": "449576796000000",
+          "server_receive_utc_ns": "1791408054214651500",
+          "accepted": false,
+          "resulting_state": "UNAVAILABLE",
+          "reason": "cancelled",
+          "schema": "llmpda_xr_command_audit_v1"
+        }
+      ],
+      "time": 1791408054.7098827
+    },
+    {
+      "name": "stage_loss_client_passed",
+      "passed": true,
+      "observed": null,
+      "time": 1791408054.7627695
+    },
+    {
+      "name": "stage_loss_clean_bounded_shutdown",
+      "passed": true,
+      "observed": {
+        "seconds": 0.0
+      },
+      "time": 1791408054.8034852
+    },
+    {
+      "name": "reopen_after_pending_stage_loss",
+      "passed": true,
+      "observed": null,
+      "time": 1791408055.0370877
+    },
+    {
+      "name": "render_barrier_reopen",
+      "passed": true,
+      "observed": null,
+      "time": 1791408055.272163
+    },
+    {
+      "name": "recovery_same_editor_replacement",
+      "passed": true,
+      "observed": null,
+      "time": 1791408055.3505137
+    },
+    {
+      "name": "shutdown_same_editor_owner",
+      "passed": true,
+      "observed": null,
+      "time": 1791408055.4132922
+    },
+    {
+      "name": "shutdown_prepared",
+      "passed": true,
+      "observed": null,
+      "time": 1791408055.9125755
+    },
+    {
+      "name": "shutdown_intent_or_outcome_barrier_truth",
+      "passed": true,
+      "observed": {
+        "before": 1,
+        "current": 1,
+        "fsync": 2
+      },
+      "time": 1791408056.1074848
+    },
+    {
+      "name": "pending_shutdown_drained_under10s",
+      "passed": true,
+      "observed": null,
+      "time": 1791408056.2171948
+    },
+    {
+      "name": "shutdown_all_outcomes_retained",
+      "passed": true,
+      "observed": [
+        {
+          "journal_id": "db2e3363b8ea4c718956b1895fe779f5",
+          "audit_sequence": 1,
+          "phase": "outcome",
+          "xr_session_id": "5e0bdab5f694a08e5e789cff223830dd",
+          "command": "START",
+          "request_id": "d85aa9e74f74c353c5155e9ac593e7e6",
+          "request_sequence": 5,
+          "server_receive_monotonic_ns": "449578687000000",
+          "server_receive_utc_ns": "1791408056096190700",
+          "accepted": false,
+          "resulting_state": "READY",
+          "reason": "cancelled",
+          "schema": "llmpda_xr_command_audit_v1"
+        }
+      ],
+      "time": 1791408056.2629266
+    },
+    {
+      "name": "shutdown_known_rejection_zero_execution",
+      "passed": true,
+      "observed": [
+        {
+          "journal_id": "db2e3363b8ea4c718956b1895fe779f5",
+          "audit_sequence": 1,
+          "phase": "outcome",
+          "xr_session_id": "5e0bdab5f694a08e5e789cff223830dd",
+          "command": "START",
+          "request_id": "d85aa9e74f74c353c5155e9ac593e7e6",
+          "request_sequence": 5,
+          "server_receive_monotonic_ns": "449578687000000",
+          "server_receive_utc_ns": "1791408056096190700",
+          "accepted": false,
+          "resulting_state": "READY",
+          "reason": "cancelled",
+          "schema": "llmpda_xr_command_audit_v1"
+        }
+      ],
+      "time": 1791408056.3116593
+    },
+    {
+      "name": "shutdown_client_passed",
+      "passed": true,
+      "observed": null,
+      "time": 1791408056.3853195
+    },
+    {
+      "name": "shutdown_clean_bounded_shutdown",
+      "passed": true,
+      "observed": {
+        "seconds": 0.0
+      },
+      "time": 1791408056.442102
+    },
+    {
+      "name": "outcome_disconnect_same_editor_owner",
+      "passed": true,
+      "observed": null,
+      "time": 1791408056.5170903
+    },
+    {
+      "name": "outcome_disconnect_prepared",
+      "passed": true,
+      "observed": null,
+      "time": 1791408057.0346875
+    },
+    {
+      "name": "outcome_disconnect_intent_or_outcome_barrier_truth",
+      "passed": true,
+      "observed": {
+        "before": 2,
+        "current": 3,
+        "fsync": 3
+      },
+      "time": 1791408057.3613904
+    },
+    {
+      "name": "outcome_disconnect_all_outcomes_retained",
+      "passed": true,
+      "observed": [
+        {
+          "journal_id": "d12939d91309482280d1f4f9916fd902",
+          "audit_sequence": 1,
+          "phase": "outcome",
+          "xr_session_id": "bbee6da20841d1959bbee39688fc8886",
+          "command": "START",
+          "request_id": "4c1cf32efec523dc95ec5467e6f51a25",
+          "request_sequence": 5,
+          "server_receive_monotonic_ns": "449579796000000",
+          "server_receive_utc_ns": "1791408057217408200",
+          "accepted": true,
+          "resulting_state": "RUNNING",
+          "reason": "none",
+          "schema": "llmpda_xr_command_audit_v1"
+        }
+      ],
+      "time": 1791408057.4445162
+    },
+    {
+      "name": "executed_outcome_survives_disconnect",
+      "passed": true,
+      "observed": [
+        {
+          "journal_id": "d12939d91309482280d1f4f9916fd902",
+          "audit_sequence": 1,
+          "phase": "outcome",
+          "xr_session_id": "bbee6da20841d1959bbee39688fc8886",
+          "command": "START",
+          "request_id": "4c1cf32efec523dc95ec5467e6f51a25",
+          "request_sequence": 5,
+          "server_receive_monotonic_ns": "449579796000000",
+          "server_receive_utc_ns": "1791408057217408200",
+          "accepted": true,
+          "resulting_state": "RUNNING",
+          "reason": "none",
+          "schema": "llmpda_xr_command_audit_v1"
+        }
+      ],
+      "time": 1791408057.5017304
+    },
+    {
+      "name": "outcome_disconnect_client_passed",
+      "passed": true,
+      "observed": null,
+      "time": 1791408057.5808902
+    },
+    {
+      "name": "outcome_disconnect_clean_bounded_shutdown",
+      "passed": true,
+      "observed": {
+        "seconds": 0.0
+      },
+      "time": 1791408057.6461763
+    },
+    {
+      "name": "RESET_pending_same_editor_owner",
+      "passed": true,
+      "observed": null,
+      "time": 1791408057.8170898
+    },
+    {
+      "name": "RESET_pending_prepared",
+      "passed": true,
+      "observed": null,
+      "time": 1791408058.3472564
+    },
+    {
+      "name": "RESET_pending_intent_or_outcome_barrier_truth",
+      "passed": true,
+      "observed": {
+        "before": 6,
+        "current": 6,
+        "fsync": 4
+      },
+      "time": 1791408058.7988305
+    },
+    {
+      "name": "RESET_pending_second_attempt_admitted_before_close",
+      "passed": true,
+      "observed": null,
+      "time": 1791408058.86378
+    },
+    {
+      "name": "RESET_pending_all_outcomes_retained",
+      "passed": true,
+      "observed": [
+        {
+          "journal_id": "587b9d18681f4606b4ff7184b684ff01",
+          "audit_sequence": 1,
+          "phase": "outcome",
+          "xr_session_id": "703262bf870c910347c9582481f7253f",
+          "command": "START",
+          "request_id": "c4bc6973e24f78f57252d95471911f0f",
+          "request_sequence": 5,
+          "server_receive_monotonic_ns": "449581109000000",
+          "server_receive_utc_ns": "1791408058518376800",
+          "accepted": true,
+          "resulting_state": "RUNNING",
+          "reason": "none",
+          "schema": "llmpda_xr_command_audit_v1"
+        },
+        {
+          "journal_id": "587b9d18681f4606b4ff7184b684ff01",
+          "audit_sequence": 2,
+          "phase": "outcome",
+          "xr_session_id": "703262bf870c910347c9582481f7253f",
+          "command": "RESET",
+          "request_id": "d5d05da590b3ea6f9c925699fc4080a4",
+          "request_sequence": 7,
+          "server_receive_monotonic_ns": "449581343000000",
+          "server_receive_utc_ns": "1791408058755603000",
+          "accepted": true,
+          "resulting_state": "READY",
+          "reason": "none",
+          "schema": "llmpda_xr_command_audit_v1"
+        },
+        {
+          "journal_id": "587b9d18681f4606b4ff7184b684ff01",
+          "audit_sequence": 3,
+          "phase": "outcome",
+          "xr_session_id": "703262bf870c910347c9582481f7253f",
+          "command": "START",
+          "request_id": "f627ec58313a0024cac0de01de4fd6d0",
+          "request_sequence": 8,
+          "server_receive_monotonic_ns": "449581343000000",
+          "server_receive_utc_ns": "1791408058756102900",
+          "accepted": false,
+          "resulting_state": "READY",
+          "reason": "cancelled",
+          "schema": "llmpda_xr_command_audit_v1"
+        }
+      ],
+      "time": 1791408059.0725663
+    },
+    {
+      "name": "RESET_pending_close_cancels_following_start",
+      "passed": true,
+      "observed": [
+        {
+          "journal_id": "587b9d18681f4606b4ff7184b684ff01",
+          "audit_sequence": 1,
+          "phase": "outcome",
+          "xr_session_id": "703262bf870c910347c9582481f7253f",
+          "command": "START",
+          "request_id": "c4bc6973e24f78f57252d95471911f0f",
+          "request_sequence": 5,
+          "server_receive_monotonic_ns": "449581109000000",
+          "server_receive_utc_ns": "1791408058518376800",
+          "accepted": true,
+          "resulting_state": "RUNNING",
+          "reason": "none",
+          "schema": "llmpda_xr_command_audit_v1"
+        },
+        {
+          "journal_id": "587b9d18681f4606b4ff7184b684ff01",
+          "audit_sequence": 2,
+          "phase": "outcome",
+          "xr_session_id": "703262bf870c910347c9582481f7253f",
+          "command": "RESET",
+          "request_id": "d5d05da590b3ea6f9c925699fc4080a4",
+          "request_sequence": 7,
+          "server_receive_monotonic_ns": "449581343000000",
+          "server_receive_utc_ns": "1791408058755603000",
+          "accepted": true,
+          "resulting_state": "READY",
+          "reason": "none",
+          "schema": "llmpda_xr_command_audit_v1"
+        },
+        {
+          "journal_id": "587b9d18681f4606b4ff7184b684ff01",
+          "audit_sequence": 3,
+          "phase": "outcome",
+          "xr_session_id": "703262bf870c910347c9582481f7253f",
+          "command": "START",
+          "request_id": "f627ec58313a0024cac0de01de4fd6d0",
+          "request_sequence": 8,
+          "server_receive_monotonic_ns": "449581343000000",
+          "server_receive_utc_ns": "1791408058756102900",
+          "accepted": false,
+          "resulting_state": "READY",
+          "reason": "cancelled",
+          "schema": "llmpda_xr_command_audit_v1"
+        }
+      ],
+      "time": 1791408059.1447089
+    },
+    {
+      "name": "RESET_pending_one_closing_mutation",
+      "passed": true,
+      "observed": {
+        "before": 6,
+        "after": 7
+      },
+      "time": 1791408059.2242453
+    },
+    {
+      "name": "RESET_pending_client_passed",
+      "passed": true,
+      "observed": null,
+      "time": 1791408059.3254564
+    },
+    {
+      "name": "RESET_pending_clean_bounded_shutdown",
+      "passed": true,
+      "observed": {
+        "seconds": 0.0
+      },
+      "time": 1791408059.4110749
+    },
+    {
+      "name": "ABORT_pending_same_editor_owner",
+      "passed": true,
+      "observed": null,
+      "time": 1791408059.51641
+    },
+    {
+      "name": "ABORT_pending_prepared",
+      "passed": true,
+      "observed": null,
+      "time": 1791408060.0535092
+    },
+    {
+      "name": "ABORT_pending_intent_or_outcome_barrier_truth",
+      "passed": true,
+      "observed": {
+        "before": 9,
+        "current": 9,
+        "fsync": 4
+      },
+      "time": 1791408060.5470593
+    },
+    {
+      "name": "ABORT_pending_second_attempt_admitted_before_close",
+      "passed": true,
+      "observed": null,
+      "time": 1791408060.6304896
+    },
+    {
+      "name": "ABORT_pending_all_outcomes_retained",
+      "passed": true,
+      "observed": [
+        {
+          "journal_id": "00b57153c2a247cbbedc91909e289db4",
+          "audit_sequence": 1,
+          "phase": "outcome",
+          "xr_session_id": "7d8d3b0c422cf9a0097f9a9ace7ca7da",
+          "command": "START",
+          "request_id": "75c5535c55f8a53bb05cdce4d5afbcd3",
+          "request_sequence": 5,
+          "server_receive_monotonic_ns": "449582843000000",
+          "server_receive_utc_ns": "1791408060250756200",
+          "accepted": true,
+          "resulting_state": "RUNNING",
+          "reason": "none",
+          "schema": "llmpda_xr_command_audit_v1"
+        },
+        {
+          "journal_id": "00b57153c2a247cbbedc91909e289db4",
+          "audit_sequence": 2,
+          "phase": "outcome",
+          "xr_session_id": "7d8d3b0c422cf9a0097f9a9ace7ca7da",
+          "command": "ABORT",
+          "request_id": "27c64ff629dbe09a2febbb209e04255d",
+          "request_sequence": 7,
+          "server_receive_monotonic_ns": "449583093000000",
+          "server_receive_utc_ns": "1791408060503073700",
+          "accepted": true,
+          "resulting_state": "ABORTED",
+          "reason": "none",
+          "schema": "llmpda_xr_command_audit_v1"
+        },
+        {
+          "journal_id": "00b57153c2a247cbbedc91909e289db4",
+          "audit_sequence": 3,
+          "phase": "outcome",
+          "xr_session_id": "7d8d3b0c422cf9a0097f9a9ace7ca7da",
+          "command": "START",
+          "request_id": "57cab7fcdc577e71766430a476d824e3",
+          "request_sequence": 8,
+          "server_receive_monotonic_ns": "449583093000000",
+          "server_receive_utc_ns": "1791408060504159500",
+          "accepted": false,
+          "resulting_state": "ABORTED",
+          "reason": "cancelled",
+          "schema": "llmpda_xr_command_audit_v1"
+        }
+      ],
+      "time": 1791408060.8314264
+    },
+    {
+      "name": "ABORT_pending_close_cancels_following_start",
+      "passed": true,
+      "observed": [
+        {
+          "journal_id": "00b57153c2a247cbbedc91909e289db4",
+          "audit_sequence": 1,
+          "phase": "outcome",
+          "xr_session_id": "7d8d3b0c422cf9a0097f9a9ace7ca7da",
+          "command": "START",
+          "request_id": "75c5535c55f8a53bb05cdce4d5afbcd3",
+          "request_sequence": 5,
+          "server_receive_monotonic_ns": "449582843000000",
+          "server_receive_utc_ns": "1791408060250756200",
+          "accepted": true,
+          "resulting_state": "RUNNING",
+          "reason": "none",
+          "schema": "llmpda_xr_command_audit_v1"
+        },
+        {
+          "journal_id": "00b57153c2a247cbbedc91909e289db4",
+          "audit_sequence": 2,
+          "phase": "outcome",
+          "xr_session_id": "7d8d3b0c422cf9a0097f9a9ace7ca7da",
+          "command": "ABORT",
+          "request_id": "27c64ff629dbe09a2febbb209e04255d",
+          "request_sequence": 7,
+          "server_receive_monotonic_ns": "449583093000000",
+          "server_receive_utc_ns": "1791408060503073700",
+          "accepted": true,
+          "resulting_state": "ABORTED",
+          "reason": "none",
+          "schema": "llmpda_xr_command_audit_v1"
+        },
+        {
+          "journal_id": "00b57153c2a247cbbedc91909e289db4",
+          "audit_sequence": 3,
+          "phase": "outcome",
+          "xr_session_id": "7d8d3b0c422cf9a0097f9a9ace7ca7da",
+          "command": "START",
+          "request_id": "57cab7fcdc577e71766430a476d824e3",
+          "request_sequence": 8,
+          "server_receive_monotonic_ns": "449583093000000",
+          "server_receive_utc_ns": "1791408060504159500",
+          "accepted": false,
+          "resulting_state": "ABORTED",
+          "reason": "cancelled",
+          "schema": "llmpda_xr_command_audit_v1"
+        }
+      ],
+      "time": 1791408060.9249585
+    },
+    {
+      "name": "ABORT_pending_one_closing_mutation",
+      "passed": true,
+      "observed": {
+        "before": 9,
+        "after": 10
+      },
+      "time": 1791408061.0249128
+    },
+    {
+      "name": "ABORT_pending_client_passed",
+      "passed": true,
+      "observed": null,
+      "time": 1791408061.1511626
+    },
+    {
+      "name": "ABORT_pending_clean_bounded_shutdown",
+      "passed": true,
+      "observed": {
+        "seconds": 0.01600000000325963
+      },
+      "time": 1791408061.266555
+    },
+    {
+      "name": "overload_same_editor_owner",
+      "passed": true,
+      "observed": null,
+      "time": 1791408061.413863
+    },
+    {
+      "name": "overload_prepared",
+      "passed": true,
+      "observed": null,
+      "time": 1791408061.9771216
+    },
+    {
+      "name": "overload_client_completed_during_owner_delay",
+      "passed": true,
+      "observed": null,
+      "time": 1791408064.8935814
+    },
+    {
+      "name": "native34_retained_two_reserved",
+      "passed": true,
+      "observed": {
+        "queue": 34,
+        "peak": 34,
+        "reserved": 2,
+        "attempts": 34,
+        "dropped": 1
+      },
+      "time": 1791408065.0068235
+    },
+    {
+      "name": "unadmitted_overflow_counter_redacted",
+      "passed": true,
+      "observed": null,
+      "time": 1791408065.1209908
+    },
+    {
+      "name": "all34_admitted_denials_durable",
+      "passed": true,
+      "observed": {
+        "outcomes": 34,
+        "reasons": [
+          "cancelled",
+          "limit"
+        ]
+      },
+      "time": 1791408065.5512917
+    },
+    {
+      "name": "overload_zero_service_mutation",
+      "passed": true,
+      "observed": null,
+      "time": 1791408065.6574469
+    },
+    {
+      "name": "overload_client_passed",
+      "passed": true,
+      "observed": null,
+      "time": 1791408065.7879972
+    },
+    {
+      "name": "overload_clean_bounded_shutdown",
+      "passed": true,
+      "observed": {
+        "seconds": 0.0
+      },
+      "time": 1791408065.901853
+    },
+    {
+      "name": "render_barrier_before_close",
+      "passed": true,
+      "observed": null,
+      "time": 1791408066.0853102
+    },
+    {
+      "name": "stage_closed_without_save",
+      "passed": true,
+      "observed": null,
+      "time": 1791408066.419763
+    }
+  ]
+}

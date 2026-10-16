@@ -1,0 +1,19 @@
+{
+  "verdict": "FAIL",
+  "classification_recommendation": "TEST_ERROR",
+  "run_id": "20261002T202259831Z-31cc35ec9b6640aa86d016131acf97ef",
+  "failing_scenario": "desktop-before late-frame read-only vendor registration observation",
+  "expected": "Observe existing GC-tracked vendor extension objects without affecting accepted smoke",
+  "observed": "AttributeError: 'getset_descriptor' object has no attribute 'startswith' in evidence-only foundation_observer_probe.py line 108",
+  "root_cause": "QA-only GC observer assumed every type.__module__ was a string",
+  "strict_raw_unexpected_error_count": 5,
+  "original_required_checks": "All PASS, but probe finalization and cleanup failed through observation hook",
+  "exception_assessment": "FAIL: functional failure, nonzero natural exit, additional unapproved error; exact baseline exceptions do not qualify",
+  "source_runtime_fingerprints_equal": true,
+  "remaining_owned_processes": 0,
+  "runtime_stopped": true,
+  "XR_startup": "NOT_EXECUTED",
+  "later_tiers": "NOT_EXECUTED",
+  "no_automatic_retry": true,
+  "minimum_action": "Orchestrator routing for QA-only isinstance(module,str) observation correction; no production/vendor/gate changes"
+}

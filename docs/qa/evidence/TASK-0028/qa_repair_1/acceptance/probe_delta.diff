@@ -1,0 +1,52 @@
+--- immutable_qa0/probe
++++ repair1/acceptance/probe
+@@ -22,6 +22,8 @@
+ ROOT=Path('D:/ov/LLM-PDA-Simulator')
+ sys.path.insert(0,str(ROOT))
+ from tools import usd_source_fingerprint as fingerprint
++sys.path.insert(0,str(Path(__file__).resolve().parent))
++import collector
+ OUT=Path(carb.settings.get_settings().get('/llmpdaTask3Qa/out'))
+ RUN=OUT.name
+ STATE={'run_id':RUN,'status':'RUNNING','checks':[],'samples':[],'exceptions':[],'capture_requests':[]}
+@@ -124,14 +126,28 @@
+         before,before_texts=source(stage,'just_before_activation')
+         write('canonical_source_before.json',{'facts':before,'texts':before_texts})
+         check('paused_source_before',before['timeline_playing'] is False,before)
+-        paths=['/xr/persistence/enabled','/xr/system/openxr/runtime']+['/xr/profile/vr/'+key for key in candidate.VR_VALUES]
+-        original={path:copy.deepcopy(SETTINGS.get(path)) for path in paths}
++        before_settings=collector.snapshot(xrs,SETTINGS,'before')
++        STATE['resolution_snapshots']=[before_settings];save()
++        check('startup_persistence_false_bool',before_settings['persistence'].get('value') is False and before_settings['persistence'].get('type')=='bool',before_settings['persistence'])
++        check('independent_nineteen_safe_unique_locations',not before_settings['mapping_errors'] and before_settings['unique_nineteen_targets'],before_settings)
++        original={path:copy.deepcopy(SETTINGS.get(path)) for path in before_settings['resolved_targets']}
+         STATE['settings_before']=plain(original)
+         STATE['native_before']=native(owner,core,xrs,openxr)
+         activation=time.monotonic()
+         STATE['activation_request']={'monotonic':activation,'utc':utc(),'bound_seconds':50}
+         save()
+-        accepted=owner.start_viewing()
++        try:
++            accepted=owner.start_viewing()
++        except Exception:
++            STATE['resolution_snapshots'].append(collector.snapshot(xrs,SETTINGS,'synchronous_catch'))
++            STATE['immediate_owned_settings']=owner.get_status();save()
++            raise
++        STATE['resolution_snapshots'].append(collector.snapshot(xrs,SETTINGS,'synchronous_after'))
++        STATE['immediate_owned_settings']=owner.get_status();save()
++        check('native_configured_safety_readbacks',not collector.native_safety_readbacks(STATE['resolution_snapshots'][-1]),STATE['resolution_snapshots'][-1])
++        owned=owner.get_status()['owned_settings']
++        check('exact_nineteen_actual_owned_locations',len(owned)==19 and set(owned)==set(original),owned)
++        check('owned_snapshots_match_actual_raw_readback',owned=={p:copy.deepcopy(SETTINGS.get(p)) for p in owned},owned)
+         check('explicit_activation_accepted',accepted is True,accepted)
+         STATE['settings_owned_actual']=owner.get_status()['owned_settings'];save()
+         next_sample=activation
+@@ -147,7 +163,7 @@
+                 STATE['samples'].append(values);save()
+                 check('native_exact_source_prevention_'+str(len(STATE['samples'])),all(values['resolved_vr'][key]['value'] is False for key in candidate.OVERRIDE_KEYS),values['resolved_vr'])
+                 if owner.get_status()['cleanup_error']: raise RuntimeError(owner.get_status()['cleanup_error'])
+-                if values['display_enabled'] is True and not STATE['capture_requests']:
++                if values['display_enabled'] is True and values['session_handle']!=0 and owner.get_status()['calibration_count']==1 and not STATE['capture_requests']:
+                     check('genuine_meta_calibration',values['xr_enabled'] is True and values['session_handle']!=0 and owner.get_status()['calibration_count']==1,values)
+                     for eye in ('hmdLeft','hmdRight'):
+                         path=OUT/eye

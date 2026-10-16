@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "TASK-0032",
+  "routing": "owner-focused19 retained; QA-only regular production count18 if Root accepts classification",
+  "method": "read-only source and sealed safe evidence; no execution",
+  "checkpoint": {
+    "path": "docs\\qa\\evidence\\TASK-0032\\implementation\\repair_18\\post_abort_confirm\\checkpoint-after.json",
+    "sha256": "2f2fc7f7c511a63feda1d0512849da39d1e387496ef23be646806c74de7b2d89",
+    "file_count": 54,
+    "mismatches": []
+  },
+  "source_sha256": {
+    "clients/xr_participant/app.js": "926b01f50c6634c75c7b9ce6585999252d7d61a12d0701eee65eb68fa1730cfe",
+    "clients/xr_participant/client.js": "277e32413df0a608063a8c46f5efc54783f24c39f72fc55b82da9dc470cf47e1",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/participant.py": "7bd9e742aab44ef30a223c792d30fa47028d1e2e1594b04a181dd9def95ce383",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/host.py": "5a87a2fbfb096134d494309fdadef706360ac558945a338cd12aa379fbe25ed3",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/dispatcher.py": "b8998f5341900203a04d4a9768c043de9315871533d647a26edf75b6f0f2fd2d",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/lifecycle.py": "82840728f11f5212fe6c384de04981fae61d7219d77a6cb4a9f44787c068a425"
+  },
+  "evidence_sha256": {
+    "failure_receipt.json": "a25e51c6f98dfa7fa7e2d773bd8136d79bd3284721cda7a4f8f6e26fde2a3d20",
+    "running_exit_batch.json": "4fff2afe2d3461d0d2df486656166988f9f421c1c3b2363dc49f7992fe3702db",
+    "command_journal.ndjson": "4b7ba6a31a9bad383ae680ad2c6e836ecff8ea8d54f287de6e2e70222bc271b2",
+    "native_samples.ndjson": "3a6b4e9246b93991e2bbf6f7f552596d216695d782e676f146b93f28927ee9f0",
+    "boundary_running_exit_before.json": "8d062f0366cbeb441f8a1fe5a307f1306c70b48e3b1ef5d8c53d6f2426eed65d",
+    "console_exit1.json": "6b2fe77ab3a89c1e399fe762561cf97f9cf2be7ccb376c4f6b75bb38ecf19b93",
+    "report.md": "d2baf5e958cfc6f9ec237f8643150f5378f9ec8ce5f982c3f2b3b16331372828",
+    "native_observer.py": "a9d9515d268d39165757c82c978bf1aaead1c3b29b5633c3ea80832bc795354c",
+    "observation.py": "54259b44e27c3f1af67eeb6b0956b951784f6db63bf2779aa547db7f91fef789"
+  },
+  "known": {
+    "abort_sequence": 77,
+    "accepted": false,
+    "reason": "stale",
+    "resulting_state": "RUNNING",
+    "receive_utc": "2026-10-11T23:47:01.4778454Z",
+    "before": {
+      "utc": 1791762421.342229,
+      "time_s": 2.8002029999999993,
+      "trial_state": "AUTOMATED_DRIVING",
+      "event_sequence": 2
+    },
+    "after": {
+      "utc": 1791762421.593436,
+      "time_s": 3.050623999999999,
+      "trial_state": "MANUAL_DRIVING",
+      "event_sequence": 2,
+      "events_fired": [
+        "diagnostic_early_tor"
+      ]
+    },
+    "batch_elapsed_ms": 3286.1349999997765
+  },
+  "missing": [
+    "payload_host_revision",
+    "admission_revision",
+    "execution_revision",
+    "exact_stale_comparison"
+  ],
+  "source_contract": "TrialState changes participant observation and host revision; audited attempts recheck current revision; no stale bypass or automatic retry",
+  "recommendation": "QA-only existing native sample post-TOR qualification before one visible running EXIT/Confirm; no production mutation",
+  "proposed_new_helper_names": [
+    "browser_recipe.md",
+    "stable_exit_gate.py",
+    "test_stable_exit_gate.py"
+  ],
+  "research_execution": "none"
+}

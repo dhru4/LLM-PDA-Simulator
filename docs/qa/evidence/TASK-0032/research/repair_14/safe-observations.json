@@ -1,0 +1,83 @@
+{
+  "task_id": "TASK-0032",
+  "cumulative_cycle": 14,
+  "purpose": "Read-only HMI proposal; no new execution",
+  "report_sha256": "440b9813648358ea6a96836a5e3bbe8cb07f4637e2feefb399b307263fb693e7",
+  "source_checkpoint_sha256": "52485ee2a535690dd82e7aacc069d1561d0f7acf548a6f99db515068446f75da",
+  "source_count": 51,
+  "source_differences": [],
+  "sources": {
+    "extension/llm_pda.simulator/llm_pda_simulator/hmi.py": "6ac5dc66bcfedb4366e6bcc07847130cec28c07503fa04e3bc324cc1064e1dc0",
+    "app_exts/llmpda.xr.participant/llmpda_xr_participant/media.py": "aeddf38f94326291125e0f13d81b4684543212829999196dc36f9c98bee65ac6",
+    "clients/xr_participant/media.js": "7f9b6bf130a46f32e8d3065c47766f670acb193dbcc7f5b58b62c19189102e0c",
+    "clients/xr_participant/app.js": "c77a25d8297ef67c5161c5ac2e5334ea5329dc60b92e64ffe087bb27a23c6bc9",
+    "docs/qa/evidence/TASK-0032/qa_cycle_14/browser_run/browser/running.jpg": "b9cbeac2e54f5c1bc43bec67bcb30b17f9136ea63ec40338b874ab3870d89c1d",
+    "docs/qa/evidence/TASK-0032/qa_cycle_14/browser_run/browser/running.json": "989a5dae1e6fb741748532e785cb7b91d1fdf25b0ecb0a5c37fdf1e27f27b677",
+    "docs/qa/evidence/TASK-0032/qa_cycle_14/browser_run/gui_shape_admitted.json": "c745684fa508d5efb5575f2aaae6c61568a666869d52f1d4bfa34befc4007733",
+    "docs/qa/evidence/TASK-0032/qa_cycle_14/browser_run/native_samples.ndjson": "bb221f6fa44e237caf270420e853f51c1f3ef328278aa866636546d51253fc4d",
+    "docs/qa/evidence/TASK-0032/qa_cycle_14/browser_run/scientific_1_trial_001_fixed_visual_only_TASK0028_QA_DIAGNOSTIC_EARLY_TOR_3S_events.json": "b5401e7ed5824e511480d28daac4de4d7e6b289d3435c423bf255b606058392f"
+  },
+  "actual_configuration_projection": {
+    "warning_enabled": true,
+    "message_enabled": true,
+    "message_is_approved_takeover": true,
+    "visual_text_enabled": true,
+    "visual_duration_s": 4.0,
+    "tor": [
+      {
+        "enabled": true,
+        "release_automation": true,
+        "trigger_type": "time",
+        "trigger_value": 3.0
+      }
+    ]
+  },
+  "actual_execution_projection": [
+    {
+      "event_type": "takeover_request_issued",
+      "trial_time_s": 3.0
+    },
+    {
+      "event_type": "warning_plan",
+      "trial_time_s": 3.0,
+      "presented": true,
+      "message_text_rendered": true,
+      "visual_text_backend": true,
+      "message_is_approved_takeover": true
+    }
+  ],
+  "native_bracketing_samples": [
+    {
+      "utc": 1791566346.5988414,
+      "runtime_state": "running",
+      "trial_state": "MANUAL_DRIVING",
+      "time_s": 6.282298000000003,
+      "warning_visible": true,
+      "xr_enabled": true,
+      "xr_display": true
+    },
+    {
+      "utc": 1791566346.869347,
+      "runtime_state": "running",
+      "trial_state": "MANUAL_DRIVING",
+      "time_s": 6.546802000000003,
+      "warning_visible": true,
+      "xr_enabled": true,
+      "xr_display": true
+    }
+  ],
+  "screenshot_inspection": "Both decoded cockpit/highway views and compact Running panels; takeover warning not visible",
+  "decoded_source_frame_time": "NOT_AVAILABLE",
+  "exact_render_cause": "UNKNOWN",
+  "proposed_production_scope": "NONE until evidence distinguishes actual rendering boundary",
+  "future_acquisition_authorized": false,
+  "installed_public_source_hashes": {
+    "omni.kit.xr.core-109.1.0/scripts/xr_component_base/xr_gui_layer_component_base.py": "7a8cc0033168ed5b02570c756492cc14ac27191b7cbc7abc085a3a10be0bba74",
+    "omni.kit.xr.core-109.1.0/test_utils/xr_vr_test_case.py": "47a7be081085074e5f5b673bdd796d1ae9ad512595024bde9611eac8855371b2"
+  },
+  "public_docs": [
+    "https://docs.omniverse.nvidia.com/xr/omniverse-spatial-docs/latest/development/custom-tools.html",
+    "https://docs.omniverse.nvidia.com/kit/docs/omni.kit.scene_view.xr_utils/1.0.2/Overview.html"
+  ],
+  "documented_latest_ui_container_installed_support": "NOT_ESTABLISHED; not recommended as an immediate implementation API"
+}

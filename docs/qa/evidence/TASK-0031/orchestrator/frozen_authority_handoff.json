@@ -1,0 +1,64 @@
+{
+  "task_id": "TASK-0031",
+  "task_revision": "TASK-0031-XR6-R1",
+  "source_commit": "de8f3f4d84645aa5ed1cfa5752a4c542fef28793",
+  "approved_design": "docs/qa/evidence/TASK-0031/research/design-r1.md",
+  "exact_source_scope": [
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/host.py",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/protocol.py",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/session.py",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/dispatcher.py",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/wss.py",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/extension.py",
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/lifecycle.py",
+    "extension/llm_pda.simulator/llm_pda_simulator/study_service.py",
+    "extension/llm_pda.simulator/llm_pda_simulator/experiment_logger.py",
+    "extension/llm_pda.simulator/llm_pda_simulator/xr_command_audit.py",
+    "clients/xr_gateway/protocol.js",
+    "clients/xr_gateway/wss_transport.js",
+    "clients/xr_gateway/lifecycle_client.js",
+    "clients/xr_gateway/tests/lifecycle.test.mjs",
+    "tools/create_xr_gateway_credentials.ps1",
+    "tools/launch_xr_lifecycle.py",
+    "docs/XR_LIFECYCLE_CONTROLS.md",
+    "tests/test_xr_lifecycle_receipts.py",
+    "tests/test_xr_command_audit.py",
+    "tests/test_xr_lifecycle_dispatcher.py",
+    "tests/test_xr_lifecycle_session_cleanup.py"
+  ],
+  "anchor": "C:\\Users\\Dhru\\.codex\\visualizations\\2026\\10\\07\\01a11432-1596-7fc2-a2e5-e6fe562ebbaa\\task31-xr6-preqa-anchor.json",
+  "expected_canonical_sha256": "2608d3d2daabd92a26563b3fa4a666d3a92702903b89cf1df76725f4b647304f",
+  "obligation_digest": "dc3ceb7f07735ada8689452ed8aaf4f908374e6164b10f533f1e88545b0e5b11",
+  "obligation_count": 99,
+  "test_names": {
+    "test_xr_lifecycle_receipts.py": [
+      "v1_v2_exact_contracts_and_v3_pin",
+      "command_receipt_matches_actual_service_and_terminal_observation",
+      "all_v3_responses_remain_safe_and_correlated",
+      "receipt_types_codes_clock_and_size_bounds"
+    ],
+    "test_xr_command_audit.py": [
+      "exclusive_bounded_journal_has_no_participant_or_secret_fields",
+      "intent_flush_fsync_precedes_mutation_permission",
+      "post_mutation_failure_preserves_truth_without_retry",
+      "receive_clocks_precede_queue_delay_and_ignore_browser_clock",
+      "before_trial_after_reset_abort_and_no_stage_audit",
+      "writer_ticket_file_limits_and_close_failure_retains_ownership"
+    ],
+    "test_xr_lifecycle_dispatcher.py": [
+      "authenticated_replay_permission_rate_and_session_denials_are_audited",
+      "ttl_revision_and_disconnect_during_intent_never_execute",
+      "overload_reserves_denial_closes_and_preserves_admitted_records",
+      "pending_reset_abort_and_stage_invalidation_convert_to_cancelled",
+      "exactly_one_service_mutation_after_durable_intent",
+      "untrusted_malformed_bytes_are_counters_not_audit_payloads"
+    ],
+    "test_xr_lifecycle_session_cleanup.py": [
+      "closing_receipt_and_outcome_drain_before_rotation",
+      "reconnect_never_replays_unknown_or_completed_mutation",
+      "fatal_audit_latch_and_shutdown_drain_are_bounded",
+      "static_public_logging_factory_needs_no_second_service_or_desktop_writer"
+    ]
+  },
+  "baseline_snapshot_sha256": "b5afc46609c42f0f5bfb7bc7ad1c868c068a872a439b61c43a4a922413145aec"
+}

@@ -1,0 +1,12 @@
+--- preserved_preintegration
++++ final151
+@@ -110,6 +110,9 @@
+                         wrapper['process_history'].append(r);observed.add(identity)
+                 write(out/'wrapper.json',wrapper);last_inventory=time.monotonic()
+             if identity_thread is None and (out/'native_identity_ready.json').exists():
++                ready=json.loads((out/'native_identity_ready.json').read_text())
++                notice={'event':'ACTUAL_NATIVE_SESSION_READY','run_id':run,'kit_pid':proc.pid,'out':str(out),'utc':datetime.now(timezone.utc).isoformat(),'session_handle':ready['actual']['session_handle'],'xr_enabled':ready['actual']['xr_enabled'],'display_enabled':ready['actual']['display_enabled']}
++                write(out/'session_notification.json',notice);print(json.dumps(notice),flush=True)
+                 identity_thread=threading.Thread(target=collect_identity,args=(out,),daemon=True);identity_thread.start()
+             evidence_path=out/'native_evidence.json'
+             if evidence_path.exists():

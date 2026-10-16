@@ -1,0 +1,25 @@
+{
+  "task_class": "CLASS_C",
+  "class_a_eligibility": {
+    "result": "CLASS_A_INELIGIBLE",
+    "reasons": [
+      "missing exact pattern/version"
+    ]
+  },
+  "full_regression": {
+    "required": true,
+    "triggers": [
+      "architecture_boundary_change",
+      "major_schema_change",
+      "multiple_interacting_subsystems",
+      "researcher_request"
+    ],
+    "unknown_triggers": []
+  },
+  "historical_checkpoint_digest": "9ae47fd636f41dccfa4e3955031d1791c4400d366e00de79cfe55317d5155f57",
+  "historical_files_verified": 180,
+  "current_source_unchanged": true,
+  "decision": "FRESH_FULL_APPLICABLE_QA",
+  "pass_reused": [],
+  "reason": "High-risk full triggers; no exact ACTIVE pattern or complete Task31 check-impact mapping permits reduced native coverage. Existing successful helpers may be copied with provenance; results not reused."
+}

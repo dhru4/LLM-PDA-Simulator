@@ -1,0 +1,42 @@
+{
+  "helpers": {
+    "cleanup_credentials.py": {
+      "sha256": "83a725f768b70be989ee3d143d925a40163851b1c72edf66b2a372833be60987",
+      "prior_sha256": "83a725f768b70be989ee3d143d925a40163851b1c72edf66b2a372833be60987"
+    },
+    "cleanup_owned.ps1": {
+      "sha256": "fc5d3abd21d1cb5c49f3523397a650fd4db60ea10356bc7a934cc9cd2e6adc97",
+      "prior_sha256": "fc5d3abd21d1cb5c49f3523397a650fd4db60ea10356bc7a934cc9cd2e6adc97"
+    },
+    "freeze.py": {
+      "sha256": "6b23ed63391731bd2fdc8fa3792742fdf4efd74810eea0aa9efe5c2948ff027b",
+      "prior_sha256": "ae84a47d7629eb8b3190ac6ac702a002879fcb94db2f0610390203c93f363fa7"
+    },
+    "launch.py": {
+      "sha256": "7d3621033c351a0b0f155e7110f64c415e6381dc1c7c333cf49a35a5e6208736",
+      "prior_sha256": "7d3621033c351a0b0f155e7110f64c415e6381dc1c7c333cf49a35a5e6208736"
+    },
+    "native_observer.py": {
+      "sha256": "bf8801f9c12ef07796484d406453147032402c06b97590cf4a9c90abf7ac4bbe",
+      "prior_sha256": "ccd24358896f854fd3270af52b15a8dd70c2fcf53f402a7f3661e19b9d697818"
+    },
+    "prepare.py": {
+      "sha256": "e7d25f65697fc3b2c58d12bf6b6a143048725a6cf71ad9a54821b746314a4a24",
+      "prior_sha256": "d3530775efa3b96518bb802e0d0bf19e0b849fe3d55a552481071f58cc7ee6a1"
+    }
+  },
+  "inputs": {
+    "docs/qa/evidence/TASK-0028/owner_override_5_20261004/qa/early_tor_1/early_tor_fixture.json": "4995f0847781c07cb4df471c636c973df63aba05ba09ada45dc8aa5ae3fd93a2",
+    "conditions/fixed_visual_only.json": "6bc38a3f67e337cd6a0f1cf726d154170497a4d1b01e42f969e8227833a7cb94",
+    "conditions/no_warning_control.json": "69077a68268736516ee488bef570c0d6d09c2993aa528c605d33215be1272089"
+  },
+  "helper_delta": [
+    "prepare.py imports QA11 production candidate utility",
+    "native observer adds separate public10-field failure details at all snapshots, requires17owned settings, and public resolved GUI-layer Item/type/count/readback observations before scene/admission/cleanup; no setting writes",
+    "parent bounded signaling sampling unchanged from QA10"
+  ],
+  "native_observer_unchanged": false,
+  "route": "/participant/?dev=iwer before Connect",
+  "scope": "One IWER media-first attempt after native readiness; stop first failure. No timed credential or live launch from this freeze.",
+  "no_secret_capture": true
+}

@@ -1,0 +1,110 @@
+--- before/app_exts/llmpda.xr.meta_simulator/llmpda_xr_meta_simulator/extension.py
++++ proposed/app_exts/llmpda.xr.meta_simulator/llmpda_xr_meta_simulator/extension.py
+@@ -82,7 +82,8 @@
+             "initial_view_count": self._calibration.count,
+             "initial_view_attempt_count": self._initial_view_attempt_count,
+             "output_confirmed": self._output_confirmed,
+-            "driver_path": self._path, "subscription_count": len(self._subscriptions),
++            "driver_path": self._path, "anchor_path": self._anchor_path,
++            "subscription_count": len(self._subscriptions),
+             "owned_anchor": self._anchor_owned, "owned_profile": self._profile_owned,
+             "owned_settings": copy.deepcopy(self._owned),
+             "runtime_guard": copy.deepcopy(self._runtime_guard), "runtime_error": self._runtime_error,
+@@ -105,7 +106,7 @@
+         self._output_confirmed = False
+         self._output_count = self._initial_view_attempt_count = 0
+         self._runtime_guard, self._runtime_error = None, None
+-        self._stage = self._manifest = self._contract = self._path = None
++        self._stage = self._manifest = self._contract = self._path = self._anchor_path = None
+         _active_instance = self
+         try:
+             self._helper = load_driver_helper()
+@@ -203,7 +204,20 @@
+             camera_exists, self._core.get_world_transform_matrix,
+             manifest_directory=manifest.parent,
+         )
+-        return stage, manifest, contract, path, matrix
++        roles = [role for role in contract.roles if role.role_id == "ego"]
++        if (len(roles) != 1 or roles[0].actor_kind != "ego"
++                or not isinstance(roles[0].path, str) or not roles[0].path.startswith("/")):
++            raise ValueError("Exactly one mapped ego Xform role is required")
++        anchor_path = roles[0].path
++        prim = stage.GetPrimAtPath(anchor_path)
++        if not (prim and prim.IsActive() and prim.IsDefined() and prim.IsA(UsdGeom.Xform)):
++            raise ValueError("ego anchor missing, inactive, undefined or not Xform")
++        if str(stage.GetPrimAtPath(path).GetParent().GetPath()) != anchor_path:
++            raise ValueError("ego.camera must be a direct child of the declared ego Xform")
++        self._helper.rigid_matrix(self._core.get_world_transform_matrix(anchor_path))
++        if not initial and anchor_path != self._anchor_path:
++            raise ValueError("Source ego anchor role replaced during viewing")
++        return stage, manifest, contract, path, matrix, anchor_path
+ 
+     def start_viewing(self):
+         """Local developer action; never starts/resets/aborts a trial."""
+@@ -214,7 +228,7 @@
+         self._validate_runtime()
+         if self._core.is_xr_enabled():
+             raise RuntimeError("An external XR profile is already active")
+-        stage, manifest, contract, path, _ = self._validate_stage(initial=True)
++        stage, manifest, contract, path, _, anchor_path = self._validate_stage(initial=True)
+         plan = self._setting_plan()
+         try:
+             for setting_path, value in plan:
+@@ -228,6 +242,7 @@
+                     raise RuntimeError(f"Native stage override is not exactly false: {key}")
+             self._log("configured", repr({p: (type(v).__name__, v) for p, v in self._owned.items()}))
+             self._stage, self._manifest, self._contract, self._path = stage, manifest, contract, path
++            self._anchor_path = anchor_path
+             self._calibration.clear()
+             self._output_confirmed = False
+             self._profile_owned = self._viewing = True
+@@ -253,7 +268,7 @@
+         # until native inactivity and detach are proved, without retrying.
+         self._initial_view_attempt_count += 1
+         self._anchor_owned = True
+-        self._core.schedule_teleport_to_view(path, matrix)
++        self._core.schedule_teleport_to_view(self._anchor_path, matrix)
+ 
+     def _on_update(self, event):
+         if self._shutdown or self._stopping:
+@@ -268,7 +283,7 @@
+             return
+         try:
+             self._validate_runtime()
+-            _, _, _, path, matrix = self._validate_stage()
++            _, _, _, path, matrix, _ = self._validate_stage()
+             device = self._core.get_input_device("/user/head")
+             handle = openxr.get_session_handle()
+             ready = (self._profile_owned and self._core.is_xr_enabled() is True
+@@ -292,11 +307,11 @@
+                 if valid:
+                     self._helper.rigid_matrix(pose.pose_matrix)
+             if self._calibration.observe(connection, valid, path, matrix, self._anchor):
+-                self._log("initialized", f"session={handle}; attempts={self._initial_view_attempt_count}; count={self._calibration.count}; anchor={path}")
++                self._log("initialized", f"session={handle}; attempts={self._initial_view_attempt_count}; count={self._calibration.count}; driver={path}; anchor={self._anchor_path}")
+             if self._calibration.calibrated and display and valid and not self._output_confirmed:
+                 self._output_confirmed = True
+                 self._output_count += 1
+-                self._log("calibrated", f"session={handle}; count={self._output_count}; anchor={path}; native output confirmed")
++                self._log("calibrated", f"session={handle}; count={self._output_count}; driver={path}; anchor={self._anchor_path}; native output confirmed")
+         except Exception as exc:
+             self._runtime_error = str(exc)
+             carb.log_error(f"[LLMPDA Meta view] invalid source/native view: {exc}")
+@@ -327,7 +342,7 @@
+ 
+     def _stop_done(self, task):
+         # A task cancelled before its coroutine starts never reaches finally.
+-        if self._stop_task is task:
++        if getattr(self, "_stop_task", None) is task:
+             self._failure("native teardown cancelled before completion" if task.cancelled()
+                           else "native teardown ended without releasing its pending state")
+             self._stop_task = None
+@@ -360,7 +375,7 @@
+                         self._settings.set(path, copy.deepcopy(previous))
+                 del self._owned[path]
+                 del self._previous[path]
+-            self._stage = self._contract = self._manifest = self._path = None
++            self._stage = self._contract = self._manifest = self._path = self._anchor_path = None
+             if self._cleanup_error is None:
+                 self._log("stopped", reason)
+         except asyncio.CancelledError:

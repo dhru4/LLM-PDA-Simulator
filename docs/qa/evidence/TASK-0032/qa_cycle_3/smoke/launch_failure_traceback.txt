@@ -1,0 +1,14 @@
+Preserved traceback from exec command result, 2026-10-08 UTC.
+Command: Python -B docs/qa/evidence/TASK-0032/qa_cycle_3/smoke/launch.py
+Parent exit: 1. No Kit launch.json/ownership.json was produced.
+The preceding stdout was production profile-admission metadata; no native process log exists because Popen was never reached.
+
+Traceback (most recent call last):
+  File "D:\ov\LLM-PDA-Simulator\docs\qa\evidence\TASK-0032\qa_cycle_3\smoke\launch.py", line 13, in <module>
+    launcher.verify();launch_kit1103.prepare_profile();server=launcher.ParticipantServer(config,control);process=None;code=1
+                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\ov\LLM-PDA-Simulator\tools\serve_xr_participant.py", line 206, in __init__
+    websocket_api()
+  File "D:\ov\LLM-PDA-Simulator\tools\serve_xr_participant.py", line 129, in websocket_api
+    import websockets
+ModuleNotFoundError: No module named 'websockets'

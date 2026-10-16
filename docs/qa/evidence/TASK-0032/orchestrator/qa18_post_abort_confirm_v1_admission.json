@@ -1,0 +1,87 @@
+{
+  "schema": "task32_root_post_abort_confirm_v1_admission",
+  "runtime_authorized": true,
+  "helper_freeze_sha256": "34ea3995c19f3973069f5a121b5457b8edebf82bc28c2a84c8c88da0f8585028",
+  "recipe_sha256": "1eb6521db99a56bca8d38f59355a9499efa030979ddbd675e700b677358b6b19",
+  "profile_facts": {
+    "raw_sha256": "653ad00d7ac13cfda50b25f13b3f9160b18bb618970dfa6ed677eb6255733177",
+    "settings": {
+      "/app/hydra/renderSettings/saveUsdAttributes": {
+        "present": false,
+        "value": null,
+        "valid_type": true,
+        "required": false,
+        "source": "launch_xr_interface CLI and pinned XR app"
+      },
+      "/xr/persistence/enabled": {
+        "present": false,
+        "value": null,
+        "valid_type": true,
+        "required": false,
+        "source": "launch_xr_interface CLI"
+      },
+      "/xr/system/openxr/runtime": {
+        "present": false,
+        "value": null,
+        "valid_type": true,
+        "required": null,
+        "source": "existing MediaOwner sets cloudxr-webrtc after scene admission; observer verifies"
+      }
+    },
+    "historical_drift": "UNKNOWN",
+    "native_reuse_valid": false
+  },
+  "source_checkpoint_sha256": "2f2fc7f7c511a63feda1d0512849da39d1e387496ef23be646806c74de7b2d89",
+  "gate_sha256": "aecfa479108f06da9f351492f2d6ce2dcc0d78919624b406c7519dd3c2bdbc1a",
+  "original_anchor_expected": "5ba451b66c3a12edc94310dfafd8e1762fdef9147c81763c88b83a66d52c783a",
+  "warning_anchor_expected": "62563f71765e1433688ecac19ad1194f1518b3636ceafe7be2ea860514f9ae18",
+  "validated_checkpoint_sha256": "3cdec03462611eda866f31d6c77856a66b85b88c1f13b6c5564d42e2c7f6626c",
+  "output": "docs/qa/evidence/TASK-0032/qa_cycle_18_post_abort_confirm_v1",
+  "pins": {
+    "freeze.json": "34ea3995c19f3973069f5a121b5457b8edebf82bc28c2a84c8c88da0f8585028",
+    "recipe.json": "1eb6521db99a56bca8d38f59355a9499efa030979ddbd675e700b677358b6b19",
+    "phase_checkpoint_offline.json": "bd5e2cedfddf07cd720956f2341dc162acfce07043a6e296092a8677aea20a7b",
+    "scoped.diff": "dbbbf4b62bca35446d8a24e440e895192411ff082715613b0852c7d10125e01d",
+    "reuse_decision.json": "b6dcd3371de44e1102edd742ddbbccbada45b02d8db711471d1c2ea37d2d2d66",
+    "repair_impact.json": "46876d5d0a249b4e147f7562e93031415aa2ab265db96928784384ec72506e78",
+    "current_profile.json": "5d1eceb674ba1ee68bc98924b114c6dca50bf1997b5f4017befc2c4a680a5163"
+  },
+  "bounds": {
+    "grant_s": 900,
+    "parent_s": 840,
+    "native_s": 780,
+    "trial_wall_s": 120,
+    "trial_sim_s": 20,
+    "trial_updates": 3000,
+    "max_trials": 2,
+    "sample_count": 4096,
+    "sample_interval_s": 0.25,
+    "render_barrier_s": 30,
+    "snapshots": 7
+  },
+  "diagnostic_bounds": {
+    "connects": 2,
+    "xr_entry_attempts": 2,
+    "local_exit": 1,
+    "console_calls": 12,
+    "records_per_prefix_call": 64,
+    "safe_line_bytes": 512
+  },
+  "regular_production_count": 18,
+  "increment": 0,
+  "verified": {
+    "helpers": 42,
+    "source": 54,
+    "unchanged": 51,
+    "static": 96,
+    "package": 42,
+    "historical_sealed_entries": 4401,
+    "checkpoint_validator_errors": 0,
+    "impact": "DETERMINATE",
+    "fresh": "input8/composition24/guard2/driver3",
+    "eligible_scoped_reuse": "59JS/493Python+6 unchanged checks"
+  },
+  "rules": "ONE focused current-generation Confirm acquisition after actual ABORTED reconnect. At most2 unchanged no_warning trials/2Connect/2Enter/1runningEXIT; first START/oneABORT is necessary setup, second onepinch requires neutral current0/0 then keyboard5/-5/stablefocus>=250ms and authoritative acceptedSTART2/ABORT1. No DOMConfirm fallback/pose-search/thirdentry/newloss/completion/Meta/warning/audio/desktop/security trials. Installedinventory before finitecredentials; actual native/package/service/TLS ready then fresh manualenrollment. Preserve strict identity/ownedcleanup and all evidence. New independent errors record/stop/report without investigation or newtests. CloudXRconnection-only issue may normalcleanup/seal and request fresh Root QA restart admission, without diagnosis/cycleincrement/staleDone/extendedlease. Source frozen; fullPASS requires final independent frozen security/confidence reconciliation. No Git authorized by runtime admission.",
+  "overall_Task7_pass": false,
+  "git_actions_authorized": false
+}

@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "d:/ov/llm-pda-simulator/docs/qa/evidence/task-0031/qa_cycle_2/native_fault.py", line 95, in run
+    check('native_reenable_cannot_replace_failed_ownership',gateway._active is guard and guard.closed and service.status().event_sequence==existing and sum(t.name=='llmpda-xr-command-audit' and t.is_alive() for t in threading.enumerate())==0)
+  File "d:/ov/llm-pda-simulator/docs/qa/evidence/task-0031/qa_cycle_2/native_fault.py", line 8, in check
+    (OUT/'native.json').write_text(json.dumps(dict(checks=checks),indent=2,default=str));assert ok,(name,value)
+                                                                                                ^^
+AssertionError: ('native_reenable_cannot_replace_failed_ownership', None)

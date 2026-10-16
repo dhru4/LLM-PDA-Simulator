@@ -1,0 +1,552 @@
+--- before/app_exts/llmpda.xr.participant/config/extension.toml
++++ after/app_exts/llmpda.xr.participant/config/extension.toml
+@@ -7,6 +7,7 @@
+ "llmpda.xr.gateway" = {}
+ "omni.kit.xr.core" = {}
+ "omni.kit.xr.system.openxr" = {}
++"omni.kit.scene_view.xr" = { version = "1.0.4", exact = true }
+ 
+ [[python.module]]
+ name = "llmpda_xr_participant.extension"
+--- before/app_exts/llmpda.xr.participant/llmpda_xr_participant/extension.py
++++ after/app_exts/llmpda.xr.participant/llmpda_xr_participant/extension.py
+@@ -4,6 +4,7 @@
+ from pathlib import Path
+ import omni.ext
+ from .media import MediaOwner,MANIFEST,PHASES,REASONS,FAILURE_FIELDS,SETTING_OPERATIONS,VALUE_TYPES,ITEM_TYPES,CLEANUP_PHASES,ERROR_NAMES
++from .warning_view import WarningView
+ 
+ _active=None
+ 
+@@ -14,6 +15,7 @@
+         self.media=None;self.gateway=None;self.gateway_clean=False
+         self.stop_started=False;self.stop_task=None;self.completion=None;self.completed=False
+         self.failure_code=None;self.quarantined=False
++        self.warning=None;self.warning_finished=False
+     def fail(self):
+         self.failure_code='unavailable';self.quarantined=True
+ 
+@@ -25,6 +27,10 @@
+         if record.gateway is not None:record.gateway.shutdown()
+         record.gateway_clean=True
+     except BaseException:record.fail()
++    if record.warning is not None:
++        try:
++            if record.warning.close() is not True:record.fail()
++        except BaseException:record.fail()
+     if record.media is None:
+         record.fail();return
+     try:record.stop_task=record.media.stop()
+@@ -35,12 +41,61 @@
+         record.completed=True
+         try:clean=not result.cancelled() and result.result() is True
+         except BaseException:clean=False
++        if record.warning is not None:
++            try:clean=record.warning.finish_close() is True and clean
++            except BaseException:clean=False
+         if clean and record.gateway_clean and not record.quarantined:
+             if _active is record:_active=None
+         else:record.fail()
+     record.completion=finished
+     try:record.stop_task.add_done_callback(finished)
+     except BaseException:record.fail()
++
++
++def _update_warning(record, *, accessor=None, window_getter=None, factory=WarningView):
++    """Observe only after the existing media/control owner has completed its work."""
++    if record.stop_started or record.warning_finished:return
++    try:
++        facts=record.media.status()
++        available=facts['profile_owned'] and not facts['stopping'] and not facts['failed']
++        if facts['failed'] or facts['stopping'] or (record.warning is not None and not facts['profile_owned']):
++            record.fail();record.warning_finished=True;_shutdown(record);return
++        if record.warning is None and not available:return
++        if accessor is None:
++            from llm_pda_simulator.extension import get_existing_study_service
++            accessor=get_existing_study_service
++        if window_getter is None:
++            from omni.kit.viewport.utility import get_active_viewport_window
++            window_getter=get_active_viewport_window
++        service,stage=accessor();window=window_getter()
++        available=bool(available and record.media.core.is_xr_enabled() and service is not None and
++                       stage is record.media.stage and stage is record.media.stage_getter() and window is not None)
++        if record.warning is None:
++            if not available:return
++            cameras=[role.path for role in record.media.contract.roles if role.role_id=='ego.camera' and role.actor_kind=='camera']
++            if len(cameras)!=1:raise ValueError('unavailable')
++            record.warning=factory(service,stage,window,cameras[0],record.media.contract.meters_per_unit)
++        record.warning.update(service,stage,window,available=available)
++        if record.warning.failed:record.fail()
++        if record.warning.closed or record.warning.failed:
++            record.warning_finished=True;_shutdown(record)
++    except Exception:
++        record.fail();record.warning_finished=True
++        if record.warning is not None:
++            try:record.warning.close()
++            except BaseException:record.fail()
++        _shutdown(record)
++
++
++def get_warning_view_status():
++    """Copied local ownership facts only; no warning text or scene identifiers."""
++    if _active is None or _active.warning is None:return None
++    try:
++        value=_active.warning.status()
++        if type(value) is not dict or set(value)!={'owned','visible','failed'}:return None
++        if any(type(item) is not bool for item in value.values()):return None
++        return dict(value)
++    except Exception:return None
+ 
+ 
+ def get_media_status():
+@@ -126,7 +181,7 @@
+             def subscribe(callback):
+                 media=record.media
+                 def update(event):
+-                    media.update();callback(event)
++                    media.update();callback(event);_update_warning(record)
+                 return app.get_post_update_event_stream().create_subscription_to_pop(update,name='llmpda.xr.participant')
+             record.gateway=GatewayOwner(control,ensure_existing_study_service,subscribe)
+             self.gateway=record.gateway;control.clear();config.clear()
+--- before/app_exts/llmpda.xr.participant/llmpda_xr_participant/warning_view.py
++++ after/app_exts/llmpda.xr.participant/llmpda_xr_participant/warning_view.py
+@@ -0,0 +1,157 @@
++"""Owned native XR text reflecting executed HMI state, with no warning clock."""
++import math
++from types import SimpleNamespace
++from uuid import uuid4
++
++_claims = {}
++
++
++def bindings(viewport):
++    import omni.ui as ui
++    import omni.ui.scene as sc
++    from omni.kit.scene_view.xr import XRSceneView, XRPrimPathTransformBasis
++    from pxr import Usd
++    from usdrt import Usd as RtUsd, Sdf as RtSdf
++    fabric = RtUsd.Stage.Attach(viewport.usd_context.get_stage_id())
++    return SimpleNamespace(ui=ui, sc=sc, Usd=Usd, View=XRSceneView,
++                           Basis=XRPrimPathTransformBasis,
++                           fabric_exists=lambda path: bool(fabric.GetPrimAtPath(RtSdf.Path(path))))
++
++
++class WarningView:
++    def __init__(self, service, stage, window, camera, meters_per_unit, *, api=None):
++        self.service, self.stage, self.window = service, stage, window
++        self.viewport = window.viewport_api
++        self.frame = self.view = self.widget = self.label = None
++        self.closed = self.failed = self.visible = False
++        self.cleanup_complete = False
++        self.release_clean = False
++        self.registered = False
++        self.namespace = '/LLMPDA_XRWarning_' + uuid4().hex
++        self.api = None
++        self.claimed = False
++        try:
++            if (not math.isfinite(meters_per_unit) or meters_per_unit <= 0 or
++                    self.viewport.usd_context.get_stage() is not stage or
++                    not stage.GetPrimAtPath(camera)):
++                raise ValueError('unavailable')
++            self.api = api if api is not None else bindings(self.viewport)
++            if self.namespace in _claims or self._exists():
++                raise ValueError('unavailable')
++            _claims[self.namespace] = self
++            self.claimed = True
++            snapshot = self._snapshot()
++            root_before = stage.GetRootLayer().ExportToString()
++            self.frame = window.get_frame(self.namespace[1:])
++            ui, sc = self.api.ui, self.api.sc
++            with self.api.Usd.EditContext(stage, stage.GetSessionLayer()):
++                with self.frame:
++                    self.view = self.api.View(custom_base_path=self.namespace)
++                path = self.view.system_path
++                if type(path) is not str or not (path == self.namespace or path.startswith(self.namespace + '/')):
++                    raise ValueError('unavailable')
++                with self.view.scene:
++                    with sc.Transform(basis=self.api.Basis(camera)):
++                        with sc.Transform(transform=sc.Matrix44.get_translation_matrix(0, .15 / meters_per_unit, -1 / meters_per_unit)):
++                            scale = .70 / (800 * meters_per_unit)
++                            with sc.Transform(transform=sc.Matrix44.get_scale_matrix(scale, scale, scale)):
++                                self.widget = sc.Widget(800, 160, visible=False, update_policy=sc.Widget.UpdatePolicy.ALWAYS)
++                                with self.widget.frame:
++                                    self.label = ui.Label('', alignment=ui.Alignment.CENTER, word_wrap=True,
++                                                          style={'color': 0xff00ffff, 'font_size': 64})
++                self.registered = True  # Retain cleanup duty even if registration raises.
++                self.viewport.add_scene_view(self.view)
++            if stage.GetRootLayer().ExportToString() != root_before:
++                raise ValueError('unavailable')
++            self._apply(snapshot)
++        except Exception:
++            self.failed = True
++            self.close()
++
++    def _exists(self):
++        return bool(self.stage.GetPrimAtPath(self.namespace)) or self.api.fabric_exists(self.namespace)
++
++    def _snapshot(self):
++        value = self.service.visual_presentation()
++        if type(value) is not dict or set(value) != {'visible', 'text'}:
++            raise ValueError('unavailable')
++        if type(value['visible']) is not bool or type(value['text']) is not str:
++            raise ValueError('unavailable')
++        if len(value['text']) > 512 or len(value['text'].encode('utf-8')) > 2048:
++            raise ValueError('unavailable')
++        return value
++
++    def _apply(self, value):
++        if self.label.text != value['text']:
++            self.label.text = value['text']
++        self.widget.visible = value['visible']
++        self.visible = value['visible']
++
++    def update(self, service, stage, window, *, available):
++        if self.closed:
++            return
++        try:
++            if (service is not self.service or stage is not self.stage or
++                    window is not self.window or window.viewport_api is not self.viewport or
++                    self.viewport.usd_context.get_stage() is not self.stage):
++                self.close()
++                return
++            if not available:
++                self.widget.visible = False
++                self.visible = False
++                return
++            self._apply(self._snapshot())
++        except Exception:
++            self.failed = True
++            self.close()
++
++    def close(self):
++        if self.closed:
++            return self.release_clean
++        self.closed = True
++        clean = True
++        # Attempt every owned release even when another operation fails.
++        operations = []
++        if self.widget is not None:
++            operations.append(lambda: setattr(self.widget, 'visible', False))
++        if self.view is not None:
++            operations.extend((self.view.scene.clear, self.view.destroy))
++        if self.frame is not None:
++            operations.append(self.frame.clear)
++        if self.registered:
++            operations.append(lambda: self.viewport.remove_scene_view(self.view))
++        for operation in operations:
++            try:
++                operation()
++            except BaseException:
++                clean = False
++        self.visible = False
++        self.release_clean = clean
++        if not clean:
++            self.failed = True
++            return False
++        self.finish_close(final=False)
++        return self.release_clean
++
++    def finish_close(self, *, final=True):
++        """Verify removal after the owner's existing render-completion barrier."""
++        if self.cleanup_complete:
++            return True
++        clean = self.closed and self.release_clean
++        if self.claimed:
++            try:
++                clean = not self._exists() and _claims.get(self.namespace) is self and clean
++            except BaseException:
++                clean = False
++        if clean:
++            if self.claimed:
++                del _claims[self.namespace]
++            self.frame = self.view = self.widget = self.label = None
++            self.service = self.stage = self.window = self.viewport = self.api = None
++        elif final:
++            self.failed = True
++        self.cleanup_complete = clean
++        return clean
++
++    def status(self):
++        return {'owned': self.view is not None, 'visible': self.visible, 'failed': self.failed}
+--- before/extension/llm_pda.simulator/llm_pda_simulator/hmi.py
++++ after/extension/llm_pda.simulator/llm_pda_simulator/hmi.py
+@@ -319,3 +319,10 @@
+             "tactile_backend_connected": bool(self.tactile.backend_connected),
+             "audio_last_error": self.audio.last_error,
+         }
++
++    def visual_presentation(self):
++        """Copy the executed visual widget state; historical plans are not visibility."""
++        window, label = self.visual.window, self.visual.label
++        if window is None or label is None:
++            return None
++        return {"visible": bool(window.visible), "text": label.text}
+--- before/extension/llm_pda.simulator/llm_pda_simulator/study_service.py
++++ after/extension/llm_pda.simulator/llm_pda_simulator/study_service.py
+@@ -482,6 +482,13 @@
+     def trial_status(self) -> Any:
+         return self._runtime.compatibility_trial_status()
+ 
++    def visual_presentation(self) -> dict[str, Any] | None:
++        """Read current executed visual output from this service's existing HMI."""
++        manager = self._runtime._manager
++        if manager is None or self.status().closed:
++            return None
++        return manager.hmi.visual_presentation()
++
+     @property
+     def is_applied(self) -> bool:
+         return self._runtime.compatibility_is_applied()
+--- before/tests/test_xr_interface_composition.py
++++ after/tests/test_xr_interface_composition.py
+@@ -115,6 +115,73 @@
+ 
+ 
+ class CompositionTests(unittest.IsolatedAsyncioTestCase):
++    async def test_warning_view_uses_existing_owner_service_and_post_update(self):
++        from test_xr_warning_view import view_fixture,make_view
++        f=view_fixture();state=shutdown_fixture();module=state.module;record=state.record
++        calls=[];record.media=SimpleNamespace(status=lambda:dict(profile_owned=True,stopping=False,failed=False),
++            core=SimpleNamespace(is_xr_enabled=lambda:True),stage=f.stage,stage_getter=lambda:f.stage,
++            contract=SimpleNamespace(meters_per_unit=1,roles=[SimpleNamespace(role_id='ego.camera',actor_kind='camera',path='/camera')]),
++            update=lambda:calls.append('media'),stop=lambda:(calls.append('stop'),state.future)[1])
++        def accessor():calls.append('borrow');return f.service,f.stage
++        def update(record):module._update_warning(record,accessor=accessor,window_getter=lambda:f.window,factory=lambda *args:make_view(f))
++        tree=ast.parse((PARTICIPANT/'llmpda_xr_participant/extension.py').read_text())
++        subscribe=next(node for node in ast.walk(tree) if isinstance(node,ast.FunctionDef) and node.name=='subscribe')
++        subscriptions=[]
++        app=SimpleNamespace(get_post_update_event_stream=lambda:SimpleNamespace(create_subscription_to_pop=lambda fn,**_:subscriptions.append(fn)))
++        scope={'record':record,'app':app,'_update_warning':update};exec(compile(ast.Module(body=[subscribe],type_ignores=[]),'actual-post-update-subscription','exec'),scope)
++        def control(_):calls.append('control');f.value['visible']=True
++        scope['subscribe'](control);self.assertEqual(len(subscriptions),1);subscriptions[0](None)
++        self.assertEqual(calls,['media','control','borrow']);self.assertIs(record.warning.service,f.service);self.assertTrue(record.warning.visible)
++        snapshot=module.get_warning_view_status();self.assertEqual(snapshot,{'owned':True,'visible':True,'failed':False});snapshot['visible']=False
++        self.assertTrue(module.get_warning_view_status()['visible'])
++        owned=record.warning;subscriptions[0](None);self.assertIs(record.warning,owned);self.assertEqual(f.calls.count('construct'),1)
++        record.media.core.is_xr_enabled=lambda:False;subscriptions[0](None)
++        self.assertFalse(owned.visible);self.assertFalse(record.stop_started)
++        record.media.core.is_xr_enabled=lambda:True;subscriptions[0](None)
++        self.assertTrue(owned.visible);self.assertEqual(f.calls.count('construct'),1)
++        owned.view.destroy=lambda:f.calls.append('destroy')
++        original_close=owned.close
++        def close():calls.append('warning_close');return original_close()
++        owned.close=close;module._shutdown(record);state.extension.__dict__.clear()
++        self.assertFalse(owned.cleanup_complete);self.assertFalse(record.quarantined)
++        f.fabric.clear();state.future.set_result(True);await asyncio.sleep(0)
++        self.assertLess(calls.index('warning_close'),calls.index('stop'));self.assertIsNone(module._active);self.assertEqual(f.fabric,set())
++        failed=shutdown_fixture();failed.record.warning=SimpleNamespace(close=lambda:False)
++        failed.module._shutdown(failed.record);failed.future.set_result(True);await asyncio.sleep(0)
++        self.assertTrue(failed.record.quarantined);self.assertIs(failed.module._active,failed.record)
++        for facts in (dict(profile_owned=True,stopping=False,failed=True),
++                      dict(profile_owned=True,stopping=True,failed=False),
++                      dict(profile_owned=False,stopping=False,failed=False)):
++            fatal=shutdown_fixture();f=view_fixture();fatal.record.warning=make_view(f)
++            fatal.record.media.status=lambda:facts
++            fatal.module._update_warning(fatal.record)
++            self.assertTrue(fatal.record.stop_started);self.assertTrue(fatal.record.warning.closed)
++            self.assertEqual(fatal.calls,['gateway_shutdown','media_stop'])
++            fatal.future.set_result(True);await asyncio.sleep(0)
++            self.assertTrue(fatal.record.quarantined)
++        failed=shutdown_fixture();f=view_fixture();failed.record.media=record.media
++        failed.record.media.stop=lambda:failed.future
++        failed.record.media.stage=f.stage;failed.record.media.stage_getter=lambda:f.stage
++        failed.record.warning=make_view(f);f.value['text']='x'*513
++        failed.module._update_warning(failed.record,accessor=lambda:(f.service,f.stage),window_getter=lambda:f.window)
++        self.assertTrue(failed.record.stop_started);self.assertEqual(failed.calls,['gateway_shutdown'])
++        failed.future.set_result(True);await asyncio.sleep(0)
++        self.assertTrue(failed.record.quarantined);self.assertIs(failed.module._active,failed.record)
++
++    async def test_warning_view_preserves_media_settings_empty_gui_and_all_wire_contracts(self):
++        import hashlib,json,tomllib
++        checkpoint=json.loads((ROOT/'docs/qa/evidence/TASK-0032/implementation/repair_14/checkpoint-after.json').read_text())
++        protected=[name for name in checkpoint['files'] if name.startswith(('clients/','app_exts/llmpda.xr.gateway/')) or name.endswith('/media.py')]
++        self.assertGreater(len(protected),20)
++        for name in protected:self.assertEqual(hashlib.sha256((ROOT/name).read_bytes()).hexdigest(),checkpoint['files'][name]['sha256'],name)
++        config=tomllib.loads((PARTICIPANT/'config/extension.toml').read_text())
++        self.assertEqual(config['dependencies']['omni.kit.scene_view.xr'],{'version':'1.0.4','exact':True})
++        self.assertNotIn('omni.kit.scene_view.xr_utils',config['dependencies'])
++        f=native_media_fixture()
++        with patch.dict(sys.modules,{'pxr':f.pxr}):f.owner.update()
++        self.assertEqual(f.values[GUI],{});self.assertEqual(f.owner.status()['setting_count'],17)
++        self.assertTrue(await f.owner.stop())
++
+     async def test_opt_in_accessor_borrows_same_editor_service_without_panel(self):
+         editor,stage,created=editor_fixture();self.assertEqual(editor.get_existing_study_service(),(None,None))
+         service,identity=editor.ensure_existing_study_service();self.assertIs(identity,stage[0]);self.assertIs(service,editor.manager)
+--- before/tests/test_xr_warning_view.py
++++ after/tests/test_xr_warning_view.py
+@@ -0,0 +1,174 @@
++import contextlib
++import importlib.util
++from pathlib import Path
++import sys
++from types import SimpleNamespace, ModuleType
++import unittest
++from unittest.mock import patch
++
++ROOT=Path(__file__).resolve().parents[1]
++sys.path.insert(0,str(ROOT/'app_exts/llmpda.xr.participant'))
++sys.path.insert(0,str(ROOT/'extension/llm_pda.simulator'))
++from llmpda_xr_participant.warning_view import WarningView
++from llmpda_xr_participant import warning_view
++try:
++    from _bootstrap import import_pure
++except ModuleNotFoundError:
++    from tests._bootstrap import import_pure
++StudyService=import_pure('study_service').StudyService
++
++
++class Context:
++    def __enter__(self):return self
++    def __exit__(self,*_):return False
++
++
++def view_fixture():
++    calls=[];fabric=set();failures=set();transforms=[];labels=[];widgets=[];frames={}
++    def operation(name):
++        calls.append(name)
++        if name in failures:raise RuntimeError('private fixture detail')
++    class Frame(Context):
++        def clear(self):operation('frame.clear')
++    class Scene(Context):
++        def clear(self):operation('scene.clear')
++    class View:
++        def __init__(self,custom_base_path):
++            operation('construct');self.system_path=custom_base_path+'/view';self.base=custom_base_path
++            fabric.add(custom_base_path);self.scene=Scene()
++        def destroy(self):operation('destroy');fabric.discard(self.base)
++    class Widget:
++        UpdatePolicy=SimpleNamespace(ALWAYS='always')
++        def __init__(self,*size,**kwargs):
++            self.size=size;self.kwargs=kwargs;self.visible=kwargs['visible'];self.frame=Frame();widgets.append(self)
++    class Label:
++        def __init__(self,text,**kwargs):self.text=text;self.kwargs=kwargs;labels.append(self)
++    def transform(**kwargs):transforms.append(kwargs);return Context()
++    root=SimpleNamespace(ExportToString=lambda:'unchanged root')
++    stage=SimpleNamespace(GetPrimAtPath=lambda path:path=='/camera',GetRootLayer=lambda:root,GetSessionLayer=lambda:'session')
++    context=SimpleNamespace(get_stage=lambda:stage)
++    viewport=SimpleNamespace(usd_context=context,add_scene_view=lambda view:operation('add'),remove_scene_view=lambda view:operation('remove'))
++    def frame(name):
++        operation('frame');assert name not in frames;frames[name]=Frame();return frames[name]
++    window=SimpleNamespace(viewport_api=viewport,get_frame=frame)
++    value={'visible':False,'text':'TAKE OVER NOW'}
++    service=SimpleNamespace(visual_presentation=lambda:dict(value))
++    edits=[]
++    def edit(stage,layer):edits.append(layer);return Context()
++    api=SimpleNamespace(View=View,Basis=lambda path:('basis',path),fabric_exists=lambda path:path in fabric,
++        Usd=SimpleNamespace(EditContext=edit),ui=SimpleNamespace(Label=Label,Alignment=SimpleNamespace(CENTER='center')),
++        sc=SimpleNamespace(Widget=Widget,Transform=transform,Matrix44=SimpleNamespace(
++            get_translation_matrix=lambda *v:('translation',v),get_scale_matrix=lambda *v:('scale',v))))
++    return SimpleNamespace(stage=stage,service=service,window=window,viewport=viewport,value=value,api=api,calls=calls,
++                           fabric=fabric,failures=failures,transforms=transforms,labels=labels,widgets=widgets,frames=frames,edits=edits)
++
++
++def make_view(fixture,units=1):return WarningView(fixture.service,fixture.stage,fixture.window,'/camera',units,api=fixture.api)
++
++
++def executed_hmi():
++    ui=ModuleType('omni.ui');omni=ModuleType('omni');omni.ui=ui
++    spec=importlib.util.spec_from_file_location('llm_pda_simulator._warning_snapshot_test',ROOT/'extension/llm_pda.simulator/llm_pda_simulator/hmi.py')
++    module=importlib.util.module_from_spec(spec)
++    with patch.dict(sys.modules,{'omni':omni,'omni.ui':ui}):spec.loader.exec_module(module)
++    manager=module.HMIManager.__new__(module.HMIManager)
++    visual=module.VisualTextModality.__new__(module.VisualTextModality)
++    visual.window=SimpleNamespace(visible=False);visual.label=SimpleNamespace(text='');visual.hide_at_s=None
++    manager.visual=visual;manager.last_warning={'message':'INTENDED NOT EXECUTED','presented':True};manager.history=[manager.last_warning]
++    manager.audio=SimpleNamespace(clear=lambda:None);manager.tactile=SimpleNamespace(clear=lambda:None)
++    return manager
++
++
++class WarningViewTests(unittest.TestCase):
++    def test_visual_presentation_reads_executed_window_not_last_warning(self):
++        hmi=executed_hmi();self.assertEqual(hmi.visual_presentation(),{'visible':False,'text':''})
++        hmi.visual.present('Exact <text> & Unicode Ω',3,4)
++        self.assertEqual(hmi.visual_presentation(),{'visible':True,'text':'Exact <text> & Unicode Ω'})
++        runtime=SimpleNamespace(_manager=SimpleNamespace(hmi=hmi),status=lambda:SimpleNamespace(closed=False))
++        service=StudyService(runtime);self.assertEqual(service.visual_presentation(),hmi.visual_presentation())
++        runtime.status=lambda:SimpleNamespace(closed=True);self.assertIsNone(service.visual_presentation())
++        runtime._manager=None;self.assertIsNone(service.visual_presentation())
++
++    def test_visual_presentation_clear_reset_and_teardown_are_fresh_copies(self):
++        hmi=executed_hmi();hmi.visual.present('TAKE OVER NOW',3,4)
++        first=hmi.visual_presentation();first['text']='foreign';first['visible']=False
++        self.assertEqual(hmi.visual_presentation(),{'visible':True,'text':'TAKE OVER NOW'})
++        hmi.update(6.999);self.assertTrue(hmi.visual_presentation()['visible'])
++        hmi.update(7);self.assertFalse(hmi.visual_presentation()['visible'])
++        hmi.visual.present('TAKE OVER NOW',8,4);hmi.clear_active_outputs();self.assertFalse(hmi.visual_presentation()['visible'])
++        hmi.visual.present('TAKE OVER NOW',8,4);hmi.reset();self.assertFalse(hmi.visual_presentation()['visible'])
++        hmi.visual.shutdown();self.assertIsNone(hmi.visual_presentation())
++
++    def test_warning_view_mirrors_exact_text_visibility_without_clock_or_trial_command(self):
++        f=view_fixture();view=make_view(f)
++        try:
++            self.assertFalse(view.failed);self.assertFalse(view.visible)
++            for visible,text in [(True,'Exact <text> Ω'),(False,'Exact <text> Ω'),(True,'NEXT'),(False,'NEXT')]:
++                f.value.update(visible=visible,text=text);view.update(f.service,f.stage,f.window,available=True)
++                self.assertEqual(view.label.text,text);self.assertIs(view.widget.visible,visible)
++            self.assertEqual(f.calls.count('construct'),1);self.assertEqual(f.calls.count('add'),1)
++        finally:self.assertTrue(view.close())
++
++    def test_warning_view_uses_camera_basis_units_and_bright_text_only(self):
++        f=view_fixture();view=make_view(f,.01)
++        try:
++            self.assertFalse(view.failed);self.assertEqual(f.transforms[0],{'basis':('basis','/camera')})
++            self.assertEqual(f.transforms[1],{'transform':('translation',(0,15.,-100.))})
++            self.assertEqual(f.transforms[2],{'transform':('scale',(.0875,)*3)})
++            self.assertEqual(f.widgets[0].size,(800,160));self.assertEqual(len(f.labels),1)
++            self.assertEqual(f.labels[0].kwargs,{'alignment':'center','word_wrap':True,'style':{'color':0xff00ffff,'font_size':64}})
++            self.assertEqual(f.edits,['session']);self.assertEqual(f.stage.GetRootLayer().ExportToString(),'unchanged root')
++        finally:view.close()
++
++    def test_warning_view_rejects_oversize_source_and_foreign_namespace(self):
++        for text in ('x'*513,'\ud800'):
++            f=view_fixture();f.value['text']=text;view=make_view(f)
++            self.assertTrue(view.failed);self.assertTrue(view.closed);self.assertNotIn('construct',f.calls)
++        f=view_fixture();f.fabric.add('/LLMPDA_XRWarning_collision')
++        with patch.object(warning_view,'uuid4',return_value=SimpleNamespace(hex='collision')):view=make_view(f)
++        self.assertTrue(view.failed);self.assertEqual(f.calls,[]);self.assertEqual(f.fabric,{'/LLMPDA_XRWarning_collision'})
++        f=view_fixture();view=make_view(f);f.value['text']='x'*513;view.update(f.service,f.stage,f.window,available=True)
++        self.assertTrue(view.failed);self.assertFalse(view.visible);self.assertEqual(f.fabric,set())
++
++    def test_warning_view_stage_service_viewport_loss_hides_and_releases_once(self):
++        for loss in ('stage','service','window','source'):
++            f=view_fixture();f.value['visible']=True;view=make_view(f)
++            service,stage,window=f.service,f.stage,f.window
++            if loss=='stage':stage=object()
++            if loss=='service':service=object()
++            if loss=='window':window=object()
++            if loss=='source':f.service.visual_presentation=lambda:None
++            view.update(service,stage,window,available=loss!='xr')
++            self.assertTrue(view.closed);self.assertFalse(view.visible);self.assertTrue(view.cleanup_complete)
++            before=list(f.calls);view.update(f.service,f.stage,f.window,available=True);view.close();self.assertEqual(f.calls,before)
++        f=view_fixture();f.value['visible']=True;view=make_view(f)
++        view.update(f.service,f.stage,f.window,available=False)
++        self.assertFalse(view.visible);self.assertFalse(view.closed)
++        view.update(f.service,f.stage,f.window,available=True)
++        self.assertTrue(view.visible);self.assertEqual(f.calls.count('construct'),1);view.close()
++
++    def test_warning_view_reenable_has_no_duplicate_frame_renderer_or_subscription(self):
++        f=view_fixture();paths=set()
++        for _ in range(3):
++            view=make_view(f);self.assertFalse(view.failed);paths.add(view.namespace)
++            for _ in range(3):view.update(f.service,f.stage,f.window,available=True)
++            self.assertTrue(view.close());self.assertEqual(f.fabric,set());self.assertNotIn(view.namespace,warning_view._claims)
++        self.assertEqual(len(paths),3);self.assertEqual(f.calls.count('construct'),3);self.assertEqual(f.calls.count('remove'),3)
++
++    def test_warning_view_shutdown_attempts_all_release_steps_on_failure(self):
++        for failed in ('scene.clear','destroy','frame.clear','remove'):
++            f=view_fixture();view=make_view(f);f.failures.add(failed);self.assertFalse(view.close())
++            self.assertEqual(f.calls[-4:],['scene.clear','destroy','frame.clear','remove'])
++            self.assertTrue(view.failed);self.assertIs(warning_view._claims[view.namespace],view)
++            before=list(f.calls);self.assertFalse(view.close());self.assertEqual(f.calls,before)
++            # Isolate fault-injected test claims; production has no force-clear path.
++            warning_view._claims.pop(view.namespace)
++        f=view_fixture();f.failures.add('add');view=make_view(f)
++        self.assertTrue(view.failed);self.assertIn('remove',f.calls);self.assertTrue(view.cleanup_complete)
++        f=view_fixture();view=make_view(f);view.view.destroy=lambda:f.calls.append('destroy')
++        self.assertTrue(view.close());self.assertFalse(view.failed);self.assertFalse(view.cleanup_complete)
++        f.fabric.clear()  # Public render barrier has completed deferred removal.
++        self.assertTrue(view.finish_close());self.assertNotIn(view.namespace,warning_view._claims)
++
++
++if __name__=='__main__':unittest.main()

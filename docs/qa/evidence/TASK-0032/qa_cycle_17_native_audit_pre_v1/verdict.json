@@ -1,0 +1,43 @@
+{
+  "result": "PASS",
+  "scope": "N2B PRE intent-fsync failure only",
+  "native_assertions": 34,
+  "client_assertions": 14,
+  "trials": 0,
+  "remote_prepare_attempts": 1,
+  "authoritative_preparation_unchanged": true,
+  "receipt": {
+    "command": "PREPARE",
+    "accepted": false,
+    "resulting_state": "READY",
+    "reason": "audit_failed",
+    "audit": "failed",
+    "host_revision": 3,
+    "status": {
+      "connected": true,
+      "scenarioLoaded": true,
+      "startAllowed": false,
+      "completed": false,
+      "running": false,
+      "resetAllowed": false,
+      "aborted": false,
+      "ready": false,
+      "prepareAllowed": false,
+      "preparing": false,
+      "selected_id": "control",
+      "reason": "not_ready"
+    }
+  },
+  "natural_exit": 0,
+  "expected_journal_shutdown": "failed/busy, retained process-lifetime quarantine; not clean journal recovery",
+  "released_resources": {
+    "closed": true,
+    "subscription_absent": true,
+    "workers": 0,
+    "sockets": 0,
+    "acceptor_absent": true,
+    "writer_alive": false
+  },
+  "full_task_pass": false,
+  "remaining": "N2B POST and managed/core quarantine proof not executed in this PRE run; browser confirmation/EXIT/loss and final security/confidence reconciliation remain."
+}

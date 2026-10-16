@@ -1,0 +1,72 @@
+{
+  "decision": "FRESH_FULL_APPLICABLE_QA",
+  "changed_source": [
+    "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/extension.py",
+    "extension/llm_pda.simulator/llm_pda_simulator/xr_command_audit.py",
+    "docs/XR_LIFECYCLE_CONTROLS.md",
+    "tests/test_xr_lifecycle_session_cleanup.py"
+  ],
+  "impact": {
+    "result": "UNCERTAIN",
+    "changed_domains": [
+      "offline_tests",
+      "simulator_runtime",
+      "xr_protocol_gateway"
+    ],
+    "changed_dependencies": [],
+    "checks": [
+      {
+        "check_id": "xr6_tier1_repository",
+        "action": "UNCERTAIN",
+        "reason": "repair touches a protected domain"
+      },
+      {
+        "check_id": "xr6_native_smoke",
+        "action": "UNCERTAIN",
+        "reason": "repair touches a protected domain"
+      },
+      {
+        "check_id": "xr6_native_feature",
+        "action": "UNCERTAIN",
+        "reason": "repair touches a protected domain"
+      },
+      {
+        "check_id": "xr6_native_security",
+        "action": "CONTINUE",
+        "reason": "required or previously incomplete"
+      },
+      {
+        "check_id": "xr6_audit_fault_pre",
+        "action": "CONTINUE",
+        "reason": "failed check must run first"
+      },
+      {
+        "check_id": "xr6_audit_fault_post",
+        "action": "CONTINUE",
+        "reason": "required or previously incomplete"
+      },
+      {
+        "check_id": "xr6_audit_bounds_cancellation",
+        "action": "CONTINUE",
+        "reason": "required or previously incomplete"
+      },
+      {
+        "check_id": "final_confidence_gate",
+        "action": "CONTINUE",
+        "reason": "required or previously incomplete"
+      }
+    ]
+  },
+  "full_regression": {
+    "required": true,
+    "triggers": [
+      "architecture_boundary_change",
+      "major_schema_change",
+      "multiple_interacting_subsystems",
+      "researcher_request"
+    ],
+    "unknown_triggers": []
+  },
+  "pass_reused": [],
+  "reason": "Gateway/core ownership repair intersects common native dependencies/protected simulator domain; historical incomplete byte facts remain UNKNOWN. All affected phases freshly required. Prior checkpoints preserved."
+}

@@ -1,0 +1,26 @@
+{
+  "task": "TASK-0032",
+  "xr_task": 7,
+  "cycle": 18,
+  "previous_cycles_preserved": 17,
+  "approved_by": "Orchestrator under owner's approved focused additional cycle",
+  "design_path": "docs/qa/evidence/TASK-0032/research/post_abort_confirm_design_20261011.md",
+  "design_sha256": "040e26dbf4ef14db1dff824387bdd3a7fa124204ca372519591e0ccab1e63281",
+  "prior_checkpoint_sha256": "a0417150e0983d2f30ee21818a2bedec20ea23b06d2025a456045bf99f15b10e",
+  "approved_behavior": "Call existing pose() once in developerControls construction before returning, before new XR session first Panel.anchor; no other behavior change.",
+  "behavioral_paths": ["clients/xr_participant/interaction.js", "clients/xr_participant/tests/input.test.mjs"],
+  "conditional_literal_only_path": "tests/test_xr_interface_composition.py",
+  "literal_update_condition": "Pause after exact hashes of first two paths for separate Root authorization; preserve original protected enumeration, all assertions and every previous override.",
+  "required_regressions": [
+    "developer_controls_initialize_retained_pose_before_new_anchor",
+    "post_abort_reentry_confirm_targets_current_neutral_anchor_and_pinches_once",
+    "developer_pose_click_and_keyboard_share_actions_and_dispose_ownership",
+    "reentry_confirm_invalid_or_lost_input_never_activates"
+  ],
+  "classification": "IMPLEMENTATION_ERROR in developer simulated-pose coherence; exact historical panel anchor remains unrecorded",
+  "runtime_scope": "Failed post-ABORT Confirm targeting/pinch and necessary setup only; no new unrelated investigation/tests. CloudXR connection-only failure permits normal owned cleanup and fresh QA admission/restart without diagnosis.",
+  "protected": "Production headset path, simulator lifecycle/science/USD, renderer repair, participant copy, security/auth/protocol, accepted evidence/history, unaccepted Task2 changes",
+  "frozen_anchors_unchanged": true,
+  "no_runtime_correctness_claim": true,
+  "git_authorized_only_after_full_independent_pass": true
+}

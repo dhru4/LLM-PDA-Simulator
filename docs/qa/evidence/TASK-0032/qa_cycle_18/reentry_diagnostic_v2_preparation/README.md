@@ -1,0 +1,9 @@
+# Re-entry diagnostic preparation only
+
+Preserve `reentry_v1`, combined v3, owner-interrupted loss session and all prior seals. No new tests, native/browser action, lease or source edit was performed for this preparation.
+
+Use one unchanged zero-trial EMPTY session: genuine enrollment, Connect/entry1, actual decoded scene, ordinary local EXIT/Confirm, Connect/entry2, then stop and clean. Persist only the final approved legacy record and separate fixed `sdk_factory` enum through the documented managed `tab.dev.logs` API. The new shape must be copied from the final frozen sink with exact provenance; do not guess the implementation while it is active. `RENDERER_INIT` identifies the public SDK's wrapper, not its suppressed GL cause. A successful EMPTY path does not establish ABORTED/COMPLETE re-entry repair.
+
+Minimum fresh dependent checks are affected media/app/security JavaScript, changed collector privacy fixtures, and the explicitly affected Python composition hash case after Root resolves its approved baseline. Current `test_warning_view_preserves_media_settings_empty_gui_and_all_wire_contracts` hashes every client file against repair14; its historical PASS cannot survive the legitimate diagnostics delta. Old aggregate `T32-javascript`, `T32-unittest` and `T32-composition-unit24` must not be copied wholesale. Unaffected cases can be reused with an exact per-domain dependency map. Final scope depends on the reviewed final diff; unknown dependencies expand only the affected portion.
+
+Root creates/runs the new externally anchored readiness wrapper. Do not run the historical repair14-pinning wrapper for this candidate. Both independent canonical digests, original105/warning13 obligations and accepted protected evidence remain unchanged. New helper freeze/runtime admission waits for the independently supplied final source checkpoint and READY receipt. `plan.json` contains the exact pending check/reuse map and bounds.

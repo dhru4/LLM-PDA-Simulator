@@ -1,0 +1,94 @@
+{
+  "result": "FAIL",
+  "scope": "N1 v3 native residual attempt only; Task7 remains incomplete",
+  "classification": "TEST_ERROR",
+  "first_failure": {
+    "name": "v4_feature_production_client",
+    "passed": false,
+    "observed": 1,
+    "utc": 1791672565.3908288
+  },
+  "client_error": {
+    "name": "AssertionError",
+    "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'expected load_failed'\n- 'load_failed'\n",
+    "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'expected load_failed'\n- 'load_failed'\n\n    at denied (file:///D:/ov/LLM-PDA-Simulator/docs/qa/evidence/TASK-0032/qa_cycle_17/native_residuals_v3/client.mjs:20:132)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///D:/ov/LLM-PDA-Simulator/docs/qa/evidence/TASK-0032/qa_cycle_17/native_residuals_v3/client.mjs:29:3"
+  },
+  "actual_select": {
+    "outcome": "selected",
+    "host_revision": 3,
+    "status": {
+      "running": false,
+      "ready": false,
+      "scenarioLoaded": true,
+      "completed": false,
+      "startAllowed": false,
+      "connected": true,
+      "aborted": false,
+      "resetAllowed": true,
+      "prepareAllowed": true,
+      "preparing": false,
+      "selected_id": "invalid",
+      "reason": "stale"
+    }
+  },
+  "native_pass": 18,
+  "native_fail": 1,
+  "trial_count": 0,
+  "executed": "Desktop app, approved scene/render barrier, same editor service, verified TLS hello/status and unknown-selection no-mutation passed. Empty scenario QA fixture was accepted as normalized defaults.",
+  "not_executed": [
+    "desktop service run/reset",
+    "three-update prepared transforms/perception",
+    "v1/v2/v3/v4 compatibility battery",
+    "required invalid-load rejection",
+    "remaining selection/rejection residuals"
+  ],
+  "cleanup": "Managed gateway disabled, public owner transport/subscription/journal resources released, audit claim released, no writer, private config/child marker restored, same-context render barrier and unsaved stage close passed. Natural Kit exit1 records assertion failure. Owned PID/listeners absent; credentials removed; existing Meta preserved.",
+  "profile_after": {
+    "xr": {
+      "raw_sha256": "69fb67e5e4e0dd40e00d144d37c6792937c835944f359e1ada9144c56e89e332",
+      "allowlisted_settings": {
+        "/app/hydra/renderSettings/saveUsdAttributes": {
+          "present": false,
+          "value": null,
+          "valid_type": true
+        },
+        "/xr/persistence/enabled": {
+          "present": false,
+          "value": null,
+          "valid_type": true
+        },
+        "/xr/system/openxr/runtime": {
+          "present": false,
+          "value": null,
+          "valid_type": true
+        }
+      },
+      "unrecorded_semantic_drift": "UNKNOWN",
+      "profile_exclusions": []
+    },
+    "desktop": {
+      "raw_sha256": "c8169e08719fa27187cac53f766d7cb4a055a22c7f086d57b084586eb2cb7d3a",
+      "allowlisted_settings": {
+        "/app/hydra/renderSettings/saveUsdAttributes": {
+          "present": false,
+          "value": null,
+          "valid_type": true
+        },
+        "/xr/persistence/enabled": {
+          "present": false,
+          "value": null,
+          "valid_type": true
+        },
+        "/xr/system/openxr/runtime": {
+          "present": false,
+          "value": null,
+          "valid_type": true
+        }
+      },
+      "unrecorded_semantic_drift": "UNKNOWN",
+      "profile_exclusions": []
+    }
+  },
+  "proposal": "Use existing immutable Task30 nonexecuting invalid-lane fixture strategy in a versioned v4 helper; unchanged approved executable scenario/condition and load_failed assertion. Root admission required.",
+  "full_task_pass": false
+}

@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "task_id": "TASK-0031",
+  "xr_task": 6,
+  "state": "HUMAN_REVIEW_REQUIRED",
+  "qa_cycle": 3,
+  "qa_verdict": "FAIL",
+  "failure_classification": "TEST_ERROR",
+  "repair_cycles_used": 3,
+  "maximum_automatic_repair_cycles": 3,
+  "breaker": "TRIPPED",
+  "branch": "codex/xr-task-06-lifecycle-controls",
+  "head_and_accepted_baseline": "de8f3f4d84645aa5ed1cfa5752a4c542fef28793",
+  "candidate_source_checkpoint": {
+    "path": "docs/qa/evidence/TASK-0031/implementation/repair_3/checkpoint-after-01.json",
+    "sha256": "ef4b0cf0f4e58599a496965d95c63d88687e27a153971fd47f2c5ccc7801a9c9",
+    "files": 21
+  },
+  "latest_disposition_checkpoint": {
+    "path": "docs/qa/evidence/TASK-0031/qa_cycle_3/phase_checkpoint_final_compatibility.json",
+    "sha256": "6f0b5000c331dadfc8ebe77b4042025532f09b062fd20348e833563c7a562e4c",
+    "overall_verdict": "FAIL"
+  },
+  "preserved_completed_phase_checkpoint": {
+    "path": "docs/qa/evidence/TASK-0031/qa_cycle_3/phase_checkpoint_final.json",
+    "sha256": "f01373014d7699aca806e706ad1877fb4e8e76bf4578a0ae69d985fd0d8fc5fa",
+    "passed_phases": 8,
+    "native_assertions": 348,
+    "note": "Preserves completed v3 feature55 despite later grouped compatibility failure; not final task approval."
+  },
+  "independent_report": {
+    "path": "docs/qa/evidence/TASK-0031/qa_cycle_3/report.md",
+    "sha256": "7d2cb33373ba0d1c7d514f9cd928d2e7a90a588dbf0639954195155632b9c5ac"
+  },
+  "independent_verdict": {
+    "path": "docs/qa/evidence/TASK-0031/qa_cycle_3/verdict.json",
+    "sha256": "c2405dd007e4d931a5213a6225c256468ef61ddaad1b375a2b0cb547a2b9131f"
+  },
+  "root_verification": "docs/qa/evidence/TASK-0031/orchestrator/final_checkpoint_verification.json",
+  "preservation": "docs/qa/evidence/TASK-0031/orchestrator/human_review_preservation.json",
+  "resume_instructions": "docs/qa/evidence/TASK-0031/orchestrator/CURRENT_CHECKPOINT.md",
+  "failed_check": "v1_production_client_tls_status",
+  "required_incomplete": [
+    "native_v1_client_schema_assertion_corrected",
+    "native_v1_public_disable_cleanup_assertion",
+    "native_v2_default_startup_zero_audit_writer_and_claim",
+    "native_v2_production_verified_tls_status",
+    "native_v2_clean_shutdown",
+    "native_explicit_v3_restore_and_live_status_safe_rejection",
+    "native_restored_v3_clean_claim_release"
+  ],
+  "reuse_rule": "Independently verify exact evidence/source/runtime/helper/dependency fingerprints, actual impact and mandatory coverage; emit PASS_REUSED only for eligible completed results. No automatic new cycle."
+}

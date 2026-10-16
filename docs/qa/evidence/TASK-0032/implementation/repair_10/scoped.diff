@@ -1,0 +1,679 @@
+--- app_exts/llmpda.xr.participant/llmpda_xr_participant/extension.py (before)
++++ app_exts/llmpda.xr.participant/llmpda_xr_participant/extension.py (after)
+@@ -3,7 +3,7 @@
+ import os
+ from pathlib import Path
+ import omni.ext
+-from .media import MediaOwner,MANIFEST
++from .media import MediaOwner,MANIFEST,PHASES,REASONS
+ 
+ _active=None
+ 
+@@ -19,6 +19,21 @@
+         if any(type(status[key]) is not kind for key,kind in fields.items()):return None
+         if status['setting_count']<0 or status['calibrations']<0:return None
+         return {key:status[key] for key in fields}
++    except Exception:return None
++
++
++def get_media_diagnostics():
++    """Copy finite local observations; no object, path or error payload is exposed."""
++    try:
++        if _active is None or _active.media is None:return None
++        value=_active.media.diagnostics()
++        fields=('phase','failure_phase','failure_reason','scene_admitted','cleanup_failed')
++        if type(value) is not dict or set(value)!=set(fields):return None
++        if type(value['phase']) is not str or value['phase'] not in PHASES:return None
++        for key,allowed in (('failure_phase',PHASES),('failure_reason',REASONS)):
++            if value[key] is not None and (type(value[key]) is not str or value[key] not in allowed):return None
++        if any(type(value[key]) is not bool for key in ('scene_admitted','cleanup_failed')):return None
++        return {key:value[key] for key in fields}
+     except Exception:return None
+ 
+ 
+@@ -49,8 +64,11 @@
+             config,control=interface_config(path)
+             if not any(service['type']=='cloudxr-webrtc' for service in get_available_runtime_services()):raise ValueError('unavailable')
+             app=omni.kit.app.get_app()
++            context=omni.usd.get_context()
++            def opened():return context.get_stage_state()==omni.usd.StageState.OPENED
++            def current_stage():return context.get_stage() if opened() else None
+             self.media=MediaOwner(XRCore.get_singleton(),XRSettings.get_singleton(),carb.settings.get_settings(),app,
+-                                  lambda:omni.usd.get_context().get_stage(),load_scene_interface_manifest(MANIFEST))
++                                  current_stage,load_scene_interface_manifest(MANIFEST),stage_opened=opened)
+             def subscribe(callback):
+                 def update(event):
+                     self.media.update();callback(event)
+--- app_exts/llmpda.xr.participant/llmpda_xr_participant/media.py (before)
++++ app_exts/llmpda.xr.participant/llmpda_xr_participant/media.py (after)
+@@ -7,6 +7,10 @@
+ 
+ ROOT=Path(__file__).resolve().parents[3]
+ MANIFEST=ROOT/'scenes/highway_v4_interface.json'
++PHASES=frozenset(('waiting_stage','waiting_root','waiting_open','scene_validation','plan_resolution','settings_write',
++    'profile_request','owned_settings','head_read','pose_validation','anchor','stopping','closed','failed'))
++REASONS=frozenset(('stage_access','stage_changed','scene_invalid','plan_path_mismatch','settings_operation','settings_readback',
++    'profile_request','owned_settings_changed','device_read','pose_invalid','anchor_operation','cleanup_operation','other'))
+ VALUES={
+     'system/display':'OpenXR','enableNavigationControls':False,'adjustForUserHeight':False,
+     'controllers/visible':False,'tooltips/visible':False,'tools/layout':'','gui/layers':[],
+@@ -75,10 +79,12 @@
+ 
+ 
+ class MediaOwner:
+-    def __init__(self,core,xr_settings,settings,app,stage_getter,contract,*,resolver=resolve_view,render_barrier=render_completion):
++    def __init__(self,core,xr_settings,settings,app,stage_getter,contract,*,resolver=resolve_view,render_barrier=render_completion,stage_opened=lambda:True):
+         self.core,self.xr_settings,self.settings,self.app=core,xr_settings,settings,app
+         self.stage_getter,self.contract,self.resolver=stage_getter,contract,resolver
+         self.render_barrier=render_barrier
++        self.stage_opened=stage_opened
++        self.phase='waiting_stage';self.failure_phase=None;self.failure_reason=None;self.scene_admitted=False
+         self.stage=None;self.previous={};self.owned={};self.profile=False;self.anchor=False
+         self.stopping=False;self.failed=False;self.cleanup_failed=False;self.closed=False;self.stop_task=None;self.connection=None;self.calibrations=0
+         if settings.get('/xr/persistence/enabled') is not False or core.is_xr_enabled():raise ValueError('unavailable')
+@@ -96,33 +102,55 @@
+         return result
+     def update(self):
+         if self.closed or self.stopping or self.failed:return
++        phase='waiting_stage';reason='stage_access'
+         try:
++            if not self.stage_opened():
++                phase=self.phase='waiting_open'
++                if self.stage is not None:reason='stage_changed';raise ValueError('unavailable')
++                return
+             stage=self.stage_getter()
+-            if self.stage is not None and stage is not self.stage:raise ValueError('unavailable')
+-            if stage is None:return
++            if self.stage is not None and stage is not self.stage:reason='stage_changed';raise ValueError('unavailable')
++            if stage is None:self.phase='waiting_stage';return
++            if self.stage is None:
++                phase=self.phase='waiting_root'
++                root=stage.GetRootLayer()
++                if root.anonymous or not root.realPath or Path(root.realPath).resolve()!=(MANIFEST.parent/self.contract.root_layer).resolve():return
++            phase=self.phase='scene_validation';reason='scene_invalid'
+             anchor,matrix=self.resolver(stage,self.core,self.contract)
++            self.scene_admitted=True
+             if not self.profile:
+-                for path,value in self.plan():
++                phase=self.phase='plan_resolution';reason='plan_path_mismatch'
++                plan=self.plan()
++                for path,value in plan:
++                    phase=self.phase='settings_write';reason='settings_operation'
+                     self.previous[path]=copy.deepcopy(self.settings.get(path));self.owned[path]=copy.deepcopy(value)
+                     self.settings.set(path,copy.deepcopy(value))
++                    reason='settings_readback'
+                     if self.settings.get(path)!=value:raise ValueError('unavailable')
++                phase=self.phase='profile_request';reason='profile_request'
+                 self.stage=stage;self.profile=True;self.core.request_enable_profile('vr')
++            phase=self.phase='owned_settings';reason='owned_settings_changed'
+             if any(self.settings.get(path)!=value for path,value in self.owned.items()):raise ValueError('unavailable')
++            phase=self.phase='head_read';reason='device_read'
+             device=self.core.get_input_device('/user/head') if self.core.is_xr_enabled() else None
+             if device is None:self.connection=None;return
+             pose=device.get_pose_desc()
++            phase=self.phase='pose_validation';reason='pose_invalid'
+             if int(pose.validity_flags)&3!=3:return
+             rigid(pose.pose_matrix)
+             if self.connection is None or device!=self.connection:
++                phase=self.phase='anchor';reason='anchor_operation'
+                 self.anchor=True;self.core.schedule_teleport_to_view(anchor,matrix);self.connection=device;self.calibrations+=1
+-        except Exception:self.failed=True;self.stop()
++        except Exception:self._first_failure(phase,reason);self.failed=True;self.stop()
++    def _first_failure(self,phase,reason):
++        if self.failure_phase is None:self.failure_phase=phase;self.failure_reason=reason
+     def stop(self):
+         self.closed=True
+         if self.stop_task is not None:return self.stop_task
+-        self.stopping=True
++        self.stopping=True;self.phase='stopping'
+         if self.profile:
+             try:self.core.request_disable_profile()
+-            except Exception:self.failed=True;self.cleanup_failed=True
++            except Exception:self._first_failure('stopping','cleanup_operation');self.failed=True;self.cleanup_failed=True
+         self.stop_task=asyncio.ensure_future(self.finish_stop());return self.stop_task
+     async def finish_stop(self):
+         try:
+@@ -146,8 +174,11 @@
+             await asyncio.wait_for(self.render_barrier(),5)
+             if self.core.is_xr_enabled():raise ValueError('unavailable')
+             return not self.cleanup_failed
+-        except BaseException:self.failed=True;self.cleanup_failed=True;return False
+-        finally:self.stopping=False
++        except BaseException:self._first_failure('stopping','cleanup_operation');self.failed=True;self.cleanup_failed=True;return False
++        finally:self.stopping=False;self.phase='failed' if self.failed else 'closed'
+     def status(self):
+         return dict(profile_owned=self.profile,anchor_owned=self.anchor,stopping=self.stopping,failed=self.failed,
+                     setting_count=len(self.owned),calibrations=self.calibrations)
++    def diagnostics(self):
++        return dict(phase=self.phase,failure_phase=self.failure_phase,failure_reason=self.failure_reason,
++                    scene_admitted=self.scene_admitted,cleanup_failed=self.cleanup_failed)
+--- tests/test_xr_interface_composition.py (before)
++++ tests/test_xr_interface_composition.py (after)
+@@ -16,6 +16,42 @@
+ if str(PARTICIPANT) not in sys.path:sys.path.insert(0,str(PARTICIPANT))
+ from llmpda_xr_participant.media import MediaOwner,rigid
+ from llmpda_xr_participant import media as participant_media
++
++
++def approved_stage():
++    layer=SimpleNamespace(anonymous=False,realPath=str(ROOT/'scenes/highway_v4_physics.usda'))
++    return SimpleNamespace(GetRootLayer=lambda:layer)
++
++
++def native_media_fixture():
++    """Public-shaped USD/settings objects; exercises the production strict resolver."""
++    identity=((1,0,0,0),(0,1,0,0),(0,0,1,0),(0,0,0,1))
++    class Prim:
++        def __init__(self,kind,path,parent=None):self.kind=kind;self.path=path;self.parent=parent;self.matrix=identity;self.active=True
++        def IsActive(self):return self.active
++        def IsDefined(self):return True
++        def IsA(self,kind):return self.kind==kind
++        def GetPath(self):return self.path
++        def GetParent(self):return self.parent
++    ego=Prim('Xform','/ego');camera=Prim('Camera','/ego/camera',ego)
++    approved=approved_stage();approved.units=1.0;approved.prims={'/ego':ego,'/ego/camera':camera}
++    approved.GetPrimAtPath=lambda path:approved.prims.get(path)
++    contract=SimpleNamespace(root_layer='highway_v4_physics.usda',meters_per_unit=1.0,
++        roles=[SimpleNamespace(role_id='ego',actor_kind='ego',path='/ego'),SimpleNamespace(role_id='ego.camera',actor_kind='camera',path='/ego/camera')])
++    stage=[approved];opened=[True];values={'/xr/persistence/enabled':False};calls=[];active=[False]
++    def write(key,value):calls.append(('write',key));values[key]=value
++    settings=SimpleNamespace(get=lambda key:values.get(key),set=write,destroy_item=lambda key:values.pop(key,None))
++    head=SimpleNamespace(get_pose_desc=lambda:SimpleNamespace(validity_flags=3,pose_matrix=identity))
++    def enable(name):calls.append(('enable',name));active[0]=True
++    def disable():calls.append(('disable',));active[0]=False
++    core=SimpleNamespace(is_xr_enabled=lambda:active[0],get_profile=lambda _:SimpleNamespace(get_persistent_path=lambda:'/xr/profile/vr/'),
++        request_enable_profile=enable,request_disable_profile=disable,get_input_device=lambda _:head,
++        get_world_transform_matrix=lambda prim:prim.matrix,schedule_teleport_to_view=lambda *_:calls.append(('anchor',)),detach_stage_anchor=lambda:calls.append(('detach',)))
++    xr=SimpleNamespace(get_setting_location=lambda token:'/xr/system/openxr/runtime' if isinstance(token,str)
++        else '/xr/profile/vr/'+token[0].replace('profile/persistent/','').replace('profile/',''))
++    owner=MediaOwner(core,xr,settings,None,lambda:stage[0],contract,stage_opened=lambda:opened[0],render_barrier=lambda:asyncio.sleep(0))
++    pxr=ModuleType('pxr');pxr.UsdGeom=SimpleNamespace(Xform='Xform',Camera='Camera',GetStageMetersPerUnit=lambda stage:stage.units)
++    return SimpleNamespace(owner=owner,stage=stage,opened=opened,approved=approved,contract=contract,values=values,calls=calls,core=core,xr=xr,settings=settings,pxr=pxr,head=head)
+ 
+ 
+ def editor_fixture():
+@@ -71,15 +107,19 @@
+             def __init__(self,config,accessor,subscribe):constructed.append('gateway');self.sub=subscribe(lambda _:calls.append(accessor()));self.version=config['protocol_version']
+             def shutdown(self):self.sub.unsubscribe()
+         class Media:
+-            def __init__(self,*_):
++            def __init__(self,*_,**kwargs):
+                 constructed.append('media');self.updates=0;self.stop_result=True
++                self.stage_getter=_[4];self.opened=kwargs['stage_opened']
+                 self.facts=dict(profile_owned=False,anchor_owned=False,stopping=False,failed=False,setting_count=0,calibrations=0)
+             def update(self):self.updates+=1
+             def status(self):return self.facts
+             def stop(self):
+                 self.facts['stopping']=True
+                 future=asyncio.get_running_loop().create_future();future.set_result(self.stop_result);return future
+-        modules['omni.kit.app'].get_app=lambda:App();modules['omni.usd'].get_context=lambda:SimpleNamespace(get_stage=lambda:stage)
++        stage_state=['OPENED'];stage_reads=[]
++        modules['omni.usd'].StageState=SimpleNamespace(OPENED='OPENED')
++        def get_stage():stage_reads.append('read');return stage
++        modules['omni.kit.app'].get_app=lambda:App();modules['omni.usd'].get_context=lambda:SimpleNamespace(get_stage=get_stage,get_stage_state=lambda:stage_state[0])
+         modules['omni.kit.xr.core'].XRCore=modules['omni.kit.xr.core'].XRSettings=SimpleNamespace(get_singleton=lambda:object())
+         registry=[{'type':'cloudxr-webrtc'}]
+         modules['omni.kit.xr.system.openxr'].get_available_runtime_services=lambda:registry
+@@ -99,6 +139,10 @@
+                     self.assertEqual(constructed,[]);self.assertEqual(settings_reads,[])
+                 for registry in ([{'type':'cloudxr-webrtc'}],[{'type':'cloudxr'},{'type':'cloudxr-webrtc'}],[{'type':'cloudxr-webrtc'}]):
+                     owner=module.ParticipantExtension();owner.on_startup('test');self.assertIsNone(owner.failure_code);self.assertEqual(owner.gateway.version,4)
++                    for not_open in ('OPENING','CLOSING','CLOSED'):
++                        stage_state[0]=not_open;before_reads=len(stage_reads)
++                        self.assertFalse(owner.media.opened());self.assertIsNone(owner.media.stage_getter());self.assertEqual(len(stage_reads),before_reads)
++                    stage_state[0]='OPENED';self.assertTrue(owner.media.opened());self.assertIs(owner.media.stage_getter(),stage)
+                     self.assertEqual(sum(not x.closed for x in subscriptions),1);subscriptions[-1].callback(None);self.assertIs(calls[-1][0],service)
+                     facts=module.get_media_status();self.assertEqual(facts,owner.media.facts);self.assertIsNot(facts,owner.media.facts)
+                     self.assertIsNot(module.get_media_status(),facts);facts['failed']=True;facts['extra']=object()
+@@ -143,7 +187,7 @@
+                 self.frame_info={'viewport_handle':41}
+ 
+         def fixture(prior_runtime=None,external_runtime=None,readback_failure=False):
+-            values={'/xr/persistence/enabled':False};calls=[];writes=[];active=[False];stage=[object()]
++            values={'/xr/persistence/enabled':False};calls=[];writes=[];active=[False];stage=[approved_stage()]
+             runtime='/xr/system/openxr/runtime'
+             if prior_runtime is not None:values[runtime]=prior_runtime
+             def write(key,value):
+@@ -161,7 +205,7 @@
+                 request_disable_profile=lambda:(calls.append('disable'),active.__setitem__(0,False)),
+                 get_input_device=lambda _:head,schedule_teleport_to_view=lambda path,matrix:calls.append(('anchor',path)),detach_stage_anchor=lambda:calls.append('detach'))
+             xr=SimpleNamespace(get_setting_location=lambda token:'/xr/system/openxr/runtime' if isinstance(token,str) else '/xr/profile/vr/'+token[0].replace('profile/persistent/','').replace('profile/',''))
+-            owner=MediaOwner(core,xr,settings,None,lambda:stage[0],object(),resolver=lambda *_:('/ego',identity))
++            owner=MediaOwner(core,xr,settings,None,lambda:stage[0],SimpleNamespace(root_layer='highway_v4_physics.usda'),resolver=lambda *_:('/ego',identity))
+             self.assertIs(owner.render_barrier,participant_media.render_completion)
+             if readback_failure:
+                 owner.render_barrier=lambda:asyncio.sleep(0)
+@@ -270,3 +314,109 @@
+                 self.assertTrue(context.unwound);self.assertTrue(owner.failed);self.assertTrue(owner.cleanup_failed)
+                 self.assertFalse(owner.stopping)
+                 self.assertEqual(asyncio.all_tasks()-pending_before,set())
++
++    async def test_media_waits_zero_owned_until_exact_opened_scene(self):
++        f=native_media_fixture()
++        anonymous=SimpleNamespace(GetRootLayer=lambda:SimpleNamespace(anonymous=True,realPath=''))
++        wrong=SimpleNamespace(GetRootLayer=lambda:SimpleNamespace(anonymous=False,realPath=str(ROOT/'other/highway_v4_physics.usda')))
++        for stage,opened,phase in ((None,True,'waiting_stage'),(anonymous,True,'waiting_root'),(wrong,True,'waiting_root'),
++                                   (f.approved,False,'waiting_open')):
++            f.stage[0]=stage;f.opened[0]=opened;f.owner.update();f.owner.update()
++            self.assertEqual(f.owner.diagnostics()['phase'],phase);self.assertFalse(f.owner.failed)
++            self.assertEqual(f.calls,[]);self.assertEqual(f.owner.owned,{});self.assertFalse(f.owner.profile)
++        f.stage[0]=f.approved;f.opened[0]=True
++        with patch.dict(sys.modules,{'pxr':f.pxr}):f.owner.update();f.owner.update()
++        self.assertEqual(f.calls.count(('enable','vr')),1);self.assertEqual(f.calls.count(('anchor',)),1)
++        self.assertTrue(f.owner.diagnostics()['scene_admitted']);self.assertFalse(f.owner.failed)
++        self.assertTrue(await f.owner.stop())
++
++    async def test_media_approved_root_malformed_fails_and_never_reopens(self):
++        for defect in ('units','roles','prim','kind','parent','matrix'):
++            with self.subTest(defect=defect):
++                f=native_media_fixture()
++                if defect=='units':f.approved.units=2
++                elif defect=='roles':f.contract.roles=[]
++                elif defect=='prim':f.approved.prims.pop('/ego/camera')
++                elif defect=='kind':f.approved.prims['/ego/camera'].kind='Xform'
++                elif defect=='parent':f.approved.prims['/ego/camera'].parent=f.approved.prims['/ego/camera']
++                else:f.approved.prims['/ego'].matrix=((2,0,0,0),(0,1,0,0),(0,0,1,0),(0,0,0,1))
++                with patch.dict(sys.modules,{'pxr':f.pxr}):f.owner.update()
++                self.assertTrue(f.owner.failed);self.assertEqual(f.calls,[]);self.assertTrue(await f.owner.stop())
++                record=f.owner.diagnostics();self.assertEqual(record['failure_phase'],'scene_validation');self.assertEqual(record['failure_reason'],'scene_invalid')
++                self.assertFalse(record['scene_admitted']);f.stage[0]=native_media_fixture().approved
++                f.owner.update();self.assertEqual(f.calls,[]);self.assertEqual(f.owner.diagnostics(),record)
++
++    async def test_media_owned_stage_loss_is_terminal(self):
++        for loss in ('closed','replaced','closing','access_error'):
++            with self.subTest(loss=loss):
++                f=native_media_fixture()
++                with patch.dict(sys.modules,{'pxr':f.pxr}):f.owner.update()
++                if loss=='closed':f.stage[0]=None
++                elif loss=='replaced':f.stage[0]=native_media_fixture().approved
++                elif loss=='closing':f.opened[0]=False
++                else:f.owner.stage_getter=lambda:(_ for _ in ()).throw(RuntimeError('SECRET'))
++                f.owner.update();self.assertTrue(await f.owner.stop());self.assertTrue(f.owner.failed)
++                self.assertEqual(f.owner.diagnostics()['failure_reason'],'stage_access' if loss=='access_error' else 'stage_changed')
++                self.assertEqual(f.calls.count(('enable','vr')),1);self.assertEqual(f.calls.count(('disable',)),1)
++                self.assertEqual(f.owner.owned,{});self.assertEqual(f.values,{'/xr/persistence/enabled':False})
++                f.stage[0]=f.approved;f.opened[0]=True;f.owner.update();self.assertEqual(f.calls.count(('enable','vr')),1)
++
++    async def test_media_plan_guards_and_first_failure_diagnostics_are_stable(self):
++        for defect in ('persistence','runtime_path','profile_path','token_path','duplicate','readback','partial_write'):
++            with self.subTest(defect=defect):
++                f=native_media_fixture();scope=contextlib.nullcontext()
++                if defect=='persistence':f.values['/xr/persistence/enabled']=True
++                elif defect=='runtime_path':f.xr.get_setting_location=lambda _:'/persistent/xr/system/openxr/runtime'
++                elif defect=='profile_path':f.core.get_profile=lambda _:SimpleNamespace(get_persistent_path=lambda:'/persistent/xr/profile/vr/')
++                elif defect=='token_path':
++                    original=f.xr.get_setting_location;f.xr.get_setting_location=lambda token:original(token) if isinstance(token,str) else '/wrong'
++                elif defect=='duplicate':scope=patch.object(participant_media,'VALUES',SimpleNamespace(items=lambda:[('gui/layers',[]),('gui/layers',[])]))
++                elif defect=='readback':f.settings.set=lambda *_:None
++                else:
++                    original=f.settings.set
++                    def partial(key,value):
++                        if key.endswith('/system/display'):raise RuntimeError('SECRET-setting')
++                        original(key,value)
++                    f.settings.set=partial
++                with patch.dict(sys.modules,{'pxr':f.pxr}),scope:f.owner.update()
++                self.assertTrue(f.owner.failed);self.assertNotIn(('enable','vr'),f.calls)
++                expected='settings_write' if defect in ('readback','partial_write') else 'plan_resolution'
++                first=f.owner.diagnostics();self.assertEqual(first['failure_phase'],expected)
++                self.assertEqual(first['failure_reason'],'settings_readback' if defect=='readback' else 'settings_operation' if defect=='partial_write' else 'plan_path_mismatch')
++                self.assertTrue(await f.owner.stop());self.assertEqual(f.owner.diagnostics()['failure_phase'],expected)
++                self.assertEqual(f.owner.owned,{});self.assertNotIn('SECRET',repr(f.owner.diagnostics()))
++
++    async def test_media_diagnostics_copies_fixed_scalars_without_changing_status(self):
++        # Execute the actual public accessors without importing native modules.
++        tree=ast.parse((PARTICIPANT/'llmpda_xr_participant/extension.py').read_text(encoding='utf-8'))
++        methods=[node for node in tree.body if isinstance(node,ast.FunctionDef) and node.name in ('get_media_status','get_media_diagnostics')]
++        scope={'_active':None,'PHASES':participant_media.PHASES,'REASONS':participant_media.REASONS}
++        exec(compile(ast.Module(body=methods,type_ignores=[]),'public-media-diagnostics','exec'),scope)
++        self.assertIsNone(scope['get_media_diagnostics']());f=native_media_fixture();scope['_active']=SimpleNamespace(media=f.owner)
++        original=f.owner.status();record=scope['get_media_diagnostics']()
++        self.assertEqual(set(record),{'phase','failure_phase','failure_reason','scene_admitted','cleanup_failed'})
++        record['phase']='SECRET';self.assertEqual(scope['get_media_diagnostics']()['phase'],'waiting_stage')
++        self.assertEqual(scope['get_media_status'](),original)
++        for bad in ({**f.owner.diagnostics(),'extra':object()},{**f.owner.diagnostics(),'scene_admitted':1},{**f.owner.diagnostics(),'phase':'SECRET'}):
++            with patch.object(f.owner,'diagnostics',return_value=bad):self.assertIsNone(scope['get_media_diagnostics']())
++        with patch.object(f.owner,'diagnostics',side_effect=RuntimeError('SECRET')):
++            self.assertIsNone(scope['get_media_diagnostics']());self.assertEqual(scope['get_media_status'](),original)
++        self.assertTrue(await f.owner.stop());self.assertEqual(scope['get_media_diagnostics']()['phase'],'closed')
++        scope['_active']=None;self.assertIsNone(scope['get_media_diagnostics']())
++
++    async def test_media_diagnostics_never_mask_settings_cleanup_failure(self):
++        f=native_media_fixture()
++        with patch.dict(sys.modules,{'pxr':f.pxr}):f.owner.update()
++        # A terminal owned-setting failure precedes an independent cleanup failure.
++        f.values['/xr/profile/vr/tools/layout']='external'
++        f.settings.destroy_item=lambda _:(_ for _ in ()).throw(RuntimeError('SECRET-cleanup'))
++        with patch.dict(sys.modules,{'pxr':f.pxr}):f.owner.update()
++        first=f.owner.diagnostics();self.assertEqual(first['failure_phase'],'owned_settings')
++        self.assertFalse(await f.owner.stop());record=f.owner.diagnostics()
++        self.assertEqual(record['failure_reason'],'owned_settings_changed');self.assertEqual(record['failure_phase'],'owned_settings')
++        self.assertTrue(record['cleanup_failed']);self.assertEqual(record['phase'],'failed');self.assertNotIn('SECRET',repr(record))
++        g=native_media_fixture()
++        with patch.dict(sys.modules,{'pxr':g.pxr}):g.owner.update()
++        g.owner.render_barrier=lambda:(_ for _ in ()).throw(RuntimeError('SECRET-barrier'))
++        self.assertFalse(await g.owner.stop());self.assertEqual(g.owner.diagnostics()['failure_reason'],'cleanup_operation')
++        self.assertEqual(g.calls.count(('disable',)),1);self.assertEqual(g.owner.owned,{})
+--- tests/test_xr_interface_web_host.py (before)
++++ tests/test_xr_interface_web_host.py (after)
+@@ -1,5 +1,6 @@
+ """Verified loopback TLS and public Sans-I/O tests; no native/media claim."""
+ import base64
++import contextlib
+ import hashlib
+ import http.client
+ import json
+@@ -99,6 +100,39 @@
+         thread=threading.Thread(target=run);thread.start()
+         def cleanup():stop.set();listener.close();thread.join(4);self.assertFalse(thread.is_alive())
+         self.addCleanup(cleanup);return seen,errors
++    @contextlib.contextmanager
++    def raw_upstream(self,response):
++        """Real loopback peer for HTTP/malformed/EOF/timeout boundary receipts."""
++        listener=socket.socket();listener.bind(web.UPSTREAM);listener.listen(1);listener.settimeout(7)
++        stop=threading.Event();errors=[]
++        def run():
++            peer=None
++            try:
++                peer,_=listener.accept();peer.settimeout(7);request=b''
++                while b'\r\n\r\n' not in request:
++                    chunk=peer.recv(4096)
++                    if not chunk:return
++                    request+=chunk
++                if response is None:stop.wait(7)
++                elif response:peer.sendall(response)
++            except OSError as error:
++                if not stop.is_set():errors.append(type(error).__name__)
++            finally:
++                if peer:peer.close()
++                listener.close()
++        thread=threading.Thread(target=run);thread.start()
++        try:yield
++        finally:
++            stop.set();listener.close();thread.join(8);self.assertFalse(thread.is_alive());self.assertEqual(errors,[])
++    def wait_media_record(self,number,*,terminal=True):
++        deadline=time.monotonic()+7
++        while time.monotonic()<deadline:
++            snapshot=self.server.get_media_outcomes()
++            if snapshot and len(snapshot['attempts'])>=number:
++                record=snapshot['attempts'][number-1]
++                if (not terminal and record['downstream_accepted']) or (terminal and record['result']!='pending'):return record
++            time.sleep(.01)
++        self.fail('No bounded media outcome')
+     def test_enrollment_cookie_bootstrap_is_exact_origin_one_use_and_secret_safe(self):
+         for development_enabled in (False,True):
+             with self.subTest(development_enabled=development_enabled):
+@@ -192,3 +226,82 @@
+         client.send_text(b'bounded');sock.sendall(b''.join(client.data_to_send()));client.receive_data(sock.recv(4096));self.assertEqual(bytes(client.events_received()[0].data),b'bounded')
+         self.server.shutdown();self.assertFalse(self.server.workers);self.assertFalse(self.server.sockets);self.assertFalse(self.server.media_active)
+         self.assertEqual(errors,[])
++
++    def test_media_outcomes_disabled_by_default_and_snapshot_is_copied(self):
++        for enabled in (False,None,1,'true'):
++            with self.subTest(enabled=enabled):
++                self.use_profile(enabled);self.assertIsNone(self.server.get_media_outcomes())
++                self.assertEqual(self.request(web.MEDIA_PATH)[0],403)
++                self.assertIsNone(self.server._media_outcomes);self.assertIsNone(self.server.get_media_outcomes())
++        self.use_profile(True);cookie=self.enroll()
++        self.assertEqual(self.request(web.MEDIA_PATH+'?bad=@SECRET',headers={'Cookie':cookie})[0],403)
++        original=self.server.get_media_outcomes();copy=self.server.get_media_outcomes()
++        copy['counters']['dropped']=123;copy['attempts'][0]['phase']='SECRET';copy['attempts'].append({})
++        self.assertEqual(self.server.get_media_outcomes(),original)
++        self.assertEqual(set(original),{'counters','attempts'})
++        self.assertLessEqual(len(json.dumps(original).encode('utf-8')),4096);self.assertNotIn('SECRET',repr(original))
++        with patch.object(self.server,'_media_outcomes',{'counters':{'secret':'SECRET'},'attempts':[]}):self.assertIsNone(self.server.get_media_outcomes())
++
++    def test_media_outcomes_record_admission_connect_upgrade_and_rejection_without_secrets(self):
++        self.assertEqual(self.request(web.MEDIA_PATH)[0],403)
++        self.assertEqual(self.request(web.MEDIA_PATH,headers={'Origin':'https://SECRET'})[0],403)
++        cookie=self.enroll()
++        self.assertEqual(self.request(web.MEDIA_PATH+'?bad=@SECRET',headers={'Cookie':cookie})[0],403)
++        record=self.wait_media_record(1);self.assertEqual((record['phase'],record['result']),('admission','rejected'))
++        # A real closed loopback listener produces a typed connection-refused receipt.
++        sock,client=self.media(cookie);sock.settimeout(7);self.assertEqual(sock.recv(4096),b'');sock.close()
++        record=self.wait_media_record(2);self.assertEqual((record['phase'],record['result']),('upstream_connect','connection_refused'))
++        self.assertFalse(record['upstream_connected']);self.assertIsNone(record['upstream_status'])
++        cases=((b'HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\n\r\n','rejected',403),
++               (b'NOT HTTP\r\n\r\n','protocol_error',None),(b'','eof',None),(None,'timeout',None))
++        for number,(response,result,status) in enumerate(cases,3):
++            with self.subTest(result=result),self.raw_upstream(response):
++                sock,client=self.media(cookie);sock.settimeout(7);self.assertEqual(sock.recv(4096),b'');sock.close()
++                record=self.wait_media_record(number)
++                self.assertEqual((record['phase'],record['result']),('upstream_upgrade',result));self.assertTrue(record['upstream_connected'])
++                self.assertEqual(record['upstream_status'],status);self.assertFalse(record['downstream_accepted'])
++        snapshot=self.server.get_media_outcomes()
++        self.assertEqual(snapshot['counters']['auth_rejected'],1);self.assertEqual(snapshot['counters']['origin_rejected'],1)
++        self.assertEqual(snapshot['counters']['query_rejected'],1);self.assertEqual(len(snapshot['attempts']),6)
++        for secret in ('SECRET','P'*43,'G'*43,cookie):self.assertNotIn(secret,repr(snapshot))
++        self.assertTrue(all(set(record)=={'attempt','phase','result','upstream_connected','upstream_status','downstream_accepted'} for record in snapshot['attempts']))
++
++    def test_media_outcomes_cap_attempts_and_do_not_change_acceptance(self):
++        cookie=self.enroll()
++        for _ in range(3):self.assertEqual(self.request(web.MEDIA_PATH)[0],403)
++        self.assertEqual(self.server.get_media_outcomes()['attempts'],[])
++        for _ in range(10):self.assertEqual(self.request(web.MEDIA_PATH+'?bad=@',headers={'Cookie':cookie})[0],403)
++        snapshot=self.server.get_media_outcomes();self.assertEqual(len(snapshot['attempts']),8);self.assertEqual(snapshot['counters']['dropped'],2)
++        self.assertEqual([r['attempt'] for r in snapshot['attempts']],list(range(1,9)))
++        self.upstream();sock,client=self.media(cookie);client.receive_data(sock.recv(4096));self.assertEqual(client.events_received()[0].status_code,101)
++        self.assertEqual(self.server.get_media_outcomes()['counters']['dropped'],3)
++        self.assertEqual(self.server.get_media_outcomes()['counters']['admitted'],1)
++        self.assertEqual(self.request(web.MEDIA_PATH,headers={'Cookie':cookie})[0],403)
++        self.assertEqual(self.server.get_media_outcomes()['counters']['active_rejected'],1)
++        sock.close()
++        with self.server.lock:self.server._media_outcomes['counters']['route_seen']=2147483647
++        self.assertEqual(self.request(web.MEDIA_PATH)[0],403)
++        self.assertEqual(self.server.get_media_outcomes()['counters']['route_seen'],2147483647)
++        self.assertLessEqual(len(json.dumps(self.server.get_media_outcomes()).encode('utf-8')),4096)
++
++    def test_media_outcome_shutdown_and_relay_completion_are_truthful(self):
++        cookie=self.enroll();self.upstream();sock,client=self.media(cookie)
++        client.receive_data(sock.recv(4096));self.assertEqual(client.events_received()[0].status_code,101)
++        record=self.wait_media_record(1,terminal=False)
++        self.assertEqual(record,dict(attempt=1,phase='relay',result='pending',upstream_connected=True,upstream_status=101,downstream_accepted=True))
++        client.send_close(1000);sock.sendall(b''.join(client.data_to_send()))
++        record=self.wait_media_record(1);self.assertEqual((record['phase'],record['result']),('closed','ok'));sock.close()
++        self.server.shutdown();self.assertEqual(self.server.get_media_outcomes()['attempts'][0],record)
++        # Instrumentation failures never change real TLS/upgrade/relay cleanup.
++        self.use_profile(True);cookie=self.enroll();self.upstream()
++        with patch.object(self.server,'_update_media_outcome',side_effect=RuntimeError('SECRET-diagnostic')):
++            sock,client=self.media(cookie);client.receive_data(sock.recv(4096));self.assertEqual(client.events_received()[0].status_code,101)
++            self.assertTrue(self.server.media_active);self.server.shutdown()
++        self.assertEqual(self.server.workers,set());self.assertEqual(self.server.sockets,set());self.assertFalse(self.server.media_active)
++        self.assertEqual(self.server.get_media_outcomes()['attempts'],[])
++        self.use_profile(True);cookie=self.enroll();self.upstream();sock,client=self.media(cookie)
++        client.receive_data(sock.recv(4096));self.assertEqual(client.events_received()[0].status_code,101)
++        self.wait_media_record(1,terminal=False);self.server.shutdown();record=self.wait_media_record(1)
++        self.assertEqual(record['result'],'stopped');self.assertEqual(record['phase'],'relay')
++        self.assertTrue(record['upstream_connected']);self.assertEqual(record['upstream_status'],101);self.assertTrue(record['downstream_accepted'])
++        self.assertEqual(self.server.workers,set());self.assertEqual(self.server.sockets,set())
+--- tools/serve_xr_participant.py (before)
++++ tools/serve_xr_participant.py (after)
+@@ -209,6 +209,47 @@
+         self.lock=threading.RLock();self.slots=threading.BoundedSemaphore(4)
+         self.stop=threading.Event();self.listener=None;self.acceptor=None;self.workers=set();self.sockets=set();self.media_active=False
+         self.counters={"accepted":0,"rejected":0,"closed":0}
++        self._media_outcomes=({'counters':dict.fromkeys(('route_seen','admitted','origin_rejected','auth_rejected',
++            'query_rejected','active_rejected','dropped'),0),'attempts':[]} if config.get('development_enabled') is True else None)
++    def _observe_media(self,action,attempt=None,**facts):
++        try:return self._update_media_outcome(action,attempt,**facts)
++        except Exception:return None  # Optional observations cannot change admission or cleanup.
++    def _update_media_outcome(self,action,attempt,**facts):
++        with self.lock:
++            state=self._media_outcomes
++            if state is None:return None
++            if action=='counter':
++                key=facts['key'];state['counters'][key]=min(2147483647,state['counters'][key]+1)
++            elif action=='begin':
++                if len(state['attempts'])==8:
++                    state['counters']['dropped']=min(2147483647,state['counters']['dropped']+1);return None
++                number=len(state['attempts'])+1
++                state['attempts'].append(dict(attempt=number,phase='admission',result='pending',upstream_connected=False,
++                    upstream_status=None,downstream_accepted=False));return number
++            elif action=='update' and type(attempt) is int and 1<=attempt<=len(state['attempts']):
++                record=state['attempts'][attempt-1]
++                if record['result']=='pending':record.update(facts)
++    def get_media_outcomes(self):
++        """Strict-development local scalar snapshot; not a network endpoint or media proof."""
++        try:
++            with self.lock:
++                if self._media_outcomes is None:return None
++                snapshot={'counters':dict(self._media_outcomes['counters']),
++                          'attempts':[dict(record) for record in self._media_outcomes['attempts']]}
++            counters=('route_seen','admitted','origin_rejected','auth_rejected','query_rejected','active_rejected','dropped')
++            if set(snapshot['counters'])!=set(counters) or any(type(v) is not int or not 0<=v<=2147483647 for v in snapshot['counters'].values()):return None
++            if len(snapshot['attempts'])>8:return None
++            for number,record in enumerate(snapshot['attempts'],1):
++                if set(record)!=set(('attempt','phase','result','upstream_connected','upstream_status','downstream_accepted')):return None
++                if type(record['attempt']) is not int or record['attempt']!=number:return None
++                if record['phase'] not in ('admission','upstream_connect','upstream_upgrade','downstream_upgrade','relay','closed'):return None
++                if record['result'] not in ('pending','ok','rejected','connection_refused','timeout','eof','os_error','protocol_error','limit','expired','stopped','other'):return None
++                if any(type(record[k]) is not bool for k in ('upstream_connected','downstream_accepted')):return None
++                status=record['upstream_status']
++                if status is not None and (type(status) is not int or not 100<=status<=599):return None
++            if len(json.dumps(snapshot,separators=(',',':')).encode('utf-8'))>4096:return None
++            return snapshot
++        except Exception:return None
+     def _count(self,key):
+         with self.lock:self.counters[key]=min(2**53-1,self.counters[key]+1)
+     def start(self):
+@@ -273,12 +314,20 @@
+         path=urlsplit(target)
+         if path.scheme or path.netloc or path.fragment:raise Rejected()
+         if path.path==MEDIA_PATH:
+-            if headers.get("origin")!=self.config["origin"] or not self.authenticated(headers):raise Rejected()
+-            if len(path.query.encode("ascii"))>768 or any(ord(c)<33 or ord(c)>126 for c in path.query) or "@" in path.query:raise Rejected()
++            self._observe_media('counter',key='route_seen')
++            if headers.get("origin")!=self.config["origin"]:
++                self._observe_media('counter',key='origin_rejected');raise Rejected()
++            if not self.authenticated(headers):
++                self._observe_media('counter',key='auth_rejected');raise Rejected()
++            outcome=self._observe_media('begin')
++            if len(path.query.encode("ascii"))>768 or any(ord(c)<33 or ord(c)>126 for c in path.query) or "@" in path.query:
++                self._observe_media('counter',key='query_rejected');self._observe_media('update',outcome,result='rejected');raise Rejected()
+             with self.lock:
+-                if self.media_active:raise Rejected()
++                if self.media_active:
++                    self._observe_media('counter',key='active_rejected');self._observe_media('update',outcome,result='rejected');raise Rejected()
+                 self.media_active=True
+-            try:self._proxy(sock,raw,path.query)
++            self._observe_media('counter',key='admitted')
++            try:self._proxy(sock,raw,path.query,outcome=outcome)
+             except Exception:self._count('rejected')  # A WebSocket must never receive a subsequent HTTP response.
+             finally:
+                 with self.lock:self.media_active=False
+@@ -307,7 +356,16 @@
+             raw.close()
+             with self.lock:self.sockets.discard(raw);self.sockets.discard(sock);self.workers.discard(threading.current_thread())
+             self.slots.release();self._count("closed")
+-    def _proxy(self,downstream,raw,query):
++    def _proxy(self,downstream,raw,query,*,outcome=None):
++        try:self._proxy_owned(downstream,raw,query,outcome)
++        except Exception as error:
++            # Terminal branch records already retain their originating phase.
++            result=('stopped' if self.stop.is_set() else 'connection_refused' if isinstance(error,ConnectionRefusedError)
++                else 'timeout' if isinstance(error,TimeoutError) else 'os_error' if isinstance(error,OSError)
++                else 'protocol_error' if isinstance(error,Rejected) else 'other')
++            self._observe_media('update',outcome,result=result)
++            raise
++    def _proxy_owned(self,downstream,raw,query,outcome):
+         ServerProtocol,ClientProtocol,parse_uri,logger=websocket_api()
+         server=ServerProtocol(origins=[self.config["origin"]],extensions=[],max_size=65536,logger=logger)
+         server.receive_data(raw);events=server.events_received()
+@@ -315,8 +373,10 @@
+         request=events[0];offers=request.headers.get_all("Sec-WebSocket-Extensions")
+         if offers and offers!=["permessage-deflate; client_max_window_bits"]:raise Rejected()
+         if request.headers.get_all("Sec-WebSocket-Protocol"):raise Rejected()
++        self._observe_media('update',outcome,phase='upstream_connect')
+         upstream=socket.create_connection(UPSTREAM,timeout=5)
+         with self.lock:self.sockets.add(upstream)
++        self._observe_media('update',outcome,upstream_connected=True,phase='upstream_upgrade')
+         try:
+             uri="ws://127.0.0.1:49100/sign_in"+("?"+query if query else "")
+             client=ClientProtocol(parse_uri(uri),extensions=[],max_size=65536,logger=logger)
+@@ -324,21 +384,29 @@
+             deadline=time.monotonic()+5;header=bytearray()
+             while b'\r\n\r\n' not in header:
+                 upstream.settimeout(max(.001,deadline-time.monotonic()))
+-                if time.monotonic()>=deadline:raise Rejected()
++                if time.monotonic()>=deadline:
++                    self._observe_media('update',outcome,result='timeout');raise Rejected()
+                 chunk=upstream.recv(4096)
+-                if not chunk:raise Rejected()
++                if not chunk:self._observe_media('update',outcome,result='eof');raise Rejected()
+                 header.extend(chunk)
+-                if b'\r\n\r\n' not in header and len(header)>4096:raise Rejected()
++                if b'\r\n\r\n' not in header and len(header)>4096:
++                    self._observe_media('update',outcome,result='limit');raise Rejected()
+             head,initial=bytes(header).split(b'\r\n\r\n',1)
+-            if len(head)+4>4096:raise Rejected()
++            if len(head)+4>4096:self._observe_media('update',outcome,result='limit');raise Rejected()
+             client.receive_data(head+b'\r\n\r\n');events=client.events_received()
+-            if len(events)!=1 or getattr(events[0],'status_code',None)!=101:raise Rejected()
+-            server.send_response(server.accept(request));downstream.sendall(b"".join(server.data_to_send()))
+-            self._relay(downstream,upstream,server,client,initial_upstream=initial)
++            status=getattr(events[0],'status_code',None) if len(events)==1 else None
++            if type(status) is int and 100<=status<=599:self._observe_media('update',outcome,upstream_status=status)
++            if len(events)!=1 or status!=101:
++                self._observe_media('update',outcome,result='rejected' if type(status) is int else 'protocol_error');raise Rejected()
++            self._observe_media('update',outcome,phase='downstream_upgrade')
++            response=server.accept(request);server.send_response(response);downstream.sendall(b"".join(server.data_to_send()))
++            if response.status_code==101:self._observe_media('update',outcome,downstream_accepted=True,phase='relay')
++            else:self._observe_media('update',outcome,result='rejected')
++            self._relay(downstream,upstream,server,client,initial_upstream=initial,outcome=outcome)
+         finally:
+             upstream.close()
+             with self.lock:self.sockets.discard(upstream)
+-    def _relay(self,downstream,upstream,server,client,initial_upstream=b''):
++    def _relay(self,downstream,upstream,server,client,initial_upstream=b'',*,outcome=None):
+         from websockets.frames import Frame,OP_TEXT,OP_BINARY,OP_CLOSE
+         sockets=[downstream,upstream];protocols=[server,client];guards=[FrameGuard(True),FrameGuard(False)]
+         queues=[deque(),deque()];queued=[0,0];started=[None,None];idle=time.monotonic();born=idle
+@@ -346,13 +414,15 @@
+             guards[index].feed(chunk);protocols[index].receive_data(chunk)
+             for event in protocols[index].events_received():
+                 if not isinstance(event,Frame):raise Rejected()
+-                if event.opcode==OP_CLOSE:return False
++                if event.opcode==OP_CLOSE:
++                    self._observe_media('update',outcome,phase='closed',result='ok');return False
+                 if event.opcode==OP_TEXT:protocols[1-index].send_text(event.data)
+                 elif event.opcode==OP_BINARY:protocols[1-index].send_binary(event.data)
+             for destination in (0,1):
+                 for output in protocols[destination].data_to_send():
+-                    if not output:return False
+-                    if len(queues[destination])>=4 or queued[destination]+len(output)>256*1024:raise Rejected()
++                    if not output:self._observe_media('update',outcome,result='eof');return False
++                    if len(queues[destination])>=4 or queued[destination]+len(output)>256*1024:
++                        self._observe_media('update',outcome,result='limit');raise Rejected()
+                     queues[destination].append(memoryview(output));queued[destination]+=len(output)
+                     if started[destination] is None:started[destination]=now
+             return True
+@@ -362,9 +432,11 @@
+             for index,sock in enumerate(sockets):selector.register(sock,selectors.EVENT_READ,index)
+             while not self.stop.is_set():
+                 now=time.monotonic()
+-                if now-idle>=30 or now-born>=900 or self.wall()>=self.expiry:raise Rejected()
++                if now-idle>=30 or now-born>=900 or self.wall()>=self.expiry:
++                    self._observe_media('update',outcome,result='expired' if now-born>=900 or self.wall()>=self.expiry else 'timeout');raise Rejected()
+                 for index in (0,1):
+-                    if started[index] is not None and now-started[index]>=5:raise Rejected()
++                    if started[index] is not None and now-started[index]>=5:
++                        self._observe_media('update',outcome,result='timeout');raise Rejected()
+                     selector.modify(sockets[index],selectors.EVENT_READ|(selectors.EVENT_WRITE if queues[index] else 0),index)
+                 selected=selector.select(.1)
+                 if isinstance(downstream,ssl.SSLSocket) and downstream.pending() and not any(key.data==0 for key,_ in selected):
+@@ -374,7 +446,7 @@
+                     if mask&selectors.EVENT_READ:
+                         try:chunk=sock.recv(16384)
+                         except (BlockingIOError,ssl.SSLWantReadError,ssl.SSLWantWriteError):chunk=None
+-                        if chunk==b"":return
++                        if chunk==b"":self._observe_media('update',outcome,result='stopped' if self.stop.is_set() else 'eof');return
+                         if chunk:
+                             idle=now
+                             if not receive(index,chunk,now):return
+@@ -385,6 +457,7 @@
+                         queued[index]-=count;queues[index][0]=queues[index][0][count:]
+                         if not queues[index][0]:queues[index].popleft()
+                         if not queues[index]:started[index]=None
++            self._observe_media('update',outcome,result='stopped')
+     def shutdown(self):
+         self.stop.set();deadline=time.monotonic()+10
+         if self.listener is not None:self.listener.close()

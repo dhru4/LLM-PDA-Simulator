@@ -1,0 +1,54 @@
+{
+  "recommendation": "IMPLEMENTATION_ERROR",
+  "runtime_failure": "InterfaceClient PREPARE reports unavailable after successful select and prepareAllowed check",
+  "source_facts": [
+    {
+      "path": "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/wss.py",
+      "sha256": "aa3f37d1bdc62701bf441d5fe6f6e633021e1c414e9ffdf73186d70990410a64",
+      "lines": [
+        204,
+        208,
+        210,
+        255,
+        256
+      ],
+      "fact": "Receive clocks sampled and instantiated only for version3; version4 supplies None to dispatcher"
+    },
+    {
+      "path": "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/dispatcher.py",
+      "sha256": "b8998f5341900203a04d4a9768c043de9315871533d647a26edf75b6f0f2fd2d",
+      "lines": [
+        81,
+        82,
+        101,
+        102
+      ],
+      "fact": "Version-pinned decoder forwards receive_clock to the lifecycle pipeline"
+    },
+    {
+      "path": "app_exts/llmpda.xr.gateway/llmpda_xr_gateway/lifecycle.py",
+      "sha256": "82840728f11f5212fe6c384de04981fae61d7219d77a6cb4a9f44787c068a425",
+      "lines": [
+        89,
+        109,
+        111
+      ],
+      "fact": "Audited commands require ReceiveClock before attempt admission"
+    }
+  ],
+  "journal_records": 1,
+  "journal_contains_only_schema2_header": true,
+  "client_passed_checks": [
+    "v4_hello",
+    "initial_empty_unselected",
+    "approved_catalog",
+    "selected",
+    "explicit_prepare_required"
+  ],
+  "client_error": "unavailable",
+  "limitations": [
+    "The worker intentionally suppresses raw exception details; no raw incoming frame or close-code capture was added in this run",
+    "The receive-clock cause is a source-supported explanation consistent with observed native client and header-only journal; no second reproduction or private fault injection executed",
+    "Native preparation/event-state after failed request was not separately sampled; no unobserved native mutation assertion is claimed"
+  ]
+}

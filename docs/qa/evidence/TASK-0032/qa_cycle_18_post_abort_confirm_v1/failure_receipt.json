@@ -1,0 +1,29 @@
+{
+  "id": "EXIT_STOP_UNCONFIRMED",
+  "observed_ui": "- main:\n  - navigation:\n    - button \"Connect\"\n    - button \"Enter XR\"\n  - heading \"Could not confirm stop. Please ask the operator.\" [level=1]\n  - button \"RESET\"\n  - button \"EXIT\"\n  - paragraph\n  - paragraph: Eye tracking unavailable.\n  - paragraph: Using simulated input.\n  - paragraph: Look at a button and pinch to select.\n- generic \"Developer diagnostics\"\n- status: \"{\\\"frame\\\":3760,\\\"yaw\\\":5,\\\"pitch\\\":-5,\\\"selectstart\\\":3,\\\"selectend\\\":3,\\\"focus\\\":null}\"\n- button \"Look left\"\n- button \"Look right\"\n- button \"Look up\"\n- button \"Look down\" [active]\n- button \"Pinch press\"\n- button \"Pinch release\"\n- button \"Reset simulated pose\"\n- button \"Lose hand\"\n- button \"Restore hand\"\n- button \"Blur simulated view\"\n- button \"Restore simulated view\"",
+  "ui_utc": "2026-10-11T23:47:04.854Z",
+  "critical_batch_error": null,
+  "critical_batch_elapsed_ms": 3286.1349999997765,
+  "critical_batch_actions": 16,
+  "audit": {
+    "command": "ABORT",
+    "request_sequence": 77,
+    "server_receive_utc_ns": "1791762421477845400",
+    "accepted": false,
+    "resulting_state": "RUNNING",
+    "reason": "stale"
+  },
+  "native_boundary": {
+    "utc": 1791762424.9174578,
+    "runtime_state": "running",
+    "preparation": "PREPARED",
+    "time_s": 6.355854999999999,
+    "logger_active": true,
+    "timeline": true,
+    "trials": 1
+  },
+  "classification": "FAIL_UNKNOWN_UNDERLYING_CAUSE",
+  "existing_evidence_only": true,
+  "no_diagnosis_or_retry": true,
+  "not_CloudXR_connection_only": true
+}

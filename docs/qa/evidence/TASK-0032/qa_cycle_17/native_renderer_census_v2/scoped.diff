@@ -1,0 +1,189 @@
+--- v1/native_lifetime.py
++++ v2/native_lifetime.py
+@@ -10,7 +10,8 @@
+ from omni.kit.scene_view.xr import XRSceneView,XRPrimPathTransformBasis
+ from pxr import Usd,UsdGeom
+ from usdrt import Usd as RtUsd,Sdf as RtSdf
+-from lifetime import OwnedControl,Budget,query_bool,absent
++from lifetime import OwnedControl,Budget
++from census import census,empty_structural_roots
+ OUT=Path(os.environ['TASK32_META_AUDIO_OUT']);ROOT=Path(os.environ['TASK32_META_AUDIO_ROOT'])
+ APP=omni.kit.app.get_app();STARTED=time.monotonic();checks=[];observations=[]
+ 
+@@ -73,12 +74,12 @@
+ async def run():
+     code=0;phase='setup';control=OwnedControl();meta=service=stage=window=None;root_before=None;release_budget=None;stage_id=None
+     manager=APP.get_extension_manager();context=omni.usd.get_context();core=XRCore.get_singleton()
+-    namespace='/LLMPDA_QA_RendererLifetime_'+uuid.uuid4().hex
++    namespace='/LLMPDA_QA_RendererLifetime_'+uuid.uuid4().hex;system_path=namespace
+     def snapshot(label,budget=None):
+         row={'phase':label,'utc':time.time(),'monotonic':time.monotonic(),'update_ordinal':budget.updates if budget else None,
+             'same_stage':context.get_stage() is stage,'captured_stage_id':stage_id,'current_stage_id':context.get_stage_id(),'namespace':namespace,
+-            'usd':query_bool(lambda:stage.GetPrimAtPath(namespace)),
+-            'fabric':query_bool(lambda:RtUsd.Stage.Attach(stage_id).GetPrimAtPath(RtSdf.Path(namespace))),
++            'usd':census(lambda p:stage.GetPrimAtPath(p),namespace,system_path),
++            'fabric':census(lambda p:RtUsd.Stage.Attach(stage_id).GetPrimAtPath(RtSdf.Path(p),False),namespace,system_path,fabric=True),
+             'weak_view_alive':control.alive(),'root_sha256':hashlib.sha256(stage.GetRootLayer().ExportToString().encode()).hexdigest(),
+             'service':service_facts(service)}
+         observations.append(row);save('lifetime_observations.json',observations);return row
+@@ -103,7 +104,8 @@
+         root_before=stage.GetRootLayer().ExportToString();control.viewport=window.viewport_api;control.frame=window.get_frame(namespace[1:])
+         with Usd.EditContext(stage,stage.GetSessionLayer()):
+             with control.frame:control.view=XRSceneView(custom_base_path=namespace)
+-            check('namespace_contract',control.view.system_path==namespace or control.view.system_path.startswith(namespace+'/'))
++            system_path=control.view.system_path
++            check('namespace_contract',type(system_path) is str and (system_path==namespace or system_path.startswith(namespace+'/')))
+             with control.view.scene:
+                 with sc.Transform(basis=XRPrimPathTransformBasis(camera)):
+                     with sc.Transform(transform=sc.Matrix44.get_translation_matrix(0,-.10/units,-1/units)):
+@@ -114,22 +116,43 @@
+             control.registered=True;control.viewport.add_scene_view(control.view)
+         control.track();await barrier('visible_allocation')
+         for _ in range(3):await update()
+-        created=snapshot('VISIBLE_ALLOCATED');check('visible_geometry_allocated',created['usd']['present'] is True or created['fabric']['present'] is True,created)
++        # Named native binding prerequisite; public false overloads, no fallback.
++        try:
++            binding_prim=RtUsd.Stage.Attach(stage_id).GetPrimAtPath(RtSdf.Path(system_path),False)
++            check('native_no_prefetch_owned_prim_valid',bool(binding_prim))
++            binding_children=binding_prim.GetChildren(False)
++            binding_children=None;binding_prim=None
++            check('native_no_prefetch_binding',True,{'GetPrimAtPath_false':True,'GetChildren_false':True})
++        except Exception as error:
++            save('native_binding_failure.json',{'error_name':type(error).__name__,'fallback_used':False})
++            raise
++        created=snapshot('VISIBLE_ALLOCATED')
++        check('initial_census_complete',created['usd']['complete'] and created['fabric']['complete'],created)
++        check('visible_owned_drawable_allocated',any(n['drawable'] for backend in ('usd','fabric') for n in created[backend]['nodes']),created)
+         check('root_unchanged_after_allocation',stage.GetRootLayer().ExportToString()==root_before)
+         check('no_trial_after_allocation',no_trial(service_facts(service)),service_facts(service))
+         phase='paired_release';release_budget=Budget(time.monotonic)
+-        control.release_once();save('release_operations.json',control.operations);snapshot('HELD_IMMEDIATE',release_budget)
++        control.release_once();save('release_operations.json',control.operations)
+         # Same camera/session remains active across the sole HELD->DROPPED comparison.
+         for _ in range(3):await update(release_budget)
+         await barrier('held_release',release_budget);held=snapshot('HELD_AFTER_BARRIER',release_budget)
+-        control.drop();snapshot('DROPPED_IMMEDIATE',release_budget)
++        check('held_census_complete',held['usd']['complete'] and held['fabric']['complete'],held)
++        control.drop()
+         for _ in range(3):await update(release_budget)
+         await barrier('dropped_release',release_budget);dropped=snapshot('DROPPED_AFTER_BARRIER',release_budget)
+-        while not absent(dropped) and release_budget.remaining()>0 and release_budget.updates<300:
+-            await update(release_budget);dropped=snapshot('DROPPED_SETTLE',release_budget)
+-        save('comparison.json',{'held':held,'dropped':dropped,'released_after_drop':absent(dropped),'operations':control.operations,'scope':'direct visible renderer control only; no original WarningView private operands or trial replay'})
++        check('dropped_census_complete',dropped['usd']['complete'] and dropped['fabric']['complete'],dropped)
++        empty=lambda row:empty_structural_roots(row['usd']) and empty_structural_roots(row['fabric']) and not row['weak_view_alive']
++        if not empty(dropped):
++            # No repeated census/prefetch: use remaining shared public update budget once.
++            while release_budget.remaining()>0.25 and release_budget.updates<300:await update(release_budget)
++            dropped=snapshot('DROPPED_FINAL_BOUND',release_budget)
++        save('comparison.json',{'held':held,'dropped':dropped,'complete':dropped['usd']['complete'] and dropped['fabric']['complete'],
++            'empty_structural_bases_only':empty(dropped),'operations':control.operations,
++            'scope':'owned base/system subtree only; no-prefetch; no original WarningView private operands or resource-wide claim'})
+         check('all_public_release_calls_succeeded',all(x['success'] for x in control.operations),control.operations)
+-        check('dropped_view_and_namespaces_absent',absent(dropped),dropped)
++        check('final_dropped_census_complete',dropped['usd']['complete'] and dropped['fabric']['complete'],dropped)
++        check('dropped_wrapper_expired',not dropped['weak_view_alive'],dropped)
++        check('no_owned_drawable_remains',not any(n['drawable'] for backend in ('usd','fabric') for n in dropped[backend]['nodes']),dropped)
+         check('same_service_no_trial',get_existing_study_service()==(service,stage) and no_trial(service_facts(service)),service_facts(service))
+         check('root_unchanged_after_release',stage.GetRootLayer().ExportToString()==root_before)
+     except Exception:
+@@ -147,7 +170,8 @@
+         try:
+             if stage is not None:
+                 await barrier('final_release');final=snapshot('FINAL_BEFORE_STAGE_CLOSE')
+-                check('final_namespace_and_wrapper_absent',absent(final),final)
++                check('cleanup_census_complete',final['usd']['complete'] and final['fabric']['complete'],final)
++                check('cleanup_wrapper_expired',not final['weak_view_alive'],final)
+                 check('final_root_unchanged',root_before is None or stage.GetRootLayer().ExportToString()==root_before)
+                 check('final_no_trial',no_trial(service_facts(service)),service_facts(service))
+         except Exception:code=1;save('cleanup_release_failure.json',{'traceback':traceback.format_exc()})
+--- v1/supervisor.py
++++ v2/supervisor.py
+@@ -114,8 +114,8 @@
+     def save(name, value):
+         (out / name).write_text(json.dumps(value, indent=2) + '\n', encoding='utf-8')
+ 
+-    run_id = 'renderer_lifetime_' + uuid.uuid4().hex
+-    save('run_input.json', {'run_id': run_id, 'diagnostic': 'VISIBLE_HELD_DROPPED', 'trial_count': 0, 'audio_calls': 0, 'source_commands': 0})
++    run_id = 'renderer_census_' + uuid.uuid4().hex
++    save('run_input.json', {'run_id': run_id, 'diagnostic': 'VISIBLE_NO_PREFETCH_CENSUS', 'trial_count': 0, 'audio_calls': 0, 'source_commands': 0})
+     save('source_before.json', initial_source)
+     save('processes_before.json', before)
+     save('admission_copy.json', admission)
+--- v1/recipe.json
++++ v2/recipe.json
+@@ -1,5 +1,5 @@
+ {
+-  "schema": "task32_native_renderer_lifetime_control_v1",
++  "schema": "task32_native_renderer_census_v2",
+   "status": "FROZEN_PENDING_ROOT_RUNTIME_ADMISSION",
+   "created_utc": "2026-10-10",
+   "authority": "Consolidated QA17, regular production16 unchanged; owner QA-investigation exception. Root approved visible direct-control-only preparation, not runtime.",
+@@ -32,10 +32,12 @@
+     "extension/llm_pda.simulator/llm_pda_simulator/paths.py": "61d7c6034378255a32695ac05a0dd175cde8228225f62f544690408831877c84",
+     "docs/qa/evidence/TASK-0032/research/native_meta_v5_completion_cleanup_review_20261010.md": "1c98df1d79c3936c187c7fd342ecbf76e6402672b065fe79c16481d95344ba56",
+     "logs/xr-task7-warning-runtime-qa15/omni.kit.scene_view.xr-1.0.4+00c488ae.wx64.r.cp312/omni/kit/scene_view/xr/tests/shared.py": "51cbfec508e0deab2df0d3feda794352eb321e4e912282365ef87c789d704818",
+-    "logs/xr-task7-warning-runtime-qa15/omni.kit.scene_view.xr-1.0.4+00c488ae.wx64.r.cp312/omni/kit/scene_view/xr/tests/test_xr_scene_view.py": "32e2bcf06b35034e42e8528d54068b8ff09f4a971ca551b4eb72f88589e9b641"
++    "logs/xr-task7-warning-runtime-qa15/omni.kit.scene_view.xr-1.0.4+00c488ae.wx64.r.cp312/omni/kit/scene_view/xr/tests/test_xr_scene_view.py": "32e2bcf06b35034e42e8528d54068b8ff09f4a971ca551b4eb72f88589e9b641",
++    "docs/qa/evidence/TASK-0032/research/native_renderer_base_contract_review_20261010.md": "844b07bea7479e9c1254afd9947472c156f8f8b5bef4e8dd24b60a0f9bf71f12",
++    "D:\\ov\\kit-app-template-llmpda-1103\\_build\\windows-x86_64\\release\\extscache\\usdrt.scenegraph-7.6.3+00c488ae.wx64.r.cp312\\usdrt\\Usd\\_Usd.pyi": "825b1239a123cacf96a0020fc06f50f01d9c0ef6f65bc68f3288d18a81b2415f"
+   },
+   "current_profile": {
+-    "raw_sha256": "2d3d502b924c85dbb27019b8ee1139b5c3b2f754be8a2003088c79519e01075c",
++    "raw_sha256": "81e1cc65352e3ff13626091c6ddc0a7da1e3624e01acf482a7848b52ed705c42",
+     "allowlisted_settings": {
+       "/app/hydra/renderSettings/saveUsdAttributes": {
+         "present": false,
+@@ -93,7 +95,7 @@
+       "--enable",
+       "omni.kit.scene_view.xr-1.0.4",
+       "--exec",
+-      "<FROZEN_LIFETIME_V1>/bootstrap.py"
++      "<FROZEN_CENSUS_V2>/bootstrap.py"
+     ],
+     "child_only_env": {
+       "XR_RUNTIME_JSON": "D:/MetaXR/meta_openxr_simulator.json",
+@@ -115,7 +117,7 @@
+     "folder": "D:\\ov\\LLM-PDA-Simulator\\logs\\xr-task7-warning-runtime-qa15",
+     "peers": "Exact unchanged preflight.py PEERS plus accepted full application provenance validation"
+   },
+-  "proposed_output": "D:/ov/LLM-PDA-Simulator/docs/qa/evidence/TASK-0032/qa_cycle_17_native_renderer_lifetime_v1",
++  "proposed_output": "D:/ov/LLM-PDA-Simulator/docs/qa/evidence/TASK-0032/qa_cycle_17_native_renderer_census_v2",
+   "gate": "Gate28 READY118 unchanged; original105 canonical5ba451b66c3a12edc94310dfafd8e1762fdef9147c81763c88b83a66d52c783a and visual13 canonical62563f71765e1433688ecac19ad1194f1518b3636ceafe7be2ea860514f9ae18 remain independently supplied",
+   "reuse": "Source54 unchanged; existing8 offline passes remain eligible subject exact runtime/dependency check at launch. Native profile differs; fresh setup required. Proven v5 natural COMPLETE/text/audio and browser warning are not replayed.",
+   "bounds": {
+@@ -127,7 +129,9 @@
+     "connection_seconds": 30,
+     "preallocation_frame_barrier_seconds": 30,
+     "meta_stop_seconds": 35,
+-    "independent_final_cleanup_barrier_seconds": 30
++    "independent_final_cleanup_barrier_seconds": 30,
++    "census_unique_prims_per_backend": 128,
++    "census_depth_from_owned_base": 8
+   },
+   "input": {
+     "world": "unchanged scenes/highway_v4_physics.usda",
+@@ -151,15 +155,16 @@
+   "sequence": [
+     "Accepted pinned Meta launcher/provenance, exact renderer42/peers; participant/gateway/CloudXR disabled, XR initially inactive. Open unchanged stage, same-context two-frame barrier, existing service EMPTY/IDLE/source hidden.",
+     "Public Meta start/session/head valid enum bits/camera/context/units; construct one unique visible direct XRSceneView control on session layer; public frames establish actual own USD or fresh Fabric geometry and unchanged root. No pixel/readiness/audio claim.",
+-    "Start one shared30s/300-update release budget. Public scene.clear/destroy/frame.clear/remove exactly once. Retain own documented refs for three updates + public two-frame barrier, record HELD. Drop own label/widget/frame/view refs; identical three updates/barrier, record DROPPED and bounded settling only until own namespace absent and weakref expired.",
+-    "Every observation separately records USD presence/error, fresh Fabric Attach(captured stageID) presence/error, weakref alive without retained dereference, current/captured stageID, same stage, root hash, exact unchanged service state. No strong renderer aliases in callback/operation arrays or receipts.",
+-    "Regardless of acquisition failure, attempt remaining public releases without repetition, drop own refs, await public Meta stop, independently observe namespace/root/service, public live on_shutdown/status-zero, managed disable/global/core checks, simulator disable/stage close unsaved; natural exit and source/history proof. Diagnostic failure cannot become PASS from later cleanup."
++    "Named real binding prerequisite Stage.GetPrimAtPath(owned_system_path,False) and valid owned Prim.GetChildren(False), no fallback. One visible allocated baseline census, public release once, HELD and DROPPED census under shared30s/300updates; at most one final bounded settle census if not empty. Complete128uniqueprims perbackend across both roots/depth8; fail UNKNOWN on bounds/path/query errors.",
++    "Census only owned custom_base and system_path prefixes; USD GetAllChildren and fresh Fabric GetPrimAtPath(path,False)/GetChildren(False). Record base type/drawableattributes, finite typecounts and complete descendants, no attribute values/textures/URIs. Current/captured stage identity/root/weakref unchanged proof. No strong renderer aliases.",
++    "Independent final cleanup preserves failed acquisition: public Meta stop, final bounded census, live on_shutdown/status-zero, managed disable/global/core and stage close unsaved/natural exit. No base deletion, private access, guard relaxation or source edits."
+   ],
+-  "interpretation": "HELD-present/DROPPED-absent supports retained-wrapper candidate in this renderer control only. Equal outcomes do not establish product correction. Fresh Fabric query is not original captured wrapper/private-claim proof. No production fix authorized.",
++  "interpretation": "Complete non-drawable zero-descendant bases establish empty structural containers only at sampled boundaries, not intended retention/global resources/original claim safety. Retained owned drawables support only a scoped candidate requiring Root review before implementation. No-prefetch eliminates previous possible Fabric population observer effect.",
+   "tests": {
+-    "focused_helper_cases": 7,
+-    "runtime_tests": 0,
+-    "log": "helper_tests.log",
++    "focused_census_cases": 8,
++    "log": "census_tests.log",
++    "native_binding_test": "NOT_EXECUTED until admitted child; no Python mock substitute",
++    "prior_owner_release_fixture7": "unchanged lifetime.py byte-exact; retained eligible",
+     "no_production_suites_repeated": true
+   },
+   "full_task_pass": false

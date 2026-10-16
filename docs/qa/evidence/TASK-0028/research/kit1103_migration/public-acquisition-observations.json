@@ -1,0 +1,48 @@
+{
+  "task": "TASK-0028",
+  "purpose": "Read-only public metadata and archive HEAD research; no package download or runtime launch",
+  "template_repository": "https://github.com/NVIDIA-Omniverse/kit-app-template.git",
+  "template_commit": "0a1c5e8d9b87decf77c59e5d3c8b79d2b56ec1de",
+  "verified_template_kernel_pin": "110.3.0+feature.${platform_target_abi}.${config}",
+  "resolved_windows_alias": "110.3.0+feature.windows-x86_64.release",
+  "observed_public_1103_tag": null,
+  "archive_head": {
+    "url": "https://d4i3qtqj3r0z5.cloudfront.net/kit-kernel%40110.3.0%2Bfeature.windows-x86_64.release.zip",
+    "http_status": 200,
+    "content_length": 80539423,
+    "last_modified": "Thu, 27 Aug 2026 16:27:39 GMT",
+    "etag": "7f30bac0f8e21aa1333ec5812bbf9d62",
+    "etag_is_sha256_authenticity_claim": false,
+    "archive_sha256": "NOT_ACQUIRED"
+  },
+  "packman_public_selection_provenance": {
+    "installed_version": "8.3.0",
+    "public_source": "D:/packman-repo/packman-common/8.3.0/packman/transport/httptransport.py",
+    "method": "get_download_info_for_package",
+    "candidate_order": [".7z", ".zip", "bare name"],
+    "bare_and_7z_head_status": 403,
+    "interpretation": "ZIP succeeds; bare/7z failure is not an acquisition blocker"
+  },
+  "host_read_only_inventory": {
+    "os": "Microsoft Windows 11 Home",
+    "os_version": "10.0.26200",
+    "os_architecture": "64-bit",
+    "gpu": "NVIDIA GeForce RTX 3070",
+    "windows_driver_version": "32.0.15.9186",
+    "nvidia_driver_version": "591.86",
+    "secondary_gpu": "Intel(R) UHD Graphics 770"
+  },
+  "routing_public_documentation": {
+    "url": "https://docs.omniverse.nvidia.com/dev-guide/latest/release-notes/110_3.html",
+    "issue": "OMPE-79040",
+    "setting": "/app/hydra/renderSettings/saveUsdAttributes",
+    "documented_capability": "Render-setting USD opinions can route to the session layer instead of the active edit target",
+    "exact_value_semantics": "NOT_ESTABLISHED_FROM_RELEASE_NOTE",
+    "production_correction_approved_by_research": false
+  },
+  "scope_state": {
+    "repair": "same repair2/3",
+    "phase_a": "Root acquisition approval required/supplied separately in manifest25",
+    "phase_b": "Pending actual SDK receipt/public contract inspection and root frozen authority"
+  }
+}

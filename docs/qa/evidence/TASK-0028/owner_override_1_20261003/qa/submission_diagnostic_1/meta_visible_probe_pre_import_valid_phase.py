@@ -1,0 +1,217 @@
+"""Bounded public native Task3 smoke. No source authoring or vendor control."""
+import asyncio
+import copy
+from datetime import datetime, timezone
+import difflib
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import sys
+import time
+import traceback
+from graph_readonly import complete_enabled_graph
+import carb
+import carb.eventdispatcher
+import carb.settings
+import omni.kit.app
+import omni.timeline
+import omni.usd
+from pxr import UsdGeom
+
+ROOT=Path('D:/ov/LLM-PDA-Simulator')
+sys.path.insert(0,str(ROOT))
+from tools import usd_source_fingerprint as fingerprint
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import collector
+OUT=Path(carb.settings.get_settings().get('/llmpdaTask3Qa/out'))
+RUN=OUT.name
+STATE={'run_id':RUN,'status':'RUNNING','checks':[],'samples':[],'exceptions':[],'capture_requests':[]}
+OBSERVERS=[]
+APP=omni.kit.app.get_app()
+SETTINGS=carb.settings.get_settings()
+
+def utc(): return datetime.now(timezone.utc).isoformat()
+def plain(v):
+    if v is None or isinstance(v,(str,bool,int,float)): return v
+    if isinstance(v,dict): return {str(k):plain(x) for k,x in v.items()}
+    if isinstance(v,(tuple,list)): return [plain(x) for x in v]
+    try: return [plain(x) for x in v]
+    except TypeError: return str(v)
+def write(name,value):
+    target=OUT/name
+    temp=target.with_suffix(target.suffix+'.tmp')
+    temp.write_text(json.dumps(plain(value),indent=2),encoding='utf-8')
+    # Windows readers may briefly deny atomic replacement. Retry only this
+    # evidence-write operation, never a native operation or an assertion.
+    for attempt in range(20):
+        try:
+            temp.replace(target)
+            break
+        except PermissionError:
+            if attempt == 19:
+                raise
+            time.sleep(0.01)
+def save(): write('native_evidence.json',STATE)
+def check(name,value,observed=None):
+    STATE['checks'].append({'name':name,'passed':bool(value),'observed':plain(observed),'utc':utc()})
+    save()
+    if not value: raise AssertionError(name)
+def lifecycle():
+    dispatcher=carb.eventdispatcher.get_eventdispatcher()
+    def post(event):
+        STATE['post_quit']={'utc':utc(),'observed':True};save()
+        carb.log_info(f'LLMPDA_TASK3_QA POST_QUIT run_id={RUN}')
+    def pre(event):
+        count=len(OBSERVERS)
+        OBSERVERS.clear()
+        STATE['qa_release']={'before':count,'after':len(OBSERVERS),'utc':utc()};save()
+        carb.log_info(f'LLMPDA_TASK3_QA PRE_SHUTDOWN run_id={RUN}')
+    OBSERVERS.extend([dispatcher.observe_event(event_name=omni.kit.app.GLOBAL_EVENT_POST_QUIT,on_event=post),dispatcher.observe_event(event_name=omni.kit.app.GLOBAL_EVENT_PRE_SHUTDOWN,on_event=pre)])
+
+def source(stage,label):
+    texts={}
+    for layer in stage.GetLayerStack():
+        if layer.realPath and not layer.anonymous:
+            texts[str(Path(layer.realPath).resolve())]=layer.ExportToString()
+    facts={'label':label,'utc':utc(),'source_serializations':{p:hashlib.sha256(t.encode()).hexdigest() for p,t in texts.items()},'edit_target':stage.GetEditTarget().GetLayer().identifier,'root':stage.GetRootLayer().identifier,'authored_transforms':{p:str(UsdGeom.Xformable(stage.GetPrimAtPath(p)).GetLocalTransformation()) for p in ['/World/WizardVehicle1/Vehicle','/World/WizardVehicle1/Vehicle/DriverCamera']},'timeline_playing':omni.timeline.get_timeline_interface().is_playing(),'iso':{'composed':stage.GetPrimAtPath('/World/WizardVehicle1/Vehicle/DriverCamera').GetAttribute('exposure:iso').Get(),'layer_specs':[{'layer':layer.identifier,'has_default':spec.HasInfo('default'),'default':spec.GetInfo('default')} for layer in stage.GetLayerStack() if (spec:=layer.GetAttributeAtPath('/World/WizardVehicle1/Vehicle/DriverCamera.exposure:iso')) is not None]}}
+    return facts,texts
+def same_source(before,current,before_texts,current_texts):
+    keys=('source_serializations','edit_target','root','authored_transforms','timeline_playing','iso')
+    same=all(before[k]==current[k] for k in keys) and current['timeline_playing'] is False
+    if not same:
+        write('source_failure.json',{'before':before,'current':current,'before_texts':before_texts,'current_texts':current_texts})
+        diffs=[]
+        for p in sorted(set(before_texts)|set(current_texts)):
+            diffs.extend(difflib.unified_diff(before_texts.get(p,'').splitlines(True),current_texts.get(p,'').splitlines(True),fromfile='before/'+p,tofile=current['label']+'/'+p))
+        (OUT/'source_failure.diff').write_text(''.join(diffs),encoding='utf-8')
+    check('source_immutable_'+current['label'],same,current)
+
+def native(owner,core,xrs,openxr):
+    head=core.get_input_device('/user/head')
+    pose=None
+    if head is not None:
+        desc=head.get_pose_desc()
+        matrix=plain(desc.pose_matrix)
+        pose={'validity_flags':int(desc.validity_flags),'matrix':matrix,'kind':'public ordinary potentially filtered device pose, no world/gaze attribution'}
+        if not all(math.isfinite(float(x)) for row in matrix for x in row): raise ValueError('Nonfinite public head matrix')
+    keys=['system/display','matteObject/overrideStage','alphaBlend/overrideStage','alphaBlend/translucencyAsOpacityOverride','disableDisplayOutput']
+    status=['status/message','status/error','status/renderResolution','status/outputResolution','status/fps']
+    return {'utc':utc(),'xr_enabled':core.is_xr_enabled(),'display_enabled':core.is_xr_display_enabled(),'viewport_enabled':core.is_xr_viewport_enabled(),'profile':core.get_current_profile_name(),'view_config':str(core.get_current_view_config()),'blend_mode':str(core.get_current_blend_mode()),'session_handle':int(openxr.get_session_handle()),'head':pose,'adapter':owner.get_status(),'resolved_vr':{k:{'value':plain(xrs.get_setting(('profile/persistent/'+k,'vr'))),'type':type(xrs.get_setting(('profile/persistent/'+k,'vr'))).__name__} for k in keys},'resolved_runtime':xrs.get_setting('persistent/system/openxr/runtime'),'status':{k:plain(xrs.get_setting(k)) for k in status},'runtime_env':os.environ.get('XR_RUNTIME_JSON'),'hub_env':os.environ.get('OMNICLIENT_HUB_MODE')}
+
+async def updates(n):
+    for _ in range(n): await APP.next_update_async()
+
+async def run():
+    owner=core=xrs=stage=None;before=before_texts=closure=None;original={};exit_code=0
+    manager=APP.get_extension_manager();context=omni.usd.get_context()
+    lifecycle();save();carb.log_info('TASK0028_META_VISIBLE_DIAGNOSTIC_START '+RUN)
+    def cleanup_record(name,value,passed):
+        nonlocal exit_code
+        STATE.setdefault('cleanup',[]).append({'name':name,'passed':passed,'observed':plain(value),'utc':utc()})
+        if not passed:exit_code=1;STATE['status']='FAIL_DIAGNOSTIC'
+        save()
+    def cleanup_read(name,action,predicate=lambda value:True):
+        try:
+            value=action();cleanup_record(name,value,predicate(value))
+        except Exception as exc:cleanup_record(name,{'type':type(exc).__name__,'message':str(exc)},False)
+    try:
+        await updates(10)
+        import llmpda_xr_meta_simulator.extension as candidate
+        from omni.kit.xr.core import XRCore,XRSettings
+        from omni.kit.xr.system import openxr
+        core=XRCore.get_singleton();xrs=XRSettings.get_singleton();owner=candidate.get_active_instance()
+        check('idle_public_candidate_three_callbacks',owner is not None and owner.get_status()['subscription_count']==3 and not owner.get_status()['viewing'],owner.get_status() if owner else None)
+        check('task2_not_enabled',not manager.get_enabled_extension_id('llmpda.xr.streaming'),None)
+        check('startup_exact_routing_false',SETTINGS.get('/app/hydra/renderSettings/saveUsdAttributes') is False,SETTINGS.get('/app/hydra/renderSettings/saveUsdAttributes'))
+        check('native_inactive_before',core.is_xr_enabled() is False,core.is_xr_enabled())
+        check('protected_eco_true',SETTINGS.get('/rtx/ecoMode/enabled') is True,SETTINGS.get('/rtx/ecoMode/enabled'))
+        STATE['runtime_identity']={'version':APP.get_kit_version(),'hash':APP.get_kit_version_hash(),'python':list(sys.version_info[:3])}
+        check('same_approved1103_runtime',STATE['runtime_identity']['version']=='110.3.0+feature.371399.00c488ae.gl' and STATE['runtime_identity']['hash']=='00c488ae' and STATE['runtime_identity']['python']==[3,12,13],STATE['runtime_identity'])
+        omni.timeline.get_timeline_interface().stop();await updates(3)
+        result=await context.open_stage_async(str(ROOT/'scenes/highway_v4_physics.usda'));check('scene_open',result[0] is True,result)
+        await updates(10);stage=context.get_stage()
+        closure=fingerprint.freeze(ROOT/'scenes/highway_v4_physics.usda',ROOT/'scenes/highway_v4_interface.json')
+        write('source_closure_before.json',closure);write('source_loaded_before.json',fingerprint.inspect_loaded_stage(closure,stage))
+        before,before_texts=source(stage,'before_activation');write('canonical_source_before.json',{'facts':before,'texts':before_texts})
+        snapshot=collector.snapshot(xrs,SETTINGS,'before');STATE['resolution_snapshots']=[snapshot]
+        check('independent19_transient_target_mapping',snapshot['unique_nineteen_targets'] and not snapshot['mapping_errors'],snapshot)
+        original={path:copy.deepcopy(SETTINGS.get(path)) for path in snapshot['resolved_targets']};STATE['settings_before']=plain(original)
+        write('enabled_graph_before_activation.json',complete_enabled_graph(manager,json.loads((ROOT/'apps/kit1103/application_provenance.json').read_text())))
+        activation=time.monotonic();STATE['activation_request']={'monotonic':activation,'utc':utc(),'bound_seconds':50};save()
+        accepted=owner.start_viewing()
+        after=collector.snapshot(xrs,SETTINGS,'after_public_start');STATE['resolution_snapshots'].append(after);save()
+        check('public_explicit_start_accepted',accepted is True,accepted)
+        check('native_exact_prevention_false',not collector.native_safety_readbacks(after),after)
+        check('public_owned19_locations',set(owner.get_status()['owned_settings'])==set(original),owner.get_status())
+        next_sample=activation
+        while time.monotonic()-activation<43:
+            await APP.next_update_async();now=time.monotonic()
+            if now-activation>=43:break
+            if now<next_sample:continue
+            snap,texts=source(stage,'active_'+str(len(STATE['samples'])));same_source(before,snap,before_texts,texts)
+            values=native(owner,core,xrs,openxr)
+            if len(STATE['samples'])<3:
+                try:
+                    anchor=core.get_stage_anchor_prim_path();transform=core.get_physical_to_virtual_world_transform();matrix=plain(transform)
+                    valid=transform is None or (len(matrix)==4 and all(len(row)==4 and all(math.isfinite(float(x)) for x in row) for row in matrix))
+                    values['public_anchor']={'path':plain(anchor),'physical_to_virtual':matrix,'valid_None_or_finite4x4':valid}
+                    if not valid:raise ValueError('Nonfinite/malformed public physical-to-virtual transform')
+                except Exception as exc:values['public_anchor']={'status':'NOT_CAPTURED','error':{'type':type(exc).__name__,'message':str(exc)}}
+                try:
+                    from omni.kit.viewport.utility import get_active_viewport
+                    vp=get_active_viewport();values['public_viewport']={'resolution':plain(vp.resolution),'full_resolution':plain(vp.full_resolution),'product':str(vp.render_product_path),'updates_enabled':vp.updates_enabled,'context':vp.usd_context_name,'same_stage':vp.stage==stage,'same_context':vp.usd_context==context}
+                except Exception as exc:values['public_viewport']={'status':'NOT_CAPTURED','error':{'type':type(exc).__name__,'message':str(exc)}}
+            values.update(source=snap,elapsed_since_activation=now-activation)
+            STATE['samples'].append(values);save()
+            check('active_native_override_false',all(values['resolved_vr'][k]['value'] is False and values['resolved_vr'][k]['type']=='bool' for k in ('matteObject/overrideStage','alphaBlend/overrideStage','alphaBlend/translucencyAsOpacityOverride')),values['resolved_vr'])
+            check('public_candidate_no_runtime_cleanup_error',not owner.get_status()['runtime_error'] and not owner.get_status()['cleanup_error'],owner.get_status())
+            if values['session_handle']!=0 and values['xr_enabled'] is True and not (OUT/'native_identity_ready.json').exists():
+                write('enabled_graph_actual_session.json',complete_enabled_graph(manager,json.loads((ROOT/'apps/kit1103/application_provenance.json').read_text())))
+                write('native_identity_ready.json',{'run_id':RUN,'activation_request':STATE['activation_request'],'actual':values,'purpose':'Fresh instance independent Meta VR Glasses public runtime status'})
+            if values['display_enabled'] is True and values['session_handle']!=0 and owner.get_status()['calibration_count']==1 and not STATE['capture_requests'] and (OUT/'meta_device_identity.json').exists() and json.loads((OUT/'meta_device_identity.json').read_text()).get('verified') is True:
+                for eye in ('hmdLeft','hmdRight'):
+                    path=OUT/eye;core.schedule_capture_display_frame(str(path),eye,capture_output='color')
+                    STATE['capture_requests'].append({'eye':eye,'stem':str(path),'utc':utc()})
+                write('native_display_ready.json',{'run_id':RUN,'activation_request':STATE['activation_request'],'actual':values});save()
+            next_sample=now+0.5
+            if (OUT/'external_stop.json').exists():break
+        STATE['active_end_elapsed']=time.monotonic()-activation
+        if (OUT/'meta_device_identity.json').exists():STATE['actual_device_identity']=json.loads((OUT/'meta_device_identity.json').read_text())
+        if STATE['active_end_elapsed']>50:raise AssertionError('bounded_active50')
+        if not STATE.get('actual_device_identity',{}).get('verified'):raise AssertionError('actual_Meta_VR_Glasses_identity')
+        if not STATE['capture_requests']:raise AssertionError('actual_native_output_and_calibration')
+        if not all((OUT/(eye+'.png')).is_file() for eye in ('hmdLeft','hmdRight')):raise AssertionError('both_eye_png_files')
+    except Exception as exc:
+        exit_code=1;STATE['status']='FAIL_DIAGNOSTIC';STATE['exceptions'].append({'phase':'runtime','type':type(exc).__name__,'message':str(exc),'traceback':traceback.format_exc()})
+        # Record errors without delaying the ordinary native stop request.
+    finally:
+        if owner is not None:
+            try:
+                STATE['native_disable_request']={'utc':utc(),'monotonic':time.monotonic()}
+                pending=owner.stop_viewing('QA bounded Meta VR Glasses comparison end')
+                save()
+                if pending is not None:await asyncio.wait_for(asyncio.shield(pending),timeout=30)
+                cleanup_read('native_inactive',core.is_xr_enabled,lambda value:value is False)
+            except Exception as exc:cleanup_record('ordinary_native_stop',{'type':type(exc).__name__,'message':str(exc)},False)
+            cleanup_read('public_after_stop',owner.get_status,lambda v:not any(v[k] for k in ('viewing','stopping','owned_anchor','owned_profile','owned_settings','cleanup_error')))
+            cleanup_read('actual19_settings_restore',lambda:{p:copy.deepcopy(SETTINGS.get(p)) for p in original},lambda v:v==original and all(type(v[p]) is type(original[p]) for p in original))
+            if stage is not None and before is not None:
+                try:
+                    snap,texts=source(stage,'after_stop');same_source(before,snap,before_texts,texts);write('canonical_source_after_stop.json',{'facts':snap,'texts':texts})
+                except Exception as exc:cleanup_record('strict_source_after_stop',{'type':type(exc).__name__,'message':str(exc)},False)
+            try:
+                prior=owner.get_status()['subscription_count']
+                manager.set_extension_enabled_immediate(manager.get_enabled_extension_id('llmpda.xr.meta_simulator'),False)
+                STATE['candidate_release']={'before_count':prior,'after_count':'NOT_CAPTURED: post-destruction public status unavailable','singleton_none':candidate.get_active_instance() is None,'enabled_after':manager.get_enabled_extension_id('llmpda.xr.meta_simulator')}
+                cleanup_record('public_candidate_disabled',STATE['candidate_release'],candidate.get_active_instance() is None and not manager.get_enabled_extension_id('llmpda.xr.meta_simulator'))
+            except Exception as exc:cleanup_record('candidate_disable',{'type':type(exc).__name__,'message':str(exc)},False)
+        if closure is not None:cleanup_read('source_disk_frozen_closure',lambda:fingerprint.compare(closure),lambda v:v['ok'])
+        if stage is not None:
+            try:
+                result=await asyncio.wait_for(context.close_stage_async(),timeout=30);cleanup_record('stage_close',result,context.get_stage() is None)
+            except Exception as exc:cleanup_record('stage_close',{'type':type(exc).__name__,'message':str(exc)},False)
+        if STATE['status']=='RUNNING':STATE['status']='PASS_DIAGNOSTIC_NATIVE_PENDING_REAL_MEDIA_REVIEW'
+        STATE['app_quit_request']={'monotonic':time.monotonic(),'utc':utc(),'exit_code':exit_code};save();APP.post_quit(exit_code)
+asyncio.ensure_future(run())

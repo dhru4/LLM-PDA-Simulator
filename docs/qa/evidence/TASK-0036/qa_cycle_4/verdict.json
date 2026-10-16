@@ -1,0 +1,328 @@
+{
+  "verdict": "FAIL",
+  "cycle": 4,
+  "retry": 3,
+  "circuit": "TRIPPED",
+  "at": 1792084689.0301557,
+  "classification": "UNKNOWN; possible TEST_ERROR for immediate timeline assertion, synchronous evidence-I/O/status-stale confound and drain_timeout unresolved",
+  "chronology": [
+    {
+      "state": "checking",
+      "facts": {},
+      "at": 1792084441.655109
+    },
+    {
+      "state": "checking",
+      "facts": {
+        "message": "Selected Windows hotspot: 192.168.137.1/24. Validating private setup.",
+        "network_mode": "windows_mobile_hotspot",
+        "selected_ip": "192.168.137.1",
+        "selected_prefix": 24
+      },
+      "at": 1792084445.1936486
+    },
+    {
+      "state": "kit_started",
+      "facts": {
+        "pid": 32200
+      },
+      "at": 1792084463.6188133
+    },
+    {
+      "state": "native_ready",
+      "facts": {},
+      "at": 1792084486.8462107
+    },
+    {
+      "state": "waiting",
+      "facts": {
+        "url": "https://192.168.137.1:19444/participant/enroll",
+        "desktop_only": false,
+        "expires_at": 1792085361.8003948,
+        "network_mode": "windows_mobile_hotspot"
+      },
+      "at": 1792084486.9237566
+    },
+    {
+      "state": "waiting_connection",
+      "facts": {},
+      "at": 1792084487.1831248
+    },
+    {
+      "state": "stopping",
+      "facts": {
+        "reason": "status_invalid",
+        "status_stage": "time",
+        "status_rejection": "stale",
+        "status_age_category": "stale",
+        "status_open_code": 0,
+        "status_attempts": 1,
+        "status_exhausted": false,
+        "status_acquisition_ms": 0.116,
+        "status_age_seconds": 5.058176
+      },
+      "at": 1792084504.7031434
+    },
+    {
+      "state": "error",
+      "facts": {
+        "code": "cleanup",
+        "message": "Owned application did not shut down cleanly. Close that application normally; private run retained."
+      },
+      "at": 1792084564.7181041
+    }
+  ],
+  "first_explicit_assertion": {
+    "traceback": "Traceback (most recent call last):\n  File \"d:/ov/llm-pda-simulator/docs/qa/evidence/task-0036/qa_cycle_4/native_feature.py\", line 110, in main\n    assert not samples[-1]['timeline'] and not samples[-1]['trial']['logger']['active'],'completion_stops_and_finalizes'\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: completion_stops_and_finalizes\n",
+    "at": 1792084509.6169612
+  },
+  "completion_operand": {
+    "at": 1792084500.1374836,
+    "platform_state": "running",
+    "trial_state": "COMPLETE",
+    "time_s": 11.023851999999993,
+    "timeline": true,
+    "logger_active": false,
+    "warning_visible": false
+  },
+  "observed_warning": {
+    "hmi_visible_samples": 115,
+    "native_warning_view_visible_samples": 115,
+    "audio_backend_success_samples": 255,
+    "last_warning": {
+      "time_s": 3.0,
+      "source": "preparation",
+      "condition_id": "fixed_visual_audio",
+      "presented": true,
+      "modalities": [
+        "visual_text",
+        "auditory_tone"
+      ],
+      "message": "TAKE OVER NOW",
+      "message_text_rendered": true,
+      "approved_audio_playback_call_succeeded": null,
+      "selected_audio_sha256": null,
+      "intended_audio_components": null,
+      "audio_failure_category": null,
+      "backend_status": {
+        "visual_text": true,
+        "auditory_tone": true
+      },
+      "warning_plan": {
+        "condition_id": "fixed_visual_audio",
+        "created_utc": "2026-10-15T17:14:48.679+00:00",
+        "enabled": true,
+        "message": {
+          "enabled": true,
+          "text": "TAKE OVER NOW"
+        },
+        "modalities": {
+          "auditory_tone": {
+            "duration_ms": 500,
+            "enabled": true,
+            "frequency_hz": 1000.0,
+            "intensity": 1.0
+          },
+          "tactile": {
+            "duration_ms": 500,
+            "enabled": false,
+            "intensity": 1.0,
+            "pattern": "single"
+          },
+          "visual_text": {
+            "duration_s": 4.0,
+            "enabled": true
+          }
+        },
+        "provenance": {
+          "decision_provider": "fixed",
+          "delivery_source": "fixed",
+          "message_source": "fixed",
+          "personalize_delivery": false,
+          "personalize_message": false
+        },
+        "schema": "llm_pda_warning_plan_v1",
+        "simulation_time_s": 0.0,
+        "source": "preparation"
+      }
+    }
+  },
+  "pre_failure_pass_receipts": [
+    "action-001-result.json",
+    "action-002-result.json",
+    "action-003-result.json",
+    "action-004-result.json",
+    "action-005-result.json"
+  ],
+  "cleanup": {
+    "worker_stopped": true,
+    "child_exit_code": null,
+    "lease_absent": false,
+    "run_absent": false,
+    "listeners": []
+  },
+  "cleanup_handoff": "preflight/retained-cleanup-handoff.json",
+  "candidate": [
+    {
+      "path": "clients/xr_participant/app.js",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/media.js",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/panel.js",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/copy.js",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/client.js",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/interaction.js",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/index.html",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/enroll.html",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/enroll.js",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/dependencies.json",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/README.md",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/tests/app.test.mjs",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/tests/security.test.mjs",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/tests/simulation_only.test.mjs",
+      "match": true
+    },
+    {
+      "path": "tests/test_xr_simulation_only.py",
+      "match": true
+    },
+    {
+      "path": "tests/test_xr_interface_composition.py",
+      "match": true
+    },
+    {
+      "path": "docs/XR_PARTICIPANT_INTERFACE.md",
+      "match": true
+    },
+    {
+      "path": "docs/XR_DEMO_EXE.md",
+      "match": true
+    },
+    {
+      "path": "dist/llm_pda.simulator-0.8.0.zip",
+      "match": true
+    },
+    {
+      "path": "dist/xr-demo/LLM-PDA-XR-Demo.exe",
+      "match": true
+    },
+    {
+      "path": "dist/xr-demo/build-receipt.json",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/index.html",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/enroll.html",
+      "match": true
+    },
+    {
+      "path": "clients/xr_gateway/protocol.js",
+      "match": true
+    },
+    {
+      "path": "clients/xr_gateway/wss_transport.js",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/app.js",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/client.js",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/copy.js",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/enroll.js",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/interaction.js",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/media.js",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/panel.js",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/style.css",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/vendor/cloudxr.js",
+      "match": true
+    },
+    {
+      "path": "clients/xr_participant/vendor/iwer.min.js",
+      "match": true
+    }
+  ],
+  "scientific_files": 2,
+  "scientific_originals_and_archives_preserved": true,
+  "browser_fixture": "NOT_EXECUTED; stopped before user enrollment",
+  "remaining": [
+    "second preflight recovery and normal cleanup PASS",
+    "planned natural control renewal",
+    "normal Connect pending/repeated retries and no duplicate commands/pollers",
+    "restored-media Connect+EnterXR repeated recovery",
+    "runtime stale error/generation recovery",
+    "actual browser warning composition and remaining affected regression",
+    "full task QA PASS"
+  ],
+  "external_cleanup": {
+    "source": "root independent observation after researcher normal window close",
+    "at_utc": "2026-10-15T17:18:59Z",
+    "kit_32200_absent": true,
+    "reserved_listeners_absent": true,
+    "private_run_and_lease_retained": true,
+    "does_not_change_original_shutdown_FAIL": true,
+    "root_protected_files_unchanged": 13541
+  }
+}

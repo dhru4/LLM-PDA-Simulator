@@ -1,0 +1,78 @@
+{
+  "runtime": "v24.19.0",
+  "tlsVerification": true,
+  "browserOrHeadset": false,
+  "rows": [
+    {
+      "name": "hello",
+      "value": {
+        "version": 2,
+        "commands": [
+          "ABORT",
+          "RESET",
+          "START",
+          "catalog",
+          "select",
+          "status"
+        ],
+        "host_revision": 0
+      },
+      "time": 1791351795749
+    },
+    {
+      "name": "FAIL",
+      "value": {
+        "phase": "status",
+        "message": "unauthorized",
+        "stack": "Error: unauthorized\n    at socket.onmessage (file:///d:/ov/llm-pda-simulator/clients/xr_gateway/wss_transport.js:74:53)\n    at callListener (C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\node_modules\\playwright-core\\lib\\utilsBundle.js:12573:18)\n    at Adapter.onMessage (C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\node_modules\\playwright-core\\lib\\utilsBundle.js:12508:13)\n    at Adapter.emit (node:events:521:24)\n    at Receiver2.receiverOnMessage (C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\node_modules\\playwright-core\\lib\\utilsBundle.js:13553:24)\n    at Receiver2.emit (node:events:509:28)\n    at Receiver2.dataMessage (C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\node_modules\\playwright-core\\lib\\utilsBundle.js:11756:18)\n    at Receiver2.getData (C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\node_modules\\playwright-core\\lib\\utilsBundle.js:11660:14)\n    at Receiver2.startLoop (C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\node_modules\\playwright-core\\lib\\utilsBundle.js:11381:20)\n    at Receiver2._write (C:\\Users\\Dhru\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\node_modules\\playwright-core\\lib\\utilsBundle.js:11319:14)"
+      },
+      "time": 1791351796102
+    }
+  ],
+  "wire": [
+    {
+      "version": 2,
+      "type": "result",
+      "client_id": "xr-client",
+      "session_id": "a3eec601143b24aa70c787b86d985b3a",
+      "request_id": "d459b06484c7dfefa8a490f7682ba227",
+      "sequence": 1,
+      "payload": {
+        "version": 2,
+        "commands": [
+          "ABORT",
+          "RESET",
+          "START",
+          "catalog",
+          "select",
+          "status"
+        ],
+        "host_revision": 0
+      }
+    },
+    {
+      "version": 2,
+      "type": "error",
+      "client_id": "xr-client",
+      "session_id": "a3eec601143b24aa70c787b86d985b3a",
+      "request_id": "104eb0809f18aa25da873b35ac6b350c",
+      "sequence": 2,
+      "payload": {
+        "code": "unauthorized",
+        "host_revision": 0,
+        "status": {
+          "aborted": false,
+          "completed": false,
+          "resetAllowed": false,
+          "running": false,
+          "startAllowed": false,
+          "ready": false,
+          "scenarioLoaded": false,
+          "connected": true,
+          "selected_id": null,
+          "reason": "unavailable"
+        }
+      }
+    }
+  ]
+}

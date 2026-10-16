@@ -1,0 +1,195 @@
+--- before/clients/xr_participant/app.js
++++ after/clients/xr_participant/app.js
+@@ -107,6 +107,7 @@
+   const legacy=['stage','error_name','session_created','sdk_factory_present','cleanup_error_name'];
+   const events=['event','trigger','error_present','error_name','code','reason_code','sdk_state','stream_started','session_created','cleanup','cleanup_error_name'];
+   const control=['kind','phase','event','code','close_code','version','elapsed_ms','connected','status_reason','ready','catalog_count'];
++  const factory=['kind','error_code'];
+   const controlCodes=new Set(['OTHER','invalid','unauthorized','unavailable','expired','replay','busy','limit','stale','not_ready','rejected','internal','unknown_selection','invalid_state','load_failed','cancelled','audit_unavailable','audit_failed']);
+   const controlReasons=new Set(['none','unavailable','no_selection','invalid_state','not_prepared','stale','not_ready','unauthorized']);
+   let controlCount=0;
+@@ -115,7 +116,7 @@
+   return record=>{
+     try{
+       if(!record||typeof record!=='object')return;
+-      const keys=Reflect.ownKeys(record),shape=keys.includes('kind')?control:keys.length===legacy.length?legacy:events;
++      const keys=Reflect.ownKeys(record),shape=keys.includes('kind')?(keys.length===factory.length?factory:control):keys.length===legacy.length?legacy:events;
+       if(keys.length!==shape.length||keys.some(key=>!shape.includes(key)))return;
+       const safe=Object.create(null);
+       for(const key of shape){
+@@ -123,7 +124,9 @@
+         if(!descriptor||!Object.hasOwn(descriptor,'value'))return; // Never invoke source getters or toJSON.
+         safe[key]=descriptor.value;
+       }
+-      if(shape===control){
++      if(shape===factory){
++        if(safe.kind!=='sdk_factory'||!['RENDERER_INIT','OTHER'].includes(safe.error_code))return;
++      }else if(shape===control){
+         if(safe.kind!=='control'||!['socket','hello','status','catalog'].includes(safe.phase)||
+           !['open','result','server_rejected','request_timeout','connect_timeout','validation_failed','socket_error','socket_close','local_rejected'].includes(safe.event)||
+           (safe.code!==null&&!controlCodes.has(safe.code))||
+--- before/clients/xr_participant/media.js
++++ after/clients/xr_participant/media.js
+@@ -10,6 +10,13 @@
+   try{const value=error?.[key];return Number.isSafeInteger(value)&&value>=-2147483648&&value<=4294967295?value:null;}catch{return null;}
+ }
+ function sdkState(media){try{const state=media?.state;return SDK_STATES.has(state)?state:'UNKNOWN';}catch{return 'UNKNOWN';}}
++function sdkFactoryCode(error){
++  try{
++    const descriptor=Object.getOwnPropertyDescriptor(error,'message');
++    if(descriptor&&Object.hasOwn(descriptor,'value')&&descriptor.value==='Failed to initialize WebGL renderer')return 'RENDERER_INIT';
++  }catch{}
++  return 'OTHER';
++}
+ 
+ // Media only: this owner has no command transport, study logger, or message channel.
+ export class XRView {
+@@ -88,8 +95,10 @@
+     }catch(error){
+       if(generation===this.generation){
+         const primary={name:errorName(error)}; // Snapshot only the allowlisted name before cleanup.
++        const factoryCode=stage==='sdk_create_session'?sdkFactoryCode(error):null;
+         let cleanupError=null;try{await this.leave();}catch(failure){cleanupError=failure;}
+         this.recordFailure(stage,primary,attempt,cleanupError);
++        if(factoryCode!==null)this.recordEvent({kind:'sdk_factory',error_code:factoryCode},attempt);
+       }
+       throw error;
+     }finally{if(this.attempt===attempt)this.starting=false;}
+--- before/clients/xr_participant/tests/app.test.mjs
++++ after/clients/xr_participant/tests/app.test.mjs
+@@ -288,6 +288,30 @@
+  }
+ });
+ 
++test('development_renderer_stage_is_bounded_redacted_and_silent_by_default',()=>{
++ const original=console.info,output=[],secret='SECRET-message-stack-options';let reads=0;
++ try{
++  console.info=(...args)=>output.push(args);
++  for(const enabled of [undefined,false,0,1,'true',{},null])assert.equal(developmentDiagnostics(enabled),undefined);
++  const sink=developmentDiagnostics(true);
++  for(const error_code of ['RENDERER_INIT','OTHER']){
++   const record=Object.freeze({kind:'sdk_factory',error_code});sink(record);
++   const args=output.at(-1);assert.equal(args.length,1);assert.equal(typeof args[0],'string');
++   assert.ok(args[0].startsWith('XRView failure '));assert.deepEqual(JSON.parse(args[0].slice(15)),record);
++   assert.ok(Buffer.byteLength(args[0],'utf8')<=512);
++  }
++  const accessor={kind:'sdk_factory'};Object.defineProperty(accessor,'error_code',{get(){reads++;throw Error(secret);}});
++  for(const bad of [accessor,{kind:'sdk_factory'},{kind:'other',error_code:'OTHER'},
++   {kind:'sdk_factory',error_code:secret},{kind:'sdk_factory',error_code:{secret}},
++   {kind:'sdk_factory',error_code:'OTHER',message:secret},
++   {kind:'sdk_factory',error_code:'OTHER',[Symbol(secret)]:true},
++   {kind:'sdk_factory',error_code:'OTHER',toJSON(){reads++;return secret;}},
++   new Proxy({},{ownKeys(){throw Error(secret);}})])assert.doesNotThrow(()=>sink(bad));
++  assert.equal(reads,0);assert.equal(output.length,2);assert.ok(!JSON.stringify(output).includes(secret));
++  console.info=()=>{throw Error(secret);};assert.doesNotThrow(()=>sink({kind:'sdk_factory',error_code:'OTHER'}));
++ }finally{console.info=original;}
++});
++
+ test('development_diagnostic_string_is_inspectable_bounded_silent_and_not_generic',()=>{
+  const original=console.info,output=[],secret='SECRET-grant-url-options-stack';
+  const event=Object.freeze({event:'view_loss',trigger:'sdk_stream_stopped',error_present:true,error_name:'Error',
+--- before/clients/xr_participant/tests/media.test.mjs
++++ after/clients/xr_participant/tests/media.test.mjs
+@@ -12,6 +12,48 @@
+  const pose={transform:{matrix:identity},views:[{eye:'left'},{eye:'right'}]},frame={session,getViewerPose:()=>pose};
+  return {view,session,canvas,calls,frame,gl,media,panel,get options(){return options;},get delegates(){return delegates;}};
+ }
++test('sdk_factory_renderer_failure_is_classified_without_logging_message',async()=>{
++ const f=fixture(),records=[],error=Error('Failed to initialize WebGL renderer');error.stack='SECRET-stack';
++ f.view.onDiagnostic=record=>{records.push(record);throw Error('SECRET-sink');};f.view.sdk.createSession=()=>{throw error;};
++ await assert.rejects(f.view.enter({secret:'SECRET-options'}),value=>value===error);
++ assert.deepEqual(records,[{stage:'sdk_create_session',error_name:'Error',session_created:true,sdk_factory_present:true,cleanup_error_name:null},{kind:'sdk_factory',error_code:'RENDERER_INIT'}]);
++ assert.equal(f.view.lastFailure,records[0]);assert.ok(records.every(Object.isFrozen));
++ assert.ok(!JSON.stringify(records).includes(error.message));assert.ok(!JSON.stringify(records).includes('SECRET'));
++ await f.view.leave();assert.equal(records.length,2);
++ const outside=fixture(),other=[];outside.view.onDiagnostic=record=>other.push(record);
++ outside.media.connect=()=>{throw error;};await assert.rejects(outside.view.enter({}),value=>value===error);
++ assert.equal(other.length,1);assert.equal(other[0].stage,'sdk_connect');
++});
++
++test('sdk_factory_unrecognized_or_accessor_message_stays_generic',async()=>{
++ let reads=0;const inherited=Object.create({message:'Failed to initialize WebGL renderer'});
++ const accessor=Object.defineProperty({name:'Error'},'message',{get(){reads++;throw Error('SECRET');}});
++ for(const error of [Error('SECRET'),Error('Failed to initialize WebGL renderer\n'),inherited,accessor,null,{message:{secret:'SECRET'}}]){
++  const f=fixture(),records=[];f.view.onDiagnostic=record=>records.push(record);f.view.sdk.createSession=()=>{throw error;};
++  await assert.rejects(f.view.enter({}),value=>value===error);
++  assert.deepEqual(records[1],{kind:'sdk_factory',error_code:'OTHER'});
++  assert.ok(!JSON.stringify(records).includes('SECRET'));assert.equal(records.length,2);
++ }
++ assert.equal(reads,0);
++});
++
++test('second_generation_factory_failure_cleans_only_new_owner_and_preserves_original_error',async()=>{
++ const first=fixture();await first.view.enter({});first.delegates.onStreamStarted();
++ const stale=first.delegates,lateFrame=first.session.callback;await first.view.leave();
++ const oldCalls=[...first.calls],second=fixture(),records=[],error=Error('Failed to initialize WebGL renderer');
++ second.view.canvas=first.canvas;second.view.onDiagnostic=record=>records.push(record);
++ second.view.onEnd=()=>{throw new TypeError('SECRET-cleanup');};
++ second.view.sdk.createSession=()=>{stale.onStreamStarted();stale.onStreamStopped(Error('SECRET-old'));lateFrame(2,first.frame);throw error;};
++ await assert.rejects(second.view.enter({}),value=>value===error);
++ assert.deepEqual(first.calls,oldCalls);assert.equal(first.calls.filter(value=>value==='disconnect').length,1);
++ assert.equal(second.calls.filter(value=>value==='end').length,1);assert.equal(second.calls.filter(value=>value==='delete').length,1);
++ assert.equal(second.calls.includes('disconnect'),false);assert.equal(second.view.listeners.length,0);
++ for(const field of ['session','media','panel','frameId','space','layer','gl'])assert.equal(second.view[field],null);
++ assert.equal(second.view.starting,false);assert.equal(second.view.streaming,false);assert.equal(first.canvas.hidden,true);
++ assert.equal(records[0].cleanup_error_name,'TypeError');assert.deepEqual(records[1],{kind:'sdk_factory',error_code:'RENDERER_INIT'});
++ stale.onStreamStopped();lateFrame(3,first.frame);assert.equal(records.length,2);assert.deepEqual(first.calls,oldCalls);
++});
++
+ test('public_cloudxr_render_precedes_per_eye_panel_without_color_clear',async()=>{const f=fixture();await f.view.enter({perEyeWidth:1024,perEyeHeight:1024});assert.equal(f.view.streaming,false);f.delegates.onStreamStarted();f.session.callback(100,f.frame);assert.deepEqual(f.calls.slice(-4),['tracking','media','left','right']);assert.equal(f.options.signalingResourcePath,'participant/media');assert.deepEqual(f.options.telemetry,{enabled:false});assert.equal(f.view.streaming,true);await f.view.leave();});
+ test('xr_permission_hand_and_gl_loss_cleanup_owned_resources',async()=>{const f=fixture();f.view.navigatorObject.xr.requestSession=async()=>{throw Object.assign(Error('private'),{name:'NotAllowedError'});};await assert.rejects(f.view.enter({}),{name:'NotAllowedError'});assert.equal(f.view.session,null);const g=fixture();await g.view.enter({});g.canvas.dispatchEvent(new Event('webglcontextlost',{cancelable:true}));await new Promise(resolve=>setImmediate(resolve));assert.ok(g.calls.includes('lost'));assert.ok(g.calls.includes('disconnect'));assert.equal(g.view.session,null);
+  const deleted=[];let created=0;const gl={VERTEX_SHADER:1,FRAGMENT_SHADER:2,COMPILE_STATUS:3,createShader(){return ++created;},shaderSource(){},compileShader(){},getShaderParameter(value){return value===1;},deleteShader(value){deleted.push(value);}};
+@@ -59,7 +101,8 @@
+   // Independent cleanup failure must not erase the stage or strand resources.
+   f.view.onEnd=()=>{throw new TypeError('private cleanup');};
+   await assert.rejects(f.view.enter({}),value=>stage==='secure_origin'?value.message==='unavailable':value===error);
+-  assert.equal(records.length,1);assert.equal(records[0].stage,stage);
++  assert.equal(records.length,stage==='sdk_create_session'?2:1);assert.equal(records[0].stage,stage);
++  if(stage==='sdk_create_session')assert.deepEqual(records[1],{kind:'sdk_factory',error_code:'OTHER'});
+   assert.equal(records[0].error_name,stage==='secure_origin'?'Error':'OperationError');
+   assert.equal(records[0].cleanup_error_name,'TypeError');assert.equal(records[0].session_created,true);
+   assert.equal(f.calls.filter(x=>x==='end').length,1);assert.equal(f.view.listeners.length,0);
+--- before/clients/xr_participant/tests/security.test.mjs
++++ after/clients/xr_participant/tests/security.test.mjs
+@@ -47,6 +47,21 @@
+   for(let n=0;n<30;n++)controlSink(control);
+   assert.equal(output.length-beforeControl,24);
+   for(const args of output.slice(beforeControl)){assert.equal(args.length,1);assert.ok(args[0].startsWith('XRControl outcome '));assert.ok(Buffer.byteLength(args[0])<=512);assert.deepEqual(JSON.parse(args[0].slice(18)),control);}
++  const factory={kind:'sdk_factory',error_code:'RENDERER_INIT'},beforeFactory=output.length;
++  for(const enabled of [undefined,false,0,1,'true'])assert.equal(developmentDiagnostics(enabled),undefined);
++  const factorySink=developmentDiagnostics(true),factoryAccessor={kind:'sdk_factory'};
++  Object.defineProperty(factoryAccessor,'error_code',{get(){reads++;return secret;}});
++  for(const bad of [factoryAccessor,{...factory,error_code:secret},{...factory,error_code:{secret}},
++   {...factory,message:secret},{...factory,stack:secret},{...factory,options:{secret}},
++   {...factory,grant:secret},{...factory,[Symbol(secret)]:true},{...factory,toJSON(){reads++;return secret;}}])factorySink(bad);
++  assert.equal(reads,0);assert.equal(output.length,beforeFactory);
++  factorySink(factory);factorySink({...factory,error_code:'OTHER'});
++  assert.equal(output.length-beforeFactory,2);
++  for(const [index,args] of output.slice(beforeFactory).entries()){
++   assert.equal(args.length,1);assert.ok(Buffer.byteLength(args[0],'utf8')<=512);
++   assert.ok(args[0].startsWith('XRView failure '));
++   assert.deepEqual(JSON.parse(args[0].slice(15)),{kind:'sdk_factory',error_code:index===0?'RENDERER_INIT':'OTHER'});
++  }
+   assert.ok(!JSON.stringify(output).includes(secret));
+  }finally{console.info=original;}
+ });
+--- before/tests/test_xr_interface_composition.py
++++ after/tests/test_xr_interface_composition.py
+@@ -173,7 +173,16 @@
+         checkpoint=json.loads((ROOT/'docs/qa/evidence/TASK-0032/implementation/repair_14/checkpoint-after.json').read_text())
+         protected=[name for name in checkpoint['files'] if name.startswith(('clients/','app_exts/llmpda.xr.gateway/')) or name.endswith('/media.py')]
+         self.assertGreater(len(protected),20)
+-        for name in protected:self.assertEqual(hashlib.sha256((ROOT/name).read_bytes()).hexdigest(),checkpoint['files'][name]['sha256'],name)
++        # Root-reviewed SDK-only diagnostic delta, 2026-10-11, same cycle17.
++        overrides={
++            'clients/xr_participant/app.js':'926b01f50c6634c75c7b9ce6585999252d7d61a12d0701eee65eb68fa1730cfe',
++            'clients/xr_participant/media.js':'fccb2e16a96bab448783ef30bbadf4a80a58b81257c8143f748dd51f3f1393c5',
++            'clients/xr_participant/tests/app.test.mjs':'c7ac0291e23ba48afed571a4fa8396143a7d7fc5fd6fb9713c878e513ce9cf7d',
++            'clients/xr_participant/tests/media.test.mjs':'e70a1dce72427fe146c268954ff5b7055f2b49d0fc5f8a5926fd10148e7eaaca',
++            'clients/xr_participant/tests/security.test.mjs':'e65d6a952948a0a71352d7f1d17a9632faa2c5eec4a70ceafd69d08b84732393',
++        }
++        self.assertTrue(overrides.keys()<=set(protected))
++        for name in protected:self.assertEqual(hashlib.sha256((ROOT/name).read_bytes()).hexdigest(),overrides.get(name,checkpoint['files'][name]['sha256']),name)
+         config=tomllib.loads((PARTICIPANT/'config/extension.toml').read_text())
+         self.assertEqual(config['dependencies']['omni.kit.scene_view.xr'],{'version':'1.0.4','exact':True})
+         self.assertNotIn('omni.kit.scene_view.xr_utils',config['dependencies'])

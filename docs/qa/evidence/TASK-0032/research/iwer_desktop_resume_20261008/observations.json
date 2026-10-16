@@ -1,0 +1,51 @@
+{
+  "utc": "2026-10-08T19:39:58.616076+00:00",
+  "disposition": "RECOMMEND_DESIGN_REVIEW: existing configuration; no proposed source change",
+  "source51_unchanged": true,
+  "checkpoint_sha256": "2e11b4133570e9c1d9fdfe665ef60e44bb5c0b43d626f3a993544ebe70df5ab1",
+  "browser_url": "https://localhost:19444/participant/?dev=iwer",
+  "private_interface_boolean": {
+    "development_enabled": true
+  },
+  "required_order": [
+    "operator authenticated enrollment cookie",
+    "exact dev route before Connect",
+    "bounded authenticated bootstrap",
+    "await local pinned IWER onload",
+    "XRDevice metaQuest3 hand/stereo and installRuntime",
+    "XRView constructor captures emulated navigator/layer",
+    "later user Enter XR requests local+hand-tracking"
+  ],
+  "public_sources": [
+    {
+      "url": "https://docs.nvidia.com/cloudxr-sdk/release/6/requirement/cloudxrjs_req.html",
+      "claim": "Desktop IWER explicitly listed for development/testing; examples load emulation"
+    },
+    {
+      "url": "https://docs.nvidia.com/cloudxr-sdk/release/6/usr_guide/cloudxr_js/index.html",
+      "claim": "6.1 general availability,6.x runtime compatibility"
+    },
+    {
+      "url": "https://docs.omniverse.nvidia.com/xr/omniverse-spatial-docs/latest/clients/meta/01-overview.html",
+      "claim": "Desktop developer emulation candidate; no current runtime PASS"
+    }
+  ],
+  "source_sha256": {
+    "clients/xr_participant/app.js": "2d2e13629d3e93153f4722f49369e9d61b9097363a1e2de7157c4bb9e499c008",
+    "clients/xr_participant/interaction.js": "8907fa1698e4ffce41e41e0d36dad5d9c1e999dc46e05185de303cb1f810579c",
+    "clients/xr_participant/media.js": "76173fc2a149747d92a3f3a0830e0f67cd77ada6b567c0ccaabda31175ec34e7",
+    "clients/xr_participant/index.html": "b387cecfa9e3d49eefd10cbe041a684886bbd9912ac001d5b8488a6f9b65d6bf",
+    "clients/xr_participant/dependencies.json": "4ad5ef84c5aaf8dd68beb47893ebdc311a2743083560ec5340e5b61c2e50ebe7",
+    "clients/xr_participant/vendor/cloudxr-package.json": "fd31d53905ad3e2201fecc65d3b13b9f088963d58d94ee7bb2b03e1536c73740",
+    "tools/serve_xr_participant.py": "1c29af90944a22b90c7e132a3b328167077f8c518f136dba5f2a2f971331400a",
+    "tools/launch_xr_interface.py": "1df291f82a41963b8bf5021ada5068593fe20d15abdc6eb5b75c20bc425a528c",
+    "docs/qa/evidence/TASK-0032/research/iwer-public-api-r1.json": "7d401266731bf088fdc766d727c0ae633d849841f770e15c2fb16a0ee29dedf5"
+  },
+  "accepted_input_classification": "eyes unavailable; local simulated_head/simulated_hand or lost; approved existing copy",
+  "actual_media_required": "fresh decoded native cockpit/highway visible in both XR views, not local panel/frame counters",
+  "separate_meta_native_tier": true,
+  "qa_reuse_admitted_by_research": false,
+  "research_browser_native_tests_executed": false,
+  "production_edit_scope": [],
+  "counter": "same cumulative6; configuration/resume consumes no repair"
+}

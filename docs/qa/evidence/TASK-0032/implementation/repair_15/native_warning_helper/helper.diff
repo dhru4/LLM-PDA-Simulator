@@ -1,0 +1,135 @@
+--- original/observation.py
++++ warning/observation.py
+@@ -206,7 +206,17 @@
+         self.out=Path(out);self.clock=clock;self.profile=ProfileWindow(targets,clock)
+         self.samples=deque(maxlen=512);self.pending_samples=[];self.sample_count=0;self.written_samples=0;self.sample_overflow=False
+         self.task=None;self.last_flush=0;self.write=writer or self._write
+-        self.paths=set();self.archives=[];self.verified=set();self.pending_paths=[];self.owner_cost=0.0;self.owner_max=0.0;self.failed=False
++        self.paths=set();self.archives=[];self.verified=set();self.pending_paths=[];self.owner_cost=0.0;self.owner_max=0.0;self.failed=False;self.first_failure=None
++
++    def fail(self,operation,error=None):
++        self.failed=True
++        if self.first_failure is not None:return
++        operations={'tick','sample','archive','flush','finish'}
++        names={'ValueError','TypeError','RuntimeError','OSError','PermissionError','FileNotFoundError','CancelledError','AssertionError'}
++        name=type(error).__name__ if error is not None else 'BoundExceeded'
++        self.first_failure={'operation':operation if operation in operations else 'OTHER',
++                            'exception_name':name if name in names or name=='BoundExceeded' else 'OTHER',
++                            'utc':time.time()}
+ 
+     def measured(self,began):
+         if self.profile.start is not None and began>=self.profile.start and (self.profile.end is None or began<=self.profile.end):
+@@ -223,32 +233,32 @@
+                 self.profile.arm();self.last_flush=0
+             self.profile.check()
+             self.flush()
+-        except BaseException:self.failed=True;self.profile.stop()
++        except BaseException as error:self.fail('tick',error);self.profile.stop()
+         finally:self.measured(began)
+ 
+     def sample(self,row,began):
+         try:
+             if self.sample_count>=4096 or len(self.pending_samples)>=512:
+-                self.failed=True;self.sample_overflow=True;return
++                self.fail('sample');self.sample_overflow=True;return
+             copied=primitives(row);self.samples.append(copied);self.pending_samples.append(copied);self.sample_count+=1
+-        except (ValueError,TypeError):self.failed=True
++        except (ValueError,TypeError) as error:self.fail('sample',error)
+         finally:self.measured(began)
+ 
+     def archive(self,paths):
+         for path in paths:
+             if not path or path in self.paths:continue
+-            if len(self.paths)>=16:self.failed=True;continue
++            if len(self.paths)>=16:self.fail('archive');continue
+             self.paths.add(path);self.pending_paths.append(path)
+ 
+     def payload(self):
+         return dict(samples=list(self.samples),new_samples=list(self.pending_samples),sample_count=self.sample_count,
+-          sample_overflow=self.sample_overflow,profile=self.profile.snapshot(self.owner_cost,self.owner_max),failed=self.failed)
++          sample_overflow=self.sample_overflow,profile=self.profile.snapshot(self.owner_cost,self.owner_max),failed=self.failed,first_failure=None if self.first_failure is None else dict(self.first_failure))
+ 
+     def flush(self,force=False,final=False):
+         if self.task is not None:
+             if not self.task.done():return
+             try:self.task.result()
+-            except BaseException:self.failed=True
++            except BaseException as error:self.fail('flush',error)
+             self.task=None
+         if not force and self.clock()-self.last_flush<2:return
+         self.last_flush=self.clock();payload=self.payload();paths=tuple(self.pending_paths);self.pending_paths.clear()
+@@ -277,7 +287,7 @@
+                 for path in (Path(item['original']),self.out/item['copy']):
+                     if path.stat().st_size>64*1024*1024 or hashlib.sha256(path.read_bytes()).hexdigest()!=item['sha256']:raise ValueError('final_archive_changed')
+                 self.verified.add(item['original'])
+-        values={'native_samples.json':payload['samples'],'observer_quality.json':dict(sample_count=payload['sample_count'],written_samples=self.written_samples,sample_overflow=payload['sample_overflow'],ring_overwritten=payload['sample_count']>len(payload['samples']),failed=payload['failed']),
++        values={'native_samples.json':payload['samples'],'observer_quality.json':dict(sample_count=payload['sample_count'],written_samples=self.written_samples,sample_overflow=payload['sample_overflow'],ring_overwritten=payload['sample_count']>len(payload['samples']),failed=payload['failed'],first_failure=payload['first_failure']),
+                 'control_profile.json':payload['profile'],'scientific_logs.json':list(self.archives)}
+         if payload['samples']:values['native_current.json']=payload['samples'][-1]
+         for name,value in values.items():
+@@ -292,11 +302,11 @@
+         self.profile.stop()
+         if self.task is not None:
+             try:await self.task
+-            except BaseException:self.failed=True
++            except BaseException as error:self.fail('finish',error)
+             self.task=None
+         self.flush(force=True,final=True)
+         if self.task is not None:
+             try:await self.task
+-            except BaseException:self.failed=True
++            except BaseException as error:self.fail('finish',error)
+             self.task=None
+         return not self.failed and self.profile.armed and self.profile.snapshot(self.owner_cost,self.owner_max)['evidence_quality']=='usable'
+--- original/native_observer.py
++++ warning/native_observer.py
+@@ -25,10 +25,10 @@
+     return value if isinstance(value,list) else [value]
+ def media_snapshot(label):
+     import carb.settings
+-    from llmpda_xr_participant.extension import get_media_status,get_media_diagnostics,get_media_failure_details
++    from llmpda_xr_participant.extension import get_media_status,get_media_diagnostics,get_media_failure_details,get_warning_view_status
+     from omni.kit.xr.core import XRSettings
+     path=XRSettings.get_singleton().get_setting_location('persistent/system/openxr/runtime')
+-    return {'label':label,'utc':time.time(),'status':get_media_status(),'diagnostics':get_media_diagnostics(),'failure_details':get_media_failure_details(),'runtime_path':path,'runtime':carb.settings.get_settings().get(path)}
++    return {'label':label,'utc':time.time(),'status':get_media_status(),'diagnostics':get_media_diagnostics(),'failure_details':get_media_failure_details(),'warning_view':get_warning_view_status(),'runtime_path':path,'runtime':carb.settings.get_settings().get(path)}
+ def gui_shape():
+     import carb.settings,carb.dictionary
+     from omni.kit.xr.core import XRSettings
+@@ -96,8 +96,8 @@
+                 if time.monotonic()-trial_begin>120 or frames>3000 or s['time_s']>20:raise AssertionError('native_trial_bound_exceeded')
+             else:trial_begin=None;frames=0
+             if time.monotonic()-last>=.25:
+-                sample_began=time.perf_counter();last=time.monotonic();s=service.trial_status();window=omni.ui.Workspace.get_window('LLM-PDA Participant Warning')
+-                row={'utc':time.time(),'runtime_state':service.status().state.value,'event_sequence':service.status().event_sequence,'trial_state':s['state'],'time_s':s['time_s'],'events_fired':s['events_fired'],'automation_active':s['automation_active'],'ego_speed_mps':s['ego_speed_mps'],'hmi':s['hmi'],'warning_visible':window is not None and window.visible,'logger_active':s['logger']['active'],'xr_enabled':XRCore.get_singleton().is_xr_enabled(),'xr_display':XRCore.get_singleton().is_xr_display_enabled(),'media':media_snapshot('sample')}
++                sample_began=time.perf_counter();last=time.monotonic();s=service.trial_status();window=omni.ui.Workspace.get_window('LLM-PDA Participant Warning');visual=service.visual_presentation()
++                row={'utc':time.time(),'runtime_state':service.status().state.value,'event_sequence':service.status().event_sequence,'trial_state':s['state'],'time_s':s['time_s'],'events_fired':s['events_fired'],'automation_active':s['automation_active'],'ego_speed_mps':s['ego_speed_mps'],'hmi':s['hmi'],'warning_visible':window is not None and window.visible,'warning_source_visible':visual['visible'] if type(visual) is dict and type(visual.get('visible')) is bool else None,'logger_active':s['logger']['active'],'xr_enabled':XRCore.get_singleton().is_xr_enabled(),'xr_display':XRCore.get_singleton().is_xr_display_enabled(),'media':media_snapshot('sample')}
+                 observer.sample(row,sample_began)
+                 if not s['logger']['active']:await archive_logs(service,observer)
+         if not (OUT/'stop.json').exists():raise AssertionError('bounded_browser_wait_expired')
+--- original/test_observation.py
++++ warning/test_observation.py
+@@ -290,4 +290,23 @@
+             self.assertFalse(await observer.finish());self.assertTrue(observer.failed)
+             self.assertEqual(len(observer.archives),1);self.assertEqual(observer.verified,set())
+ 
++
++class FailureMetadataTests(unittest.IsolatedAsyncioTestCase):
++    async def test_first_failure_metadata_is_finite_copied_and_preserves_failure(self):
++        with tempfile.TemporaryDirectory() as folder:
++            observer=Observation(folder,{})
++            observer.sample({'private':object()},time.perf_counter())
++            first=dict(observer.first_failure)
++            self.assertEqual(set(first),{'operation','exception_name','utc'})
++            self.assertEqual(first['operation'],'sample');self.assertEqual(first['exception_name'],'ValueError')
++            self.assertIs(type(first['utc']),float)
++            observer.fail('finish',OSError('SECRET /private/path payload'))
++            self.assertEqual(observer.first_failure,first)
++            payload=observer.payload();payload['first_failure']['operation']='foreign'
++            self.assertEqual(observer.first_failure,first)
++            self.assertFalse(await observer.finish())
++            saved=json.loads((Path(folder)/'observer_quality.json').read_text())
++            self.assertTrue(saved['failed']);self.assertEqual(saved['first_failure'],first)
++            self.assertNotIn('SECRET',json.dumps(saved));self.assertNotIn('private',json.dumps(saved))
++
+ if __name__=='__main__':unittest.main(verbosity=2)

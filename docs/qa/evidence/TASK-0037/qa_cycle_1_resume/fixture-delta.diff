@@ -1,0 +1,22 @@
+--- qa_cycle_1/feature_gui.py
++++ qa_cycle_1_resume/feature_gui.py
+@@ -40,7 +40,7 @@
+         save()
+     controller=runtime.DemoController(observe,popen=popen);controllers.append(controller);return controller
+ launcher.DemoController=factory
+-receipt=profile.parent/('qa-task37-qa1-feature-'+str(time.time_ns())+'.json');record['diagnostic_path']=str(receipt);save()
++receipt=profile.parent/('qa-task37-qa1r-feature-'+str(time.time_ns())+'.json');record['diagnostic_path']=str(receipt);save()
+ console=(OUT/'console.log').open('xb');root=tk.Tk()
+ window=launcher.DemoWindow(root,profile,diagnostic_output=receipt,qa_stop_after=600)
+ seen=set();pending={};stop_sent=False;terminal_recorded=False
+--- qa_cycle_1/native_feature.py
++++ qa_cycle_1_resume/native_feature.py
+@@ -119,7 +119,7 @@
+             before=snap();extra={}
+             if action=='select_motion':
+                 trial+=1;assert trial<=2 and not before['timeline']
+-                identity={'participant_id':'QA37_QA1_'+run_id,'session_id':'qa1_projection','trial_number':trial,'condition_id':'no_warning_control'}
++                identity={'participant_id':'QA37_QA1R_'+run_id,'session_id':'qa1r_projection','trial_number':trial,'condition_id':'no_warning_control'}
+                 assert service.prepare_trial(scenario,condition,runtime_mode='VALIDATION')[0]
+             elif action=='prepare':assert identity is not None and service.prepare_warning(identity)['status']=='PREPARED'
+             elif action=='start':assert identity is not None;service.run(identity)

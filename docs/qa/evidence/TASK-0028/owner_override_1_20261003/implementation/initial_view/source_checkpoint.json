@@ -1,0 +1,92 @@
+{
+  "captured_utc": "2026-10-03T23:34:33.063154+00:00",
+  "source_files": [
+    {
+      "path": "app_exts/llmpda.xr.meta_simulator/llmpda_xr_meta_simulator/extension.py",
+      "before_sha256": "6c6c93c85fb357a1a06e913e36d155af4cba992e100620cf9af148d908a2b4d0",
+      "sha256": "c10633ece83077f3c8034a6ebdb1695ff27668b9997771ac138f22f0e929d0ea",
+      "bytes": 19258
+    },
+    {
+      "path": "tests/test_meta_xr_simulator.py",
+      "before_sha256": "8e1ffcb20df191e55449698906be0412250dd49966e63e808686cb7c36b1a3e8",
+      "sha256": "65e8d531561c770113926a89e493e7e3e2ec7472cee321309cffdd326e41c88c",
+      "bytes": 56760
+    },
+    {
+      "path": "docs/XR_META_SIMULATOR.md",
+      "before_sha256": "4f176805ec6fe4c9f40f85f9f8ab7769f66db4781abe91940c97708c479e5674",
+      "sha256": "a5662110f15cc9622c4f7c1536e7a28792efba5de34de53877ff6a672960da3e",
+      "bytes": 11552
+    }
+  ],
+  "unchanged_other_candidate_files": [
+    {
+      "path": "apps/kit1103/application_provenance.json",
+      "sha256": "2ff26dbe769d44e7c04fcac47ad6dcd42b4cf3a5a3de8847b9f7dbf969e46151"
+    },
+    {
+      "path": "tools/launch_kit1103.py",
+      "sha256": "c9961b8f1018756c6700ab8eed0102c2ac585ab66b1eb2e776fbb70a5f053ebb"
+    },
+    {
+      "path": "tests/test_kit1103_migration.py",
+      "sha256": "32dc7c94ca04379f9ccd1a6992bce603e3e9297f0696c80e887ae3abdd3c7fcb"
+    },
+    {
+      "path": "apps/kit1103/llmpda.sim.kit",
+      "sha256": "2e1542554eb135f57d1302fda026b66251efc9d9bcade43c4f9edb0954e0137d"
+    },
+    {
+      "path": "apps/kit1103/llmpda.sim.xr.kit",
+      "sha256": "55e8b93a223617bb5834f998c49ee8ebf403257763a3599ad5d188e19bf3fa55"
+    },
+    {
+      "path": "tools/launch_meta_xr_simulator.py",
+      "sha256": "009f2634ddf4c3b2f0c6c0c4283dbf4bb7b4b96cc2b5da700f1c49bf679634ad"
+    }
+  ],
+  "unchanged_original_test_methods": [
+    "test_child_environment_isolation",
+    "test_dry_run_and_missing_runtime_fail_closed",
+    "test_helper_reuse_without_streaming_activation",
+    "test_launcher_reuses_protected_xr_prefix",
+    "test_loss_stage_stop_and_reenable",
+    "test_task2_entry_preservation",
+    "test_teardown_ownership_and_startup_failure",
+    "test_transient_profile_settings_and_native_readbacks"
+  ],
+  "only_reconciled_existing_test": "test_native_calibration_and_driver_isolation",
+  "only_new_test_methods": [
+    "test_initial_driver_view_precedes_output_readiness_once",
+    "test_output_readiness_is_separate_from_initialization",
+    "test_initialized_view_connection_loss_requires_explicit_restart",
+    "test_initial_view_failure_and_disable_clear_owned_anchor"
+  ],
+  "unchanged_adapter_methods": [
+    "_failure",
+    "_finish_stop",
+    "_log",
+    "_on_stage",
+    "_on_timeline",
+    "_release_observers",
+    "_set",
+    "_setting_plan",
+    "_stop_done",
+    "_validate_runtime",
+    "_validate_stage",
+    "camera_exists",
+    "get_active_instance",
+    "load_driver_helper",
+    "load_migration",
+    "on_shutdown"
+  ],
+  "task2_helper_sha256": "421ae0d60077a9a31895831b52bc981df6c25e3364bf2947f3e6791942b5203d",
+  "protected_rows_matched": 1273,
+  "task2_files_matched": 896,
+  "prior_task3_evidence_matched": 230,
+  "old_critical_files_matched": 331,
+  "native_acceptance": "NOT_EXECUTED",
+  "owner_extra_cycle": "1/1",
+  "historical_automatic_cycles": "3/3 unchanged"
+}

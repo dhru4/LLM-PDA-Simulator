@@ -1,0 +1,195 @@
+{
+  "scope": "Completed original cases0-2, current kinematic-value/source attribution only; not numerical cross-version trajectory equivalence",
+  "writers": [
+    {
+      "path": "extension/llm_pda.simulator/llm_pda_simulator/traffic_provider.py",
+      "sha256": "8fbc8ce45a2cdea2714454a6a6426718be90d676758309881229adeff0d1d446",
+      "lines": "motion_at110-135, step186-195, reset197-206"
+    },
+    {
+      "path": "extension/llm_pda.simulator/llm_pda_simulator/omniverse_world_adapter.py",
+      "sha256": "9d4f2bc8a900ef1ca16ab7b7c3da250b0499a81c767f177201e3164063b4a331",
+      "lines": "SetPositionCommand186-190"
+    }
+  ],
+  "actual_values": [
+    {
+      "case": "01_ego_automation_test_fixed_visual_only",
+      "time_s": 120.00242299999975,
+      "traffic_values": []
+    },
+    {
+      "case": "02_perception_ttc_test_fixed_visual_only",
+      "time_s": 120.02679800000011,
+      "traffic_values": [
+        {
+          "role": "CenterFrontVehicle",
+          "before": [
+            0.0,
+            0.0,
+            5420.0
+          ],
+          "after": [
+            0.0,
+            0.0,
+            53430.71920000004
+          ],
+          "public_motion_at_expected_z": 53430.71920000004,
+          "raw_z_residual": 0.0,
+          "xy_exact": true
+        },
+        {
+          "role": "LeftFrontVehicle",
+          "before": [
+            -350.0,
+            0.0,
+            4920.0
+          ],
+          "after": [
+            -350.0,
+            0.0,
+            64933.39900000006
+          ],
+          "public_motion_at_expected_z": 64933.39900000006,
+          "raw_z_residual": 0.0,
+          "xy_exact": true
+        },
+        {
+          "role": "LeftRearVehicle",
+          "before": [
+            -350.0,
+            0.0,
+            -4920.0
+          ],
+          "after": [
+            -350.0,
+            0.0,
+            91101.43840000009
+          ],
+          "public_motion_at_expected_z": 91101.43840000009,
+          "raw_z_residual": 0.0,
+          "xy_exact": true
+        },
+        {
+          "role": "RightFrontVehicle",
+          "before": [
+            350.0,
+            0.0,
+            5920.0
+          ],
+          "after": [
+            350.0,
+            0.0,
+            77936.07880000008
+          ],
+          "public_motion_at_expected_z": 77936.07880000008,
+          "raw_z_residual": 0.0,
+          "xy_exact": true
+        },
+        {
+          "role": "RightRearVehicle",
+          "before": [
+            350.0,
+            0.0,
+            -5420.0
+          ],
+          "after": [
+            350.0,
+            0.0,
+            54593.39900000006
+          ],
+          "public_motion_at_expected_z": 54593.39900000006,
+          "raw_z_residual": 0.0,
+          "xy_exact": true
+        }
+      ]
+    },
+    {
+      "case": "03_example_lead_vehicle_fixed_visual_only",
+      "time_s": 120.02850600000014,
+      "traffic_values": [
+        {
+          "role": "CenterFrontVehicle",
+          "before": [
+            0.0,
+            0.0,
+            2420.0
+          ],
+          "after": [
+            0.0,
+            0.0,
+            98442.8048000001
+          ],
+          "public_motion_at_expected_z": 98442.8048000001,
+          "raw_z_residual": 0.0,
+          "xy_exact": true
+        },
+        {
+          "role": "LeftFrontVehicle",
+          "before": [
+            -350.0,
+            0.0,
+            3420.0000000000005
+          ],
+          "after": [
+            -350.0,
+            0.0,
+            135451.35660000014
+          ],
+          "public_motion_at_expected_z": 135451.35660000014,
+          "raw_z_residual": 0.0,
+          "xy_exact": true
+        },
+        {
+          "role": "LeftRearVehicle",
+          "before": [
+            -350.0,
+            0.0,
+            -2920.0
+          ],
+          "after": [
+            -350.0,
+            0.0,
+            129111.35660000014
+          ],
+          "public_motion_at_expected_z": 129111.35660000014,
+          "raw_z_residual": 0.0,
+          "xy_exact": true
+        },
+        {
+          "role": "RightFrontVehicle",
+          "before": [
+            350.0,
+            0.0,
+            3620.0000000000005
+          ],
+          "after": [
+            350.0,
+            0.0,
+            129649.93130000013
+          ],
+          "public_motion_at_expected_z": 129649.93130000013,
+          "raw_z_residual": 0.0,
+          "xy_exact": true
+        },
+        {
+          "role": "RightRearVehicle",
+          "before": [
+            350.0,
+            0.0,
+            -3220.0000000000005
+          ],
+          "after": [
+            350.0,
+            0.0,
+            128811.35660000014
+          ],
+          "public_motion_at_expected_z": 128811.35660000014,
+          "raw_z_residual": 0.0,
+          "xy_exact": true
+        }
+      ]
+    }
+  ],
+  "limitations": "No per-write stack. Attribution is supported by unchanged protected writer source, exact fields, all actual values and full RESET source equality. No numerical tolerance introduced."
+}
